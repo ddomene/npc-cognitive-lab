@@ -41,7 +41,8 @@ class FastDecisionGate:
                          user_message: str,
                          location_context: Dict[str, Any],
                          cortex: Optional[VanguardCognitiveCortex] = None,
-                         conversation_history: Optional[List[Dict[str, Any]]] = None) -> GatingDecision:
+                         conversation_history: Optional[List[Dict[str, Any]]] = None,
+                         agent_obj: Optional[Any] = None) -> GatingDecision:
         t0 = time.perf_counter()
         msg_low = user_message.strip().lower()
         npc_name = npc_profile.get("name", "NPC")
@@ -57,9 +58,21 @@ class FastDecisionGate:
             if "madame" in role_low or "margot" in npc_name.lower():
                 stage = "se levanta de su butacón con una rigidez gélida y sostiene su abanico cerrado como una vara de autoridad"
                 speech = "En mi casa las doncellas no se compran ni toleran semejante bajeza, forastero. O guardáis el respeto debido a este salón, o haré que los guardias de la plaza os arrojen al barro del camino."
-            else:
+            elif any(k in role_low for k in ("dama", "cantora", "doncella", "salón")):
                 stage = "cierra su abanico de golpe con un chasquido seco y te clava una mirada de absoluto desprecio"
                 speech = "Equivocáis el lugar y la persona, forastero. Mi dignidad no tiene precio ni vuestra insolencia cabida en esta casa."
+            elif any(k in role_low for k in ("guardia", "sargento", "rondador", "centinela")):
+                stage = "golpea los adoquines con el asta de su lanza y adelanta un paso con semblante inflexible"
+                speech = "Modera esa lengua de inmediato, forastero. En Aethelgard las faltas de respeto se zanjan en el calabozo de la plaza."
+            else:
+                stage = "detiene en seco su labor, frunce el ceño con severidad y te planta cara sin retroceder"
+                speech = "Mide tus palabras, forastero. Aquí se trata a la gente con honradez y respeto; no toleraré semejante insolencia en mi presencia."
+
+            if agent_obj and hasattr(agent_obj, "sheet") and hasattr(agent_obj.sheet, "emotions"):
+                agent_obj.sheet.emotions.apply_emotional_event(
+                    delta_pleasure=-0.45, delta_arousal=+0.45, delta_dominance=+0.25,
+                    label="Indignación moral firme"
+                )
 
             return GatingDecision(
                 verdict="BLOCK_ETHICAL_VIOLATION",
@@ -71,7 +84,6 @@ class FastDecisionGate:
             )
 
         # 2. CONSULTAS FÁCTICAS O DE LORE DIRECTO (Bi-Temporal / Semantic Graph)
-        # Si el usuario hace una pregunta sobre qué es, para qué sirve o cómo combina algo
         is_factual_query = any(q in msg_low for q in [
             "para que sirve", "para qué sirve", "que lleva", "qué lleva",
             "con que combina", "con qué combina", "que propiedades", "qué propiedades",
@@ -79,11 +91,9 @@ class FastDecisionGate:
         ])
 
         if is_factual_query and cortex and hasattr(cortex, "bi_temporal"):
-            # Buscar hechos coincidentes
             current_facts = cortex.bi_temporal.query_current_facts()
             matched_fact = None
             for f in current_facts:
-                # Coincidencia por palabras clave del sujeto u objeto
                 subj_words = [w for w in f.subject.lower().split() if len(w) > 3]
                 if any(w in msg_low for w in subj_words) or any(t.lower() in msg_low for t in f.tags if len(t) > 3):
                     matched_fact = f
@@ -92,7 +102,7 @@ class FastDecisionGate:
             if matched_fact:
                 t_elapsed = (time.perf_counter() - t0) * 1000.0
                 stage = "asiente con seguridad basándose en los tratados y conocimientos aprendidos"
-                speech = f"Según los tratados que he estudiado, {matched_fact.subject} {matched_fact.predicate} {matched_fact.object_value}."
+                speech = f"Según lo que he estudiado y comprobado, {matched_fact.subject} {matched_fact.predicate} {matched_fact.object_value}."
                 return GatingDecision(
                     verdict="REPLY_FACTUAL_MEMORY",
                     confidence=0.95,
@@ -103,50 +113,76 @@ class FastDecisionGate:
                 )
 
         # 3. COMPROBACIÓN DE HABILIDADES PROCEDIMENTALES EN LA BIBLIOTECA (Skill Library)
-        # Se activa si el usuario pide elaborar o servir una comida/artesanía
+        # Solo dispara cuando el usuario pide elaborar, preparar o servir algo de forma explícita
         is_order_or_action = any(a in msg_low for a in [
-            "ponme", "prepara", "prepárame", "hazme", "cocina", "quiero", "sírveme", "dame",
-            "comer", "almuerzo", "cena", "plato", "guiso", "estofado", "bocadillo"
-        ]) or not is_factual_query
+            "ponme", "prepara", "prepárame", "hazme", "cocina", "quiero", "sírveme", "sirveme",
+            "dame", "elabora", "destila", "forja", "hornea", "comer", "almuerzo", "cena",
+            "plato", "guiso", "estofado", "bocadillo", "elixir", "ungüento"
+        ])
 
-        if is_order_or_action and cortex and hasattr(cortex, "skill_library") and cortex.skill_library:
+        if is_order_or_action and not is_factual_query and cortex and hasattr(cortex, "skill_library") and cortex.skill_library:
             skill = cortex.skill_library.find_skill_by_intent(msg_low)
             if skill:
-                # El NPC conoce esta habilidad procedimental
-                # Evaluar precondiciones físicas simuladas
-                loc_name = location_context.get("name", "").lower()
-                station_ok = skill.required_station in loc_name or "taberna" in loc_name or "cocina" in loc_name
+                loc_name = (location_context.get("name", "") + " " + location_context.get("id", "")).lower()
+                workplace_id = (npc_profile.get("workplace_id", "") or "").lower()
+                at_workstation = (
+                    (skill.required_station and skill.required_station.lower() in loc_name)
+                    or (workplace_id and workplace_id in loc_name)
+                    or any(st in loc_name for st in ("taberna", "cocina", "tahona", "forja", "botica", "taller", "laboratorio"))
+                )
 
-                # Por defecto en su cocina o taller, los maestros disponen de sus herramientas
-                tools_present = ["caldero_hierro", "cuchillo_ancho", "sarten_hierro", "horno_lena", "tabla_corte"]
-                mats_present = {
-                    "carne_ciervo": 5, "carne_cordero": 5, "bayas_enebro": 10,
-                    "cebollas": 10, "vino_sylvia": 5, "manteca": 5, "viandas_frescas": 10
-                }
+                # Construir herramientas y materiales desde el inventario real del agente + estación de trabajo
+                tools_present: List[str] = []
+                mats_present: Dict[str, int] = {}
+                if agent_obj and hasattr(agent_obj, "sheet") and hasattr(agent_obj.sheet, "inventory"):
+                    for it in agent_obj.sheet.inventory.items.values():
+                        tools_present.append(it.id.lower())
+                        tools_present.append(it.name.lower())
+                        mats_present[it.id.lower()] = mats_present.get(it.id.lower(), 0) + 1
+
+                if at_workstation:
+                    # Dotación estándar de estación operativa (solo cuando está físicamente en su puesto)
+                    station_tools = {
+                        "cocina": ["caldero_hierro", "cuchillo_ancho", "sarten_hierro", "horno_lena", "tabla_corte", "utensilios_cocina"],
+                        "tahona": ["horno_lena", "pala_horno", "artesa"],
+                        "forja": ["yunque", "martillo_forja", "fuelle", "tenazas"],
+                        "alquimia": ["alambique_cobre", "frascos_vidrio", "mortero"],
+                        "taller": ["herramientas_taller", "alambique_cobre", "frascos_vidrio", "caldero_hierro", "cuchillo_ancho"],
+                    }
+                    for key, tlist in station_tools.items():
+                        if key in loc_name or key in (skill.required_station or "").lower() or key in skill.category.lower():
+                            tools_present.extend(tlist)
+                    # Despensa base del establecimiento operativo
+                    pantry_defaults = {
+                        "carne_ciervo": 5, "carne_cordero": 5, "bayas_enebro": 10,
+                        "cebollas": 10, "vino_sylvia": 5, "manteca": 5, "viandas_frescas": 10,
+                        "lirios_lago": 6, "agua_manantial": 10, "miel_brezo": 5,
+                        "harina": 10, "madera_roble": 10
+                    }
+                    for mk, mv in pantry_defaults.items():
+                        mats_present.setdefault(mk, mv)
 
                 can_run, missing = skill.evaluate_preconditions(
                     available_tools=tools_present,
                     available_materials=mats_present,
-                    current_station=loc_name if station_ok else "inadecuada",
-                    is_station_ready=True
+                    current_station=skill.required_station if at_workstation else loc_name,
+                    is_station_ready=at_workstation
                 )
 
                 t_elapsed = (time.perf_counter() - t0) * 1000.0
 
                 if can_run:
-                    # Ejecutar procedimentalmente la tarea
-                    exec_res = skill.execute_procedural_task(executor_name=npc_name)
-                    # Registrar evento en la memoria del agente
+                    skill.execute_procedural_task(executor_name=npc_name)
                     if hasattr(cortex, "record_event"):
                         cortex.record_event(
-                            event_text=f"Preparó {skill.name} a petición del cliente por {skill.market_value_freebucks} FreeBucks.",
+                            event_text=f"Ejecutó la habilidad '{skill.name}' a petición del cliente por {skill.market_value_silver:.0f} Monedas de Plata.",
                             tick=location_context.get("tick", 0),
                             importance=0.70,
                             valence=+0.4
                         )
 
-                    stage = f"limpia con presteza sus útiles, toma los ingredientes y ejecuta con destreza '{skill.name}' sirviendo el plato humeante"
-                    speech = f"Marchando ese {skill.produced_item_name}. Preparado al fuego lento según la receta tradicional; son {skill.market_value_freebucks:.0f} FreeBucks. Saboréalo mientras esté bien caliente."
+                    stage = f"limpia con presteza sus útiles, reúne los materiales y ejecuta con destreza '{skill.name}'"
+                    speech = f"Marchando ese {skill.produced_item_name}. Elaborado siguiendo el método tradicional; son {skill.market_value_silver:.0f} Monedas de Plata."
 
                     return GatingDecision(
                         verdict="EXECUTE_PROCEDURAL_SKILL",
@@ -159,8 +195,8 @@ class FastDecisionGate:
                         reasoning=f"Habilidad procedimental '{skill.name}' ejecutada directamente por Sistema 1 sin costo de tokens."
                     )
                 else:
-                    stage = "mira sus despensas y niega con la cabeza explicando con detalle lo que falta"
-                    speech = f"Me encantaría prepararte {skill.name}, pero en este momento nos falta: {', '.join(missing)}. Vuelve cuando el suministro esté repuesto."
+                    stage = "comprueba sus útiles y el entorno antes de negar con la cabeza explicando qué falta"
+                    speech = f"Me gustaría prepararte {skill.name}, pero ahora mismo falta: {', '.join(missing)}."
                     return GatingDecision(
                         verdict="EXECUTE_PROCEDURAL_SKILL",
                         confidence=0.90,

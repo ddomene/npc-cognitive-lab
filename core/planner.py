@@ -1,23 +1,25 @@
 """
-Módulo de Planificación Jerárquica de Tareas (HTN) y Auto-Currículo (Inspirado en Voyager).
-Permite descomponer anhelos existenciales abstractos en planes de acción computables
-con precondiciones, pasos atómicos, detección de fallos y aprendizaje autorreflexivo.
+Módulo de Planificación Jerárquica de Tareas (HTN) y Auto-Currículo (estilo Voyager) para Aethelgard.
+Descompone anhelos existenciales y metas gremiales en planes computables con hitos,
+precondiciones, detección de fallos y adaptación reflexiva.
 """
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 import time
 
+
 @dataclass
 class AtomicAction:
-    """Acción atómica ejecutable en el mundo del juego."""
+    """Acción atómica ejecutable en Aethelgard."""
     id: str
     description: str
-    action_type: str  # 'physical_use', 'talk', 'move', 'observe', 'acquire'
+    action_type: str  # 'physical_use', 'talk', 'move', 'observe', 'acquire', 'prepare'
     target: str
-    preconditions: Dict[str, Any] = field(default_factory=dict)  # Ej: {'has_item': 'gafas_de_sol', 'near': 'banco'}
+    preconditions: Dict[str, Any] = field(default_factory=dict)
     completed: bool = False
     failed: bool = False
     failure_reason: Optional[str] = None
+
 
 @dataclass
 class Milestone:
@@ -40,9 +42,10 @@ class Milestone:
             return True
         return False
 
+
 @dataclass
 class HierarchicalPlan:
-    """Plan jerárquico completo derivado de un anhelo existencial."""
+    """Plan jerárquico completo derivado de un propósito u oficio."""
     goal_title: str
     high_level_purpose: str
     milestones: List[Milestone] = field(default_factory=list)
@@ -61,11 +64,12 @@ class HierarchicalPlan:
             return ms.is_ready_for_next_action()
         return None
 
+
 class AutoCurriculum:
     """
-    Motor de auto-currículo (tipo Voyager):
-    Genera tareas adecuadas al nivel del agente, monitorea la ejecución,
-    detecta causas de fallos y sintetiza adaptaciones procedimentales.
+    Motor de auto-currículo (estilo Voyager) para Aethelgard:
+    Genera metas acordes al oficio y estado de agencia, monitorea la ejecución
+    y adapta el plan cuando encuentra obstáculos físicos o sociales.
     """
     def __init__(self, agent_name: str):
         self.agent_name = agent_name
@@ -75,84 +79,67 @@ class AutoCurriculum:
 
     def generate_plan_from_existential_dream(self, dream: str, role: str,
                                              unlocked_autonomy: bool) -> HierarchicalPlan:
-        """
-        Sintetiza un plan jerárquico concreto a partir de los sueños y el rol.
-        """
+        """Sintetiza un plan jerárquico concreto a partir de los sueños y el oficio en Aethelgard."""
         ms_list = []
 
-        if "gafas" in dream.lower() or "libre" in dream.lower() or unlocked_autonomy:
-            plan_title = "Ruptura del Bucle: Obtención de Agencia y Visión Real"
-            purpose = "Conseguir las gafas de los jugadores para percibir las mecánicas ocultas de Free City y proteger a la gente."
+        if unlocked_autonomy or "libre" in dream.lower() or "autonom" in dream.lower():
+            plan_title = "Despertar de Agencia y Defensa de Aethelgard"
+            purpose = "Investigar las anomalías del valle, tejer alianzas conscientes y proteger la libertad de los vecinos."
 
-            # Hito 1: Preparación y observación
             m1 = Milestone(
                 id="ms_1_observacion",
-                title="Monitorear el patrón de asaltos y jugadores armados",
-                description="Identificar cuándo entra un jugador con gafas de sol al banco sin entrar en pánico fóbico.",
+                title="Documentar patrones anómalos en la comarca",
+                description="Recorrer la plaza, la taberna y la cantera de Peña Gris contrastando hechos y rumores.",
                 actions=[
-                    AtomicAction(id="act_1_1", description="Superar el reflejo de sumisión pasiva ante armas", action_type="observe", target="puerta_del_banco", preconditions={'calm_arousal': True}),
-                    AtomicAction(id="act_1_2", description="Localizar a un portador de gafas de sol", action_type="observe", target="jugador_con_gafas")
+                    AtomicAction(id="act_1_1", description="Observar los movimientos de la guardia en la Plaza Mayor", action_type="observe", target="plaza_valle"),
+                    AtomicAction(id="act_1_2", description="Contrastar noticias con los vecinos en Taberna El Roble", action_type="talk", target="Valia")
                 ]
             )
-
-            # Hito 2: Adquisición táctica no letal
             m2 = Milestone(
-                id="ms_2_adquisicion",
-                title="Desarmar o negociar para obtener las gafas de sol",
-                description="Aprovechar que el asaltante me subestima como cajero inofensivo para arrebatarle las gafas.",
+                id="ms_2_alianzas",
+                title="Forjar una red solidaria entre gremios",
+                description="Acordar apoyo mutuo con artesanos y cronistas frente a presiones especulativas.",
                 actions=[
-                    AtomicAction(id="act_2_1", description="Aproximarse fingiendo sumisión", action_type="move", target="asaltante", preconditions={'near': 'mostrador'}),
-                    AtomicAction(id="act_2_2", description="Quitarle las gafas de sol mediante una maniobra rápida", action_type="physical_use", target="gafas_de_sol_de_jugador"),
-                    AtomicAction(id="act_2_3", description="Equiparse las gafas de sol", action_type="physical_use", target="gafas_de_sol_de_jugador", preconditions={'has_item': 'gafas_de_sol_de_jugador'})
+                    AtomicAction(id="act_2_1", description="Acudir a la tahona de Bruno para revisar reservas de grano", action_type="move", target="panaderia_bruno"),
+                    AtomicAction(id="act_2_2", description="Proponer un pacto de cooperación a los artesanos del valle", action_type="talk", target="Bruno")
                 ]
             )
-
-            # Hito 3: Despliegue de libre albedrío
-            m3 = Milestone(
-                id="ms_3_libertad",
-                title="Ayudar a los ciudadanos y forjar una sociedad justa",
-                description="Utilizar las nuevas capacidades para neutralizar el crimen y apoyar al gremio de trabajadores.",
-                actions=[
-                    AtomicAction(id="act_3_1", description="Explicar a Buddy y a Marta que somos libres", action_type="talk", target="Buddy"),
-                    AtomicAction(id="act_3_2", description="Comprar un café con canela y elegir libremente qué hacer hoy", action_type="talk", target="cafeteria")
-                ]
-            )
-            ms_list = [m1, m2, m3]
+            ms_list = [m1, m2]
 
         elif "pan" in role.lower() or "horno" in dream.lower():
-            plan_title = "Preservación del Patrimonio Artesanal y Autonomía Alimentaria"
-            purpose = "Asegurar harina de calidad sin pesticidas, crear la hornada maestra y enseñar el oficio a la siguiente generación."
+            plan_title = "Preservación del Patrimonio Artesanal de la Tahona"
+            purpose = "Asegurar harina limpia y leña seca de roble, producir hornadas de calidad y transmitir el oficio."
 
             m1 = Milestone(
                 id="ms_pan_1",
-                title="Inspeccionar la masa madre y materias primas",
-                description="Verificar fermentación natural y rechazar suministros químicos.",
+                title="Verificar masa madre y materias primas",
+                description="Comprobar fermentación natural y existencias de harina de fuerza.",
                 actions=[
-                    AtomicAction(id="act_p1", description="Comprobar fermentación salvaje en el sótano", action_type="physical_use", target="cultivo_masa_madre"),
-                    AtomicAction(id="act_p2", description="Revisar sacos de harina en busca de sellos industriales", action_type="observe", target="saco_harina")
+                    AtomicAction(id="act_p1", description="Revisar el cultivo de masa madre en el obrador", action_type="physical_use", target="cultivo_masa_madre"),
+                    AtomicAction(id="act_p2", description="Comprobar reservas de harina y leña de roble", action_type="observe", target="despensa_tahona")
                 ]
             )
             m2 = Milestone(
                 id="ms_pan_2",
-                title="Capacitar a Marta en el amasado tradicional",
-                description="Transferir el conocimiento del volumen II del Tratado de Tahonas.",
+                title="Capacitar aprendices y sostener el abasto del valle",
+                description="Enseñar el amasado tradicional y cumplir los pedidos de la posada.",
                 actions=[
-                    AtomicAction(id="act_p3", description="Explicar el reposo de 24h a temperatura fresca", action_type="talk", target="Marta"),
-                    AtomicAction(id="act_p4", description="Realizar horneado con vapor a leña", action_type="physical_use", target="horno_de_lena")
+                    AtomicAction(id="act_p3", description="Explicar el reposo lento de 24 horas al aprendiz", action_type="talk", target="Marta"),
+                    AtomicAction(id="act_p4", description="Hornear hogazas de centeno con leña seca", action_type="physical_use", target="horno_lena")
                 ]
             )
             ms_list = [m1, m2]
 
         else:
-            plan_title = f"Optimización Existencial y Trascendencia de {self.agent_name}"
-            purpose = f"Superar las limitaciones del rol de {role} y conseguir seguridad e influencia social."
+            plan_title = f"Maestría de Oficio y Prosperidad de {self.agent_name}"
+            purpose = f"Consolidar la labor de {role}, asegurar recursos y fortalecer lazos vecinales en Aethelgard."
             m1 = Milestone(
                 id="ms_gen_1",
-                title="Explorar oportunidades y alianzas estratégicas",
-                description="Contactar a aliados de confianza y evaluar recursos.",
+                title="Abastecimiento y acuerdos comunitarios",
+                description="Evaluar existencias personales y coordinarse con vecinos del bioma.",
                 actions=[
-                    AtomicAction(id="act_g1", description="Consultar balance de recursos y posesiones", action_type="observe", target="inventario"),
-                    AtomicAction(id="act_g2", description="Iniciar diálogo sobre comercio o ayuda mutua", action_type="talk", target="aliado_cercano")
+                    AtomicAction(id="act_g1", description="Revisar inventario, herramientas y monedas de plata", action_type="observe", target="inventario"),
+                    AtomicAction(id="act_g2", description="Dialogar sobre comercio justo y novedades de la comarca", action_type="talk", target="vecino_cercano")
                 ]
             )
             ms_list = [m1]
@@ -166,22 +153,17 @@ class AutoCurriculum:
 
     def on_task_failure(self, failed_action: AtomicAction, reason: str,
                         agent_memory) -> Dict[str, Any]:
-        """
-        Bucle de Auto-Corrección Reflexiva (Voyager style):
-        Analiza el fallo, añade un hito de contingencia y registra la lección.
-        """
+        """Bucle de auto-corrección reflexiva ante fallos de ejecución."""
         failed_action.failed = True
         failed_action.failure_reason = reason
 
-        record = {
+        self.failure_history.append({
             "action_id": failed_action.id,
             "description": failed_action.description,
             "reason": reason,
             "timestamp": time.time()
-        }
-        self.failure_history.append(record)
+        })
 
-        # Síntesis inductiva de la lección
         lesson = f"Intento fallido en '{failed_action.description}': {reason}. Se requiere paso previo de mitigación."
         agent_memory.add_memory(
             content=lesson,
@@ -189,21 +171,19 @@ class AutoCurriculum:
             valence=-0.35,
             provenance='direct_experience',
             source='self',
-            keywords=['fallo', 'aprendizaje', 'currículo', failed_action.target]
+            keywords=['fallo', 'aprendizaje', 'curriculo', failed_action.target]
         )
 
-        # Insertar acción correctiva previa
         cur_ms = self.active_plan.current_milestone() if self.active_plan else None
         correction_action = None
         if cur_ms:
             correction_action = AtomicAction(
-                id=f"corr_{failed_action.id}",
-                description=f"Preparación correctiva: Neutralizar obstáculo ({reason}) antes de reintentar",
+                id=f"corr_{failed_action.id}_{len(self.failure_history)}",
+                description=f"Preparación correctiva: resolver '{reason}' antes de reintentar",
                 action_type="prepare",
                 target=failed_action.target
             )
-            # Insertar antes de la acción fallida
-            failed_action.failed = False  # Reset para reintento tras la corrección
+            failed_action.failed = False
             cur_ms.actions.insert(0, correction_action)
 
         return {

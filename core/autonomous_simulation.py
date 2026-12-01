@@ -28,12 +28,36 @@ class AutonomousSimulationEngine:
         {"domain": "solidaridad", "desc": "organizar el acopio de víveres y leña para los meses fríos", "keywords": ["leña", "acopio", "comunidad", "apoyo"]}
     ]
 
+    LEISURE_SPOTS = {
+        "valle": "taberna_el_roble",
+        "costa": "plaza_mercaderes",
+        "cantera": "barracones_mineros",
+        "desierto": "oasis_caravasar",
+        "lago": "lago_muelle",
+        "granja": "granja_campos",
+        "bosque": "santuario_arbol_antiguo",
+        "montana": "refugio_frostborn",
+        "pantano": "cenaga_muelle_turba",
+        "volcan": "gran_fundicion_volcan",
+        "subterraneo": "bosque_esporas_luminosas",
+        "isla": "torre_faro_coral",
+        "fiordos": "puerto_fiordos",
+        "tundra": "campamento_taiga",
+        "monolitos": "santuario_monolitos",
+        "estepa": "campamento_nomada_yurtas",
+        "canon": "poblado_meseta_roja",
+        "ceniza": "fortaleza_basalto_ceniza",
+        "delta": "aldea_palafitos_delta",
+        "selva": "campamento_arqueologia_selva"
+    }
+
     def __init__(self, world_server):
         self.world_server = world_server
         self.is_running = False
         self.tick_delay_sec = 1.0  # Velocidad de simulación en segundo plano
         self.autonomous_events_log: List[Dict[str, Any]] = []
-        self.last_interactions: Dict[str, int] = {}  # (npc_a, npc_b) -> tick de última charla
+        self.last_interactions: Dict[Tuple[str, str], int] = {}  # (npc_a, npc_b) -> tick de última charla
+        self._last_sleep_day: Dict[str, int] = {}  # npc_name -> último día con consolidación de sueño
         self._step_counter = 0
 
     def step(self, steps: int = 1) -> Dict[str, Any]:
@@ -79,29 +103,6 @@ class AutonomousSimulationEngine:
             "new_events_count": len(new_events),
             "recent_events": new_events[-10:] if new_events else []
         }
-
-        LEISURE_SPOTS = {
-        "valle": "taberna_el_roble",
-        "costa": "plaza_mercaderes",
-        "cantera": "barracones_mineros",
-        "desierto": "oasis_caravasar",
-        "lago": "lago_muelle",
-        "granja": "granja_campos",
-        "bosque": "santuario_arbol_antiguo",
-        "montana": "refugio_frostborn",
-        "pantano": "cenaga_muelle_turba",
-        "volcan": "gran_fundicion_volcan",
-        "subterraneo": "bosque_esporas_luminosas",
-        "isla": "torre_faro_coral",
-        "fiordos": "puerto_fiordos",
-        "tundra": "campamento_taiga",
-        "monolitos": "santuario_monolitos",
-        "estepa": "campamento_nomada_yurtas",
-        "canon": "poblado_meseta_roja",
-        "ceniza": "fortaleza_basalto_ceniza",
-        "delta": "aldea_palafitos_delta",
-        "selva": "campamento_arqueologia_selva"
-    }
 
     def _determine_target_location(self, npc: Dict[str, Any], hour: int, weather_id: str) -> str:
         """Determina a qué sala debe dirigirse el NPC según la hora, bioma y su turno."""
@@ -311,29 +312,54 @@ class AutonomousSimulationEngine:
         return events
 
     def _consolidate_npc_memory(self, npc_a: Dict[str, Any], npc_b: Dict[str, Any], loc_name: str, tick: int, topic: str):
-        """Asimila la experiencia en el grafo del agente si está instanciado."""
-        try:
-            from core.cognitive_graphs import CognitiveGraphGenerator
-            # Si el agente existe en la población activa, añadir evento vivencial a su CharacterSheet
-            ag_a = self.world_server.npcs.get(npc_a["name"])
-            ag_b = self.world_server.npcs.get(npc_b["name"])
+        """Registra la interacción espontánea en el Córtex real de los agentes instanciados."""
+        active_agents = getattr(self.world_server, "active_agents", {})
+        name_a = npc_a["name"]
+        name_b = npc_b["name"]
 
-            # Reforzar memoria en active_agents si existen
-            # (El profiler y el inspector cerebral leerán automáticamente estas experiencias)
-        except Exception:
-            pass
+        for self_name, other_name in ((name_a, name_b), (name_b, name_a)):
+            agent = active_agents.get(self_name)
+            if agent and getattr(agent.memory, "cortex", None):
+                agent.memory.cortex.record_event(
+                    event_text=f"Conversación vecinal con {other_name} en {loc_name} sobre {topic}.",
+                    tick=tick,
+                    importance=0.45,
+                    valence=0.15,
+                    entities=[self_name, other_name, loc_name],
+                    provenance="social_transmission",
+                    source_agent=other_name
+                )
+                agent.drives.satisfy_social(0.15)
 
     def _process_homeostasis_and_rest(self, cur_tick: int, hour: int):
-        """Restaura energía y ejecuta la poda en sueño cuando los NPCs duermen de noche en casa."""
-        is_sleeping_hours = (hour >= 23 or hour <= 5)
+        """Restaura energía y ejecuta consolidación sináptica nocturna/diurna una vez por ciclo de descanso."""
+        diurnal_sleep = (hour >= 23 or hour <= 5)
+        nocturnal_sleep = (6 <= hour < 14)
+        current_day = self.world_server.chronos.total_days
+        active_agents = getattr(self.world_server, "active_agents", {})
 
         for name, npc in self.world_server.npcs.items():
             loc = npc.get("current_location")
             home = npc.get("residence_id")
             shift = npc.get("shift_type", "diurnal")
+            is_resting_at_home = (loc == home) and (
+                (shift == "diurnal" and diurnal_sleep) or (shift == "nocturnal" and nocturnal_sleep)
+            )
 
-            if shift == "diurnal" and is_sleeping_hours and loc == home:
-                # Restauración biológica
+            agent = active_agents.get(name)
+            if agent:
+                agent.tick_time(1, current_tick=cur_tick)
+
+            if is_resting_at_home:
                 pad = npc.get("pad", {})
-                pad["arousal"] = max(0.15, pad.get("arousal", 0.4) - 0.05)
-                pad["pleasure"] = min(0.85, pad.get("pleasure", 0.3) + 0.02)
+                pad["arousal"] = round(max(0.15, pad.get("arousal", 0.4) - 0.05), 2)
+                pad["pleasure"] = round(min(0.85, pad.get("pleasure", 0.3) + 0.02), 2)
+
+                if agent and self._last_sleep_day.get(name) != current_day:
+                    agent.sleep_cycle(current_tick=cur_tick)
+                    self._last_sleep_day[name] = current_day
+                    npc["pad"] = {
+                        "pleasure": round(agent.sheet.emotions.current_pad.pleasure, 2),
+                        "arousal": round(agent.sheet.emotions.current_pad.arousal, 2),
+                        "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
+                    }

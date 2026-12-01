@@ -131,26 +131,40 @@ class MemoryProfiler:
         total_bytes = 0
         total_tokens = 0
 
-        # 1. Memoria Episódica (CognitiveMemoryGraph)
+        # 1. Memoria Episódica y Unificada (CognitiveMemoryGraph + VanguardCognitiveCortex)
+        cortex = getattr(agent.memory, "cortex", None)
         memories = getattr(agent.memory, 'memories', [])
+        cortex_items = [m for m in cortex.items.values() if m.is_active] if cortex else []
         ep_bytes = 0
         ep_tokens = 0
         high_imp_count = 0
-        for m in memories:
-            txt = getattr(m, 'content', '')
-            b = sys.getsizeof(m) + sys.getsizeof(txt) + sys.getsizeof(getattr(m, 'keywords', []))
-            tok = cls.estimate_tokens(txt)
-            ep_bytes += b
-            ep_tokens += tok
-            if getattr(m, 'importance', 0.0) >= 0.8:
-                high_imp_count += 1
+        if cortex_items:
+            episodic_source = cortex_items
+            for m in cortex_items:
+                txt = getattr(m, 'content', '')
+                b = sys.getsizeof(m) + sys.getsizeof(txt) + sys.getsizeof(getattr(m, 'keywords', []))
+                tok = cls.estimate_tokens(txt)
+                ep_bytes += b
+                ep_tokens += tok
+                if getattr(m, 'importance', 0.0) >= 0.8:
+                    high_imp_count += 1
+        else:
+            episodic_source = memories
+            for m in memories:
+                txt = getattr(m, 'content', '')
+                b = sys.getsizeof(m) + sys.getsizeof(txt) + sys.getsizeof(getattr(m, 'keywords', []))
+                tok = cls.estimate_tokens(txt)
+                ep_bytes += b
+                ep_tokens += tok
+                if getattr(m, 'importance', 0.0) >= 0.8:
+                    high_imp_count += 1
 
         layers["episodic_memory"] = MemoryLayerMetrics(
-            layer_name="Memoria Episódica (Stream de Experiencias)",
-            item_count=len(memories),
+            layer_name="Memoria Episódica y Dialógica (Vanguard Cortex)",
+            item_count=len(episodic_source),
             raw_bytes=ep_bytes,
             estimated_tokens=ep_tokens,
-            summary_description=f"{len(memories)} eventos episódicos registrados ({high_imp_count} de alta saliencia/impacto)."
+            summary_description=f"{len(episodic_source)} recuerdos activos registrados ({high_imp_count} de alta saliencia/impacto)."
         )
         total_bytes += ep_bytes
         total_tokens += ep_tokens
@@ -183,8 +197,9 @@ class MemoryProfiler:
         total_bytes += kg_bytes
         total_tokens += kg_tokens
 
-        # 3. Biblioteca Procedimental de Habilidades (Voyager Skill Library)
+        # 3. Biblioteca Procedimental de Habilidades (Sheet + SkillLibrary ejecutable)
         skills = getattr(agent.sheet, 'skills', {})
+        exec_skills = cortex.skill_library.skills if (cortex and getattr(cortex, "skill_library", None)) else {}
         sk_bytes = 0
         sk_tokens = 0
         for sk in skills.values():
@@ -195,13 +210,21 @@ class MemoryProfiler:
             tok = cls.estimate_tokens(desc + " " + steps + " " + hist)
             sk_bytes += b
             sk_tokens += tok
+        for esk in exec_skills.values():
+            desc = getattr(esk, 'description', '')
+            step_txt = " ".join(s.narrative_detail for s in getattr(esk, 'steps', []))
+            b = sys.getsizeof(esk) + sys.getsizeof(desc) + sys.getsizeof(step_txt)
+            tok = cls.estimate_tokens(desc + " " + step_txt)
+            sk_bytes += b
+            sk_tokens += tok
 
+        total_skills_count = len(skills) + len(exec_skills)
         layers["procedural_skills"] = MemoryLayerMetrics(
             layer_name="Biblioteca de Habilidades (Procedural Skill Library)",
-            item_count=len(skills),
+            item_count=total_skills_count,
             raw_bytes=sk_bytes,
             estimated_tokens=sk_tokens,
-            summary_description=f"{len(skills)} protocolos procedimentales de acción y contingencia."
+            summary_description=f"{total_skills_count} habilidades ({len(exec_skills)} ejecutables en SkillLibrary + {len(skills)} de oficio)."
         )
         total_bytes += sk_bytes
         total_tokens += sk_tokens
@@ -352,12 +375,12 @@ class MemoryProfiler:
         }
 
         # Retención & Poda
-        decay_factor = len([m for m in memories if (now - m.timestamp) > 3600])
+        decay_factor = len([m for m in episodic_source if (now - getattr(m, 'timestamp', now)) > 3600])
         retention_stats = {
-            "total_episodic": len(memories),
+            "total_episodic": len(episodic_source),
             "permanent_high_importance": high_imp_count,
             "decayed_candidates_for_sleep_pruning": decay_factor,
-            "retention_efficiency_ratio": round(high_imp_count / max(1, len(memories)), 2)
+            "retention_efficiency_ratio": round(high_imp_count / max(1, len(episodic_source)), 2)
         }
 
         # Diagnóstico de Saturación (Para modelos locales como Gemma 2B/4B de 4k-8k tokens)
@@ -452,6 +475,13 @@ class PopulationMemoryAudit:
             "average_tokens_per_npc": total_pop_tokens // max(1, len(active_agents)),
             "agents": results
         }
+
+    @classmethod
+    def audit_population(cls, active_agents: Dict[str, Any], current_tick: int = 0) -> Dict[str, Any]:
+        """Alias serializable a JSON de audit_all para la API REST."""
+        raw = cls.audit_all(active_agents, current_tick=current_tick)
+        raw["agents"] = {name: asdict(tel) for name, tel in raw["agents"].items()}
+        return raw
 
     @classmethod
     def format_population_report(cls, audit: Dict[str, Any]) -> str:

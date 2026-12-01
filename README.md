@@ -12,7 +12,7 @@ Basado en investigación científica de vanguardia: *Voyager* (NVIDIA/Caltech), 
   - Permite "sembrar" de forma instantánea vivencias profundas, conclusiones existenciales de Sistema 2, hechos bi-temporales verificables y habilidades procedimentales para auditar cómo muta la conducta y la autonomía de un personaje en tiempo real.
 - **5 Arquetipos Cognitivos Preconfigurados (1 Clic en el Brain Inspector):**
   1. **⚖️ El Comerciante Estafado (Trauma Financiero):** Ha sufrido un timo devastador con pagarés falsificados; desarrolla fobia a deudas, exige pago por adelantado en plata y comprueba cada moneda.
-  2. **🕶️ Despertar de Agencia (Tipo Free Guy):** Ha detectado anomalías y repeticiones mecánicas en los vecinos; rompe con el guion preestablecido, desbloquea libre albedrío (`autonomy_unlocked = True`) y busca aliados conscientes.
+  2. **🕶️ Despertar de Agencia y Conciencia:** Ha detectado anomalías y repeticiones mecánicas en los vecinos; rompe con el guion preestablecido, desbloquea libre albedrío (`autonomy_unlocked = True`) y busca aliados conscientes.
   3. **🍷 Dama de Intrigas de la Corte:** Conoce la carta negra del capitán Varek en Peña Gris, la misteriosa puerta sellada y los embargos de tierras de los Beaumont.
   4. **🌿 Gran Polímata y Maestro Artesano:** Asimila conocimientos enciclopédicos botánicos y la habilidad procedimental ejecutable de destilación del *Elixir Reconstituyente de Lirios del Lago*.
   5. **🛡️ Veterano de Guardia & Centinela Comunal:** Treinta años de patrullas alpinas; detecta embustes al instante, instinto marcial y cero tolerancia al crimen.
@@ -75,7 +75,7 @@ Basado en investigación científica de vanguardia: *Voyager* (NVIDIA/Caltech), 
 - **Fin de las Respuestas Evasivas en Pedidos de Taberna:**
   - Se ampliaron los diccionarios léxicos y semánticos (`TOPIC_AFFINITIES["comida_cocina"]` y CASO 5 en el Árbitro Conversacional) para reconocer términos directos: *bocadillo, bocadillos, jamón asado, pernil, emparedado, lomo, chacina, embutido, cecina, pan con, ración, desayuno, almuerzo, merienda*.
   - **Servicio Coordinado de Taberna:**
-    - Si el usuario pide *«¿Puedes ponerme un bocadillo de jamón asado?»* y **Tressa** está en la cocina, Tressa limpia la hoja de su cuchillo, abre una hogaza crujiente de Bruno y dispone generosas lascas de pernil asado con manteca y hierbas del robledal por 2 FreeBucks.
+    - Si el usuario pide *«¿Puedes ponerme un bocadillo de jamón asado?»* y **Tressa** está en la cocina, Tressa limpia la hoja de su cuchillo, abre una hogaza crujiente de Bruno y dispone generosas lascas de pernil asado con manteca y hierbas del robledal por 2 Monedas de Plata.
     - Si **Valia** está presente en el mostrador, Valia canta el pedido a la cocina y cobra la comanda, mientras Tressa asoma con la tabla humeante.
     - Si **Herminio** está en las barricas, ofrece su jarra de cerveza tostada de roble para acompañar la grasa del pernil.
 

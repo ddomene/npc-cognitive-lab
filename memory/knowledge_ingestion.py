@@ -167,18 +167,7 @@ class KnowledgeIngestionEngine:
                 obj = prop_match.group(3).strip()
 
                 if len(subj) > 2 and len(obj) > 2:
-                    # Registrar en BiTemporal
-                    f_entry = cortex.bi_temporal.assert_fact(
-                        subject=subj,
-                        predicate=pred,
-                        object_value=obj,
-                        tick=current_tick,
-                        source_type="literature",
-                        source_agent=author,
-                        confidence=0.95,
-                        tags=[category, "propiedad", book_title.lower()]
-                    )
-                    facts.append({"subject": subj, "predicate": pred, "object": obj})
+                    facts.append({"subject": subj, "predicate": pred, "object_value": obj, "object": obj})
 
                     # Registrar en el Grafo de Entidades
                     rel_type = "REQUIRES" if "requiere" in pred else "PROVIDES" if "aporta" in pred else "RELATES_TO"
@@ -209,19 +198,19 @@ class KnowledgeIngestionEngine:
                 )
                 edges.append((s_item, "PAIRS_WELL_WITH", t_item))
 
-        # Registrar hechos agregados en items de memoria con modalidad FACT
+        # Registrar cada hecho una única vez (record_memory aserta automáticamente en BiTemporalMemoryStore)
         for f in facts:
             cortex.record_memory(
                 modality="FACT",
-                content=f"{f['subject']} {f['predicate']} {f['object']}.",
+                content=f"{f['subject']} {f['predicate']} {f['object_value']}.",
                 tick=current_tick,
                 importance=0.75,
                 valence=0.1,
                 confidence=0.95,
                 provenance="literature",
                 source_agent=author,
-                entities=[f['subject'], f['object']],
-                keywords=[f['subject'].lower(), f['object'].lower(), category.lower()],
+                entities=[f['subject'], f['object_value']],
+                keywords=[f['subject'].lower(), f['object_value'].lower(), category.lower(), "propiedad", book_title.lower()],
                 metadata=f
             )
 
@@ -348,7 +337,7 @@ class KnowledgeIngestionEngine:
                 produced_item=clean_id.replace("skill_", "item_"),
                 produced_item_name=recipe_name,
                 nutritional_value=nutri_val,
-                market_value_freebucks=market_val,
+                market_value_silver=market_val,
                 comfort_bonus=0.35,
                 mastery_level=0.30, # Nivel inicial de lectura
                 times_practiced=0,

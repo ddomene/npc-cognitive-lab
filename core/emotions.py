@@ -55,7 +55,7 @@ class EmotionalState:
         self.active_emotion_label = self._derive_label()
 
     def elevate_dominance_permanently(self, boost: float = 0.3):
-        """Aumento permanente de agencia/dominancia (despertar existencial tipo Free Guy)."""
+        """Aumento permanente de agencia/dominancia tras un despertar de autonomía."""
         self.baseline_pad.dominance = min(0.8, self.baseline_pad.dominance + boost)
         self.current_pad.dominance = min(1.0, self.current_pad.dominance + boost)
         self.current_pad.clamp()

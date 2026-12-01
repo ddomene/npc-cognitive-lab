@@ -16,7 +16,7 @@ class TemporalFact:
     id: str
     subject: str                  # Entidad sujeto (ej. "Bruno", "Cerveza de Nessa", "Paso del Glaciar")
     predicate: str                # Relación o propiedad (ej. "debe_dinero_a", "precio_actual", "estado_transito")
-    object_value: str             # Valor o entidad destino (ej. "200 FreeBucks a Julian", "2 FreeBucks", "cortado_por_nieve")
+    object_value: str             # Valor o entidad destino (ej. "200 Monedas de Plata a Julian", "2 Monedas de Plata", "cortado_por_nieve")
     confidence: float = 0.90      # Certeza epistémica (0.0 a 1.0)
     event_tick: int = 0           # Cuándo ocurrió el hecho en el calendario de Aethelgard
     asserted_tick: int = 0        # Cuándo lo aprendió o registró el NPC

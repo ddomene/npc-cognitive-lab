@@ -20,9 +20,9 @@ class PhysicalItem:
 
 @dataclass
 class Inventory:
-    """Inventario tangible del NPC con capacidad de carga y economía en FreeBucks."""
+    """Inventario tangible del NPC con capacidad de carga y economía en Monedas de Plata (MP)."""
     owner_name: str
-    free_bucks: float = 25.0
+    silver_coins: float = 25.0
     items: Dict[str, PhysicalItem] = field(default_factory=dict)
     equipped: Dict[str, PhysicalItem] = field(default_factory=dict)  # slot -> item
     max_weight_kg: float = 20.0
@@ -35,11 +35,10 @@ class Inventory:
         return True
 
     def remove_item(self, item_id: str) -> Optional[PhysicalItem]:
-        if item_id in self.equipped.values():
-            # Desequipar primero
-            for slot, it in list(self.equipped.items()):
-                if it.id == item_id:
-                    del self.equipped[slot]
+        for slot, it in list(self.equipped.items()):
+            if it.id == item_id:
+                it.equipped_slot = None
+                del self.equipped[slot]
         return self.items.pop(item_id, None)
 
     def equip_item(self, item_id: str, slot: str) -> Dict[str, Any]:
@@ -75,7 +74,7 @@ class Inventory:
     def list_summary(self) -> str:
         equipped_str = ", ".join(f"[{slot.upper()}]: {it.display_name}" for slot, it in self.equipped.items()) or "Ninguno"
         backpack_str = ", ".join(f"{it.display_name} ({it.weight_kg}kg)" for it in self.items.values() if not it.equipped_slot) or "Vacía"
-        return f"Saldo: {self.free_bucks:.2f} FreeBucks | Equipado: {equipped_str} | Mochila: {backpack_str}"
+        return f"Saldo: {self.silver_coins:.2f} Monedas de Plata | Equipado: {equipped_str} | Mochila: {backpack_str}"
 
 class SpatialPerception:
     """
@@ -94,7 +93,7 @@ class SpatialPerception:
         """
         Determina si un evento es percibido y a través de qué canal sensorial:
         - angle_deg = 0° (de frente), 90° (a un costado), 180° (a la espalda).
-        - noise_db: <40dB (susurro/pasos sigilosos), 60dB (voz alta/movimiento brusco), 90dB+ (disparo/granada).
+        - noise_db: <40dB (susurro/pasos sigilosos), 60dB (voz alta/movimiento brusco), 90dB+ (estruendo/derrumbe/alarma).
         """
         half_fov = self.fov_deg / 2.0
         in_fov = abs(angle_deg) <= half_fov and distance_m <= self.max_range_m
@@ -121,7 +120,10 @@ class SpatialPerception:
             perceived = False
             desc = f"[Ocurrió fuera de tu vista y oído a {distance_m:.1f}m]: {event_text}"
 
-        startled = audible and (attenuated_noise > 65.0 or "disparo" in event_text.lower() or "granada" in event_text.lower())
+        startled = audible and (
+            attenuated_noise > 65.0
+            or any(k in event_text.lower() for k in ("estruendo", "derrumbe", "explosión", "alarma", "grito"))
+        )
 
         return {
             "perceived": perceived,

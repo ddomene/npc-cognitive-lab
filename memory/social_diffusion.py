@@ -8,6 +8,7 @@ Inspirado en Project Sid (Altera/MIT), Generative Agents (Park et al.) y MemoryL
   3. El receptor lo almacena con procedencia 'social_transmission', enlazando la procedencia y el emisor original.
 """
 from typing import Dict, List, Any, Optional, Tuple
+import copy
 import random
 import time
 from dataclasses import dataclass, field
@@ -84,8 +85,13 @@ class SocialKnowledgeDiffusionEngine:
                     if hasattr(sender, "skill_library") and sender.skill_library and hasattr(receiver, "skill_library") and receiver.skill_library:
                         for skill in sender.skill_library.skills.values():
                             if skill.skill_id not in receiver.skill_library.skills and skill.mastery_level >= 0.40:
-                                # Enseñar la habilidad
-                                learned_skill = receiver.skill_library.register_skill(skill)
+                                # Enseñar una copia independiente de la habilidad (el aprendiz parte con maestría inicial)
+                                cloned_skill = copy.deepcopy(skill)
+                                cloned_skill.times_practiced = 0
+                                cloned_skill.mastery_level = round(max(0.15, skill.mastery_level * 0.45), 3)
+                                cloned_skill.source_origin = f"maestro:{sender_name}"
+                                cloned_skill.notes = f"Aprendido por transmisión social de {sender_name}."
+                                receiver.skill_library.register_skill(cloned_skill)
                                 receiver.record_memory(
                                     modality="SKILL",
                                     content=f"{sender_name} le ha enseñado la técnica para '{skill.name}': {skill.description}",

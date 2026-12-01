@@ -15,7 +15,10 @@ from typing import Dict, List, Any, Optional
 import time
 from core.llm_client import LMBionicClient
 from core.conversational_arbiter import ConversationalArbiter
-from core.world_catalog import REGIONS, get_all_locations, get_all_npcs, get_all_plots
+from core.world_catalog import (
+    REGIONS, LocationSpace, BuildablePlot,
+    get_all_locations, get_all_npcs, get_all_plots
+)
 from core.cognitive_graphs import CognitiveGraphGenerator
 from core.chronos_weather import ChronosWeatherEngine
 from core.autonomous_simulation import AutonomousSimulationEngine
@@ -23,37 +26,14 @@ from core.decision_gating import FastDecisionGate
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
 
-@dataclass
-class LocationSpace:
-    id: str
-    name: str
-    region: str
-    space_type: str  # 'public', 'commercial', 'private'
-    owner_npc: Optional[str] = None
-    description: str = ""
-    capacity: int = 25
-    occupants: List[str] = field(default_factory=list)
-    is_locked: bool = False
-
-@dataclass
-class BuildablePlot:
-    id: str
-    name: str
-    region: str
-    area_m2: int
-    required_wood: int
-    required_stone: int
-    current_wood: int = 0
-    current_stone: int = 0
-    is_constructed: bool = False
-    building_name: Optional[str] = None
-    builder_id: Optional[str] = None
-
 class WorldServer:
     def __init__(self, enable_local_llm: bool = True, llm_endpoint: str = "http://localhost:1234/v1"):
         self.locations: Dict[str, LocationSpace] = {}
         self.buildable_plots: Dict[str, BuildablePlot] = {}
         self.npcs: Dict[str, Dict[str, Any]] = {}
+        # Fuente única de verdad para todos los agentes DualSystemNPC instanciados (chat, seeding, libros, simulación, difusión, API)
+        self.active_agents: Dict[str, Any] = {}
+        self._active_agents_cache = self.active_agents
         self.llm_client = LMBionicClient(endpoint_url=llm_endpoint, enable_local_llm=enable_local_llm)
         self.location_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
         self.whisper_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
@@ -304,7 +284,7 @@ class WorldServer:
         npc_responses = []
 
         if primary:
-            ag_primary = self.get_or_create_full_agent(primary["name"], getattr(self, "_active_agents_cache", {}))
+            ag_primary = self.get_or_create_full_agent(primary["name"])
             primary_cortex = getattr(ag_primary.memory, "cortex", None) if ag_primary else None
             primary_profile = {**primary, "cortex": primary_cortex}
 
@@ -328,7 +308,8 @@ class WorldServer:
                 user_message=message,
                 location_context={**asdict(loc), "tick": self.chronos.tick},
                 cortex=primary_cortex,
-                conversation_history=history
+                conversation_history=history,
+                agent_obj=ag_primary
             )
             if gate_eval.verdict != "ESCALATE_TO_SYSTEM2" and gate_eval.direct_speech:
                 primary_resp = {
@@ -354,6 +335,14 @@ class WorldServer:
                 primary_resp["turn_role"] = "primary_speaker"
             npc_responses.append(primary_resp)
 
+            # Sincronizar estado PAD si cambió durante la interacción
+            if ag_primary:
+                primary["pad"] = {
+                    "pleasure": round(ag_primary.sheet.emotions.current_pad.pleasure, 2),
+                    "arousal": round(ag_primary.sheet.emotions.current_pad.arousal, 2),
+                    "dominance": round(ag_primary.sheet.emotions.current_pad.dominance, 2),
+                }
+
             # Ingestar en la memoria persistente de vanguardia del agente
             if primary_cortex:
                 primary_cortex.record_dialogue(
@@ -361,12 +350,13 @@ class WorldServer:
                     message_spoken=message,
                     my_reply=primary_resp["speech"],
                     tick=self.chronos.tick,
+                    valence=primary["pad"]["pleasure"],
                     topic=domain
                 )
 
         if secondary:
             time.sleep(0.12)  # Pausa breve para permitir que LM Studio libere el slot tras el primary_speaker
-            ag_sec = self.get_or_create_full_agent(secondary["name"], getattr(self, "_active_agents_cache", {}))
+            ag_sec = self.get_or_create_full_agent(secondary["name"])
             sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
             sec_profile = {**secondary, "cortex": sec_cortex}
 
@@ -469,7 +459,7 @@ class WorldServer:
 
         loc = self.locations.get(npc["current_location"], LocationSpace("valle", "El Valle", "valle", "public"))
 
-        w_key = f"{player_name}_{npc_name}"
+        w_key = f"{player_name}_{real_name}"
         w_hist = self.whisper_dialogue_history.get(w_key, [])
 
         def fallback_direct_builder():
@@ -489,8 +479,8 @@ class WorldServer:
                 "speech": ctx_res["speech"]
             }
 
-        # Fast Decision Gate para el susurro directo
-        ag_w = self.get_or_create_full_agent(real_name, getattr(self, "_active_agents_cache", {}))
+        # Fast Decision Gate para el susurro directo (sobre el agente persistente en self.active_agents)
+        ag_w = self.get_or_create_full_agent(real_name)
         w_cortex = getattr(ag_w.memory, "cortex", None) if ag_w else None
         w_profile = {**npc, "cortex": w_cortex}
 
@@ -499,7 +489,8 @@ class WorldServer:
             user_message=message,
             location_context={**asdict(loc), "tick": self.chronos.tick},
             cortex=w_cortex,
-            conversation_history=w_hist
+            conversation_history=w_hist,
+            agent_obj=ag_w
         )
 
         if w_gate.verdict != "ESCALATE_TO_SYSTEM2" and w_gate.direct_speech:
@@ -523,8 +514,26 @@ class WorldServer:
                 fallback_handler=fallback_direct_builder
             )
 
+        if ag_w:
+            npc["pad"] = {
+                "pleasure": round(ag_w.sheet.emotions.current_pad.pleasure, 2),
+                "arousal": round(ag_w.sheet.emotions.current_pad.arousal, 2),
+                "dominance": round(ag_w.sheet.emotions.current_pad.dominance, 2),
+            }
+
+        # Registrar el susurro en el Córtex persistente del agente
+        if w_cortex:
+            w_cortex.record_dialogue(
+                interlocutor=player_name,
+                message_spoken=message,
+                my_reply=resp["speech"],
+                tick=self.chronos.tick,
+                valence=npc["pad"]["pleasure"],
+                topic="whisper_direct"
+            )
+
         w_hist.append({"speaker": player_name, "text": message, "is_user": True})
-        w_hist.append({"speaker": npc_name, "text": resp["speech"], "stage_direction": resp["stage_direction"], "is_user": False})
+        w_hist.append({"speaker": real_name, "text": resp["speech"], "stage_direction": resp["stage_direction"], "is_user": False})
         if len(w_hist) > 10:
             w_hist = w_hist[-10:]
         self.whisper_dialogue_history[w_key] = w_hist
@@ -569,19 +578,24 @@ class WorldServer:
             "message": f"¡Construcción finalizada con éxito: '{building_name}'!" if completed else "Materiales aportados al solar correctamente."
         }
 
-    def get_or_create_full_agent(self, npc_name: str, active_agents: Dict[str, Any]) -> Any:
+    def get_or_create_full_agent(self, npc_name: str, active_agents: Optional[Dict[str, Any]] = None) -> Any:
         """
-        Obtiene el agente DualSystemNPC si ya existe en active_agents, o lo instancia
-        con una CharacterSheet completa a partir de su perfil de 50 NPCs en Aethelgard.
+        Obtiene el agente DualSystemNPC desde la fuente única de verdad (self.active_agents),
+        o lo instancia con una CharacterSheet completa a partir del catálogo de 205 NPCs de Aethelgard.
         """
+        registry = self.active_agents if active_agents is None else active_agents
         target_match = None
         for n in self.npcs:
             if n.lower() == npc_name.strip().lower():
                 target_match = n
                 break
         clean_name = target_match if target_match else npc_name.strip()
-        if clean_name in active_agents:
-            return active_agents[clean_name]
+        if clean_name in registry:
+            self.active_agents[clean_name] = registry[clean_name]
+            return registry[clean_name]
+        if clean_name in self.active_agents:
+            registry[clean_name] = self.active_agents[clean_name]
+            return self.active_agents[clean_name]
 
         npc_info = self.npcs.get(clean_name)
         if not npc_info:
@@ -669,16 +683,18 @@ class WorldServer:
             tags=[role.lower(), "oficio", clean_name.lower()]
         )
 
-        # Crear agente cognitivo dual
+        # Crear agente cognitivo dual y registrarlo en el registro único
         new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role)
-        active_agents[clean_name] = new_agent
+        self.active_agents[clean_name] = new_agent
+        registry[clean_name] = new_agent
         return new_agent
 
-    def get_npc_full_brain(self, npc_name: str, active_agents: Dict[str, Any], current_tick: int = 0) -> Optional[Dict[str, Any]]:
+    def get_npc_full_brain(self, npc_name: str, active_agents: Optional[Dict[str, Any]] = None, current_tick: Optional[int] = None) -> Optional[Dict[str, Any]]:
         """
         Construye la radiografía cognitiva completa y multidimensional de cualquier NPC
         para inspeccionar su psique, afecto PAD, pulsiones, grafo de memoria, ToM y evolución.
         """
+        tick_val = self.chronos.tick if current_tick is None else current_tick
         agent = self.get_or_create_full_agent(npc_name, active_agents)
         if not agent:
             return None
@@ -686,8 +702,7 @@ class WorldServer:
         from core.memory_profiler import MemoryProfiler, MemoryEvolutionTracker
         from dataclasses import asdict
 
-        telem = MemoryProfiler.profile_agent(agent, current_tick=current_tick)
-        MemoryEvolutionTracker.record_snapshot(agent.name, current_tick, telem)
+        telem = MemoryProfiler.profile_agent(agent, current_tick=tick_val)
         history = MemoryEvolutionTracker.get_history(agent.name)
 
         npc_info = self.npcs.get(agent.name, {})
@@ -738,38 +753,22 @@ class WorldServer:
                     "status": c.status,
                     "deadline_tick": c.deadline_tick
                 })
-        # Generar grafos epistémico y episódico de experiencias
-        ep_graph = CognitiveGraphGenerator.build_epistemic_graph(npc_info)
-        xp_graph = CognitiveGraphGenerator.build_episodic_experience_graph(npc_info, current_tick=current_tick)
-        evo_traj = CognitiveGraphGenerator.build_evolution_trajectory(npc_info, current_tick=current_tick)
-        cog_arch = CognitiveGraphGenerator.build_cognitive_architecture_matrix(npc_info)
+        # Generar grafos epistémico, episódico, evolución y arquitectura desde la memoria REAL del agente
+        ep_graph = CognitiveGraphGenerator.build_epistemic_graph(npc_info, agent=agent)
+        xp_graph = CognitiveGraphGenerator.build_episodic_experience_graph(npc_info, current_tick=tick_val, agent=agent)
+        evo_traj = CognitiveGraphGenerator.build_evolution_trajectory(npc_info, current_tick=tick_val, history=history, agent=agent)
+        cog_arch = CognitiveGraphGenerator.build_cognitive_architecture_matrix(npc_info, telemetry=telem)
 
-        # Si el personaje tiene conocimientos asimilados en su CharacterSheet, sumarlos al grafo
-        if hasattr(agent.sheet, 'knowledge') and agent.sheet.knowledge:
-            for k in agent.sheet.knowledge.nodes.values():
-                node_id = f"k_{agent.name.lower()}_{k.id.lower()}"
-                if not any(n["id"] == node_id for n in ep_graph["nodes"]):
-                    ep_graph["nodes"].append({
-                        "id": node_id,
-                        "label": k.topic,
-                        "insight": k.insight,
-                        "provenance": k.provenance_type,
-                        "provenance_label": f"Procedencia: {k.provenance_type.capitalize()}",
-                        "confidence": round(k.confidence, 2),
-                        "weight": 0.85,
-                        "category": "acquired",
-                        "tags": k.tags
-                    })
-                    if ep_graph["nodes"]:
-                        ep_graph["edges"].append({
-                            "source": ep_graph["nodes"][0]["id"],
-                            "target": node_id,
-                            "relation": "integra_aprendizaje",
-                            "label": "Asimilado",
-                            "strength": 0.75
-                        })
-            ep_graph["total_nodes"] = len(ep_graph["nodes"])
-            ep_graph["total_edges"] = len(ep_graph["edges"])
+        # Incluir habilidades ejecutables de SkillLibrary junto a las de oficio
+        cortex_obj = getattr(agent.memory, "cortex", None)
+        if cortex_obj and getattr(cortex_obj, "skill_library", None):
+            for esk in cortex_obj.skill_library.skills.values():
+                skills_list.append({
+                    "name": esk.name,
+                    "description": esk.description,
+                    "steps": [st.narrative_detail or f"{st.action} ({st.target})" for st in esk.steps],
+                    "mastery": f"{int(esk.mastery_level * 100)}% ({esk.times_practiced} prácticas | {esk.source_origin})"
+                })
 
         return {
             "name": agent.name,
@@ -835,7 +834,7 @@ class WorldServer:
         all_events = []
         for loc in target_locs:
             if len(loc.occupants) >= 2:
-                agents_in_room = [self.get_or_create_full_agent(name, getattr(self, "_active_agents_cache", {})) for name in loc.occupants]
+                agents_in_room = [self.get_or_create_full_agent(name) for name in loc.occupants]
                 valid_agents = [ag for ag in agents_in_room if ag is not None]
                 if len(valid_agents) >= 2:
                     evs = SocialKnowledgeDiffusionEngine.diffuse_knowledge_in_location(
@@ -854,11 +853,18 @@ class WorldServer:
         Ejecuta el sembrado cognitivo (Cognitive Seeding / Memory Injection) en un NPC.
         Aplica un arquetipo preconfigurado o un paquete libre de recuerdos, reflexiones y hechos.
         """
-        agent = self.get_or_create_full_agent(npc_name, active_agents or getattr(self, "_active_agents_cache", {}))
+        target_match = None
+        for n in self.npcs:
+            if n.lower() == npc_name.strip().lower():
+                target_match = n
+                break
+        clean_name = target_match if target_match else npc_name.strip()
+
+        agent = self.get_or_create_full_agent(clean_name, active_agents)
         if not agent:
             raise ValueError(f"No se pudo inicializar el agente cognitivo '{npc_name}'.")
 
-        npc_dict = self.npcs.get(npc_name)
+        npc_dict = self.npcs.get(clean_name)
         if not npc_dict:
             raise ValueError(f"NPC '{npc_name}' no existe en el catálogo del mundo.")
 
@@ -866,7 +872,7 @@ class WorldServer:
 
         if preset_id:
             res = CognitiveSeedingEngine.apply_preset_to_agent(
-                agent_name=npc_name,
+                agent_name=clean_name,
                 agent_obj=agent,
                 npc_dict=npc_dict,
                 preset_id=preset_id,
@@ -874,7 +880,7 @@ class WorldServer:
             )
         elif custom_data:
             res = CognitiveSeedingEngine.apply_custom_injection(
-                agent_name=npc_name,
+                agent_name=clean_name,
                 agent_obj=agent,
                 npc_dict=npc_dict,
                 custom_data=custom_data,
@@ -884,9 +890,27 @@ class WorldServer:
             raise ValueError("Debes especificar un 'preset_id' o 'custom_data' para inyectar memoria.")
 
         # Registrar snapshot en el tracker de evolución de memoria
-        from core.memory_profiler import MemoryProfiler, MemoryEvolutionTracker
+        from core.memory_profiler import MemoryProfiler
         telem = MemoryProfiler.profile_agent(agent, current_tick=current_tick)
-        MemoryEvolutionTracker.record_snapshot(npc_name, current_tick, telem)
 
         res["telemetry"] = asdict(telem)
         return res
+
+    def save_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Persiste el estado completo del mundo y agentes en SQLite."""
+        from memory.persistence import SQLiteStateStore, DEFAULT_DB_PATH
+        store = SQLiteStateStore(db_path=db_path or DEFAULT_DB_PATH)
+        return store.save_world(self, city_market=city_market)
+
+    def load_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Restaura el estado del mundo y agentes desde SQLite."""
+        from memory.persistence import SQLiteStateStore, DEFAULT_DB_PATH
+        store = SQLiteStateStore(db_path=db_path or DEFAULT_DB_PATH)
+        return store.load_world(self, city_market=city_market)
+
+    def export_state_json(self, output_path: Optional[str] = None, db_path: Optional[str] = None,
+                          city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Exporta un volcado científico JSON del estado actual."""
+        from memory.persistence import SQLiteStateStore, DEFAULT_DB_PATH
+        store = SQLiteStateStore(db_path=db_path or DEFAULT_DB_PATH)
+        return store.export_json(self, output_path=output_path, city_market=city_market)

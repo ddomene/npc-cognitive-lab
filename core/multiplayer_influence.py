@@ -9,10 +9,10 @@ import time
 
 @dataclass
 class PlayerProfile:
-    """Perfil de un jugador humano en la red del mundo."""
+    """Perfil de un jugador humano en la red del mundo de Aethelgard."""
     player_id: str
     reputation_score: float = 0.50  # 0.0 (Criminal odiado) a 1.0 (Héroe benefactor)
-    total_spent_freebucks: float = 0.0
+    total_spent_silver: float = 0.0
     known_crimes: List[str] = field(default_factory=list)
     known_benefactions: List[str] = field(default_factory=list)
     faction_allegiance: str = "Independiente"
@@ -44,7 +44,7 @@ class MultiplayerInfluenceEngine:
         if not tx["success"]:
             return tx
 
-        player.total_spent_freebucks += tx["total_cost"]
+        player.total_spent_silver += tx["total_cost"]
 
         # Si compró más del 50% del stock restante o dejó stock crítico, es acaparamiento predatorio
         is_hoarding = (actual_qty >= comm.daily_consumption * 1.5) or (comm.total_stock < comm.daily_consumption)
@@ -52,21 +52,20 @@ class MultiplayerInfluenceEngine:
             player.reputation_score = max(0.05, player.reputation_score - 0.25)
             player.known_crimes.append(f"Acaparamiento predatorio de '{comm.name}' causando escasez artificial.")
 
-        # Notificar y alterar a todos los NPCs relevantes en la ciudad
+        # Notificar y alterar a todos los NPCs relevantes en Aethelgard
         affected_npcs = []
         for agent in active_agents.values():
             if is_hoarding:
-                # El NPC registra hostilidad y sospecha hacia el jugador
                 tom_model = agent.sheet.tom.get_or_create_model(player_id, default_intent="Especulador hostil")
                 tom_model.suspicion_level = min(1.0, tom_model.suspicion_level + 0.40)
                 agent.sheet.institutions.moral_ledger.record_grievance(
                     agent_name=player_id,
                     magnitude=0.75,
-                    reason=f"Acaparó el suministro de '{comm.name}', elevando el precio a {comm.current_price:.2f} FB"
+                    reason=f"Acaparó el suministro de '{comm.name}', elevando el precio a {comm.current_price:.2f} MP"
                 )
                 agent.perceive(
-                    f"¡Alerta en la ciudad! El jugador '{player_id}' ha comprado masivamente '{comm.name}'. "
-                    f"El stock cayó a {comm.total_stock:.1f} y el precio subió a {comm.current_price:.2f} FB. ¡Es una maniobra predatoria!",
+                    f"¡Alerta en Aethelgard! El viajero '{player_id}' ha comprado masivamente '{comm.name}'. "
+                    f"El stock cayó a {comm.total_stock:.1f} y el precio subió a {comm.current_price:.2f} MP.",
                     valence=-0.65, importance=0.85, provenance='social_transmission', source='mercado'
                 )
                 affected_npcs.append(agent.name)
@@ -87,8 +86,7 @@ class MultiplayerInfluenceEngine:
     def generate_emergent_bounties_and_contracts(self, active_agents: dict, market) -> List[Dict[str, Any]]:
         """
         Los NPCs con necesidades críticas insatisfechas formulan encargos y contratos
-        orgánicos dirigidos a jugadores humanos para resolver su subsistencia.
-        (Muerte del Quest Loop tradicional: las misiones son contratos vivos).
+        orgánicos dirigidos a viajeros para sostener sus oficios.
         """
         contracts = []
         for agent in active_agents.values():
@@ -105,29 +103,42 @@ class MultiplayerInfluenceEngine:
                         "title": f"Suministro urgente de harina para el obrador de {agent.name}",
                         "required_item": "harina",
                         "quantity": 5.0,
-                        "bounty_payout": f"{reward * 5.0:.2f} FreeBucks + Aprendizaje artesanal",
-                        "motivation": "La escasez amenaza con apagar el horno tradicional y destruir el cultivo centenario de masa madre."
+                        "bounty_payout": f"{reward * 5.0:.2f} Monedas de Plata + Aprendizaje artesanal",
+                        "motivation": "La escasez amenaza con apagar el horno tradicional y destruir el cultivo de masa madre."
                     })
                 if madera and madera.total_stock < 8.0:
                     contracts.append({
                         "issuer_npc": agent.name,
                         "role": agent.role,
-                        "title": f"Leña seca de roble para mantener el horno encendido",
+                        "title": "Leña seca de roble para mantener el horno encendido",
                         "required_item": "madera_roble",
                         "quantity": 4.0,
-                        "bounty_payout": "35.00 FreeBucks + Hogaza rústica caliente",
+                        "bounty_payout": "35.00 Monedas de Plata + Hogaza rústica caliente",
                         "motivation": "El horno de piedra refractaria no puede enfriarse o se agrietará la cúpula."
                     })
 
-            elif "paro" in role or "aspirante" in role:
+            elif "posader" in role or "cervecer" in role:
+                cebada = market.get_commodity("cebada_malta")
+                if cebada and cebada.total_stock < 10.0:
+                    contracts.append({
+                        "issuer_npc": agent.name,
+                        "role": agent.role,
+                        "title": f"Abastecimiento de cebada malteada para {agent.name}",
+                        "required_item": "cebada_malta",
+                        "quantity": 4.0,
+                        "bounty_payout": "42.00 Monedas de Plata + Posada gratuita",
+                        "motivation": "Las barricas de Taberna El Roble necesitan cebada fresca antes del fin de semana."
+                    })
+
+            elif "cronista" in role or "aprendiz" in role:
                 contracts.append({
                     "issuer_npc": agent.name,
                     "role": agent.role,
-                    "title": f"Auditoría clandestina y pruebas de especulación",
-                    "required_item": "informacion_financiera",
+                    "title": "Auditoría de aranceles y pruebas de especulación portuaria",
+                    "required_item": "informacion_aduanas",
                     "quantity": 1.0,
-                    "bounty_payout": "Lealtad gremial + Red clandestina de cronistas",
-                    "motivation": "Recopilar extractos que demuestren que los precios están siendo manipulados artificialmente."
+                    "bounty_payout": "Lealtad gremial + Crónicas reservadas de Aethelgard",
+                    "motivation": "Recopilar pruebas de que los precios del grano están siendo manipulados en Bahiagris."
                 })
 
         return contracts

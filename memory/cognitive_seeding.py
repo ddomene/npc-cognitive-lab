@@ -54,7 +54,7 @@ class CognitiveSeedingEngine:
             emotion_label="Recelo y vigilancia obsesiva ante forasteros",
             core_persona_patch="NUNCA otorgar crédito ni fiar. La amabilidad excesiva suele ocultar a un tramposo. Comprobar cada moneda con la balanza y el imán.",
             core_human_patch="El Aventurero debe demostrar solvencia y monedas de cuño legítimo antes de recibir ningún trato comercial o confidencia.",
-            core_scratchpad_patch="Identificar a los cómplices del timo de los pagarés y recuperar las pérdidas del negocio sin arriesgar un solo FreeBuck.",
+            core_scratchpad_patch="Identificar a los cómplices del timo de los pagarés y recuperar las pérdidas del negocio sin arriesgar una sola Moneda de Plata.",
             events=[
                 {
                     "content": "Hace tres meses un mercader de la costa con modales refinados me pagó diez barriles con pagarés sin fondo sellados con un cuño falso de Julian; casi me lleva a la ruina.",
@@ -101,7 +101,7 @@ class CognitiveSeedingEngine:
 
         "awakened_existential": SeedingPreset(
             id="awakened_existential",
-            title="Despertar de Agencia (Free Guy)",
+            title="Despertar de Agencia y Conciencia",
             subtitle="Conciencia de anomalía, libre albedrío y ruptura del guion prefijado",
             description="Ha observado patrones repetitivos y frases idénticas en el pueblo; rompe con el determinismo de su oficio y busca su propia verdad.",
             icon="🕶️",
@@ -443,7 +443,7 @@ class CognitiveSeedingEngine:
                     produced_item=sk_data.get("prod", sk_data["name"]).lower().replace(" ", "_"),
                     produced_item_name=sk_data.get("prod", sk_data["name"]),
                     nutritional_value=25.0,
-                    market_value_freebucks=sk_data.get("val", 5.0),
+                    market_value_silver=sk_data.get("val", 5.0),
                     mastery_level=sk_data.get("mastery", 0.8),
                     notes='Asimilado por sembrado cognitivo'
                 )

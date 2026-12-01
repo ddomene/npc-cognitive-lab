@@ -1,0 +1,597 @@
+"""
+Módulo de Persistencia SQLite y Exportación Científica JSON (memory/persistence.py).
+Guarda y restaura de forma atómica el estado completo de Aethelgard:
+- Reloj circadiano, microclimas por bioma, solares edificables y mercado de recursos.
+- Ubicaciones, ocupantes y vectores PAD de los 205 NPCs.
+- Agentes instanciados (DualSystemNPC) y las 6 capas de su VanguardCognitiveCortex:
+  CoreMemoryBlocks, CognitiveMemoryItem, BiTemporalMemoryStore, EntityRelations,
+  SkillLibrary y documentos archivísticos.
+"""
+import json
+import os
+import sqlite3
+import time
+from dataclasses import asdict
+from typing import Dict, Any, Optional, List
+
+from memory.bi_temporal import TemporalFact
+from memory.cognitive_cortex import CognitiveMemoryItem, EntityRelation
+from memory.core_memory import CoreMemoryBlock
+from memory.skill_library import ExecutableSkill, SkillStep
+
+
+DEFAULT_DB_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "aethelgard.db"
+)
+
+
+class SQLiteStateStore:
+    """Almacén transaccional SQLite para persistencia multi-sesión de Aethelgard."""
+
+    def __init__(self, db_path: str = DEFAULT_DB_PATH):
+        self.db_path = db_path
+        parent = os.path.dirname(os.path.abspath(db_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        self._init_schema()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA foreign_keys=ON;")
+        return conn
+
+    def _init_schema(self):
+        with self._connect() as conn:
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS world_state (
+                    key TEXT PRIMARY KEY,
+                    value_json TEXT NOT NULL,
+                    updated_at REAL NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS agents (
+                    name TEXT PRIMARY KEY,
+                    role TEXT NOT NULL,
+                    current_goal TEXT NOT NULL,
+                    autonomy_unlocked INTEGER NOT NULL,
+                    internal_tick INTEGER NOT NULL,
+                    pad_json TEXT NOT NULL,
+                    baseline_pad_json TEXT NOT NULL,
+                    active_emotion TEXT NOT NULL,
+                    drives_json TEXT NOT NULL,
+                    silver_coins REAL NOT NULL,
+                    beliefs_json TEXT NOT NULL,
+                    updated_at REAL NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS core_memory_blocks (
+                    agent_name TEXT NOT NULL,
+                    label TEXT NOT NULL,
+                    description TEXT NOT NULL,
+                    value TEXT NOT NULL,
+                    char_limit INTEGER NOT NULL,
+                    read_only INTEGER NOT NULL,
+                    PRIMARY KEY (agent_name, label),
+                    FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS cortex_memories (
+                    id TEXT PRIMARY KEY,
+                    agent_name TEXT NOT NULL,
+                    modality TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    tick INTEGER NOT NULL,
+                    timestamp REAL NOT NULL,
+                    importance REAL NOT NULL,
+                    emotional_valence REAL NOT NULL,
+                    confidence REAL NOT NULL,
+                    provenance_type TEXT NOT NULL,
+                    source_agent TEXT NOT NULL,
+                    entities_json TEXT NOT NULL,
+                    keywords_json TEXT NOT NULL,
+                    metadata_json TEXT NOT NULL,
+                    is_active INTEGER NOT NULL,
+                    FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS bitemporal_facts (
+                    id TEXT PRIMARY KEY,
+                    agent_name TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    predicate TEXT NOT NULL,
+                    object_value TEXT NOT NULL,
+                    confidence REAL NOT NULL,
+                    event_tick INTEGER NOT NULL,
+                    asserted_tick INTEGER NOT NULL,
+                    valid_until_tick INTEGER,
+                    superseded_by_id TEXT,
+                    is_current INTEGER NOT NULL,
+                    source_type TEXT NOT NULL,
+                    source_agent TEXT NOT NULL,
+                    tags_json TEXT NOT NULL,
+                    FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS entity_relations (
+                    agent_name TEXT NOT NULL,
+                    source_entity TEXT NOT NULL,
+                    target_entity TEXT NOT NULL,
+                    relation_type TEXT NOT NULL,
+                    weight REAL NOT NULL,
+                    sentiment REAL NOT NULL,
+                    established_tick INTEGER NOT NULL,
+                    notes TEXT NOT NULL,
+                    PRIMARY KEY (agent_name, source_entity, target_entity, relation_type),
+                    FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS procedural_skills (
+                    agent_name TEXT NOT NULL,
+                    skill_id TEXT NOT NULL,
+                    skill_json TEXT NOT NULL,
+                    PRIMARY KEY (agent_name, skill_id),
+                    FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS archival_documents (
+                    agent_name TEXT NOT NULL,
+                    doc_id TEXT NOT NULL,
+                    doc_json TEXT NOT NULL,
+                    PRIMARY KEY (agent_name, doc_id),
+                    FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                );
+                """
+            )
+
+    def save_world(self, world_server, city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Guarda atómicamente el estado del mundo y de todos los agentes instanciados en SQLite."""
+        now = time.time()
+        counts = {
+            "agents_saved": 0,
+            "memories_saved": 0,
+            "facts_saved": 0,
+            "skills_saved": 0,
+            "relations_saved": 0,
+            "archival_docs_saved": 0,
+        }
+
+        with self._connect() as conn:
+            # 1. Metadatos del mundo (chronos, plots, ubicaciones de los 205 NPCs, historiales)
+            world_blobs = {
+                "chronos": {
+                    "tick": world_server.chronos.tick,
+                    "biome_weathers": world_server.chronos.biome_weathers,
+                    "biome_durations": world_server.chronos.biome_durations,
+                },
+                "buildable_plots": {
+                    pid: asdict(plot) for pid, plot in world_server.buildable_plots.items()
+                },
+                "npc_runtime": {
+                    name: {
+                        "current_location": npc.get("current_location"),
+                        "pad": npc.get("pad", {}),
+                    }
+                    for name, npc in world_server.npcs.items()
+                },
+                "location_dialogue_history": world_server.location_dialogue_history,
+                "whisper_dialogue_history": world_server.whisper_dialogue_history,
+                "autonomous_events_log": world_server.simulation.autonomous_events_log[-150:],
+            }
+            if city_market is not None:
+                world_blobs["city_market"] = {
+                    cid: asdict(c) for cid, c in city_market.commodities.items()
+                }
+
+            for key, payload in world_blobs.items():
+                conn.execute(
+                    "INSERT OR REPLACE INTO world_state (key, value_json, updated_at) VALUES (?, ?, ?)",
+                    (key, json.dumps(payload, ensure_ascii=False), now),
+                )
+
+            # 2. Reemplazar tablas de agentes instanciados en la misma transacción
+            conn.execute("DELETE FROM agents;")
+
+            for name, agent in world_server.active_agents.items():
+                pad = agent.sheet.emotions.current_pad
+                base_pad = agent.sheet.emotions.baseline_pad
+                drives = {
+                    "energy": agent.drives.energy,
+                    "social_need": agent.drives.social_need,
+                    "curiosity": agent.drives.curiosity,
+                    "autonomy_drive": agent.drives.autonomy_drive,
+                    "surprise_charge": agent.drives.surprise_charge,
+                }
+                conn.execute(
+                    """
+                    INSERT INTO agents (
+                        name, role, current_goal, autonomy_unlocked, internal_tick,
+                        pad_json, baseline_pad_json, active_emotion, drives_json,
+                        silver_coins, beliefs_json, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        name,
+                        agent.role,
+                        agent.current_goal,
+                        1 if agent.autonomy_unlocked else 0,
+                        getattr(agent, "internal_tick", world_server.chronos.tick),
+                        json.dumps({"pleasure": pad.pleasure, "arousal": pad.arousal, "dominance": pad.dominance}),
+                        json.dumps({"pleasure": base_pad.pleasure, "arousal": base_pad.arousal, "dominance": base_pad.dominance}),
+                        agent.sheet.emotions.active_emotion_label,
+                        json.dumps(drives),
+                        float(agent.sheet.inventory.silver_coins),
+                        json.dumps(agent.memory.beliefs, ensure_ascii=False),
+                        now,
+                    ),
+                )
+                counts["agents_saved"] += 1
+
+                cortex = getattr(agent.memory, "cortex", None)
+                if not cortex:
+                    continue
+
+                # Core Memory Blocks
+                for label, blk in cortex.core_memory.blocks.items():
+                    conn.execute(
+                        """
+                        INSERT INTO core_memory_blocks (agent_name, label, description, value, char_limit, read_only)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        """,
+                        (name, label, blk.description, blk.value, blk.char_limit, 1 if blk.read_only else 0),
+                    )
+
+                # Cortex Memories
+                for item in cortex.items.values():
+                    conn.execute(
+                        """
+                        INSERT INTO cortex_memories (
+                            id, agent_name, modality, content, tick, timestamp, importance,
+                            emotional_valence, confidence, provenance_type, source_agent,
+                            entities_json, keywords_json, metadata_json, is_active
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            item.id, name, item.modality, item.content, item.tick, item.timestamp,
+                            item.importance, item.emotional_valence, item.confidence,
+                            item.provenance_type, item.source_agent,
+                            json.dumps(item.associated_entities, ensure_ascii=False),
+                            json.dumps(item.keywords, ensure_ascii=False),
+                            json.dumps(item.metadata, ensure_ascii=False, default=str),
+                            1 if item.is_active else 0,
+                        ),
+                    )
+                    counts["memories_saved"] += 1
+
+                # Bi-Temporal Facts
+                for fact in cortex.bi_temporal.facts.values():
+                    conn.execute(
+                        """
+                        INSERT INTO bitemporal_facts (
+                            id, agent_name, subject, predicate, object_value, confidence,
+                            event_tick, asserted_tick, valid_until_tick, superseded_by_id,
+                            is_current, source_type, source_agent, tags_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            fact.id, name, fact.subject, fact.predicate, fact.object_value,
+                            fact.confidence, fact.event_tick, fact.asserted_tick,
+                            fact.valid_until_tick, fact.superseded_by_id,
+                            1 if fact.is_current else 0, fact.source_type, fact.source_agent,
+                            json.dumps(fact.tags, ensure_ascii=False),
+                        ),
+                    )
+                    counts["facts_saved"] += 1
+
+                # Entity Relations
+                for rel in cortex.relations:
+                    conn.execute(
+                        """
+                        INSERT OR REPLACE INTO entity_relations (
+                            agent_name, source_entity, target_entity, relation_type,
+                            weight, sentiment, established_tick, notes
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            name, rel.source_entity, rel.target_entity, rel.relation_type,
+                            rel.weight, rel.sentiment, rel.established_tick, rel.notes,
+                        ),
+                    )
+                    counts["relations_saved"] += 1
+
+                # Procedural Skills
+                if getattr(cortex, "skill_library", None):
+                    for sk_id, sk in cortex.skill_library.skills.items():
+                        conn.execute(
+                            "INSERT INTO procedural_skills (agent_name, skill_id, skill_json) VALUES (?, ?, ?)",
+                            (name, sk_id, json.dumps(asdict(sk), ensure_ascii=False)),
+                        )
+                        counts["skills_saved"] += 1
+
+                # Archival Documents
+                for doc_id, doc in getattr(cortex, "archival_documents", {}).items():
+                    conn.execute(
+                        "INSERT INTO archival_documents (agent_name, doc_id, doc_json) VALUES (?, ?, ?)",
+                        (name, doc_id, json.dumps(doc, ensure_ascii=False)),
+                    )
+                    counts["archival_docs_saved"] += 1
+
+        return {
+            "success": True,
+            "db_path": self.db_path,
+            "tick": world_server.chronos.tick,
+            "saved_at": now,
+            **counts,
+        }
+
+    def load_world(self, world_server, city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Restaura el estado del mundo y de todos los agentes guardados desde SQLite."""
+        with self._connect() as conn:
+            ws_rows = {row["key"]: json.loads(row["value_json"]) for row in conn.execute("SELECT key, value_json FROM world_state")}
+            if not ws_rows:
+                return {"success": False, "reason": "La base de datos está vacía; no hay sesión guardada."}
+
+            # 1. Restaurar Chronos
+            if "chronos" in ws_rows:
+                ch = ws_rows["chronos"]
+                world_server.chronos.tick = int(ch.get("tick", 0))
+                if ch.get("biome_weathers"):
+                    world_server.chronos.biome_weathers.update(ch["biome_weathers"])
+                if ch.get("biome_durations"):
+                    world_server.chronos.biome_durations.update(ch["biome_durations"])
+
+            # 2. Restaurar parcelas edificables
+            if "buildable_plots" in ws_rows:
+                for pid, pdata in ws_rows["buildable_plots"].items():
+                    plot = world_server.buildable_plots.get(pid)
+                    if plot:
+                        plot.current_wood = int(pdata.get("current_wood", 0))
+                        plot.current_stone = int(pdata.get("current_stone", 0))
+                        plot.is_constructed = bool(pdata.get("is_constructed", False))
+                        plot.building_name = pdata.get("building_name")
+                        plot.builder_id = pdata.get("builder_id")
+
+            # 3. Restaurar ubicaciones de los 205 NPCs y reconstruir loc.occupants limpio
+            if "npc_runtime" in ws_rows:
+                for loc in world_server.locations.values():
+                    loc.occupants.clear()
+                for name, ndata in ws_rows["npc_runtime"].items():
+                    npc = world_server.npcs.get(name)
+                    if not npc:
+                        continue
+                    loc_id = ndata.get("current_location") or npc.get("current_location")
+                    if loc_id in world_server.locations:
+                        npc["current_location"] = loc_id
+                        if name not in world_server.locations[loc_id].occupants:
+                            world_server.locations[loc_id].occupants.append(name)
+                    if ndata.get("pad"):
+                        npc["pad"] = ndata["pad"]
+
+            # 4. Restaurar historiales y eventos autónomos
+            world_server.location_dialogue_history = ws_rows.get("location_dialogue_history", {})
+            world_server.whisper_dialogue_history = ws_rows.get("whisper_dialogue_history", {})
+            world_server.simulation.autonomous_events_log = ws_rows.get("autonomous_events_log", [])
+
+            # 5. Restaurar mercado de recursos
+            if city_market is not None and "city_market" in ws_rows:
+                for cid, cdata in ws_rows["city_market"].items():
+                    comm = city_market.commodities.get(cid)
+                    if comm:
+                        comm.total_stock = float(cdata.get("total_stock", comm.total_stock))
+                        comm.current_price = float(cdata.get("current_price", comm.current_price))
+
+            # 6. Restaurar agentes instanciados y sus córtex completos
+            loaded_agents = 0
+            loaded_memories = 0
+            loaded_facts = 0
+            loaded_skills = 0
+
+            for arow in conn.execute("SELECT * FROM agents"):
+                name = arow["name"]
+                agent = world_server.get_or_create_full_agent(name)
+                if not agent:
+                    continue
+
+                agent.role = arow["role"]
+                agent.sheet.current_role = arow["role"]
+                agent.current_goal = arow["current_goal"]
+                agent.autonomy_unlocked = bool(arow["autonomy_unlocked"])
+                agent.internal_tick = int(arow["internal_tick"])
+
+                pad = json.loads(arow["pad_json"])
+                base_pad = json.loads(arow["baseline_pad_json"])
+                agent.sheet.emotions.current_pad.pleasure = pad["pleasure"]
+                agent.sheet.emotions.current_pad.arousal = pad["arousal"]
+                agent.sheet.emotions.current_pad.dominance = pad["dominance"]
+                agent.sheet.emotions.baseline_pad.pleasure = base_pad["pleasure"]
+                agent.sheet.emotions.baseline_pad.arousal = base_pad["arousal"]
+                agent.sheet.emotions.baseline_pad.dominance = base_pad["dominance"]
+                agent.sheet.emotions.active_emotion_label = arow["active_emotion"]
+
+                if name in world_server.npcs:
+                    world_server.npcs[name]["pad"] = {
+                        "pleasure": round(pad["pleasure"], 2),
+                        "arousal": round(pad["arousal"], 2),
+                        "dominance": round(pad["dominance"], 2),
+                    }
+
+                drives = json.loads(arow["drives_json"])
+                agent.drives.energy = drives.get("energy", 0.8)
+                agent.drives.social_need = drives.get("social_need", 0.5)
+                agent.drives.curiosity = drives.get("curiosity", 0.6)
+                agent.drives.autonomy_drive = drives.get("autonomy_drive", 0.7)
+                agent.drives.surprise_charge = drives.get("surprise_charge", 0.0)
+                agent.sheet.inventory.silver_coins = float(arow["silver_coins"])
+                agent.memory.beliefs = json.loads(arow["beliefs_json"])
+
+                cortex = agent.memory.cortex
+                # Restaurar Core Memory Blocks
+                cortex.core_memory.blocks.clear()
+                for brow in conn.execute("SELECT * FROM core_memory_blocks WHERE agent_name = ?", (name,)):
+                    cortex.core_memory.blocks[brow["label"]] = CoreMemoryBlock(
+                        label=brow["label"],
+                        description=brow["description"],
+                        value=brow["value"],
+                        char_limit=int(brow["char_limit"]),
+                        read_only=bool(brow["read_only"]),
+                    )
+
+                # Restaurar Cortex Memories
+                cortex.items.clear()
+                max_item_num = 0
+                for mrow in conn.execute("SELECT * FROM cortex_memories WHERE agent_name = ?", (name,)):
+                    item = CognitiveMemoryItem(
+                        id=mrow["id"],
+                        modality=mrow["modality"],
+                        content=mrow["content"],
+                        tick=int(mrow["tick"]),
+                        timestamp=float(mrow["timestamp"]),
+                        importance=float(mrow["importance"]),
+                        emotional_valence=float(mrow["emotional_valence"]),
+                        confidence=float(mrow["confidence"]),
+                        provenance_type=mrow["provenance_type"],
+                        source_agent=mrow["source_agent"],
+                        associated_entities=json.loads(mrow["entities_json"]),
+                        keywords=json.loads(mrow["keywords_json"]),
+                        metadata=json.loads(mrow["metadata_json"]),
+                        is_active=bool(mrow["is_active"]),
+                    )
+                    cortex.items[item.id] = item
+                    for ent in item.associated_entities:
+                        cortex.entities.add(ent)
+                    max_item_num += 1
+                    loaded_memories += 1
+                cortex._item_counter = max(cortex._item_counter, max_item_num)
+
+                # Restaurar Bi-Temporal Facts
+                cortex.bi_temporal.facts.clear()
+                fact_cnt = 0
+                for frow in conn.execute("SELECT * FROM bitemporal_facts WHERE agent_name = ?", (name,)):
+                    fact = TemporalFact(
+                        id=frow["id"],
+                        subject=frow["subject"],
+                        predicate=frow["predicate"],
+                        object_value=frow["object_value"],
+                        confidence=float(frow["confidence"]),
+                        event_tick=int(frow["event_tick"]),
+                        asserted_tick=int(frow["asserted_tick"]),
+                        valid_until_tick=frow["valid_until_tick"],
+                        superseded_by_id=frow["superseded_by_id"],
+                        is_current=bool(frow["is_current"]),
+                        source_type=frow["source_type"],
+                        source_agent=frow["source_agent"],
+                        tags=json.loads(frow["tags_json"]),
+                    )
+                    cortex.bi_temporal.facts[fact.id] = fact
+                    fact_cnt += 1
+                    loaded_facts += 1
+                cortex.bi_temporal._counter = max(cortex.bi_temporal._counter, fact_cnt)
+
+                # Restaurar Entity Relations
+                cortex.relations.clear()
+                for rrow in conn.execute("SELECT * FROM entity_relations WHERE agent_name = ?", (name,)):
+                    cortex.entities.add(rrow["source_entity"])
+                    cortex.entities.add(rrow["target_entity"])
+                    cortex.relations.append(EntityRelation(
+                        source_entity=rrow["source_entity"],
+                        target_entity=rrow["target_entity"],
+                        relation_type=rrow["relation_type"],
+                        weight=float(rrow["weight"]),
+                        sentiment=float(rrow["sentiment"]),
+                        established_tick=int(rrow["established_tick"]),
+                        notes=rrow["notes"],
+                    ))
+
+                # Restaurar SkillLibrary
+                cortex.skill_library.skills.clear()
+                for srow in conn.execute("SELECT skill_json FROM procedural_skills WHERE agent_name = ?", (name,)):
+                    sdata = json.loads(srow["skill_json"])
+                    steps = [SkillStep(**st) for st in sdata.pop("steps", [])]
+                    skill = ExecutableSkill(steps=steps, **sdata)
+                    cortex.skill_library.register_skill(skill)
+                    loaded_skills += 1
+
+                # Restaurar Archival Documents
+                cortex.archival_documents.clear()
+                for drow in conn.execute("SELECT doc_id, doc_json FROM archival_documents WHERE agent_name = ?", (name,)):
+                    cortex.archival_documents[drow["doc_id"]] = json.loads(drow["doc_json"])
+
+                loaded_agents += 1
+
+        return {
+            "success": True,
+            "db_path": self.db_path,
+            "tick": world_server.chronos.tick,
+            "time_str": world_server.chronos.formatted_time,
+            "agents_loaded": loaded_agents,
+            "memories_loaded": loaded_memories,
+            "facts_loaded": loaded_facts,
+            "skills_loaded": loaded_skills,
+        }
+
+    def export_json(self, world_server, output_path: Optional[str] = None,
+                    city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Exporta un volcado científico completo en JSON para análisis reproducible."""
+        if output_path is None:
+            export_dir = os.path.join(os.path.dirname(os.path.abspath(self.db_path)), "exports")
+            os.makedirs(export_dir, exist_ok=True)
+            output_path = os.path.join(export_dir, f"aethelgard_tick_{world_server.chronos.tick}.json")
+        else:
+            parent = os.path.dirname(os.path.abspath(output_path))
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+
+        agents_dump: Dict[str, Any] = {}
+        for name, ag in world_server.active_agents.items():
+            cortex = getattr(ag.memory, "cortex", None)
+            agents_dump[name] = {
+                "name": ag.name,
+                "role": ag.role,
+                "autonomy_unlocked": ag.autonomy_unlocked,
+                "current_goal": ag.current_goal,
+                "silver_coins": ag.sheet.inventory.silver_coins,
+                "pad": {
+                    "pleasure": ag.sheet.emotions.current_pad.pleasure,
+                    "arousal": ag.sheet.emotions.current_pad.arousal,
+                    "dominance": ag.sheet.emotions.current_pad.dominance,
+                    "label": ag.sheet.emotions.active_emotion_label,
+                },
+                "drives": asdict(ag.drives),
+                "beliefs": ag.memory.beliefs,
+                "cortex": cortex.to_diagnostics_dict() if cortex else {},
+                "cortex_memories": [asdict(m) for m in cortex.items.values()] if cortex else [],
+            }
+
+        snapshot = {
+            "exported_at": time.time(),
+            "world": "Aethelgard v40",
+            "chronos": {
+                "tick": world_server.chronos.tick,
+                "time_str": world_server.chronos.formatted_time,
+                "day": world_server.chronos.total_days,
+                "season": world_server.chronos.season["id"],
+                "biome_weathers": world_server.chronos.biome_weathers,
+            },
+            "summary": {
+                "total_npcs": len(world_server.npcs),
+                "instantiated_agents": len(world_server.active_agents),
+                "total_locations": len(world_server.locations),
+                "constructed_plots": sum(1 for p in world_server.buildable_plots.values() if p.is_constructed),
+            },
+            "market": {cid: asdict(c) for cid, c in city_market.commodities.items()} if city_market else {},
+            "agents": agents_dump,
+        }
+
+        with open(output_path, "w", encoding="utf-8") as fh:
+            json.dump(snapshot, fh, ensure_ascii=False, indent=2, default=str)
+
+        return {
+            "success": True,
+            "export_path": output_path,
+            "instantiated_agents": len(agents_dump),
+            "tick": world_server.chronos.tick,
+        }

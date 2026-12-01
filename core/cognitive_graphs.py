@@ -1,474 +1,382 @@
 """
-Módulo de Grafos Cognitivos Avanzados (core/cognitive_graphs.py) - Versión 27.
-Proporciona el salto cuantitativo en la arquitectura neuro-cognitiva de los NPCs:
-1. Grafo Epistémico Semántico: Red de certezas ontológicas (Literatura, Empírico, Linaje, Territorial, Social, Epifanía).
-2. Grafo Causal Episódico: Memoria vivencial continua, valencia afectiva y reflexiones abstractas inducidas de Sistema 2 (Generative Agents style).
-3. Matriz Modular de Arquitectura Cognitiva: Desglose en 8 capas con telemetría de bytes, tokens y saliencia.
-4. Curva de Trayectoria de Agencia: Registro temporal de dominancia (libre albedrío), afecto y memoria.
+Módulo de Grafos Cognitivos Reales (core/cognitive_graphs.py) - v40.
+Proyecta el estado vivo y medible de un agente DualSystemNPC (VanguardCognitiveCortex,
+BiTemporalMemoryStore, EntityRelation, MemoryProfiler y MemoryEvolutionTracker) en las
+4 estructuras esperadas por el Brain Inspector (Web y CLI):
+1. Grafo Epistémico Semántico: nodos reales de KnowledgeGraph, hechos bi-temporales y reflexiones.
+2. Grafo Causal Episódico: recuerdos reales del córtex (EVENT, DIALOGUE, REFLECTION, SKILL, BACKGROUND).
+3. Trayectoria de Evolución Temporal: snapshots reales de MemoryEvolutionTracker.
+4. Matriz Modular de Arquitectura Cognitiva: pesos reales en bytes y tokens medidos por MemoryProfiler.
 """
 from typing import Dict, List, Any, Optional
 
-class CognitiveGraphGenerator:
-    """Generador de topologías cognitivas profundas y vivenciales para los 50 NPCs de Aethelgard."""
 
-    BIOME_RESOURCES = {
-        "valle": "trigo blanco, centeno, agua de manantial dulce y madera de roble",
-        "cantera": "sillares de granito gris, cuarzo lechoso, mena de hierro y caliza",
-        "granja": "gavillas de trigo dorado, cebada de maduración tardía, mulas de carga y hortalizas",
-        "bosque": "madera de roble milenario, resinas aromáticas, miel silvestre y raíces medicinales",
-        "lago": "aguas fluviales tranquilas, juncos trenzados, truchas de río y anguilas plateadas",
-        "costa": "salazones de arenque, sal marina pura, brea naval y fletes de ultramar",
-        "montana": "hielo perenne, bloques de pizarra alpina, pieles de íbice y vientos glaciares",
-        "pantano": "bloques de turba combustible, musgo de marisma, ungüentos y sauces sumergidos",
-        "desierto": "arena de sílice pura, perlas de vidrio soplado, mirra y especias caravaneras",
-        "volcan": "lingotes de acero al carbono, escoria de obsidiana, crisoles térmicos y azufre",
-        "subterraneo": "cristales de amatista bioluminiscente, esporas de caverna y vetas de plata",
-        "isla": "conchas de nácar, maderas flotantes, arena fina y brisa marina de coral",
-        # 8 Nuevos Biomas
-        "fiordos": "madera de pino negro, aceite de ballena, arpones de hueso y pieles de foca",
-        "tundra": "pieles de reno, madera de abeto escarchado, carne seca y grasa polar",
-        "monolitos": "tablillas de granito rúnico, cuarzo violeta telúrico, pergaminos de astronomía y campanas de bronce",
-        "estepa": "fieltro de lana pura, corceles veloces, hierbas de estepa y arneses de plata",
-        "canon": "arcilla roja de alfarería, tejas escarlatas, maromas de cáñamo y agua de aljibe",
-        "ceniza": "bloques de basalto negro, carbón mineral puro, polvo de azufre y obsidiana volcánica",
-        "delta": "cangrejos de estero, junco trenzado de marisma, salazón ahumada y madera flotante",
-        "selva": "orquídeas medicinales, lianas resistentes, resinas tropicales y piedras de templo antiguo"
+class CognitiveGraphGenerator:
+    """Proyector de topologías cognitivas reales desde la memoria viva de un agente."""
+
+    PROVENANCE_MAP = {
+        "literature": ("literature", "Tratados y Literatura"),
+        "empirical": ("empirical", "Práctica Empírica"),
+        "direct_experience": ("empirical", "Experiencia Directa"),
+        "direct_observation": ("empirical", "Observación Directa"),
+        "mentor": ("mentor", "Enseñanza de Mentor / Gremio"),
+        "social": ("social", "Transmisión Social"),
+        "social_transmission": ("social", "Transmisión Social / Rumor"),
+        "deduction": ("epiphany", "Reflexión Inductiva (Sistema 2)"),
+        "epiphany": ("epiphany", "Epifanía Existencial"),
+        "cognitive_seeding": ("epiphany", "Sembrado Cognitivo Acelerado"),
+        "custom_injection": ("epiphany", "Inyección Biográfica Directa"),
+    }
+
+    LAYER_STYLE = {
+        "episodic_memory": ("#06b6d4", "Flujo real de eventos, diálogos y reflexiones en el Córtex."),
+        "epistemic_graph": ("#c084fc", "Conceptos verificados con procedencia y lecturas asimiladas."),
+        "procedural_skills": ("#eab308", "Habilidades ejecutables (SkillLibrary) y protocolos de oficio."),
+        "social_and_tom": ("#f43f5e", "Dossiers relacionales y modelos de Teoría de la Mente (ToM)."),
+        "htn_planner": ("#f59e0b", "Plan jerárquico HTN activo, hitos y adaptaciones ante fallos."),
+        "core_memory_blocks": ("#38bdf8", "Bloques de Memoria Central en contexto (<persona>, <human>, <active_task>, <scratchpad>)."),
+        "bi_temporal_facts": ("#10b981", "Hechos bi-temporales vigentes e historial superado (as_of)."),
+        "entity_relations_graph": ("#ec4899", "Entidades mapeadas y aristas tipadas para Spreading Activation."),
     }
 
     @classmethod
-    def build_epistemic_graph(cls, npc_profile: Dict[str, Any]) -> Dict[str, Any]:
-        name = npc_profile.get("name", "Habitante")
-        role = npc_profile.get("role", "Oficio")
-        family = npc_profile.get("family", "Gremio Libre")
-        values = npc_profile.get("values", ["Trabajo honesto", "Solidaridad"])
-        hobby = npc_profile.get("hobby", "Artesanía")
-        longing = npc_profile.get("existential_longing", "Vivir con rectitud en Aethelgard.")
-        residence = npc_profile.get("residence_id", "valle")
-        workplace = npc_profile.get("workplace_id", "valle")
+    def _normalize_provenance(cls, raw_prov: str):
+        key = (raw_prov or "empirical").lower()
+        return cls.PROVENANCE_MAP.get(key, ("empirical", f"Procedencia: {raw_prov}"))
 
-        # Determinar bioma de trabajo
-        biome_key = "valle"
-        for b_name in cls.BIOME_RESOURCES:
-            if b_name in workplace.lower() or b_name in residence.lower():
-                biome_key = b_name
-                break
-        res_info = cls.BIOME_RESOURCES.get(biome_key, "materias primas nobles")
+    @classmethod
+    def build_epistemic_graph(cls, npc_profile: Dict[str, Any], agent: Optional[Any] = None) -> Dict[str, Any]:
+        """Construye el grafo epistémico real a partir de KnowledgeGraph, BiTemporal y EntityRelations."""
+        name = agent.name if agent else npc_profile.get("name", "Habitante")
+        nodes: List[Dict[str, Any]] = []
+        edges: List[Dict[str, Any]] = []
+        seen_ids = set()
 
-        nodes = []
-        edges = []
+        # 1. Nodos del Grafo Epistémico de la CharacterSheet
+        if agent and hasattr(agent, "sheet") and hasattr(agent.sheet, "knowledge"):
+            for k in agent.sheet.knowledge.nodes.values():
+                node_id = f"kg_{k.id}"
+                if node_id in seen_ids:
+                    continue
+                seen_ids.add(node_id)
+                prov_key, prov_lbl = cls._normalize_provenance(k.provenance_type)
+                nodes.append({
+                    "id": node_id,
+                    "label": k.topic[:36],
+                    "insight": k.insight,
+                    "provenance": prov_key,
+                    "provenance_label": prov_lbl,
+                    "confidence": round(k.confidence, 2),
+                    "weight": round(max(0.5, k.confidence), 2),
+                    "category": "knowledge_graph",
+                    "category_label": "Conocimiento Epistémico",
+                    "tags": list(k.tags)
+                })
 
-        # 1. Principio Rector del Oficio (Empírico Central)
-        k1 = f"k_{name.lower()}_maestria"
-        nodes.append({
-            "id": k1,
-            "label": f"Maestría en {role}",
-            "insight": f"La excelencia en el oficio de {role} se cimienta en: '{values[0] if values else 'constancia'}'. Sin disciplina y paciencia, cualquier obra se degrada.",
-            "provenance": "empirical",
-            "provenance_label": "Práctica Empírica Cotidiana",
-            "confidence": 0.95,
-            "weight": 1.0,
-            "category": "core_mastery",
-            "category_label": "Maestría de Oficio",
-            "tags": [role.lower(), "oficio", "tecnica", "maestria"]
-        })
+        cortex = getattr(getattr(agent, "memory", None), "cortex", None) if agent else None
 
-        # 2. Fundamento Teórico y Doctrina Clásica (Literatura / Tratado)
-        k2 = f"k_{name.lower()}_doctrina"
-        nodes.append({
-            "id": k2,
-            "label": f"Tratado Canónico de {role.split()[0]}",
-            "insight": f"Los pergaminos gremiales de Aethelgard recogen que la transformación de las materias exige respetar sus tiempos moleculares y ciclos naturales.",
-            "provenance": "literature",
-            "provenance_label": "Tratados & Crónicas de Gremio",
-            "confidence": 0.89,
-            "weight": 0.85,
-            "category": "theory",
-            "category_label": "Tratados & Doctrina",
-            "tags": ["literatura", "tratado", "gremio", "historia"]
-        })
-        edges.append({
-            "source": k2, "target": k1, "relation": "fundamenta_practica",
-            "label": "Aplica en práctica", "strength": 0.85
-        })
+        # 2. Hechos Bi-Temporales vigentes del Córtex
+        if cortex and hasattr(cortex, "bi_temporal"):
+            for fact in cortex.bi_temporal.query_current_facts():
+                node_id = f"bt_{fact.id}"
+                if node_id in seen_ids:
+                    continue
+                seen_ids.add(node_id)
+                prov_key, prov_lbl = cls._normalize_provenance(fact.source_type)
+                nodes.append({
+                    "id": node_id,
+                    "label": f"{fact.subject}: {fact.predicate}"[:40],
+                    "insight": f"{fact.subject} {fact.predicate} {fact.object_value}",
+                    "provenance": prov_key,
+                    "provenance_label": f"{prov_lbl} (Tick {fact.event_tick})",
+                    "confidence": round(fact.confidence, 2),
+                    "weight": round(max(0.55, fact.confidence), 2),
+                    "category": "bitemporal_fact",
+                    "category_label": "Hecho Bi-Temporal Vigente",
+                    "tags": list(fact.tags)
+                })
 
-        # 3. Herencia y Deontología Familiar (Mentor / Linaje)
-        k3 = f"k_{name.lower()}_linaje"
-        nodes.append({
-            "id": k3,
-            "label": f"Herencia Moral de {family}",
-            "insight": f"En el clan {family}, la palabra empeñada es sagrada: ningún miembro del clan prospera si sus vecinos sufren desamparo.",
-            "provenance": "mentor",
-            "provenance_label": "Transmisión de Linaje y Familia",
-            "confidence": 0.97,
-            "weight": 0.92,
-            "category": "family_heritage",
-            "category_label": "Linaje & Familia",
-            "tags": ["familia", "linaje", "valores", "deontologia"]
-        })
-        edges.append({
-            "source": k3, "target": k1, "relation": "guia_moral",
-            "label": "Guía moral", "strength": 0.92
-        })
+        # 3. Reflexiones de Sistema 2 y Habilidades aprendidas
+        if cortex:
+            for item in cortex.items.values():
+                if not item.is_active:
+                    continue
+                if item.modality == "REFLECTION":
+                    node_id = f"ref_{item.id}"
+                    if node_id not in seen_ids:
+                        seen_ids.add(node_id)
+                        nodes.append({
+                            "id": node_id,
+                            "label": f"Reflexión T-{item.tick}",
+                            "insight": item.content,
+                            "provenance": "epiphany",
+                            "provenance_label": "Síntesis Reflexiva (Sistema 2)",
+                            "confidence": round(item.confidence, 2),
+                            "weight": round(max(0.7, item.importance), 2),
+                            "category": "reflection",
+                            "category_label": "Reflexión Sistema 2",
+                            "tags": list(item.keywords[:6])
+                        })
 
-        # 4. Geografía Territorial & Recursos del Bioma (Empírico / Territorial)
-        k4 = f"k_{name.lower()}_territorio"
-        nodes.append({
-            "id": k4,
-            "label": f"Recursos de {biome_key.capitalize()}",
-            "insight": f"Conoce al dedillo la geografía y ciclos de {biome_key}: los mejores rendimientos dependen de abastecerse de {res_info}.",
-            "provenance": "empirical",
-            "provenance_label": "Conocimiento Territorial",
-            "confidence": 0.91,
-            "weight": 0.80,
-            "category": "territory_biome",
-            "category_label": "Geografía & Territorio",
-            "tags": [biome_key, "territorio", "recursos", "abastecimiento"]
-        })
-        edges.append({
-            "source": k4, "target": k1, "relation": "suministra_taller",
-            "label": "Abastece taller", "strength": 0.78
-        })
+            if hasattr(cortex, "skill_library") and cortex.skill_library:
+                for sk in cortex.skill_library.skills.values():
+                    node_id = f"sk_{sk.skill_id}"
+                    if node_id not in seen_ids:
+                        seen_ids.add(node_id)
+                        prov_key = "literature" if "libro" in sk.source_origin.lower() else ("social" if "maestro" in sk.source_origin.lower() else "empirical")
+                        nodes.append({
+                            "id": node_id,
+                            "label": f"Habilidad: {sk.name}"[:40],
+                            "insight": f"{sk.description} (Maestría: {int(sk.mastery_level * 100)}%, Prácticas: {sk.times_practiced})",
+                            "provenance": prov_key,
+                            "provenance_label": f"SkillLibrary ({sk.source_origin})",
+                            "confidence": round(max(0.5, sk.mastery_level), 2),
+                            "weight": round(max(0.65, sk.mastery_level), 2),
+                            "category": "procedural_skill",
+                            "category_label": "Habilidad Procedimental",
+                            "tags": [sk.category, sk.required_station, "habilidad"]
+                        })
 
-        # 5. Ocio Creativo & Perspectiva Contemplativa (Afición)
-        k5 = f"k_{name.lower()}_aficion"
-        nodes.append({
-            "id": k5,
-            "label": f"Práctica de {hobby[:22]}",
-            "insight": f"Dedicar horas serenas a {hobby.lower()} renueva su espíritu, previniendo el embotamiento mental y aguzando la paciencia.",
-            "provenance": "empirical",
-            "provenance_label": "Práctica Contemplativa / Ocio",
-            "confidence": 0.84,
-            "weight": 0.75,
-            "category": "leisure_nature",
-            "category_label": "Ocio & Serenidad",
-            "tags": ["ocio", "aficion", "mente", "equilibrio"]
-        })
-        edges.append({
-            "source": k1, "target": k5, "relation": "complemento_vital",
-            "label": "Equilibrio anímico", "strength": 0.70
-        })
+        # 4. Aristas reales desde relaciones de entidades y etiquetas compartidas
+        seen_edges = set()
+        if cortex and cortex.relations and nodes:
+            for rel in cortex.relations:
+                src_node = None
+                dst_node = None
+                for n in nodes:
+                    blob = (n["label"] + " " + n["insight"] + " " + " ".join(n.get("tags", []))).lower()
+                    if src_node is None and rel.source_entity in blob:
+                        src_node = n["id"]
+                    if dst_node is None and rel.target_entity in blob and n["id"] != src_node:
+                        dst_node = n["id"]
+                if src_node and dst_node and (src_node, dst_node) not in seen_edges:
+                    seen_edges.add((src_node, dst_node))
+                    edges.append({
+                        "source": src_node,
+                        "target": dst_node,
+                        "relation": rel.relation_type.lower(),
+                        "label": rel.relation_type,
+                        "strength": round(rel.weight, 2)
+                    })
 
-        # 6. Alerta Social & Economía de la Ciudadela (Social / Rumores)
-        k6 = f"k_{name.lower()}_social"
-        nodes.append({
-            "id": k6,
-            "label": "Dinámica Económica y Alianzas",
-            "insight": "Las presiones tributarias de Julian y las deudas con la aduana exigen mantenerse vigilante; la unión entre artesanos y jornaleros es la única defensa.",
-            "provenance": "social",
-            "provenance_label": "Intercambio Social & Rumores",
-            "confidence": 0.78,
-            "weight": 0.82,
-            "category": "social_awareness",
-            "category_label": "Dinámica Social & Comercio",
-            "tags": ["sociedad", "economia", "aduana", "solidaridad"]
-        })
-        edges.append({
-            "source": k3, "target": k6, "relation": "solidaridad_clan",
-            "label": "Defensa mutua", "strength": 0.75
-        })
-        edges.append({
-            "source": k6, "target": k1, "relation": "fija_precios",
-            "label": "Comercio justo", "strength": 0.68
-        })
+        # Enlazar nodos que comparten tags o entidades significativas (topología real)
+        for i in range(len(nodes)):
+            tags_i = set(t.lower() for t in nodes[i].get("tags", []) if len(t) > 3)
+            for j in range(i + 1, len(nodes)):
+                if (nodes[i]["id"], nodes[j]["id"]) in seen_edges or (nodes[j]["id"], nodes[i]["id"]) in seen_edges:
+                    continue
+                tags_j = set(t.lower() for t in nodes[j].get("tags", []) if len(t) > 3)
+                common = tags_i.intersection(tags_j)
+                if common:
+                    seen_edges.add((nodes[i]["id"], nodes[j]["id"]))
+                    edges.append({
+                        "source": nodes[i]["id"],
+                        "target": nodes[j]["id"],
+                        "relation": "shared_concept",
+                        "label": next(iter(common))[:18],
+                        "strength": round(min(1.0, 0.45 + 0.15 * len(common)), 2)
+                    })
 
-        # 7. Secreto de Taller / Técnica Avanzada (Empírico Especializado)
-        k7 = f"k_{name.lower()}_secreto"
-        nodes.append({
-            "id": k7,
-            "label": f"Técnica Especial de {role.split()[0]}",
-            "insight": f"Guarda una técnica refinada tras años de ensayos: el ajuste fino de la temperatura y la textura antes de dar la pieza o labor por concluida.",
-            "provenance": "empirical",
-            "provenance_label": "Secreto de Taller",
-            "confidence": 0.93,
-            "weight": 0.88,
-            "category": "craft_secret",
-            "category_label": "Técnica Especializada",
-            "tags": ["secreto", "tecnica", "calidad", "artesania"]
-        })
-        edges.append({
-            "source": k1, "target": k7, "relation": "perfecciona_obra",
-            "label": "Ventaja técnica", "strength": 0.88
-        })
+        # Si hay varios nodos desconectados sin aristas, enlazarlos al primer nodo fundacional
+        if len(nodes) > 1 and not edges:
+            root_id = nodes[0]["id"]
+            for n in nodes[1:]:
+                edges.append({
+                    "source": root_id,
+                    "target": n["id"],
+                    "relation": "contexto_agente",
+                    "label": "Asociado",
+                    "strength": 0.65
+                })
 
-        # 8. Convicción Existencial & Sistema 2 (Epifanía Filosófica)
-        k8 = f"k_{name.lower()}_existencial"
-        nodes.append({
-            "id": k8,
-            "label": "Convicción Existencial Profunda",
-            "insight": f"'{longing}' Comprende que su vida no es un guion pasivo: cada decisión libre consolida su dignidad en el mundo.",
-            "provenance": "epiphany",
-            "provenance_label": "Reflexión Existencial (Sistema 2)",
-            "confidence": 0.98,
-            "weight": 0.95,
-            "category": "existential_purpose",
-            "category_label": "Filosofía & Sentido",
-            "tags": ["existencial", "agencia", "libertad", "sentido"]
-        })
-        edges.append({
-            "source": k1, "target": k8, "relation": "orienta_vida",
-            "label": "Sentido vital", "strength": 0.95
-        })
-        edges.append({
-            "source": k8, "target": k3, "relation": "honra_clan",
-            "label": "Trascendencia", "strength": 0.80
-        })
-
+        avg_conf = round(sum(n["confidence"] for n in nodes) / len(nodes), 2) if nodes else 0.0
         return {
             "agent_name": name,
             "nodes": nodes,
             "edges": edges,
             "total_nodes": len(nodes),
             "total_edges": len(edges),
-            "avg_confidence": round(sum(n["confidence"] for n in nodes) / len(nodes), 2)
+            "avg_confidence": avg_conf,
+            "data_source": "real_cognitive_cortex"
         }
 
     @classmethod
-    def build_episodic_experience_graph(cls, npc_profile: Dict[str, Any], current_tick: int = 0) -> Dict[str, Any]:
-        name = npc_profile.get("name", "Habitante")
-        role = npc_profile.get("role", "Oficio")
-        hobby = npc_profile.get("hobby", "Artesanía")
-        values = npc_profile.get("values", ["Trabajo honesto"])
-        family = npc_profile.get("family", "Gremio Libre")
+    def build_episodic_experience_graph(cls, npc_profile: Dict[str, Any], current_tick: int = 0,
+                                        agent: Optional[Any] = None) -> Dict[str, Any]:
+        """Construye la línea episódica real desde los recuerdos almacenados en VanguardCognitiveCortex."""
+        name = agent.name if agent else npc_profile.get("name", "Habitante")
+        cortex = getattr(getattr(agent, "memory", None), "cortex", None) if agent else None
 
-        events = [
-            {
-                "id": f"ep_{name.lower()}_01",
-                "tick": max(0, current_tick - 55),
-                "title": f"Traspaso de Maestría en {family}",
-                "event_text": f"En el taller de {role.lower()}, los mayores del clan examinaron sus primeras obras en solitario bajo estricta mirada crítica.",
-                "location": npc_profile.get("workplace_id", "valle"),
-                "emotional_valence": 0.55,
-                "importance": 8.0,
-                "reflection_generated": "Comprendió que la maestría no se improvisa: la aprobación de los veteranos se gana con humildad y sudor.",
-                "memory_layer": "consolidated_permanent",
-                "impact_on_pad": {"delta_pleasure": +0.20, "delta_arousal": -0.10, "delta_dominance": +0.15},
-                "linked_concept": f"k_{name.lower()}_linaje"
-            },
-            {
-                "id": f"ep_{name.lower()}_02",
-                "tick": max(0, current_tick - 40),
-                "title": "Tensión Arancelaria y Presión de Aduanas",
-                "event_text": "Julian y los tasadores portuarios intentaron imponer una tasa abusiva al acarreo de materias primas procedentes de la costa.",
-                "location": "almacenes_aduaneros",
-                "emotional_valence": -0.45,
-                "importance": 8.5,
-                "reflection_generated": "La codicia especulativa asfixia a los artesanos; ceder una vez ante la usura abre la puerta a la servidumbre.",
-                "memory_layer": "consolidated_permanent",
-                "impact_on_pad": {"delta_pleasure": -0.25, "delta_arousal": +0.30, "delta_dominance": +0.20},
-                "linked_concept": f"k_{name.lower()}_social"
-            },
-            {
-                "id": f"ep_{name.lower()}_03",
-                "tick": max(0, current_tick - 26),
-                "title": "Asamblea y Alianza en Taberna El Roble",
-                "event_text": "Reunión comunal al calor del fuego de Valia para fijar precios de solidaridad vecinal y resistir la carestía del grano.",
-                "location": "taberna_el_roble",
-                "emotional_valence": 0.65,
-                "importance": 7.5,
-                "reflection_generated": "Ningún artesano sobrevive aislado; el pacto de apoyo mutuo en la posada es más fuerte que cualquier decreto fiscal.",
-                "memory_layer": "consolidated_permanent",
-                "impact_on_pad": {"delta_pleasure": +0.30, "delta_arousal": -0.15, "delta_dominance": +0.10},
-                "linked_concept": f"k_{name.lower()}_maestria"
-            },
-            {
-                "id": f"ep_{name.lower()}_04",
-                "tick": max(0, current_tick - 14),
-                "title": "Superación de Fallo Crítico en Taller",
-                "event_text": "Un lote entero de producción amenazaba con echarse a perder por un cambio brusco de humedad en el entorno de trabajo.",
-                "location": npc_profile.get("workplace_id", "valle"),
-                "emotional_valence": -0.20,
-                "importance": 7.0,
-                "reflection_generated": "Adaptar el protocolo a tiempo salvó el taller; los errores imprevistos son los mejores maestros del artesano.",
-                "memory_layer": "working_episodic",
-                "impact_on_pad": {"delta_pleasure": +0.10, "delta_arousal": +0.15, "delta_dominance": +0.15},
-                "linked_concept": f"k_{name.lower()}_secreto"
-            },
-            {
-                "id": f"ep_{name.lower()}_05",
-                "tick": max(0, current_tick - 5),
-                "title": f"Tarde Contemplativa dedicada a {hobby[:20]}",
-                "event_text": f"{name} se apartó del bullicio del pueblo para sumergirse en {hobby.lower()}, encontrando serenidad bajo el cielo abierto.",
-                "location": npc_profile.get("residence_id", "valle"),
-                "emotional_valence": 0.50,
-                "importance": 6.0,
-                "reflection_generated": "El sosiego en la naturaleza no es tiempo perdido; devuelve la lucidez necesaria para no dejarse arrastrar por las prisas ajenas.",
-                "memory_layer": "working_episodic",
-                "impact_on_pad": {"delta_pleasure": +0.25, "delta_arousal": -0.20, "delta_dominance": +0.05},
-                "linked_concept": f"k_{name.lower()}_aficion"
-            },
-            {
-                "id": f"ep_{name.lower()}_06",
-                "tick": current_tick,
-                "title": "Despertar de Conciencia & Agencia Libre",
-                "event_text": f"Observando el continuo trajín de viajeros y forasteros, {name} reafirma su determinación de actuar como dueño de sus actos.",
-                "location": npc_profile.get("current_location", "valle"),
-                "emotional_valence": 0.60,
-                "importance": 9.0,
-                "reflection_generated": "Mi dignidad no se arrienda ni se compra; cada respuesta que doy forja el destino de Aethelgard.",
-                "memory_layer": "consolidated_permanent",
-                "impact_on_pad": {"delta_pleasure": +0.20, "delta_arousal": +0.10, "delta_dominance": +0.25},
-                "linked_concept": f"k_{name.lower()}_existencial"
-            }
-        ]
+        events: List[Dict[str, Any]] = []
+        edges: List[Dict[str, Any]] = []
+        total_recorded = 0
+        pruned_count = 0
 
-        # Aristas causales entre vivencias (cadena de maduración)
-        edges = [
-            {"source": f"ep_{name.lower()}_01", "target": f"ep_{name.lower()}_02", "relation": "contraste_experiencia", "label": "Choque con realidad"},
-            {"source": f"ep_{name.lower()}_02", "target": f"ep_{name.lower()}_03", "relation": "respuesta_social", "label": "Búsqueda de amparo"},
-            {"source": f"ep_{name.lower()}_03", "target": f"ep_{name.lower()}_04", "relation": "puesta_a_prueba", "label": "Desafío técnico"},
-            {"source": f"ep_{name.lower()}_04", "target": f"ep_{name.lower()}_05", "relation": "catarsis_anímica", "label": "Sosiego regenerador"},
-            {"source": f"ep_{name.lower()}_05", "target": f"ep_{name.lower()}_06", "relation": "maduracion_agencia", "label": "Epifanía de libertad"}
-        ]
+        if cortex:
+            all_items = list(cortex.items.values())
+            total_recorded = len(all_items)
+            pruned_count = sum(1 for m in all_items if not m.is_active)
 
+            # Ordenar recuerdos activos cronológicamente por tick y timestamp
+            active_items = [
+                m for m in all_items
+                if m.is_active and m.modality in ("BACKGROUND", "EVENT", "DIALOGUE", "REFLECTION", "SKILL")
+            ]
+            active_items.sort(key=lambda m: (m.tick, m.timestamp))
+
+            # Mapear reflexiones por su base inductiva
+            reflections_by_basis: Dict[str, str] = {}
+            for m in active_items:
+                if m.modality == "REFLECTION":
+                    for base_id in m.metadata.get("inductive_basis", []):
+                        reflections_by_basis[str(base_id)] = m.content
+
+            for item in active_items[-20:]:
+                layer_label = (
+                    "consolidated_permanent"
+                    if item.importance >= 0.75 or item.modality in ("REFLECTION", "BACKGROUND", "SKILL")
+                    else "working_episodic"
+                )
+                title_prefix = {
+                    "BACKGROUND": "Identidad / Contexto",
+                    "EVENT": "Evento Vivido",
+                    "DIALOGUE": "Diálogo Registrado",
+                    "REFLECTION": "Reflexión Sistema 2",
+                    "SKILL": "Aprendizaje Procedimental",
+                }.get(item.modality, item.modality)
+
+                events.append({
+                    "id": item.id,
+                    "tick": item.tick,
+                    "title": f"[{title_prefix}] {item.content[:42]}{'...' if len(item.content) > 42 else ''}",
+                    "event_text": item.content,
+                    "location": npc_profile.get("current_location", "valle"),
+                    "emotional_valence": round(item.emotional_valence, 2),
+                    "importance": round(item.importance, 2),
+                    "reflection_generated": reflections_by_basis.get(item.id, item.content if item.modality == "REFLECTION" else ""),
+                    "memory_layer": layer_label,
+                    "modality": item.modality,
+                    "provenance": item.provenance_type,
+                    "impact_on_pad": {
+                        "delta_pleasure": round(item.emotional_valence * 0.2, 2),
+                        "delta_arousal": round(item.importance * 0.15, 2),
+                        "delta_dominance": 0.10 if item.modality == "REFLECTION" else 0.0
+                    },
+                    "linked_concept": item.associated_entities[0] if item.associated_entities else name.lower()
+                })
+
+            # Aristas causales cronológicas y vínculos explícitos desde reflexiones a su base inductiva
+            event_ids = {e["id"] for e in events}
+            for idx in range(len(events) - 1):
+                edges.append({
+                    "source": events[idx]["id"],
+                    "target": events[idx + 1]["id"],
+                    "relation": "secuencia_temporal",
+                    "label": f"T-{events[idx]['tick']} -> T-{events[idx + 1]['tick']}"
+                })
+            for m in active_items[-20:]:
+                if m.modality == "REFLECTION":
+                    for base_id in m.metadata.get("inductive_basis", []):
+                        if base_id in event_ids and m.id in event_ids:
+                            edges.append({
+                                "source": base_id,
+                                "target": m.id,
+                                "relation": "sintesis_inductiva",
+                                "label": "Induce reflexión"
+                            })
+
+        active_total = max(0, total_recorded - pruned_count)
+        ret_pct = int(round((active_total / max(1, total_recorded)) * 100)) if total_recorded else 100
         return {
             "agent_name": name,
             "events": events,
             "edges": edges,
             "total_experiences": len(events),
-            "retention_rate": "92% recuerdos indelebles / 8% podados en sueño"
+            "total_recorded": total_recorded,
+            "pruned_count": pruned_count,
+            "retention_rate": f"{ret_pct}% activos ({active_total}/{total_recorded}) | {pruned_count} podados en sueño",
+            "data_source": "real_cognitive_cortex"
         }
 
     @classmethod
-    def build_evolution_trajectory(cls, npc_profile: Dict[str, Any], current_tick: int = 0) -> List[Dict[str, Any]]:
-        name = npc_profile.get("name", "Habitante")
-        pad = npc_profile.get("pad", {"pleasure": 0.0, "arousal": 0.2, "dominance": 0.0})
-        base_p = pad.get("pleasure", 0.2)
-        base_a = pad.get("arousal", 0.3)
-        base_d = pad.get("dominance", 0.4)
+    def build_evolution_trajectory(cls, npc_profile: Dict[str, Any], current_tick: int = 0,
+                                   history: Optional[List[Any]] = None,
+                                   agent: Optional[Any] = None) -> List[Dict[str, Any]]:
+        """Construye la curva de evolución temporal a partir de snapshots reales de MemoryEvolutionTracker."""
+        trajectory: List[Dict[str, Any]] = []
+        snaps = history or []
 
-        trajectory = [
-            {
-                "tick": max(0, current_tick - 50),
-                "label": "Tick Inicial (Llegada / Guion Pasivo)",
-                "pleasure": round(base_p - 0.15, 2),
-                "arousal": round(base_a + 0.10, 2),
-                "dominance": round(base_d - 0.25, 2),
-                "bytes": 980,
-                "tokens": 120,
-                "status": "○ En Guion Rutinario"
-            },
-            {
-                "tick": max(0, current_tick - 35),
-                "label": "Asimilación Epistémica de Oficio",
-                "pleasure": round(base_p, 2),
-                "arousal": round(base_a + 0.15, 2),
-                "dominance": round(base_d - 0.10, 2),
-                "bytes": 1150,
-                "tokens": 145,
-                "status": "○ Crecimiento Epistémico"
-            },
-            {
-                "tick": max(0, current_tick - 20),
-                "label": "Tensión y Adaptación de Tareas",
-                "pleasure": round(base_p - 0.10, 2),
-                "arousal": round(base_a + 0.25, 2),
-                "dominance": round(base_d + 0.05, 2),
-                "bytes": 1320,
-                "tokens": 168,
-                "status": "◐ Auto-Currículo Activo"
-            },
-            {
-                "tick": max(0, current_tick - 8),
-                "label": "Síntesis Reflexiva (Sistema 2)",
-                "pleasure": round(base_p + 0.10, 2),
-                "arousal": round(base_a - 0.05, 2),
-                "dominance": round(base_d + 0.15, 2),
-                "bytes": 1540,
-                "tokens": 195,
-                "status": "◐ Reflexión Consolidada"
-            },
-            {
+        for idx, snap in enumerate(snaps[-25:]):
+            status = "★ Agencia Autónoma" if snap.autonomy_unlocked else "○ Rutina Activa"
+            label = f"Snapshot #{idx + 1} (Ep:{snap.episodic_count} | Hab:{snap.skills_count})"
+            trajectory.append({
+                "tick": snap.tick,
+                "label": label,
+                "pleasure": round(snap.pleasure, 2),
+                "arousal": round(snap.arousal, 2),
+                "dominance": round(snap.dominance, 2),
+                "bytes": snap.total_bytes,
+                "tokens": snap.total_tokens,
+                "episodic_count": snap.episodic_count,
+                "insights_count": snap.insights_count,
+                "skills_count": snap.skills_count,
+                "status": status
+            })
+
+        if not trajectory:
+            pad = npc_profile.get("pad", {"pleasure": 0.0, "arousal": 0.2, "dominance": 0.0})
+            if agent and hasattr(agent, "sheet"):
+                pad = {
+                    "pleasure": agent.sheet.emotions.current_pad.pleasure,
+                    "arousal": agent.sheet.emotions.current_pad.arousal,
+                    "dominance": agent.sheet.emotions.current_pad.dominance,
+                }
+            trajectory.append({
                 "tick": current_tick,
-                "label": "Estado Actual Consolidado",
-                "pleasure": round(base_p, 2),
-                "arousal": round(base_a, 2),
-                "dominance": round(base_d, 2),
-                "bytes": 1720,
-                "tokens": 218,
-                "status": "★ Agencia Plena Consolidada"
-            }
-        ]
+                "label": "Estado Inicial Medido",
+                "pleasure": round(pad.get("pleasure", 0.0), 2),
+                "arousal": round(pad.get("arousal", 0.2), 2),
+                "dominance": round(pad.get("dominance", 0.0), 2),
+                "bytes": 0,
+                "tokens": 0,
+                "status": "★ Agencia Autónoma" if (agent and agent.autonomy_unlocked) else "○ Rutina Activa"
+            })
+
         return trajectory
 
     @classmethod
-    def build_cognitive_architecture_matrix(cls, npc_profile: Dict[str, Any]) -> Dict[str, Any]:
-        """Desglose granular de las capas cognitivas que integran el cerebro del NPC."""
+    def build_cognitive_architecture_matrix(cls, npc_profile: Dict[str, Any],
+                                            telemetry: Optional[Any] = None) -> Dict[str, Any]:
+        """Desglose real por capas cognitivas medido directamente por MemoryProfiler."""
+        layers_out: List[Dict[str, Any]] = []
+
+        if telemetry and getattr(telemetry, "layer_breakdown", None):
+            for key, metric in telemetry.layer_breakdown.items():
+                color, desc = cls.LAYER_STYLE.get(key, ("#94a3b8", metric.summary_description))
+                layers_out.append({
+                    "id": f"layer_{key}",
+                    "name": metric.layer_name,
+                    "function": f"{desc} ({metric.summary_description})",
+                    "item_count": metric.item_count,
+                    "bytes": metric.raw_bytes,
+                    "tokens": metric.estimated_tokens,
+                    "status": f"{metric.item_count} elem." if metric.item_count > 0 else "Vacío",
+                    "color": color
+                })
+
+            return {
+                "layers": layers_out,
+                "total_bytes": telemetry.total_bytes,
+                "total_tokens": telemetry.total_estimated_tokens,
+                "saturation_risk": telemetry.saturation_risk,
+                "architecture_framework": "Aethelgard v40 Dual-Tier (FastDecisionGate + VanguardCognitiveCortex + LLM Local)",
+                "data_source": "real_memory_profiler"
+            }
+
         return {
-            "layers": [
-                {
-                    "id": "layer_sensorium",
-                    "name": "Buffer Sensorial & Memoria de Trabajo",
-                    "function": "Captura inmediata de estímulos espaciales, ruido acústico y foco visual.",
-                    "bytes": 95,
-                    "tokens": 12,
-                    "status": "Activo (Tiempo Real)",
-                    "color": "#38bdf8"
-                },
-                {
-                    "id": "layer_pad",
-                    "name": "Vector Afectivo PAD & FACS Somático",
-                    "function": "Mapeo continuo de Placer, Arousal y Dominancia a unidades motoras faciales (Ekman).",
-                    "bytes": 140,
-                    "tokens": 18,
-                    "status": "Dinámico",
-                    "color": "#10b981"
-                },
-                {
-                    "id": "layer_homeostasis",
-                    "name": "Homeostasis Biológica & Pulsiones (Drives)",
-                    "function": "Regulación de energía vital, necesidad social, tedio/curiosidad y autonomía.",
-                    "bytes": 110,
-                    "tokens": 14,
-                    "status": "Homeostático",
-                    "color": "#f59e0b"
-                },
-                {
-                    "id": "layer_psyche",
-                    "name": "Psique Profunda & Gatillos Fóbicos Inconscientes",
-                    "function": "Anhelos existenciales, sueños a largo plazo, miedos racionales y fobias reflejas (S1).",
-                    "bytes": 520,
-                    "tokens": 68,
-                    "status": "Inmutable / Profundo",
-                    "color": "#ec4899"
-                },
-                {
-                    "id": "layer_epistemic",
-                    "name": "Grafo Epistémico Semántico (Red de Certezas)",
-                    "function": "Conceptos consolidados con porcentaje de verosimilitud y procedencia ontológica.",
-                    "bytes": 1380,
-                    "tokens": 175,
-                    "status": "Indexado en Memoria",
-                    "color": "#c084fc"
-                },
-                {
-                    "id": "layer_episodic",
-                    "name": "Memoria Episódica & Reflexiones Sistema 2",
-                    "function": "Flujo continuo de vivencias con valencia emocional y síntesis abstractas reflexivas.",
-                    "bytes": 1120,
-                    "tokens": 142,
-                    "status": "Sintetizado en Sueño",
-                    "color": "#06b6d4"
-                },
-                {
-                    "id": "layer_skills",
-                    "name": "Biblioteca de Habilidades Procedimentales (Voyager)",
-                    "function": "Protocolos de acción paso a paso, maestría operativa y adaptaciones ante fallos.",
-                    "bytes": 680,
-                    "tokens": 85,
-                    "status": "Ejecutable",
-                    "color": "#eab308"
-                },
-                {
-                    "id": "layer_tom",
-                    "name": "Teoría de la Mente (ToM) & Red Social",
-                    "function": "Modelos mentales de segundo orden sobre vecinos, índices de sospecha y moral ledger.",
-                    "bytes": 860,
-                    "tokens": 110,
-                    "status": "Interpersonal",
-                    "color": "#f43f5e"
-                }
-            ],
-            "total_bytes": 4905,
-            "total_tokens": 624,
-            "architecture_framework": "GARP Dual-Tier (Sistema 1 Heurístico + Sistema 2 LLM Local)"
+            "layers": [],
+            "total_bytes": 0,
+            "total_tokens": 0,
+            "architecture_framework": "Aethelgard v40 Dual-Tier",
+            "data_source": "uninitialized"
         }

@@ -1,24 +1,23 @@
 """
-Módulo de Economía Emergente y Competencia de NPCs por Recursos Escasos.
-Gestiona cómo los diferentes agentes (Bruno, Guy, Marta, Julian) compiten,
-hacen acopio, crean alianzas o sufren crisis según su rol y necesidades.
+Módulo de Economía Emergente y Competencia de NPCs por Recursos Escasos en Aethelgard.
+Gestiona cómo panaderos, posaderas, herreros, tasadores y cronistas compiten,
+compran suministros o afrontan crisis de insolvencia en Monedas de Plata (MP).
 """
 from typing import Dict, Any, List
 import time
+from core.spatial_affordances import PhysicalItem
+
 
 class EmergentEconomyEngine:
-    """Motor de toma de decisiones económicas y competencia entre NPCs."""
-    
+    """Motor de toma de decisiones económicas y competencia entre NPCs de Aethelgard."""
+
     @staticmethod
     def evaluate_npc_resource_needs(agent, market) -> List[Dict[str, Any]]:
-        """
-        Determina qué recursos necesita con urgencia el NPC según su rol y ocupación.
-        """
+        """Determina qué recursos necesita con urgencia el NPC según su oficio."""
         needs = []
         role_lower = agent.role.lower()
 
-        if "panader" in role_lower:
-            # Bruno necesita harina y leña de roble para su horno
+        if "panader" in role_lower or "horner" in role_lower:
             harina = market.get_commodity("harina")
             lena = market.get_commodity("madera_roble")
             if harina and harina.total_stock < 15.0:
@@ -27,64 +26,77 @@ class EmergentEconomyEngine:
                     "commodity_id": "harina",
                     "desired_quantity": 5.0,
                     "urgency": urgency,
-                    "rationale": "Sin harina la tahona se paraliza y el cultivo centenario de masa madre se pierde."
+                    "rationale": "Sin harina la tahona se paraliza y el cultivo de masa madre peligra."
                 })
             if lena and lena.total_stock < 10.0:
                 needs.append({
                     "commodity_id": "madera_roble",
                     "desired_quantity": 4.0,
                     "urgency": 0.85,
-                    "rationale": "El horno de leña no puede apagarse; requiere leña seca para mantener la temperatura refractaria."
+                    "rationale": "El horno refractario requiere leña seca de roble para no apagarse."
                 })
 
-        elif "cajer" in role_lower:
-            # Guy necesita café y tranquilidad para no caer en letargo
-            cafe = market.get_commodity("cafe_grano")
-            if cafe and cafe.total_stock < 8.0:
+        elif any(k in role_lower for k in ("posader", "taberner", "cervecer", "cociner")):
+            cebada = market.get_commodity("cebada_malta")
+            if cebada and cebada.total_stock < 12.0:
                 needs.append({
-                    "commodity_id": "cafe_grano",
-                    "desired_quantity": 1.0,
-                    "urgency": 0.60,
-                    "rationale": "El café matutino con dos de azúcar es su anclaje de bienestar contra la rutina monótona."
+                    "commodity_id": "cebada_malta",
+                    "desired_quantity": 3.0,
+                    "urgency": 0.75,
+                    "rationale": "La Taberna El Roble necesita malta y lúpulo para mantener las barricas."
                 })
 
-        elif "inversion" in role_lower or "gerente" in role_lower:
-            # Julian busca acaparar trigo o herramientas para especular y forzar quiebras
+        elif any(k in role_lower for k in ("tasador", "aduanas", "banquer", "mercader")):
             trigo = market.get_commodity("trigo")
             herr = market.get_commodity("herramientas_hierro")
             if trigo and trigo.current_price < trigo.base_price * 1.5:
                 needs.append({
                     "commodity_id": "trigo",
-                    "desired_quantity": 15.0,
+                    "desired_quantity": 10.0,
                     "urgency": 0.80,
-                    "rationale": "Comprar grano a futuro para presionar el precio al alza y estrangular la liquidez de los artesanos."
+                    "rationale": "Acaparar grano en temporada de oferta para controlar los fletes portuarios."
                 })
             if herr and herr.total_stock < 10.0:
                 needs.append({
                     "commodity_id": "herramientas_hierro",
-                    "desired_quantity": 5.0,
+                    "desired_quantity": 3.0,
                     "urgency": 0.75,
-                    "rationale": "Monopolizar utillaje industrial para alquilarlo a talleres en régimen de leasing."
+                    "rationale": "Asegurar utillaje de forja para arrendarlo a los talleres de la comarca."
                 })
 
-        elif "paro" in role_lower or "aspirante" in role_lower:
-            # Marta busca comprar insumos baratos o apoyar a Bruno
+        elif any(k in role_lower for k in ("herrer", "canter", "picapedrer", "carpinter")):
+            herr = market.get_commodity("herramientas_hierro")
+            lena = market.get_commodity("madera_roble")
+            if herr and herr.total_stock < 8.0:
+                needs.append({
+                    "commodity_id": "herramientas_hierro",
+                    "desired_quantity": 1.0,
+                    "urgency": 0.85,
+                    "rationale": "Reposición crítica de útiles de forja y extracción."
+                })
+            if lena and lena.total_stock < 12.0:
+                needs.append({
+                    "commodity_id": "madera_roble",
+                    "desired_quantity": 3.0,
+                    "urgency": 0.70,
+                    "rationale": "Madera seca necesaria para carbón, mangos y entramados."
+                })
+
+        elif "cronista" in role_lower or "aprendiz" in role_lower:
             harina = market.get_commodity("harina")
             if harina and harina.current_price > harina.base_price * 1.8:
                 needs.append({
                     "commodity_id": "harina",
                     "desired_quantity": 1.0,
-                    "urgency": 0.95,
-                    "rationale": "El precio de la harina es prohibitivo por la especulación bancaria; se requiere denunciar o buscar proveedores clandestinos."
+                    "urgency": 0.90,
+                    "rationale": "El encarecimiento de la harina evidencia especulación aduanera que debe documentarse."
                 })
 
         return needs
 
     @staticmethod
     def execute_npc_market_decision(agent, market) -> List[Dict[str, Any]]:
-        """
-        El NPC ejecuta compras autónomas en el mercado según sus fondos y urgencia.
-        """
+        """El NPC ejecuta compras autónomas en el mercado según sus Monedas de Plata y urgencia."""
         needs = EmergentEconomyEngine.evaluate_npc_resource_needs(agent, market)
         actions_taken = []
 
@@ -94,8 +106,7 @@ class EmergentEconomyEngine:
             if not comm:
                 continue
 
-            available_funds = agent.sheet.inventory.free_bucks
-            # Si tiene fondos, intenta comprar
+            available_funds = agent.sheet.inventory.silver_coins
             if available_funds >= comm.current_price:
                 qty_to_buy = min(nd["desired_quantity"], available_funds // comm.current_price)
                 if qty_to_buy > 0:
@@ -106,19 +117,19 @@ class EmergentEconomyEngine:
                         buyer_funds=available_funds
                     )
                     if tx_res["success"]:
-                        agent.sheet.inventory.free_bucks -= tx_res["total_cost"]
-                        # Añadir al inventario del NPC
-                        agent.sheet.inventory.add_item(
-                            item_id=f"stock_{comm_id}_{int(time.time())}",
+                        agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins - tx_res["total_cost"], 2)
+                        item_obj = PhysicalItem(
+                            id=f"stock_{comm_id}_{int(time.time() * 1000) % 100000}",
                             name=comm.name,
-                            weight_kg=qty_to_buy * 1.0,
                             display_name=f"{qty_to_buy:.0f}x {comm.name}",
-                            affordances=["examinar", "usar", "ofrecer", "almacenar"]
+                            weight_kg=min(5.0, qty_to_buy * 0.5),
+                            affordances=["examinar", "usar", "ofrecer", "almacenar"],
+                            properties={"commodity_id": comm_id, "quantity": qty_to_buy}
                         )
-                        # Impacto afectivo (alivio por conseguir recurso clave)
+                        agent.sheet.inventory.add_item(item_obj)
                         agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.15, delta_arousal=-0.1, delta_dominance=+0.1)
                         agent.perceive(
-                            f"He comprado {qty_to_buy:.0f} unidades de '{comm.name}' por {tx_res['total_cost']:.2f} FreeBucks para mi subsistencia.",
+                            f"He comprado {qty_to_buy:.0f} unidades de '{comm.name}' por {tx_res['total_cost']:.2f} Monedas de Plata para mi oficio.",
                             valence=0.3, importance=0.6, provenance='direct_experience'
                         )
                         actions_taken.append({
@@ -134,10 +145,9 @@ class EmergentEconomyEngine:
                             "reason": tx_res["reason"]
                         })
             else:
-                # Fricción económica: no puede pagar el recurso esencial
                 agent.sheet.emotions.apply_emotional_event(delta_pleasure=-0.35, delta_arousal=+0.4, delta_dominance=-0.2)
                 agent.perceive(
-                    f"¡Crisis económica! El precio de '{comm.name}' subió a {comm.current_price:.2f} FB y solo tengo {available_funds:.2f} FB. ¡No podré subsistir si continúa la escasez!",
+                    f"Crisis económica: el precio de '{comm.name}' subió a {comm.current_price:.2f} MP y solo tengo {available_funds:.2f} MP.",
                     valence=-0.7, importance=0.9, provenance='direct_experience'
                 )
                 actions_taken.append({

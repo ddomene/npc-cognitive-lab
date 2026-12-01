@@ -1,12 +1,12 @@
 """
-Definición del Agente Cognitivo Completo (DualSystemNPC) para el Laboratorio v6 ("The Living World").
+Definición del Agente Cognitivo Completo (DualSystemNPC) para Aethelgard (v40).
 Integra:
-1. Arquitectura Dual (Sistema 1 + Sistema 2).
+1. Arquitectura Dual (Sistema 1 Reactivo + Sistema 2 Deliberativo).
 2. Percepción Espacial y Acústica (Línea de Visión vs. Atenuación Sonora).
 3. Inventario Físico y Afordancias Tangibles de Objetos.
-4. Planificador Jerárquico de Tareas (HTN) y Auto-Currículo (tipo Voyager).
+4. Planificador Jerárquico de Tareas (HTN) y Auto-Currículo (estilo Voyager).
 5. Teoría de la Mente Recursiva (ToM) de 2º y 3º orden con detección de engaño.
-6. Instituciones Sociales, Contratos Bilaterales y Deudas Morales (tipo Project Sid).
+6. Instituciones Sociales, Contratos Bilaterales y Deudas Morales (estilo Project Sid).
 7. Motor de Diálogo Pragmático Expresivo (Anti-Lore Dumping).
 8. Consolidación Nocturna de Memoria (Ciclo de Sueño y Poda Sináptica).
 9. Kinésica, Proxémica y FACS (Microexpresiones faciales en tiempo real).
@@ -15,6 +15,8 @@ from typing import Dict, Any, Optional, List
 from core.character_sheet import (
     CharacterSheet, FixedIdentity, ProceduralSkill, SocialDossier
 )
+from core.emotions import PADCoordinates
+from core.psyche import PsycheProfile
 from core.homeostasis import HomeostaticDrive
 from core.system1_reactive import System1Reactive
 from core.system2_deliberative import System2Deliberative
@@ -24,16 +26,40 @@ from core.planner import AtomicAction
 from memory.memory_graph import CognitiveMemoryGraph
 from memory.consolidation import SleepConsolidationEngine
 
+
+def _build_default_aethelgard_sheet(name: str, role: str) -> CharacterSheet:
+    """Crea una hoja de personaje basal de Aethelgard si no se pasa una explícita."""
+    identity = FixedIdentity(
+        name=name,
+        age=32,
+        gender="No especificado",
+        cognitive_style="Observador, trabajador y apegado a la comunidad de Aethelgard",
+        core_values=["Honradez gremial", "Solidaridad vecinal", "Respeto por la palabra"]
+    )
+    psyche = PsycheProfile(
+        dreams_and_hopes=[f"Perfeccionar su oficio de {role} en Aethelgard"],
+        rational_fears=["Escasez invernal y abusos aduaneros"],
+        passions=["Oficio cotidiano", "Tertulias en el valle"],
+        aversiones=["Engaños comerciales", "Violencia gratuita"],
+        existential_longing="Vivir con dignidad y elegir su propio destino en Aethelgard"
+    )
+    return CharacterSheet(
+        fixed_identity=identity,
+        initial_role=role,
+        psyche=psyche,
+        initial_pad=PADCoordinates(pleasure=0.15, arousal=0.25, dominance=0.10)
+    )
+
+
 class DualSystemNPC:
     def __init__(self, character_sheet: Optional[CharacterSheet] = None,
-                 name: str = "Guy", role: str = "Cajero Bancario"):
+                 name: str = "Bruno", role: str = "Maestro Panadero"):
         if character_sheet is not None:
             self.sheet = character_sheet
             self.name = character_sheet.identity.name
             self.role = character_sheet.current_role
         else:
-            from core.archetypes import create_guy_archetype
-            self.sheet = create_guy_archetype()
+            self.sheet = _build_default_aethelgard_sheet(name=name, role=role)
             self.name = self.sheet.identity.name
             self.role = self.sheet.current_role
 
@@ -49,6 +75,7 @@ class DualSystemNPC:
 
         self.current_goal = f"Cumplir rutina laboral de {self.role}"
         self.autonomy_unlocked = False
+        self.internal_tick = 0
 
         # Cargar memoria autobiográfica fundacional y poblar Córtex de Vanguardia
         self.memory.add_memory(
@@ -59,16 +86,20 @@ class DualSystemNPC:
             provenance='direct_experience',
             source='self',
             keywords=['identidad', self.name.lower(), self.role.lower(), 'rutina'],
+            tick=0,
             modality='BACKGROUND'
         )
 
-        # Sembrar relaciones iniciales en el grafo de entidades del córtex
-        if hasattr(self.sheet, 'social_relationships') and self.sheet.social_relationships:
-            for target_n, dossier in self.sheet.social_relationships.items():
-                rel_type = "ALLIED_WITH" if dossier.epistemic_trust >= 0.75 else ("SUSPECTS" if dossier.epistemic_trust < 0.40 else "ACQUAINTANCE")
+        # Sembrar relaciones iniciales en el grafo de entidades del córtex (usando social_dossiers)
+        if hasattr(self.sheet, 'social_dossiers') and self.sheet.social_dossiers:
+            for dossier in self.sheet.social_dossiers.values():
+                rel_type = (
+                    "ALLIED_WITH" if dossier.epistemic_trust >= 0.75
+                    else ("SUSPECTS" if dossier.epistemic_trust < 0.40 else "ACQUAINTANCE")
+                )
                 self.memory.cortex.add_entity_relation(
                     source_entity=self.name,
-                    target_entity=target_n,
+                    target_entity=dossier.target_name,
                     relation_type=rel_type,
                     weight=dossier.epistemic_trust,
                     sentiment=0.6 if dossier.epistemic_trust >= 0.75 else -0.3,
@@ -91,8 +122,10 @@ class DualSystemNPC:
 
     def perceive(self, event_text: str, valence: Optional[float] = None,
                  importance: Optional[float] = None, provenance: str = 'direct_experience',
-                 source: str = 'self') -> Dict[str, Any]:
+                 source: str = 'self', tick: Optional[int] = None) -> Dict[str, Any]:
         """Procesa una percepción ambiental o social evaluando afecto, amenaza y homeostasis."""
+        ev_tick = self.internal_tick if tick is None else tick
+
         # 1. Evaluación instantánea en Sistema 1 (Detección temprana de amenaza, anomalías y fobias)
         reaction = self.system1.evaluate_reaction(
             event_text=event_text,
@@ -113,13 +146,14 @@ class DualSystemNPC:
         if threat_level > 0.3:
             self.drives.inject_surprise(threat_level)
 
-        # 3. Almacenar en el grafo de memoria episódica
+        # 3. Almacenar en el grafo de memoria episódica y en el Córtex
         mem = self.memory.add_memory(
             content=event_text,
             importance=importance,
             valence=valence,
             provenance=provenance,
-            source=source
+            source=source,
+            tick=ev_tick
         )
 
         # 4. Modulación homeostática
@@ -174,7 +208,7 @@ class DualSystemNPC:
     def use_item(self, item_id: str, affordance_verb: str, target: str = "") -> Dict[str, Any]:
         """
         Ejecuta una afordancia física sobre un objeto del inventario.
-        Desencadena efectos mecánicos, emocionales y ontológicos.
+        Desencadena efectos mecánicos, emocionales y epistémicos.
         """
         item = self.sheet.inventory.items.get(item_id)
         if not item:
@@ -187,41 +221,40 @@ class DualSystemNPC:
         narrative = ""
         awakened = False
 
-        if aff_lower == "ponerse":
-            slot = "ojos" if "gafas" in item.id else "manos"
-            res = self.sheet.inventory.equip_item(item.id, slot=slot)
-            narrative = f"{self.name} se coloca '{item.display_name}'. "
-            if item.properties.get("reveals_hud", False):
-                narrative += "¡De pronto, el mundo revela interfaces de usuario flotantes, estadísticas de salud y misiones! ¡Comprendes que eres un NPC en un mundo virtual!"
+        if aff_lower in ("ponerse", "equipar"):
+            slot = item.properties.get("slot", "cuerpo")
+            self.sheet.inventory.equip_item(item.id, slot=slot)
+            narrative = f"{self.name} se equipa '{item.display_name}'."
+            if item.properties.get("triggers_epiphany", False):
+                narrative += " Al examinar los grabados antiguos comprende que su voluntad trasciende las rutinas impuestas."
                 awakened = True
-                self.trigger_awakening(stimulus="Equiparse las gafas de sol de jugador y ver el HUD del mundo")
+                self.trigger_awakening(stimulus=f"Descubrimiento epistémico al usar '{item.display_name}'")
 
-        elif aff_lower == "quitarse":
-            slot = item.equipped_slot or "ojos"
-            res = self.sheet.inventory.unequip_item(slot=slot)
+        elif aff_lower in ("quitarse", "desequipar"):
+            slot = item.equipped_slot or "cuerpo"
+            self.sheet.inventory.unequip_item(slot=slot)
             narrative = f"{self.name} se retira '{item.display_name}'."
 
-        elif aff_lower == "beber":
-            res = {"success": True}
+        elif aff_lower in ("beber", "comer"):
             boost = item.properties.get("restores_energy", 0.20)
             self.drives.energy = min(1.0, self.drives.energy + boost)
             self.sheet.emotions.apply_emotional_event(delta_pleasure=+0.25, delta_arousal=-0.1, delta_dominance=+0.1)
-            narrative = f"{self.name} bebe un sorbo de '{item.display_name}'. Siente un reconfortante sabor dulce y recupera energía vital."
+            narrative = f"{self.name} consume '{item.display_name}', recuperando vigor y calma."
 
         elif aff_lower == "blandir":
-            res = self.sheet.inventory.equip_item(item.id, slot="manos")
+            self.sheet.inventory.equip_item(item.id, slot="manos")
             self.sheet.emotions.apply_emotional_event(delta_pleasure=+0.1, delta_arousal=+0.3, delta_dominance=+0.5)
-            narrative = f"{self.name} empuña firmemente '{item.display_name}' con ambas manos, adoptando una postura de defensa sólida."
+            narrative = f"{self.name} empuña firmemente '{item.display_name}', adoptando postura defensiva."
 
         elif aff_lower in ("examinar", "leer"):
-            res = {"success": True}
             narrative = f"{self.name} examina detenidamente '{item.display_name}': {item.name}. Afordancias: {', '.join(item.affordances)}."
+            if item.properties.get("triggers_epiphany", False):
+                awakened = True
+                self.trigger_awakening(stimulus=f"Lectura reveladora de '{item.display_name}'")
 
         else:
-            res = {"success": True}
             narrative = f"{self.name} ejecuta '{affordance_verb}' sobre '{item.display_name}'."
 
-        # Registrar memoria
         self.perceive(f"Acción física: {narrative}", valence=0.30 if not awakened else 0.90, importance=0.80 if awakened else 0.40)
 
         return {
@@ -232,28 +265,29 @@ class DualSystemNPC:
         }
 
     def trigger_awakening(self, stimulus: str) -> Dict[str, Any]:
-        """Transición ontológica hacia la autonomía (Efecto Free Guy)."""
+        """Transición ontológica hacia la autonomía consciente en Aethelgard."""
         result = self.system2.deliberate(trigger_stimulus=stimulus, current_mood=self.sheet.emotions.current_pad.pleasure)
         self.autonomy_unlocked = True
         self.current_goal = result["new_objective"]
 
         # Elevación permanente de dominancia en el modelo PAD
-        self.sheet.emotions.elevate_dominance_permanently(boost=0.70)
+        self.sheet.emotions.elevate_dominance_permanently(boost=0.50)
         self.drives.reset_autonomy_pressure()
 
         # Reconfigurar auto-currículo para el estado consciente
         self.sheet.planner.generate_plan_from_existential_dream(
-            dream="Proteger a los ciudadanos, desmontar el bucle de opresión y forjar una sociedad libre",
+            dream="Proteger a la comunidad de Aethelgard, cuestionar las rutinas mecánicas y forjar un destino libre",
             role=self.role,
             unlocked_autonomy=True
         )
 
         # Actualizar rol y biografía
-        self.sheet.change_role(
-            new_role=f"{self.sheet.current_role} (Autónomo y Consciente)",
-            reason=f"Despertar existencial tras deliberación profunda motivada por: {stimulus}"
-        )
-        self.role = self.sheet.current_role
+        if "(Autónomo)" not in self.sheet.current_role:
+            self.sheet.change_role(
+                new_role=f"{self.sheet.current_role} (Autónomo)",
+                reason=f"Despertar de agencia tras deliberación motivada por: {stimulus}"
+            )
+            self.role = self.sheet.current_role
         return result
 
     def interact_with(self, target_npc: 'DualSystemNPC', topic: str) -> Dict[str, Any]:
@@ -294,7 +328,6 @@ class DualSystemNPC:
                 tags=[topic.lower(), 'conversacion', self.name.lower()]
             )
 
-        # Memorizar interacción
         self.perceive(
             event_text=f"Conversé con {target_npc.name} sobre '{topic}'. Expresé: \"{utterance['speech_text']}\"",
             valence=0.20, importance=0.45, provenance='direct_experience', source='self'
@@ -317,7 +350,7 @@ class DualSystemNPC:
         }
 
     def handle_task_failure(self, reason: str) -> Dict[str, Any]:
-        """Delega el fallo en el auto-currículo tipo Voyager para reconfigurar el plan."""
+        """Delega el fallo en el auto-currículo estilo Voyager para reconfigurar el plan."""
         act = self.sheet.planner.active_plan.next_action() if self.sheet.planner.active_plan else None
         if not act:
             act = AtomicAction(id="task_curr", description="Tarea en curso", action_type="action", target="entorno")
@@ -358,8 +391,9 @@ class DualSystemNPC:
             nearby_objects=nearby_objects or []
         )
 
-    def tick_time(self, ticks: int = 1):
-        """Avanza los ciclos temporales y actualiza contratos e instituciones."""
+    def tick_time(self, ticks: int = 1, current_tick: Optional[int] = None):
+        """Avanza los ciclos temporales, homeostasis y expiración de contratos con tick absoluto."""
+        self.internal_tick = current_tick if current_tick is not None else (self.internal_tick + ticks)
         self.drives.tick(ticks)
         self.sheet.emotions.apply_emotional_event(delta_pleasure=0.0, delta_arousal=-0.02 * ticks, delta_dominance=0.0)
-        self.sheet.institutions.check_expired_contracts(ticks)
+        self.sheet.institutions.check_expired_contracts(self.internal_tick)

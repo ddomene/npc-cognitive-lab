@@ -42,7 +42,7 @@ class ExecutableSkill:
     produced_item: str = ""
     produced_item_name: str = ""
     nutritional_value: float = 0.0
-    market_value_freebucks: float = 2.0
+    market_value_silver: float = 2.0
     comfort_bonus: float = 0.0
     
     # Estado de aprendizaje y maestría
@@ -104,7 +104,7 @@ class ExecutableSkill:
             "executor": executor_name,
             "produced_item": self.produced_item,
             "produced_item_name": self.produced_item_name or self.name,
-            "market_value_freebucks": self.market_value_freebucks,
+            "market_value_silver": self.market_value_silver,
             "nutritional_value": self.nutritional_value,
             "comfort_bonus": self.comfort_bonus,
             "new_mastery": self.mastery_level,

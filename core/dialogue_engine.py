@@ -1,130 +1,116 @@
 """
-Motor de Diálogo Pragmático y Expresivo (DialogueEngine).
-Erradica el 'lore dumping' enciclopédico transformando los conocimientos en habla
-coloquial viva, modulada por el modelo PAD, la relación social y los valores personales.
+Motor de Diálogo Pragmático y Expresivo (DialogueEngine) para Aethelgard.
+Evita el 'lore dumping' enciclopédico transformando el conocimiento en habla
+coloquial modulada por el modelo PAD, la relación social y el oficio.
 """
 from typing import Dict, Any, Optional
 from core.character_sheet import CharacterSheet, KnowledgeNode
 
+
 class DialogueEngine:
-    """Generador pragmático de diálogo situacional y natural."""
+    """Generador pragmático de diálogo situacional entre habitantes de Aethelgard."""
 
     @staticmethod
     def formulate_utterance(speaker_sheet: CharacterSheet,
                             listener_sheet: CharacterSheet,
                             topic: str,
                             knowledge_node: Optional[KnowledgeNode] = None) -> Dict[str, Any]:
-        """
-        Produce una réplica orgánica basada en:
-        1. Estado afectivo PAD (Placer, Arousal, Dominancia)
-        2. Relación y confianza epistémica hacia el oyente
-        3. Rol, temperamento y pasiones/aversiones del hablante
-        4. Conocimiento de fondo (filtrado sin recitar datos puros)
-        """
         speaker_name = speaker_sheet.identity.name
         listener_name = listener_sheet.identity.name
         pad = speaker_sheet.emotions.current_pad
         dossier = speaker_sheet.get_social_dossier(listener_name)
 
         topic_clean = topic.lower().strip()
-        insight_core = knowledge_node.insight if knowledge_node else ""
+        conversational_intent = "Conversación vecinal contextual"
 
-        # Determinar intención pragmática del acto de habla
-        stage_direction = ""
-        speech_text = ""
-        conversational_intent = ""
-
-        # 1. Caso especial: Bruno hablando de Panadería / Masa Madre
-        if speaker_name == "Bruno" and any(k in topic_clean for k in ["pan", "masa madre", "ferment", "harina", "horno"]):
+        # 1. Bruno (Maestro Panadero de Oakhaven)
+        if speaker_name == "Bruno" and any(k in topic_clean for k in ["pan", "masa madre", "ferment", "harina", "horno", "trigo"]):
             if pad.arousal > 0.65 and pad.pleasure < 0.0:
-                # Estresado / Agobiado por el calor del horno
-                conversational_intent = "Despachar con urgencia y desahogarse del calor"
-                stage_direction = "(se pasa el dorso del antebrazo sudoroso por la frente mientras mira de reojo la pala del horno)"
-                speech_text = (f"¡Por favor, {listener_name}, no me vengas con preguntas de harina ahora! "
-                               f"Con esta humedad que ha entrado, la masa parece chicle y tengo tres hornadas a punto de pasarse. "
-                               f"Déjame sacar esto antes de que se me eche a perder el trabajo de toda la madrugada.")
-            elif dossier.epistemic_trust < 0.4 or "banquero" in listener_sheet.current_role.lower():
-                # Desconfiado ante Julian o perfiles corporativos
-                conversational_intent = "Marcar distancia de clase y defender la dignidad artesanal"
-                stage_direction = "(frunce el ceño, cruzándose de brazos cubiertos de harina blanca)"
-                speech_text = (f"Mire, {listener_name}... sé cómo piensan ustedes los de corbata. Quieren recetas rápidas, "
-                               f"reducir costes y meter levaduras químicas para doblar producción en dos horas. "
-                               f"Mi cultivo de masa madre lleva vivo quince años en este sótano; no es algo que se pueda comprar en una franquicia.")
+                conversational_intent = "Despachar con urgencia por el calor y la humedad del horno"
+                stage_direction = "(se pasa el antebrazo por la frente mientras vigila la boca del horno de leña)"
+                speech_text = (
+                    f"Ahora no, {listener_name}, con esta humedad la masa se vuelve rebelde y tengo tres hornadas "
+                    f"en el límite. Déjame sacar el centeno antes de que se arruine el trabajo del alba."
+                )
+            elif dossier.epistemic_trust < 0.4 or "tasador" in listener_sheet.current_role.lower() or "aduanas" in listener_sheet.current_role.lower():
+                conversational_intent = "Defender la dignidad artesanal frente a presiones aduaneras"
+                stage_direction = "(frunce el ceño, cruzándose de brazos enharinados)"
+                speech_text = (
+                    f"Mire, {listener_name}... en aduanas solo ven cifras y pagarés, pero el buen pan no admite atajos. "
+                    f"Mi fermento madre lleva quince años vivo en esta tahona y no se vende por monedas de plata."
+                )
             elif pad.pleasure > 0.3:
-                # Orgulloso / Conectando amigablemente (con Guy o Marta)
-                conversational_intent = "Transmitir pasión vital y filosofía artesanal informal"
-                stage_direction = "(esboza una sonrisa paternal, sacudiéndose las manos sobre el delantal)"
-                speech_text = (f"Ah, muchacho... eso que preguntas no es un truco de cocina, es paciencia pura. "
-                               f"La masa madre está viva: tienes que dejarla reposar todo un día sin meterle prisas. "
-                               f"Como la vida misma, ¿sabes? Si intentas apurarla a la fuerza, solo te queda un ladrillo incomible.")
+                conversational_intent = "Transmitir sabiduría artesanal con calidez"
+                stage_direction = "(esboza una sonrisa paternal mientras sacude harina de su delantal)"
+                speech_text = (
+                    f"Verás, {listener_name}, el secreto del pan no es ningún conjuro: es paciencia. "
+                    f"La masa madre reposa toda la noche al fresco hasta despertar el aroma del grano."
+                )
             else:
-                conversational_intent = "Compartir criterio profesional con tono reposado"
-                stage_direction = "(comprueba con el dedo la elasticidad de una hogaza recién boleada)"
-                speech_text = (f"Verás, {listener_name}, el secreto no es ningún misterio. Es darle sus veinticuatro horas a temperatura fresca "
-                               f"para que el grano suelte su aroma natural. Quien te diga que se puede hacer buen pan en media hora, te está mintiendo.")
+                conversational_intent = "Compartir criterio de oficio con sobriedad"
+                stage_direction = "(comprueba con los nudillos la corteza de una hogaza recién horneada)"
+                speech_text = (
+                    f"Te lo digo claro, {listener_name}: harina limpia, leña seca de roble y veinticuatro horas de reposo. "
+                    f"Quien prometa buen pan con prisas, engaña al comprador."
+                )
 
-        # 2. Caso especial: Guy (Cajero Bancario)
+        # 2. Guy (Ciudadano Despierto de la Isla en Aethelgard)
         elif speaker_name == "Guy":
-            if not speaker_sheet.emotions.current_pad.dominance > 0.2:
-                # Guy pasivo/rutinario inicial
-                if "banco" in topic_clean or "rutina" in topic_clean or "caja" in topic_clean:
-                    conversational_intent = "Conformismo amable con ligera nostalgia"
-                    stage_direction = "(acomoda su corbata con una sonrisa cordial algo mecánica)"
-                    speech_text = (f"Bueno, ya sabes cómo es Free City Bank, {listener_name}. Cuadramos las cuentas, "
-                                   f"atendemos las ventanillas y deseamos a todos que tengan un gran día. Aunque a veces... "
-                                   f"uno se pregunta si no habrá algo más allá de este mostrador.")
-                else:
-                    conversational_intent = "Curiosidad ingenua y apertura empática"
-                    stage_direction = "(abre los ojos con interés genuino, apoyándose sobre el mostrador)"
-                    speech_text = (f"¿En serio me dices eso sobre {topic}? En el banco nunca escuchamos nada parecido. "
-                                   f"Cuéntame más, me encanta escuchar cómo es la vida fuera de estas cuatro paredes.")
+            if pad.dominance > 0.2:
+                conversational_intent = "Asertividad consciente y apertura filosófica"
+                stage_direction = "(observa el horizonte marino con serenidad lúcida)"
+                speech_text = (
+                    f"He dejado de aceptar las rutinas sin preguntar, {listener_name}. "
+                    f"Lo que ocurra con {topic} depende de nuestras elecciones libres, no de la costumbre ciega."
+                )
             else:
-                # Guy despierto/autónomo (libre albedrío activado)
-                conversational_intent = "Asertividad consciente, empatía activa e inspiración"
-                stage_direction = "(mira fijamente con seguridad, colocándose sus gafas de sol con calma)"
-                speech_text = (f"Ya no tengo que seguir el guion fijado, {listener_name}. Durante años pensé que solo era un cajero más. "
-                               f"Ahora sé que lo que hagamos con {topic} depende enteramente de nosotros, no de lo que alguien programó.")
+                conversational_intent = "Curiosidad empática sobre el mundo"
+                stage_direction = "(inclina la cabeza con interés genuino)"
+                speech_text = (
+                    f"Me intriga lo que cuentas sobre {topic}, {listener_name}. "
+                    f"Desde la costa siempre llegan noticias cambiantes; cuéntame qué has visto en el valle."
+                )
 
-        # 3. Caso especial: Marta (En paro / Crítica social)
+        # 3. Marta (Cronista / Aprendiz en Aethelgard)
         elif speaker_name == "Marta":
-            if "banco" in topic_clean or "dinero" in topic_clean or "corrupcion" in topic_clean:
-                conversational_intent = "Denuncia vehemente y advertencia fraternal"
-                stage_direction = "(baja la voz y mira hacia ambos lados antes de inclinarse hacia adelante)"
-                speech_text = (f"No te dejes engañar por los folletos brillantes de la gerencia, {listener_name}. "
-                               f"Estuve cinco años cuadrando esos balances; los números no cuadran y desvían capital a sus espaldas. "
-                               f"Algún día la gente va a abrir los ojos.")
-            elif "pan" in topic_clean or "oficio" in topic_clean or "aprender" in topic_clean:
-                conversational_intent = "Entusiasmo humilde de aprendiz"
-                stage_direction = "(sonríe con ilusión modesta, mostrando restos de harina en los nudillos)"
-                speech_text = (f"Estoy empezando con Bruno desde abajo, pero al menos esto es real. Amasas con tus propias manos, "
-                               f"cuidas el fermento y ves alimentar a los vecinos. Mil veces mejor que contar billetes ajenos en una jaula.")
+            if any(k in topic_clean for k in ["aduana", "deuda", "dinero", "julian", "impuesto"]):
+                conversational_intent = "Denuncia crítica y advertencia solidaria"
+                stage_direction = "(baja la voz y ajusta su cuaderno de notas)"
+                speech_text = (
+                    f"No te fíes de las cuentas pulcras de Bahiagris, {listener_name}. "
+                    f"He cotejado los aranceles del grano y los números aprietan deliberadamente a los artesanos del valle."
+                )
             else:
-                conversational_intent = "Análisis inquisitivo y cuestionamiento de causas raíz"
-                stage_direction = "(se cruza de brazos y asiente pensativa)"
-                speech_text = (f"Es curioso que menciones {topic}. La mayoría lo da por sentado, pero si te fijas bien, "
-                               f"hay un patrón detrás que nadie se atreve a discutir.")
+                conversational_intent = "Indagación analítica de cronista"
+                stage_direction = "(toma nota mentalmente con mirada perspicaz)"
+                speech_text = (
+                    f"Es interesante que menciones {topic}, {listener_name}. "
+                    f"Cuando se juntan testimonios de distintos biomas empiezan a verse patrones que nadie cuenta en voz alta."
+                )
 
-        # 4. Caso especial: Julian (Banquero Inversionista Gerente)
+        # 4. Julian (Tasador y Gerente de Aduanas)
         elif speaker_name == "Julian":
-            conversational_intent = "Condescendencia pragmática y cálculo de rentabilidad"
-            stage_direction = "(revisa la hora en su reloj de oro mientras enarca una ceja con impaciencia)"
-            speech_text = (f"Seamos prácticos, {listener_name}. El tiempo es capital activo. Si ese asunto de {topic} "
-                           f"no incrementa el margen de beneficio o la solvencia de la plaza, francamente no veo por qué debería ocuparme.")
+            conversational_intent = "Cálculo arancelario y pragmatismo frío"
+            stage_direction = "(revisa su libro de tasas y alza una ceja con impaciencia)"
+            speech_text = (
+                f"Seamos prácticos, {listener_name}. Si ese asunto de {topic} no afecta a la solvencia de los fletes "
+                f"ni al balance de aduanas en Monedas de Plata, no veo razón para demorarnos."
+            )
 
-        # 5. Generador Dinámico Genérico Contextual
+        # 5. Genérico contextual basado en estado PAD y conocimiento
         else:
             if pad.arousal > 0.6 and pad.pleasure < -0.2:
-                # Tensión / Alarma
-                stage_direction = "(mira inquieto alrededor, hablando entrecortadamente)"
-                speech_text = f"No es el mejor momento para hablar de {topic}, {listener_name}... Las cosas están demasiado tensas por aquí."
+                stage_direction = "(mira con inquietud alrededor, hablando con tono tenso)"
+                speech_text = f"No es momento sosegado para tratar sobre {topic}, {listener_name}; el ambiente está demasiado revuelto."
+            elif knowledge_node and pad.pleasure >= 0.0:
+                stage_direction = "(asiente con serenidad apoyándose en su experiencia de oficio)"
+                speech_text = f"Por lo que he comprobado sobre {topic}, {listener_name}: {knowledge_node.insight}"
             elif pad.pleasure > 0.2:
-                # Afable
                 stage_direction = "(asiente amablemente con tono relajado)"
-                speech_text = f"Respecto a {topic}, {listener_name}... creo que hay mucho de qué hablar si tenemos un momento de calma."
+                speech_text = f"Sobre {topic}, {listener_name}, siempre conviene escucharnos entre vecinos cuando hay un respiro."
             else:
-                # Neutro rutinario
-                stage_direction = "(se encoge de hombros con actitud casual)"
-                speech_text = f"Bueno, cada quien tiene su punto de vista sobre {topic}. En mi trabajo suelo verlo a diario."
+                stage_direction = "(se encoge de hombros con sobriedad cotidiana)"
+                speech_text = f"Cada oficio ve {topic} a su manera, {listener_name}; en Aethelgard hay que juzgar por los hechos."
 
         return {
             "speaker": speaker_name,

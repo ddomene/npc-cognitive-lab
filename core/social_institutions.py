@@ -1,7 +1,7 @@
 """
 Módulo de Instituciones Sociales, Economía y Contratos (Inspirado en Project Sid).
 Modela acuerdos bilaterales con plazos, deudas morales (favores/agravios)
-y membresía en facciones de Free City.
+y membresía en gremios y facciones de Aethelgard.
 """
 from dataclasses import dataclass, field
 from typing import Dict, List, Any, Optional

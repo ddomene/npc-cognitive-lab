@@ -13,7 +13,7 @@ class MemoryNode:
     importance: float          # 0.0 a 1.0
     emotional_valence: float   # -1.0 (miedo/rechazo) a +1.0 (euforia/afinidad)
     provenance_type: str      # 'direct_experience' o 'social_transmission'
-    source_agent: str         # 'self' o ID de otro agente (p. ej. 'Buddy')
+    source_agent: str         # 'self' o ID de otro agente (p. ej. 'Valia')
     confidence: float         # 1.0 vivencia propia, <0.7 rumor/terceros
     keywords: List[str]
 

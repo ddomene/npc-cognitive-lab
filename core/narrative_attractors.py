@@ -28,36 +28,36 @@ class NarrativeFieldManager:
 
     def _init_default_attractors(self):
         self.add_attractor(NarrativeAttractor(
-            id="attr_feria_plaza",
-            title="Gran Feria de Artesanos en la Plaza Central",
-            description="Llegada de comerciantes independientes que venden harinas raras y libros clandestinos.",
-            location_name="Plaza Mayor",
+            id="attr_feria_oakhaven",
+            title="Gran Feria de Artesanos en la Plaza Mayor de Oakhaven",
+            description="Caravanas del valle y la costa ofrecen harinas raras, especias y tratados de oficio.",
+            location_name="Plaza Mayor de Oakhaven",
             coordinates=(0.0, 0.0),
             radius_m=80.0,
             valence_impact=0.4,
-            thematic_tags=["artesania", "harina", "libros", "comercio", "cultura", "cafe", "amistad"],
+            thematic_tags=["artesania", "harina", "libros", "comercio", "cultura", "pan", "amistad"],
             intensity=0.85
         ))
         self.add_attractor(NarrativeAttractor(
-            id="attr_alerta_banco",
-            title="Redada de Auditores y Tensión en la Sede Bancaria",
-            description="Inspectores fiscales examinan las cuentas de inversión del distrito financiero.",
-            location_name="Distrito Financiero",
+            id="attr_puerta_cantera",
+            title="Acordonamiento de la Puerta Rúnica en Peña Gris",
+            description="El capitán Varek vigila la cavidad sellada hallada por los canteros en la galería norte.",
+            location_name="Cantera de Peña Gris",
             coordinates=(120.0, -50.0),
             radius_m=60.0,
-            valence_impact=-0.5,
-            thematic_tags=["banco", "auditoria", "irregularidad", "julian", "riesgo", "cajero"],
+            valence_impact=-0.4,
+            thematic_tags=["cantera", "piedra", "guardia", "misterio", "runas", "peligro", "varek"],
             intensity=0.90
         ))
         self.add_attractor(NarrativeAttractor(
-            id="attr_reunion_puerto",
-            title="Asamblea Secreta de Trabajadores en los Muelles",
-            description="Reunión clandestina al anochecer para discutir el despertar y la rebelión pacífica.",
-            location_name="Almacén 4 del Puerto",
-            coordinates=(-200.0, 150.0),
+            id="attr_asamblea_roble",
+            title="Asamblea Gremial en la Taberna El Roble",
+            description="Artesanos y jornaleros se reúnen al calor de la chimenea para fijar precios solidarios frente a aduanas.",
+            location_name="Taberna El Roble",
+            coordinates=(-40.0, 30.0),
             radius_m=50.0,
             valence_impact=0.3,
-            thematic_tags=["libertad", "rebelion", "marta", "autonomia", "justicia", "paz"],
+            thematic_tags=["libertad", "gremio", "solidaridad", "autonomia", "justicia", "posada", "aduanas"],
             intensity=0.75
         ))
 

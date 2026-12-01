@@ -86,18 +86,23 @@ class CognitiveLODManager:
         agent.drives.energy = max(0.2, agent.drives.energy - 0.002 * elapsed_ticks)
         agent.drives.curiosity = min(0.9, agent.drives.curiosity + 0.003 * elapsed_ticks)
         
-        # Simular producción o salario según rol
-        if "panadero" in agent.role.lower():
-            agent.sheet.inventory.free_bucks += 1.5 * elapsed_ticks
-            summary = f"Produjo hogazas en la tahona (+{1.5 * elapsed_ticks:.1f} FB)"
-        elif "cajero" in agent.role.lower():
-            agent.sheet.inventory.free_bucks += 0.8 * elapsed_ticks
-            summary = f"Completó turnos de caja rutinarios (+{0.8 * elapsed_ticks:.1f} FB)"
-        elif "banquero" in agent.role.lower():
-            agent.sheet.inventory.free_bucks += 5.0 * elapsed_ticks
-            summary = f"Cobro de intereses y dividendos (+{5.0 * elapsed_ticks:.1f} FB)"
+        # Simular producción o ingresos en Monedas de Plata según oficio en Aethelgard
+        role_low = agent.role.lower()
+        if "panader" in role_low or "horner" in role_low:
+            agent.sheet.inventory.silver_coins += 1.5 * elapsed_ticks
+            summary = f"Horneó hogazas en la tahona (+{1.5 * elapsed_ticks:.1f} MP)"
+        elif any(k in role_low for k in ("posader", "taberner", "cociner", "cervecer")):
+            agent.sheet.inventory.silver_coins += 1.2 * elapsed_ticks
+            summary = f"Atendió mesas y barricas en la posada (+{1.2 * elapsed_ticks:.1f} MP)"
+        elif any(k in role_low for k in ("herrer", "canter", "carpinter", "albanil")):
+            agent.sheet.inventory.silver_coins += 1.4 * elapsed_ticks
+            summary = f"Completó encargos de taller y obra (+{1.4 * elapsed_ticks:.1f} MP)"
+        elif any(k in role_low for k in ("tasador", "banquer", "mercader")):
+            agent.sheet.inventory.silver_coins += 3.5 * elapsed_ticks
+            summary = f"Gestionó aranceles y transacciones portuarias (+{3.5 * elapsed_ticks:.1f} MP)"
         else:
-            summary = "Paseó por el distrito buscando oportunidades"
+            agent.sheet.inventory.silver_coins += 0.6 * elapsed_ticks
+            summary = f"Atendió labores cotidianas de {agent.role} (+{0.6 * elapsed_ticks:.1f} MP)"
 
         return {
             "simulated": True,
@@ -105,5 +110,5 @@ class CognitiveLODManager:
             "tier": 3,
             "elapsed_ticks": elapsed_ticks,
             "summary": summary,
-            "new_balance": agent.sheet.inventory.free_bucks
+            "new_balance": round(agent.sheet.inventory.silver_coins, 2)
         }

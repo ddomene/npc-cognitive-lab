@@ -480,7 +480,7 @@ DIRECTRICES RIGUROSAS ANTI-CLONACIÓN Y ANTI-LORE DUMPING:
 - COQUETEOS SUTILES Y GALANTERÍA: Si el forastero te halaga con cortesía, piropos ingeniosos, versos o coqueteos sutiles, ACEPTA el requiebro con gracia, picardía refinada, juego de abanicos y sonrisas cómplices sin romper el decoro.
 - PETICIONES DESHONESTAS O GROSERÍAS: Si el forastero cae en la zafiedad, palabras vulgares o peticiones sexuales explícitas, recházalas de inmediato con autoridad tajante y altiva dignidad ('En mi casa las doncellas no se compran ni toleran insolencias...').
 11. COMIDAS, BOCADILLOS Y DESAYUNOS EN LA TABERNA: Si el usuario pide comida, un almuerzo o específicamente un 'bocadillo' (de jamón asado, pernil, queso o embutido) a Tressa o al personal de la taberna:
-- Tressa atiende el pedido con presteza de cocinera experta: corta pan crujiente de centeno de la tahona de Bruno, lonchea el pernil asado al horno de leña y lo sirve en tabla de madera de roble cobrando 2 FreeBucks.
+- Tressa atiende el pedido con presteza de cocinera experta: corta pan crujiente de centeno de la tahona de Bruno, lonchea el pernil asado al horno de leña y lo sirve en tabla de madera de roble cobrando 2 Monedas de Plata.
 - NUNCA respondas con evasivas genéricas como 'cuéntame qué te ronda por la cabeza' ni hables de tragos o conversaciones vacías cuando han pedido viandas sólidas.{continuity_instruction}
 """
         if memory_briefing:

@@ -1,0 +1,286 @@
+================================================================================
+CUADERNO NPC: COMPENDIO GENERAL DE FUENTES, PAPERS Y ARQUITECTURAS COGNITIVAS
+Total de fuentes catalogadas: 45 | Fecha de recopilacion: 2026-12-01
+Optimizacion para ingestion y analisis en Modelos de Lenguaje de Gran Escala (LLMs)
+================================================================================
+
+DESCRIPCION GENERAL DEL CORPUS:
+Este compendio reune la literatura cientifica, frameworks de codigo abierto, motores de
+memoria persistente y documentos tecnicos utilizados en el diseno del simulador
+'NPC Cognitive Lab' (Aethelgard). Cubre arquitecturas Sistema 1 / Sistema 2, memoria bi-temporal,
+grafos de conocimiento relacionales, computacion en reposo (Dreaming), bibliotecas de
+habilidades procedimentales (Voyager) y aceleracion cognitiva (Cognitive Seeding).
+
+--------------------------------------------------------------------------------
+INDICE DE FUENTES (LISTADO COMPLETO 1 AL 45)
+--------------------------------------------------------------------------------
+
+[01] Generative Agents: Interactive Simulacra of Human Behavior
+     Tipo / Formato : arXiv Paper [cs.HC / cs.AI]
+     Identificador  : arXiv:2304.03442
+     Enlace / Ruta  : https://arxiv.org/abs/2304.03442
+     Resumen Clave  : Estudio seminal (Park et al., Stanford) sobre 25 agentes generativos en entorno sandbox que simulan comportamiento humano creíble mediante memoria episódica, reflexión y planificación.
+
+[02] Voyager: An Open-Ended Embodied Agent with Large Language Models
+     Tipo / Formato : arXiv Paper [cs.AI / cs.LG]
+     Identificador  : arXiv:2305.16291
+     Enlace / Ruta  : https://arxiv.org/abs/2305.16291
+     Resumen Clave  : Agente autónomo en Minecraft (Wang et al., NVIDIA/Caltech) con biblioteca de habilidades ejecutables en código (Skill Library), currículo automático y prompts iterativos con autoverificación.
+
+[03] Large Language Models and Games: A Survey and Roadmap
+     Tipo / Formato : arXiv Paper [cs.CL / cs.AI]
+     Identificador  : arXiv:2402.18659
+     Enlace / Ruta  : https://arxiv.org/abs/2402.18659
+     Resumen Clave  : Survey exhaustivo (Gallotta et al.) sobre roles, aplicaciones, oportunidades y limitaciones de los LLMs en videojuegos, generación procedural y diseño de NPCs.
+
+[04] Project Sid: Many-Agent Simulations Toward AI Civilization
+     Tipo / Formato : arXiv Paper [cs.MA / cs.AI]
+     Identificador  : arXiv:2411.00114
+     Enlace / Ruta  : https://arxiv.org/abs/2411.00114
+     Resumen Clave  : Simulaciones masivas de agentes autónomos (Altera/MIT) hacia civilizaciones digitales, emergencia de instituciones sociales, especialización laboral, economía y comercio.
+
+[05] LLM-Based NPCs in Video Games: A Systematic Mapping Study
+     Tipo / Formato : arXiv Paper [cs.SE / cs.AI]
+     Identificador  : arXiv:2611.05427
+     Enlace / Ruta  : https://arxiv.org/abs/2611.05427
+     Resumen Clave  : Mapeo sistemático (Mian et al., 2026) de 377 papers sobre NPCs con LLMs. Analiza tasas de adopción de memoria a largo plazo (31%), reflexión (38%), latencias y barreras de producción.
+
+[06] GARP: Real-Time Generative Agents on Local Hardware in a Game Engine
+     Tipo / Formato : arXiv Paper [cs.AI / cs.HC]
+     Identificador  : arXiv:2611.11064
+     Enlace / Ruta  : https://arxiv.org/abs/2611.11064
+     Resumen Clave  : Plataforma de agentes generativos en tiempo real en Godot Engine sobre hardware local con modelos open-weight de 3B (Molino et al.), arquitectura de necesidades, emociones y relaciones por pares.
+
+[07] SuperLocalMemory 4.0: The Governed Memory Operating System for AI Agents Unifying Information-Geometric Retrieval, a Self-Organizing Learning Brain, Bi-Temporal Recall, Verifiable Transactions, and Multi-Tenant Governance in One Local-First Control Plane
+     Tipo / Formato : arXiv Paper [cs.AI]
+     Identificador  : arXiv:2608.08253v1
+     Enlace / Ruta  : https://arxiv.org/abs/2608.08253v1
+     Resumen Clave  : Sistema operativo de memoria local-first para agentes de IA (Bhardwaj et al., 2026). Integra recuperación multi-canal RRF, memoria bi-temporal (tres fechas), transacciones verificables y evolución gobernada de habilidades.
+
+[08] Letta | Machines that Learn
+     Tipo / Formato : Web / Framework Oficial
+     Identificador  : Letta Platform
+     Enlace / Ruta  : https://www.letta.com/
+     Resumen Clave  : Plataforma y runtime de agentes de estado persistente creados en UC Berkeley. Evolución formal de MemGPT para agentes con memoria continua.
+
+[09] Announcing Letta
+     Tipo / Formato : Artículo Oficial / Blog
+     Identificador  : Letta Announcement
+     Enlace / Ruta  : https://www.letta.com/blog/announcing-letta/
+     Resumen Clave  : Lanzamiento y visión de Letta como framework abierto para crear agentes que aprenden y recuerdan de forma autónoma.
+
+[10] MemGPT Is Now Part of Letta
+     Tipo / Formato : Artículo Oficial / Blog
+     Identificador  : MemGPT -> Letta
+     Enlace / Ruta  : https://www.letta.com/blog/memgpt-and-letta/
+     Resumen Clave  : Clarificación sobre la transición de MemGPT a Letta: MemGPT designa el patrón de arquitectura LLM-OS y Letta el framework de agentes persistentes.
+
+[11] Agent Memory: How to Build Agents That Learn and Remember
+     Tipo / Formato : Guía Técnica / Letta Blog
+     Identificador  : Letta Agent Memory Guide
+     Enlace / Ruta  : https://www.letta.com/blog/agent-memory/
+     Resumen Clave  : Desglose técnico de la ingeniería de contexto: buffer de mensajes, Core Memory (in-context), Recall Memory (historial en disco) y Archival Memory (vector/grafo).
+
+[12] Memory Blocks (Core Memory) | Letta Docs
+     Tipo / Formato : Documentación Técnica / Letta
+     Identificador  : Letta Core Memory Blocks
+     Enlace / Ruta  : https://docs.letta.com/v1-sdk/memory/memory-blocks
+     Resumen Clave  : Especificación de bloques de memoria central en contexto (<persona>, <human>, etc.) editables mediante herramientas primitivas como core_memory_append.
+
+[13] Memory & Dreaming | Letta Docs
+     Tipo / Formato : Documentación Técnica / Letta
+     Identificador  : Letta Dreaming & MemFS
+     Enlace / Ruta  : https://docs.letta.com/configuration/memory
+     Resumen Clave  : Computación asíncrona en reposo ('Dreaming'): consolidación sináptica, poda de recuerdos y sistema de ficheros respaldado en Git (MemFS).
+
+[14] Benchmarking AI Agent Memory: Is a Filesystem All You Need?
+     Tipo / Formato : Investigación / Letta Blog
+     Identificador  : Letta Filesystem Benchmark
+     Enlace / Ruta  : https://www.letta.com/blog/benchmarking-ai-agent-memory/
+     Resumen Clave  : Evaluación crítica sobre benchmarks como LoCoMo y comparación del uso de sistemas de archivos indexados vs herramientas especializadas de memoria.
+
+[15] Virtual Context Management with MemGPT and Letta - Leonie Monigatti
+     Tipo / Formato : Paper Review & Tutorial Técnico
+     Identificador  : Monigatti MemGPT Review
+     Enlace / Ruta  : https://www.leoniemonigatti.com/blog/memgpt.html
+     Resumen Clave  : Análisis didáctico del paper MemGPT y tutorial paso a paso para implementar agentes con paginación de memoria virtual en dos niveles.
+
+[16] GitHub - mem0ai/mem0: The Memory Layer for AI Agents
+     Tipo / Formato : Repositorio GitHub / Código Fuente
+     Identificador  : mem0 Repository
+     Enlace / Ruta  : https://github.com/mem0ai/mem0
+     Resumen Clave  : Capa drop-in de memoria para agentes de IA con arquitectura dual (Vector + Property Graph) y extracción ADD-only de alta eficiencia.
+
+[17] Memory Layer for Open Source Agent Frameworks - Mem0
+     Tipo / Formato : Guía Técnica de Integración
+     Identificador  : Mem0 Framework Integrations
+     Enlace / Ruta  : https://mem0.ai/library/integrations/memory-layer-for-open-source-agent-frameworks
+     Resumen Clave  : Cómo desacoplar la memoria persistente de frameworks como LangGraph, AutoGen, CrewAI y LangChain manteniendo un único almacén unificado.
+
+[18] GitHub - supermemoryai/supermemory: Memory and Context Engine
+     Tipo / Formato : Repositorio GitHub / Código Fuente
+     Identificador  : Supermemory Repository
+     Enlace / Ruta  : https://github.com/supermemoryai/supermemory
+     Resumen Clave  : Motor de contexto y memoria de alto rendimiento local-first y cloud. Maneja perfiles de usuario estáticos/dinámicos, smart decay y RAG híbrido.
+
+[19] supermemory: Memory and Continual Learning for AI Agents
+     Tipo / Formato : Web Oficial
+     Identificador  : Supermemory Official
+     Enlace / Ruta  : https://supermemory.ai/
+     Resumen Clave  : Sitio principal y portal de desarrollo de Supermemory, benchmarks comparativos (LongMemEval, LoCoMo) y capacidades multi-tenant.
+
+[20] Memory Engine for AI: A Brain-Inspired Design - Supermemory
+     Tipo / Formato : Artículo Técnico / Arquitectura
+     Identificador  : Supermemory Brain-Inspired Engine
+     Enlace / Ruta  : https://supermemory.ai/blog/memory-engine/
+     Resumen Clave  : Diseño inspirado en la neurobiología humana: decaimiento de información obsoleta, reescritura contextual y jerarquías caliente/templada/fría.
+
+[21] Supermemory MCP: The Ultimate Guide to Universal AI Memory - Skywork
+     Tipo / Formato : Guía Técnica MCP
+     Identificador  : Supermemory MCP Guide
+     Enlace / Ruta  : https://skywork.ai/skypage/en/supermemory-ai-memory-guide/1978325892531089408
+     Resumen Clave  : Guía completa del servidor MCP de Supermemory para interconectar memoria persistente entre Claude Code, Cursor, ChatGPT y herramientas de desarrollo.
+
+[22] Open-Sourcing Our Company Brain - GitHub
+     Tipo / Formato : Repositorio GitHub / Código Fuente
+     Identificador  : Company Brain Repository
+     Enlace / Ruta  : https://github.com/supermemoryai/company-brain
+     Resumen Clave  : Arquitectura de memoria empresarial compartida con permisos deterministas basados en SQL y canales colaborativos.
+
+[23] Introducing Zep: Long-Term Memory Storage and Enrichment for AI Apps
+     Tipo / Formato : Artículo Oficial / Blog
+     Identificador  : Zep Announcement
+     Enlace / Ruta  : https://www.getzep.com/blog/introducing-zep-memory-ai/
+     Resumen Clave  : Presentación de Zep como plataforma de almacenamiento, indexación temporal y enriquecimiento asíncrono de historiales conversacionales.
+
+[24] Announcing a New Direction for Zep's Open Source Strategy
+     Tipo / Formato : Artículo Oficial / Blog
+     Identificador  : Zep Graphiti Strategy
+     Enlace / Ruta  : https://www.getzep.com/blog/announcing-a-new-direction-for-zeps-open-source-strategy/
+     Resumen Clave  : Evolución hacia Graphiti: grafo de conocimiento temporal con invalidación dinámica de aristas según ventanas de vigencia temporal.
+
+[25] Agent Memory | Solutions Built with Zep
+     Tipo / Formato : Portal de Soluciones / Zep
+     Identificador  : Zep Agent Memory
+     Enlace / Ruta  : https://www.getzep.com/product/agent-memory/
+     Resumen Clave  : Soluciones empresariales de grafo de conocimiento temporal, reducción drástica de latencias y gobernanza corporativa.
+
+[26] GitHub - scitrera/memorylayer: Memory Infrastructure for AI Agents
+     Tipo / Formato : Repositorio GitHub / Código Fuente
+     Identificador  : MemoryLayer Repository
+     Enlace / Ruta  : https://github.com/scitrera/memorylayer
+     Resumen Clave  : Infraestructura API-first bajo Apache 2.0. Taxonomía de 4 modalidades (Episódica, Semántica, Procedural, Working) y Context Sandbox en Python.
+
+[27] memorylayer.ai - Memory Infrastructure for AI Agents
+     Tipo / Formato : Web Oficial
+     Identificador  : MemoryLayer Official
+     Enlace / Ruta  : https://memorylayer.ai/
+     Resumen Clave  : Plataforma de memoria con grafo de 63 relaciones tipadas, decaimiento adaptativo y soporte integral para Model Context Protocol (MCP).
+
+[28] Introducing Hindsight Models: Memory 2.5x Cheaper and 2x Faster, with Better Answers
+     Tipo / Formato : Artículo Técnico / Blog
+     Identificador  : Hindsight Models Announcement
+     Enlace / Ruta  : https://hindsight.vectorize.io/blog/2026/11/03/hindsight-models
+     Resumen Clave  : Arquitectura 'Fast Decision Gating': desacoplamiento de juicios operacionales rutinarios (resueltos por modelos rápidos de decisión) del razonamiento creativo del LLM.
+
+[29] Releases · vectorize-io/hindsight - GitHub
+     Tipo / Formato : Repositorio GitHub / Releases
+     Identificador  : Hindsight Releases
+     Enlace / Ruta  : https://github.com/vectorize-io/hindsight/releases
+     Resumen Clave  : Historial de versiones y optimizaciones de Hindsight para registro retrospectivo de eventos, poda y deduplicación.
+
+[30] diegohb/hindsight-self-hoster - GitHub
+     Tipo / Formato : Repositorio GitHub / Despliegue
+     Identificador  : Hindsight Self-Hoster
+     Enlace / Ruta  : https://github.com/diegohb/hindsight-self-hoster
+     Resumen Clave  : Stack optimizado para despliegue local y autosoportado de Hindsight en entornos de desarrollo.
+
+[31] MemoryLake — The Memory Lake for Every AI
+     Tipo / Formato : Web Oficial / Plataforma
+     Identificador  : MemoryLake Official
+     Enlace / Ruta  : https://www.memorylake.ai/en
+     Resumen Clave  : Infraestructura multimodal de 6 modalidades (Background, Fact, Event, Dialogue, Reflection, Skill), versionado tipo Git y detección de conflictos en tiempo real.
+
+[32] What Is AI Memory? A Practical Guide to Persistent Memory for AI Agents - MemoryLake
+     Tipo / Formato : Guía Conceptual / Blog
+     Identificador  : MemoryLake What Is AI Memory
+     Enlace / Ruta  : https://www.memorylake.ai/en/blogs/what-is-ai-memory
+     Resumen Clave  : Diferenciación conceptual rigurosa entre ventanas de contexto (memoria de trabajo), RAG estático y capas persistentes de memoria de agente.
+
+[33] Persistent AI Memory for Games - MemoryLake
+     Tipo / Formato : Solución para Videojuegos
+     Identificador  : MemoryLake Games Solution
+     Enlace / Ruta  : https://www.memorylake.ai/solutions/games
+     Resumen Clave  : Requisitos de latencia sub-milisegundo (<1ms), gestión de estados globales del mundo y memoria de relaciones y decisiones morales para NPCs.
+
+[34] 9 Best Memory Systems for AI Game NPCs & Worlds in 2026 | MemoryLake
+     Tipo / Formato : Reporte Comparativo / Gaming
+     Identificador  : MemoryLake Best Game Memory 2026
+     Enlace / Ruta  : https://www.memorylake.ai/en/blogs/best-memory-systems-for-ai-game-npcs-and-worlds
+     Resumen Clave  : Revisión técnica de los 9 principales sistemas de memoria para videojuegos (MemoryLake, MemoryLayer, Zep, Letta, Memori, Supermemory, Hindsight, Cognee, Mem0).
+
+[35] 10 Best AI Memory Tools for Research Teams in 2026 (Reviewed) - MemoryLake
+     Tipo / Formato : Reporte Comparativo / Investigación
+     Identificador  : MemoryLake Research Teams 2026
+     Enlace / Ruta  : https://www.memorylake.ai/en/blogs/best-ai-memory-tools-for-research-teams
+     Resumen Clave  : Evaluación de herramientas de memoria para síntesis de literatura, gestión de hipótesis acumulativas y simulaciones multi-agente complejas.
+
+[36] 11 Best Cognee Alternatives for AI Memory in 2026 (Graph & Beyond) - MemoryLake
+     Tipo / Formato : Reporte Comparativo / Grafos
+     Identificador  : MemoryLake Cognee Alternatives
+     Enlace / Ruta  : https://www.memorylake.ai/en/blogs/best-cognee-alternatives-for-ai-memory
+     Resumen Clave  : Comparativa entre sistemas basados en grafos deterministas de conocimiento vs índices vectoriales híbridos y capas persistentes.
+
+[37] 15 Best OpenMemory Alternatives in 2026 (Local-First & Cloud) - MemoryLake
+     Tipo / Formato : Reporte Comparativo / OpenMemory
+     Identificador  : MemoryLake OpenMemory Alternatives
+     Enlace / Ruta  : https://www.memorylake.ai/en/blogs/best-openmemory-alternatives
+     Resumen Clave  : Análisis exhaustivo de 15 alternativas locales y cloud para persistencia de contexto, reducción de tokens y consistencia de agentes.
+
+[38] 10 Best Notion AI Memory Alternatives in 2026 - MemoryLake
+     Tipo / Formato : Reporte Comparativo / Workspace
+     Identificador  : MemoryLake Notion AI Alternatives
+     Enlace / Ruta  : https://www.memorylake.ai/en/blogs/best-notion-ai-memory-alternatives
+     Resumen Clave  : Evaluación de sistemas de memoria independientes de plataformas propietarias para evitar el vendor lock-in en espacios de trabajo corporativos.
+
+[39] AI Memory Layer for Enterprise AI Agents - Coworker AI
+     Tipo / Formato : Reporte Estratégico Empresarial
+     Identificador  : Coworker AI Memory Layer
+     Enlace / Ruta  : https://coworker.ai/blog/ai-memory-layer
+     Resumen Clave  : Por qué el 95% de los pilotos de IA fracasan por falta de memoria organizacional persistente; estructura de hechos, entidades, relaciones y decisiones.
+
+[40] Evolving Profile: Local-First AI Memory OS for Claude Code - Emergent
+     Tipo / Formato : Artículo Técnico / Emergent
+     Identificador  : Emergent Local Memory OS
+     Enlace / Ruta  : https://emergent.sh/news/evolving-profile-local-first-ai-memory-os
+     Resumen Clave  : Arquitectura local-first para terminales de programación (Claude Code, Cursor) con indexación incremental, presupuesto de tokens y privacidad total.
+
+[41] ai-memory-systems · GitHub Topics
+     Tipo / Formato : Directorio Curado de GitHub
+     Identificador  : GitHub Topic ai-memory-systems
+     Enlace / Ruta  : https://github.com/topics/ai-memory-systems
+     Resumen Clave  : Ecosistema abierto de repositorios, bibliotecas, MCP servers y runtimes dedicados a la investigación e implementación de memoria en agentes.
+
+[42] AI NPCs Are Getting Real Memories in Games 🧠 #npc #gaming #ai #aianimation
+     Tipo / Formato : Video YouTube / Demostración
+     Identificador  : YouTube Short AI NPC Memories
+     Enlace / Ruta  : https://m.youtube.com/shorts/glY6ShbyBWA
+     Resumen Clave  : Demostración visual del impacto de la memoria persistente en la coherencia de comportamiento y respuestas emocionales de NPCs en videojuegos.
+
+[43] Reporte de Investigación: NPCs Autónomos e Inteligencia Artificial en Videojuegos
+     Tipo / Formato : Documento Interno Markdown (Notebook)
+     Identificador  : Doc Interno: Reporte de Investigación
+     Enlace / Ruta  : Disponible en el cuaderno: /workspace/knowledge/Reporte_de_Investigacion__NPCs_Autonomos_e_Inteligencia_Artific
+     Resumen Clave  : Compendio teórico exhaustivo sobre arquitecturas cognitivas (Sistema 1 / Sistema 2), modelo afectivo PAD, FACS kinésico y Theory of Mind (ToM).
+
+[44] Architectural Infrastructure of Persistent AI Agent Memory: Frameworks, Cognitive Taxonomies, and State Persistence in Autonomous Systems and Living Worlds
+     Tipo / Formato : Documento Interno Markdown (Notebook)
+     Identificador  : Doc Interno: Architectural Infrastructure
+     Enlace / Ruta  : Disponible en el cuaderno: /workspace/knowledge/Architectural_Infrastructure_of_Persistent_AI_Agent_Memory__Fra
+     Resumen Clave  : Tratado técnico de 140 secciones que desglosa la taxonomía cognitiva de 6 modalidades, tablas comparativas de rendimiento y evaluación de 9 frameworks.
+
+[45] Captura de pantalla 2026-11-29 184235.png
+     Tipo / Formato : Imagen / Evidencia Gráfica
+     Identificador  : Archivo Gráfico: Captura de pantalla
+     Enlace / Ruta  : Disponible en el cuaderno: /workspace/knowledge/Captura_de_pantalla_2026-11-29_184235.png
+     Resumen Clave  : Evidencia visual y registros de prueba de interfaces y ejecución del simulador de NPCs en el laboratorio.

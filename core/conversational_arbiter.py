@@ -39,7 +39,7 @@ class ConversationalArbiter:
             "summary": "Julian de aduanas presiona a Bruno con el vencimiento de su préstamo",
             "narratives": {
                 "Valia": "(se inclina sobre la madera de la barra, secando un vaso con un trapo y bajando la voz) Pues mira... ya que preguntas con la jarra en la mano. Dicen que Julian, el tasador de aduanas, le ha denegado la prórroga a Bruno con la deuda de la tahona. Como el precio del grano siga subiendo en la plaza, no sé cómo va a pagar la hornada de la semana que viene.",
-                "Lyra": "(acomoda el laúd en el regazo y te susurra con ojos vivaces) Hay murmullos tensos en el mercado... Dicen que Julian quiere quedarse con la concesión del horno comunal si Bruno no salda sus 200 FreeBucks antes del solsticio. Una canallada burocrática, si me preguntas.",
+                "Lyra": "(acomoda el laúd en el regazo y te susurra con ojos vivaces) Hay murmullos tensos en el mercado... Dicen que Julian quiere quedarse con la concesión del horno comunal si Bruno no salda sus 200 Monedas de Plata antes del solsticio. Una canallada burocrática, si me preguntas.",
                 "Tressa": "(se acerca con la cuchara de madera en alto y bufido de disgusto) ¡Es una vergüenza lo de ese estirado de aduanas! Bruno lleva alimentando al pueblo treinta años y ahora ese prestamista de levita oscura le pone plazos imposibles.",
                 "Nessa": "(limpia la espita del barril y niega con la cabeza) Si ahogan a Bruno, nos ahogan a todos. Sin harina no hay pan, y sin pan los jornaleros no tienen con qué gastar en cerveza."
             }
@@ -162,7 +162,7 @@ class ConversationalArbiter:
             }
         },
         "comercio_dinero": {
-            "keywords": ["dinero", "moneda", "precio", "cuanto cuesta", "comprar", "vender", "oro", "freebucks", "prestamo", "interes", "notario", "contrato", "deuda"],
+            "keywords": ["dinero", "moneda", "precio", "cuanto cuesta", "comprar", "vender", "oro", "plata", "monedas de plata", "prestamo", "interes", "notario", "contrato", "deuda"],
             "roles": {
                 "banquero y prestamista de bahiagris": 1.0,
                 "tasador y gerente de aduanas": 0.95,
@@ -979,7 +979,7 @@ class ConversationalArbiter:
         if any(k in msg_lower for k in ["cerveza", "vino", "jarra", "trago", "bebida", "hidromiel"]):
             if "posadera" in role_lower or "tabernera" in role_lower:
                 stage_dir = "desliza una jarra de barro rebosante de espuma blanca por la barra de pino y te sonríe con calidez"
-                speech = f"¡Aquí tienes, {player_name}! Fresca, espesa y recién tirada del barril de roble. Son 2 FreeBucks. Encuentra sitio cerca del fuego, que hoy el viento del valle cala hasta los huesos."
+                speech = f"¡Aquí tienes, {player_name}! Fresca, espesa y recién tirada del barril de roble. Son 2 Monedas de Plata. Encuentra sitio cerca del fuego, que hoy el viento del valle cala hasta los huesos."
                 return {"stage_direction": stage_dir, "speech": speech}
             elif "cervecera" in role_lower:
                 if is_primary:
@@ -1035,7 +1035,7 @@ class ConversationalArbiter:
                 if "cocinera" in role_lower or name == "Tressa":
                     if is_primary:
                         stage_dir = "limpia con presteza la hoja de un cuchillo ancho, abre una hogaza crujiente de Bruno y dispone generosas lascas de pernil asado con un golpe seco de tabla"
-                        speech = f"Marchando ese bocadillo de pernil asado, {player_name}. Cortado fino de la pieza que asamos con manteca y hierbas del robledal. Son 2 FreeBucks con su buen pan crujiente; siéntate a la mesa y cómetelo antes de que se enfríe el jugo."
+                        speech = f"Marchando ese bocadillo de pernil asado, {player_name}. Cortado fino de la pieza que asamos con manteca y hierbas del robledal. Son 2 Monedas de Plata con su buen pan crujiente; siéntate a la mesa y cómetelo antes de que se enfríe el jugo."
                     else:
                         stage_dir = "asoma desde la cocina con una tabla de madera y el bocadillo de pernil recién preparado"
                         speech = f"Aquí tienes el bocadillo de jamón asado recién cortado, {player_name}. Con pan de centeno de la tahona; buen provecho."
@@ -1043,7 +1043,7 @@ class ConversationalArbiter:
                 elif "posadera" in role_lower or name == "Valia":
                     if is_primary:
                         stage_dir = "anota la comanda en su libreta y da un aviso sonoro hacia los fogones de la cocina"
-                        speech = f"¡Un bocadillo de pernil asado para el caminante, Tressa! Toma asiento junto a la chimenea, {player_name}; enseguida te sacamos el pan crujiente y caliente. Son 2 FreeBucks."
+                        speech = f"¡Un bocadillo de pernil asado para el caminante, Tressa! Toma asiento junto a la chimenea, {player_name}; enseguida te sacamos el pan crujiente y caliente. Son 2 Monedas de Plata."
                     else:
                         stage_dir = "asiente con satisfacción mientras pasa un lienzo por la barra"
                         speech = f"El jamón asado de Tressa es gloria bendita, {player_name}; con ese pan de centeno vas a tener combustible para todo el día."

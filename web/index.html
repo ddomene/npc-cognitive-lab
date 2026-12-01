@@ -2021,7 +2021,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
                   <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                     <div>
                       <span style="font-size:1.2rem; margin-right:0.35rem;">🕶️</span>
-                      <strong style="color:var(--accent-blue); font-size:0.95rem;">Despertar de Agencia (Free Guy)</strong>
+                      <strong style="color:var(--accent-blue); font-size:0.95rem;">Despertar de Agencia (Conciencia Autónoma)</strong>
                       <div style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:0.15rem;">Conciencia de bucle, libre albedrío y ruptura del guion</div>
                     </div>
                     <button class="btn btn-secondary btn-sm" onclick="applySeedingPreset('awakened_existential')">⚡ Inyectar</button>
@@ -2061,7 +2061,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
                     <button class="btn btn-secondary btn-sm" onclick="applySeedingPreset('master_artisan_polymath')">⚡ Inyectar</button>
                   </div>
                   <div style="font-size:0.78rem; color:var(--text-main); line-height:1.4;">
-                    Asimila conocimientos enciclopédicos y la habilidad procedimental ejecutable de destilación del Elixir Reconstituyente de Lirios del Lago (+8 FreeBucks).
+                    Asimila conocimientos enciclopédicos y la habilidad procedimental ejecutable de destilación del Elixir Reconstituyente de Lirios del Lago (+8 Monedas de Plata).
                   </div>
                   <div style="font-size:0.7rem; font-family:var(--font-mono); color:#10b981;">
                     PAD: P(+0.35) A(+0.40) D(+0.60) | Habilidad Voyager: Elixir de Lirios (85% maestría)
@@ -3502,7 +3502,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           target = "Tressa";
           role = "Cocinera Mayor de El Roble";
           stage = "(limpia con presteza la hoja de un cuchillo ancho, abre una hogaza crujiente de Bruno y dispone generosas lascas de pernil asado con un golpe seco de tabla)";
-          reply = "Marchando ese bocadillo de pernil asado, Aventurero. Cortado fino de la pieza que asamos con manteca y hierbas del robledal. Son 2 FreeBucks con su buen pan crujiente; siéntate a la mesa y cómetelo antes de que se enfríe el jugo.";
+          reply = "Marchando ese bocadillo de pernil asado, Aventurero. Cortado fino de la pieza que asamos con manteca y hierbas del robledal. Son 2 Monedas de Plata con su buen pan crujiente; siéntate a la mesa y cómetelo antes de que se enfríe el jugo.";
           appendNPCResponse(target, role, stage, reply, 'primary_speaker', 'offline_context_simulation');
 
           // Secundario estricto: solo si el NPC está presente físicamente en la sala
@@ -3538,7 +3538,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           target = occupants.includes('Valia') ? "Valia" : (occupants.includes('Herminio') ? "Herminio" : (occupants.includes('Nessa') ? "Nessa" : (occupants[0] || "Valia")));
           role = target === 'Valia' ? "Posadera y Tabernera Mayor" : (target === 'Herminio' ? "Bodeguero Mayor y Maestro Cervecero" : "Maestra Cervecera y Destiladora");
           stage = "(desliza una jarra de barro rebosante de espuma blanca por la barra de pino y te sonríe con calidez)";
-          reply = `¡Aquí tienes, Aventurero! Fresca, espesa y recién tirada del barril de roble. Son 2 FreeBucks. Toma asiento cerca de la chimenea.`;
+          reply = `¡Aquí tienes, Aventurero! Fresca, espesa y recién tirada del barril de roble. Son 2 Monedas de Plata. Toma asiento cerca de la chimenea.`;
           appendNPCResponse(target, role, stage, reply, turnRole, 'offline_context_simulation');
           if (target !== 'Nessa' && occupants.includes('Nessa')) {
             appendNPCResponse('Nessa', 'Maestra Cervecera y Destiladora', '(asiente desde el fondo con una sonrisa cómplice mientras ajusta la espita)', 'Buena elección. Esa hornada la tosté yo misma el martes pasado; no encontrarás mejor espuma en toda la costa.', 'secondary_speaker', 'offline_context_simulation');
@@ -4284,9 +4284,9 @@ ${data.result.summary}
           facts: [
             { id: `fact_${clean}_01`, subject: nObj.name, predicate: "oficio_oficial", object_value: role, confidence: 0.98, event_tick: 0, asserted_tick: 0, valid_until_tick: null, superseded_by_id: null, is_current: true },
             { id: `fact_${clean}_02`, subject: nObj.name, predicate: "residencia_habitual", object_value: nObj.residence_id || "casa_valle", confidence: 0.95, event_tick: 0, asserted_tick: 0, valid_until_tick: null, superseded_by_id: null, is_current: true },
-            { id: `fact_${clean}_03`, subject: "Cerveza de Nessa", predicate: "precio_jarra", object_value: "2 FreeBucks", confidence: 0.95, event_tick: 0, asserted_tick: 0, valid_until_tick: null, superseded_by_id: null, is_current: true },
-            { id: `fact_${clean}_04`, subject: "Bruno Miller", predicate: "deuda_aduanas", object_value: "200 FreeBucks con prórroga solicitada", confidence: 0.90, event_tick: 12, asserted_tick: 12, valid_until_tick: null, superseded_by_id: null, is_current: true },
-            { id: `fact_${clean}_05`, subject: "Bruno Miller", predicate: "deuda_aduanas", object_value: "200 FreeBucks con embargo inminente", confidence: 0.85, event_tick: 0, asserted_tick: 0, valid_until_tick: 12, superseded_by_id: `fact_${clean}_04`, is_current: false }
+            { id: `fact_${clean}_03`, subject: "Cerveza de Nessa", predicate: "precio_jarra", object_value: "2 Monedas de Plata", confidence: 0.95, event_tick: 0, asserted_tick: 0, valid_until_tick: null, superseded_by_id: null, is_current: true },
+            { id: `fact_${clean}_04`, subject: "Bruno Miller", predicate: "deuda_aduanas", object_value: "200 Monedas de Plata con prórroga solicitada", confidence: 0.90, event_tick: 12, asserted_tick: 12, valid_until_tick: null, superseded_by_id: null, is_current: true },
+            { id: `fact_${clean}_05`, subject: "Bruno Miller", predicate: "deuda_aduanas", object_value: "200 Monedas de Plata con embargo inminente", confidence: 0.85, event_tick: 0, asserted_tick: 0, valid_until_tick: 12, superseded_by_id: `fact_${clean}_04`, is_current: false }
           ]
         }
       };
