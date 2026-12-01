@@ -1,158 +1,198 @@
 """
-Módulo de Consolidación Sináptica en Reposo y Computación de Sueño ('Dreaming' Engine).
-Inspirado en Letta (Sleep-Time Compute & Dreaming), MemGPT y Supermemory:
-- Se ejecuta de forma asíncrona cuando el NPC se retira a su hogar a dormir o durante pausas de inactividad.
-- Desacopla la computación pesada de la inferencia conversacional en tiempo real, garantizando latencias <20ms en el chat.
-- Procesa 5 fases continuas:
-  1. Poda selectiva y deduplicación: descarta eventos triviales y comprime registros ruidosos.
-  2. Detección de patrones y síntesis reflexiva inductiva (Reflections de Sistema 2).
-  3. Actualización de Bloques de Memoria Central (<persona>, <human>, <active_task>).
-  4. Conciliación bi-temporal: resolución de hechos desactualizados y archivo histórico.
-  5. Restauración biológica homeostática (energía al 100%, disipación de shock/estrés).
+Módulo de Consolidación Sináptica en Reposo y Computación de Sueño ('Dreaming' Engine — Fase 2).
+Inspirado en Letta (Sleep-Time Compute & Dreaming), MemGPT y SuperLocalMemory 4.0:
+1. Poda selectiva de eventos triviales y deduplicación semántica/léxica.
+2. Clustering temático de recuerdos salientes y síntesis reflexiva inductiva (LLM si está online,
+   o síntesis multi-memoria grounded en los hechos reales vividos si está offline).
+3. Actualización de Bloques de Memoria Central (<human>, <scratchpad>).
+4. Consolidación realista de habilidades procedimentales (solo habilidades practicadas o recién
+   estudiadas desde el último ciclo de sueño, evitando inflación pasiva infinita).
+5. Conciliación bi-temporal y restauración homeostática/afectiva.
 """
 from typing import Dict, List, Any, Optional, Set
-import time
 from memory.cognitive_cortex import VanguardCognitiveCortex
 
+
 class SleepTimeDreamingEngine:
-    """
-    Motor de consolidación sináptica y reconfiguración mental autónoma durante el sueño.
-    """
+    """Motor de consolidación sináptica y reconfiguración mental autónoma durante el sueño."""
+
     @classmethod
     def execute_sleep_dreaming_cycle(cls, cortex: VanguardCognitiveCortex,
-                                    homeostasis_drives, emotional_state,
-                                    current_tick: int) -> Dict[str, Any]:
-        """
-        Ejecuta el ciclo completo de computación de sueño ('dreaming') sobre el córtex cognitivo.
-        """
+                                     homeostasis_drives, emotional_state,
+                                     current_tick: int,
+                                     llm_client: Optional[Any] = None) -> Dict[str, Any]:
         active_items = list(cortex.items.values())
         if not active_items:
             return {
                 "status": "dormant_no_memories",
                 "pruned_count": 0,
+                "dedup_count": 0,
+                "retained_memories": 0,
                 "reflections_synthesized": 0,
-                "core_memory_updated": False
+                "reflections_content": [],
+                "skills_consolidated": [],
+                "core_memory_updated": False,
+                "active_bitemporal_facts": 0,
+                "homeostasis_restored": True,
             }
 
-        # --- FASE 1: PODA DE EVENTOS MENORES Y DEDUPLICACIÓN (PRUNING) ---
+        # --- FASE 1: PODA DE EVENTOS MENORES Y DEDUPLICACIÓN ---
         pruned_count = 0
         dedup_count = 0
         seen_texts: Set[str] = set()
 
         for item in active_items:
-            # Poda de eventos triviales (baja importancia, rutinarios)
+            if not item.is_active:
+                continue
             if item.modality in ("EVENT", "DIALOGUE") and item.importance < 0.30:
                 item.is_active = False
                 pruned_count += 1
                 continue
 
-            # Deduplicación por contenido exacto o casi idéntico
-            norm_content = item.content.strip().lower()[:60]
+            norm_content = item.content.strip().lower()[:70]
             if norm_content in seen_texts:
                 item.is_active = False
                 dedup_count += 1
             else:
                 seen_texts.add(norm_content)
 
-        # --- FASE 2: SÍNTESIS REFLEXIVA INDUCTIVA (SISTEMA 2) ---
-        # Agrupar eventos recientes de alta importancia (>= 0.65)
+        # --- FASE 2: CLUSTERING Y SÍNTESIS REFLEXIVA INDUCTIVA (SISTEMA 2) ---
         high_salience = [
             m for m in cortex.items.values()
-            if m.is_active and m.importance >= 0.65 and m.modality in ("EVENT", "DIALOGUE")
+            if m.is_active and m.importance >= 0.60 and m.modality in ("EVENT", "DIALOGUE")
         ]
+        high_salience.sort(key=lambda m: (m.tick, m.importance), reverse=True)
 
-        synthesized_reflections = []
+        synthesized_reflections: List[str] = []
+        synthesis_engine = "none"
+
         if len(high_salience) >= 2:
-            # Extraer entidades e hilos conductores
-            entity_freq: Dict[str, int] = {}
-            for m in high_salience:
-                for ent in m.associated_entities:
-                    entity_freq[ent] = entity_freq.get(ent, 0) + 1
+            top_batch = high_salience[:5]
+            avg_valence = sum(m.emotional_valence for m in top_batch) / len(top_batch)
 
-            top_entities = sorted(entity_freq.items(), key=lambda x: x[1], reverse=True)
-            focus_subject = top_entities[0][0].capitalize() if top_entities else "la comunidad"
+            # Intentar síntesis reflexiva con el LLM local si está disponible
+            llm_ref = None
+            if llm_client and hasattr(llm_client, "request_structured_json"):
+                ev_lines = "\n".join(f"- [T-{m.tick} | val={m.emotional_valence:+.2f}] {m.content}" for m in top_batch)
+                prompt = (
+                    f"Eres el proceso de consolidación nocturna (Dreaming) de {cortex.agent_name} ({cortex.role}).\n"
+                    f"Experiencias recientes salientes:\n{ev_lines}\n\n"
+                    "Sintetiza una conclusión psicológica o práctica breve en JSON:\n"
+                    "{\"reflection\": \"1-2 frases concretas que integren los sucesos\", "
+                    "\"human_summary\": \"impresión breve sobre el interlocutor si aplica o cadena vacía\"}"
+                )
+                llm_ref = llm_client.request_structured_json(prompt, max_tokens=220)
 
-            reflection_text = (
-                f"Síntesis reflexiva consolidada durante el sueño del ciclo {current_tick}: "
-                f"Las interacciones y sucesos recientes en torno a {focus_subject} evidencian "
-                f"la importancia de mantener la cautela, honrar los acuerdos gremiales y "
-                f"afianzar los lazos con los vecinos honestos de Aethelgard."
-            )
+            if isinstance(llm_ref, dict) and llm_ref.get("reflection"):
+                reflection_text = str(llm_ref["reflection"]).strip()
+                synthesis_engine = "llm_dreaming_synthesis"
+            else:
+                # Síntesis grounded en entidades y sucesos concretos del lote
+                entity_freq: Dict[str, int] = {}
+                for m in top_batch:
+                    for ent in m.associated_entities:
+                        if ent != cortex.agent_name.lower():
+                            entity_freq[ent] = entity_freq.get(ent, 0) + 1
+                top_entities = sorted(entity_freq.items(), key=lambda x: x[1], reverse=True)
+                focus_entities = ", ".join(e.capitalize() for e, _ in top_entities[:3]) or "la comunidad"
+                tone_concl = (
+                    "refuerzan la confianza y la cooperación mutua"
+                    if avg_valence > 0.15
+                    else ("exigen cautela, verificación y defensa del propio criterio" if avg_valence < -0.15 else "invitan a observar con atención antes de comprometerse")
+                )
+                lead_summary = top_batch[0].content[:100]
+                reflection_text = (
+                    f"Consolidación nocturna (T-{current_tick}) sobre {focus_entities}: "
+                    f"tras {len(top_batch)} vivencias relevantes (destacando \"{lead_summary}\"), "
+                    f"estos episodios {tone_concl}."
+                )
+                synthesis_engine = "grounded_thematic_dreaming"
 
             ref_item = cortex.record_reflection(
                 insight=reflection_text,
                 tick=current_tick,
-                inductive_basis=[m.id for m in high_salience[:4]],
-                valence=0.45,
-                importance=0.92
+                inductive_basis=[m.id for m in top_batch],
+                valence=round(max(-0.8, min(0.8, avg_valence)), 2),
+                importance=0.90,
             )
             synthesized_reflections.append(ref_item.content)
 
-        # --- FASE 3: ACTUALIZACIÓN DINÁMICA DE BLOQUES DE MEMORIA CENTRAL (LETTA STYLE) ---
+        # --- FASE 3: ACTUALIZACIÓN DE BLOQUES DE MEMORIA CENTRAL (LETTA STYLE) ---
         core_updated = False
-        # Actualizar bloque human si hubo diálogos significativos con el jugador
         player_dialogues = [
             m for m in cortex.items.values()
             if m.is_active and m.modality == "DIALOGUE" and cortex.player_name.lower() in m.associated_entities
         ]
         if player_dialogues:
             last_diag = player_dialogues[-1]
+            avg_p_val = sum(d.emotional_valence for d in player_dialogues[-4:]) / len(player_dialogues[-4:])
+            tone_lbl = "favorable" if avg_p_val > 0.15 else ("tenso/desconfiado" if avg_p_val < -0.15 else "prudente")
             cortex.core_memory.append(
                 label="human",
-                content=f"- Actualización T-{current_tick}: Último trato registrado en tono {'positivo' if last_diag.emotional_valence > 0 else 'cauto'}."
+                content=f"- Consolidación T-{current_tick}: {len(player_dialogues)} diálogos acumulados; trato {tone_lbl} (último tema: {last_diag.metadata.get('topic', 'general')})."
             )
             core_updated = True
 
-        # Actualizar scratchpad
         if synthesized_reflections:
             cortex.core_memory.rewrite(
                 label="scratchpad",
-                new_value=f"Reflexión reciente asimilada en T-{current_tick}: {synthesized_reflections[0][:200]}..."
+                new_value=f"Síntesis de sueño T-{current_tick}: {synthesized_reflections[0][:240]}"
             )
             core_updated = True
 
-        # --- FASE 3.5: CONSOLIDACIÓN DE HABILIDADES PROCEDIMENTALES (VOYAGER STYLE) ---
-        consolidated_skills = []
+        # --- FASE 3.5: CONSOLIDACIÓN REALISTA DE HABILIDADES PROCEDIMENTALES ---
+        # Solo consolidan habilidades practicadas recientemente o recién leídas (mastery <= 0.35),
+        # marcando la práctica consolidada para evitar inflación pasiva sin práctica.
+        consolidated_skills: List[Dict[str, Any]] = []
         if hasattr(cortex, "skill_library") and cortex.skill_library:
             for skill in cortex.skill_library.skills.values():
-                if skill.mastery_level < 0.95:
+                last_cons_pr = getattr(skill, "_last_consolidated_practices", -1)
+                newly_studied = (last_cons_pr == -1 and skill.mastery_level <= 0.45)
+                practiced_since_sleep = skill.times_practiced > max(0, last_cons_pr)
+
+                if skill.mastery_level < 0.98 and (newly_studied or practiced_since_sleep):
                     prev_m = skill.mastery_level
-                    skill.mastery_level = min(1.0, round(skill.mastery_level + 0.10, 3))
+                    boost = 0.08 if practiced_since_sleep else 0.05
+                    skill.mastery_level = min(1.0, round(skill.mastery_level + boost, 3))
+                    setattr(skill, "_last_consolidated_practices", skill.times_practiced)
                     consolidated_skills.append({
                         "skill_name": skill.name,
                         "previous_mastery": prev_m,
-                        "new_mastery": skill.mastery_level
+                        "new_mastery": skill.mastery_level,
+                        "reason": "practiced" if practiced_since_sleep else "initial_study",
                     })
             if consolidated_skills:
                 cortex.record_reflection(
-                    insight=f"Consolidación procedimental durante el sueño: Ha afianzado la ejecución de {len(consolidated_skills)} habilidades ({', '.join(s['skill_name'] for s in consolidated_skills[:3])}).",
+                    insight=(
+                        f"Ensayo sináptico nocturno (T-{current_tick}): afianzadas "
+                        f"{len(consolidated_skills)} habilidades ({', '.join(s['skill_name'] for s in consolidated_skills[:3])})."
+                    ),
                     tick=current_tick,
                     inductive_basis=[s["skill_name"] for s in consolidated_skills],
-                    valence=+0.5,
-                    importance=0.85
+                    valence=+0.45,
+                    importance=0.82,
                 )
 
         # --- FASE 4: CONCILIACIÓN BI-TEMPORAL ---
-        # Asegurar que hechos históricos queden indexados
         current_facts_count = len(cortex.bi_temporal.query_current_facts())
 
         # --- FASE 5: RESTAURACIÓN HOMEOSTÁTICA Y AFECTIVA ---
         if homeostasis_drives:
             homeostasis_drives.energy = 1.0
-            homeostasis_drives.surprise_charge = 0.0 # Disipar pánico
+            homeostasis_drives.surprise_charge = 0.0
             homeostasis_drives.curiosity = max(0.2, getattr(homeostasis_drives, "curiosity", 0.5) - 0.20)
 
         if emotional_state:
-            # Calmar arousal y estabilizar valencia hacia la línea base
             base_p = emotional_state.baseline_pad.pleasure
             base_a = emotional_state.baseline_pad.arousal
-            emotional_state.current_pad.pleasure = 0.75 * emotional_state.current_pad.pleasure + 0.25 * base_p
-            emotional_state.current_pad.arousal = base_a
+            emotional_state.current_pad.pleasure = round(0.75 * emotional_state.current_pad.pleasure + 0.25 * base_p, 3)
+            emotional_state.current_pad.arousal = round(base_a, 3)
             emotional_state.active_emotion_label = "Serenidad restaurada tras el reposo"
 
         return {
             "status": "synaptic_consolidation_complete",
             "tick": current_tick,
+            "synthesis_engine": synthesis_engine,
             "pruned_count": pruned_count,
             "dedup_count": dedup_count,
             "retained_memories": len([m for m in cortex.items.values() if m.is_active]),
@@ -161,5 +201,5 @@ class SleepTimeDreamingEngine:
             "skills_consolidated": consolidated_skills,
             "core_memory_updated": core_updated,
             "active_bitemporal_facts": current_facts_count,
-            "homeostasis_restored": True
+            "homeostasis_restored": True,
         }

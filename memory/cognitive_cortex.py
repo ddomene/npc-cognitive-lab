@@ -20,9 +20,13 @@ from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional, Tuple, Set
 import math
 import time
+import numpy as np
 from memory.bi_temporal import BiTemporalMemoryStore, TemporalFact
 from memory.core_memory import CoreMemoryManager, CoreMemoryBlock
 from memory.skill_library import SkillLibrary, ExecutableSkill
+from memory.embeddings import (
+    BM25Scorer, HybridEmbeddingEngine, get_shared_embedding_engine, normalize_spanish
+)
 
 @dataclass
 class CognitiveMemoryItem:
@@ -41,6 +45,7 @@ class CognitiveMemoryItem:
     keywords: List[str] = field(default_factory=list)
     metadata: Dict[str, Any] = field(default_factory=dict)
     is_active: bool = True
+    embedding: Optional[List[float]] = field(default=None, repr=False)
 
 
 @dataclass
@@ -90,7 +95,9 @@ class VanguardCognitiveCortex:
         # 6. Almacén de Documentos Archivísticos (Letta Archival style)
         self.archival_documents: Dict[str, Dict[str, Any]] = {}
 
-        # 7. Constantes de Recuperación y Decaimiento
+        # 7. Motor de Embeddings Híbrido (Vector Coseno + Okapi BM25) y Constantes RRF
+        self.embedding_engine: HybridEmbeddingEngine = get_shared_embedding_engine(enable_remote=False)
+        self.bm25 = BM25Scorer(k1=1.5, b=0.75)
         self.decay_lambda = 0.0008
         self.rrf_k = 15
 
@@ -110,6 +117,8 @@ class VanguardCognitiveCortex:
             self.entities.add(e)
 
         clean_kw = keywords if keywords else [w.lower().strip(".,;:?!\"'") for w in content.split() if len(w) > 3]
+        embed_input = f"{content.strip()} {' '.join(clean_entities)} {' '.join(clean_kw)}".strip()
+        emb_vec = self.embedding_engine.embed(embed_input)
 
         item = CognitiveMemoryItem(
             id=item_id,
@@ -125,7 +134,8 @@ class VanguardCognitiveCortex:
             associated_entities=clean_entities,
             keywords=clean_kw,
             metadata=metadata or {},
-            is_active=True
+            is_active=True,
+            embedding=emb_vec.tolist() if emb_vec is not None else None
         )
         self.items[item_id] = item
 
@@ -256,19 +266,27 @@ class VanguardCognitiveCortex:
 
         return activation
 
-    # --- MOTOR DE RECUPERACIÓN HÍBRIDA MULTI-SEÑAL (RRF FUSION) ---
+    # --- MOTOR DE RECUPERACIÓN HÍBRIDA MULTI-SEÑAL DE 5 CANALES (RRF FUSION) ---
 
-    def retrieve_hybrid_context(self, query: str, current_tick: int,
-                                current_valence: float = 0.0,
-                                modal_filter: Optional[List[str]] = None,
-                                top_k: int = 5) -> List[Tuple[CognitiveMemoryItem, float]]:
+    def _ensure_item_embedding(self, item: CognitiveMemoryItem) -> np.ndarray:
+        if item.embedding is not None and len(item.embedding) > 0:
+            return np.asarray(item.embedding, dtype=np.float32)
+        embed_input = f"{item.content} {' '.join(item.associated_entities)} {' '.join(item.keywords)}".strip()
+        vec = self.embedding_engine.embed(embed_input)
+        item.embedding = vec.tolist()
+        return vec
+
+    def retrieve_hybrid_detailed(self, query: str, current_tick: int,
+                                 current_valence: float = 0.0,
+                                 modal_filter: Optional[List[str]] = None,
+                                 top_k: int = 5) -> List[Dict[str, Any]]:
         """
-        Recuperación de vanguardia multi-señal con Fusión Reciprocal Rank (RRF):
-        Canal 1: Similitud léxica / semántica (coincidencia de palabras clave e intent).
-        Canal 2: Activación propagada en el grafo de entidades.
-        Canal 3: Recencia con curva de decaimiento exponencial Ebbinghaus.
-        Canal 4: Importancia intrínseca y certeza epistémica.
-        Canal 5: Congruencia afectiva en el espacio PAD.
+        Recuperación híbrida de 5 canales con Fusión Reciprocal Rank (RRF) y desglose por canal:
+          Canal 1: Similitud Semántica Vectorial (Coseno sobre embeddings híbridos).
+          Canal 2: Okapi BM25 en español (con normalización de acentos y stemming).
+          Canal 3: Activación Propagada en el Grafo de Entidades (Spreading Activation).
+          Canal 4: Recencia con curva exponencial Ebbinghaus.
+          Canal 5: Saliencia compuesta (Importancia + Certeza Epistémica + Congruencia PAD).
         """
         candidates = [m for m in self.items.values() if m.is_active]
         if modal_filter:
@@ -278,61 +296,76 @@ class VanguardCognitiveCortex:
         if not candidates:
             return []
 
-        query_tokens = set(w.lower().strip(".,;:?!\"'") for w in query.split() if len(w) > 2)
+        # Canal 1: Vector coseno
+        q_vec = self.embedding_engine.embed(query)
 
-        # 1. Activación propagada a partir de entidades presentes en la query
-        query_entities = [e for e in self.entities if e in query.lower()]
+        # Canal 2: BM25 sobre el corpus de candidatos
+        doc_texts = [f"{m.content} {' '.join(m.associated_entities)} {' '.join(m.keywords)}" for m in candidates]
+        bm25_scores = self.bm25.score_documents(query, doc_texts)
+
+        # Canal 3: Spreading activation en el grafo de entidades
+        q_norm = normalize_spanish(query)
+        query_entities = [e for e in self.entities if normalize_spanish(e) in q_norm]
         entity_activation = self.spreading_activation(query_entities, max_hops=2)
 
-        # Canales de scoring independiente
-        channel_lexical: List[Tuple[CognitiveMemoryItem, float]] = []
+        channel_vector: List[Tuple[CognitiveMemoryItem, float]] = []
+        channel_bm25: List[Tuple[CognitiveMemoryItem, float]] = []
         channel_graph: List[Tuple[CognitiveMemoryItem, float]] = []
         channel_recency: List[Tuple[CognitiveMemoryItem, float]] = []
         channel_salience: List[Tuple[CognitiveMemoryItem, float]] = []
+        raw_signals: Dict[str, Dict[str, float]] = {}
 
-        now_tick = current_tick
+        for idx, item in enumerate(candidates):
+            item_vec = self._ensure_item_embedding(item)
+            vec_sim = max(0.0, self.embedding_engine.cosine_similarity(q_vec, item_vec))
+            bm25_s = float(bm25_scores[idx])
 
-        for item in candidates:
-            # Canal 1: Puntuación léxica / semántica
-            item_tokens = set(item.keywords)
-            inter = query_tokens.intersection(item_tokens)
-            lexical_score = len(inter) / max(1, len(query_tokens))
-            channel_lexical.append((item, lexical_score))
-
-            # Canal 2: Puntuación por entidades en grafo
-            graph_score = 0.0
+            graph_s = 0.0
             for ent in item.associated_entities:
                 if ent in entity_activation:
-                    graph_score = max(graph_score, entity_activation[ent])
-            channel_graph.append((item, graph_score))
+                    graph_s = max(graph_s, entity_activation[ent])
 
-            # Canal 3: Recencia exponencial (Ebbinghaus)
-            delta_ticks = max(0, now_tick - item.tick)
-            recency_score = math.exp(-self.decay_lambda * delta_ticks)
-            channel_recency.append((item, recency_score))
+            delta_ticks = max(0, current_tick - item.tick)
+            recency_s = math.exp(-self.decay_lambda * delta_ticks)
 
-            # Canal 4: Saliencia compuesta (Importancia + Certeza + Congruencia Afectiva)
             emo_dist = abs(current_valence - item.emotional_valence)
             emo_congruence = 1.0 - (emo_dist / 2.0)
-            salience_score = (item.importance * 0.45) + (item.confidence * 0.35) + (emo_congruence * 0.20)
-            channel_salience.append((item, salience_score))
+            salience_s = (item.importance * 0.45) + (item.confidence * 0.35) + (emo_congruence * 0.20)
 
-        # Ordenar cada canal
-        channel_lexical.sort(key=lambda x: x[1], reverse=True)
+            channel_vector.append((item, vec_sim))
+            channel_bm25.append((item, bm25_s))
+            channel_graph.append((item, graph_s))
+            channel_recency.append((item, recency_s))
+            channel_salience.append((item, salience_s))
+            raw_signals[item.id] = {
+                "vector_cosine": round(vec_sim, 4),
+                "bm25": round(bm25_s, 4),
+                "entity_graph": round(graph_s, 4),
+                "recency": round(recency_s, 4),
+                "salience_pad": round(salience_s, 4),
+            }
+
+        channel_vector.sort(key=lambda x: x[1], reverse=True)
+        channel_bm25.sort(key=lambda x: x[1], reverse=True)
         channel_graph.sort(key=lambda x: x[1], reverse=True)
         channel_recency.sort(key=lambda x: x[1], reverse=True)
         channel_salience.sort(key=lambda x: x[1], reverse=True)
 
-        # 2. Fusión RRF (Reciprocal Rank Fusion): Score = Sum(1 / (k + rank_i))
         rrf_scores: Dict[str, float] = {item.id: 0.0 for item in candidates}
-        weights = {"lexical": 1.2, "graph": 1.0, "recency": 0.8, "salience": 1.0}
+        weights = {"vector": 1.6, "bm25": 1.4, "graph": 1.0, "recency": 0.45, "salience": 0.65}
 
-        for rank, (item, score) in enumerate(channel_lexical):
-            if score > 0:
-                rrf_scores[item.id] += weights["lexical"] * (1.0 / (self.rrf_k + rank + 1))
+        for rank, (item, score) in enumerate(channel_vector):
+            if score > 0.02:
+                rrf_scores[item.id] += weights["vector"] * (1.0 / (self.rrf_k + rank + 1))
+                # Bonificación proporcional directa para desempatar alta similitud coseno
+                rrf_scores[item.id] += 0.08 * score
+
+        for rank, (item, score) in enumerate(channel_bm25):
+            if score > 0.0:
+                rrf_scores[item.id] += weights["bm25"] * (1.0 / (self.rrf_k + rank + 1))
 
         for rank, (item, score) in enumerate(channel_graph):
-            if score > 0:
+            if score > 0.0:
                 rrf_scores[item.id] += weights["graph"] * (1.0 / (self.rrf_k + rank + 1))
 
         for rank, (item, _) in enumerate(channel_recency):
@@ -341,12 +374,32 @@ class VanguardCognitiveCortex:
         for rank, (item, _) in enumerate(channel_salience):
             rrf_scores[item.id] += weights["salience"] * (1.0 / (self.rrf_k + rank + 1))
 
-        # Mapear de vuelta a objetos
         item_map = {m.id: m for m in candidates}
-        final_ranked = [(item_map[i_id], rrf_scores[i_id]) for i_id in rrf_scores]
-        final_ranked.sort(key=lambda x: x[1], reverse=True)
+        ordered_ids = sorted(rrf_scores.keys(), key=lambda i: rrf_scores[i], reverse=True)[:top_k]
 
-        return final_ranked[:top_k]
+        return [
+            {
+                "item": item_map[i_id],
+                "rrf_score": round(rrf_scores[i_id], 5),
+                "channels": raw_signals[i_id],
+                "embedding_backend": self.embedding_engine.active_backend,
+            }
+            for i_id in ordered_ids
+        ]
+
+    def retrieve_hybrid_context(self, query: str, current_tick: int,
+                                current_valence: float = 0.0,
+                                modal_filter: Optional[List[str]] = None,
+                                top_k: int = 5) -> List[Tuple[CognitiveMemoryItem, float]]:
+        """Recuperación híbrida 5-canales compatible hacia atrás devolviendo [(CognitiveMemoryItem, rrf_score)]."""
+        detailed = self.retrieve_hybrid_detailed(
+            query=query,
+            current_tick=current_tick,
+            current_valence=current_valence,
+            modal_filter=modal_filter,
+            top_k=top_k,
+        )
+        return [(entry["item"], entry["rrf_score"]) for entry in detailed]
 
     # --- COMPILACIÓN DE CONTEXTO OPTIMIZADO PARA INFERENCIA ---
 
@@ -399,6 +452,7 @@ class VanguardCognitiveCortex:
         return {
             "agent_name": self.agent_name,
             "role": self.role,
+            "embedding_backend": self.embedding_engine.active_backend,
             "total_memories": len(self.items),
             "modality_breakdown": modality_counts,
             "core_memory_blocks": self.core_memory.to_dict(),

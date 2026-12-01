@@ -51,9 +51,12 @@ class KnowledgeIngestionEngine:
                                 author: str,
                                 raw_text: str,
                                 category: str = "cocina",
-                                current_tick: int = 0) -> IngestionResult:
+                                current_tick: int = 0,
+                                llm_client: Optional[Any] = None) -> IngestionResult:
         """
         Lee y asimila un documento completo en el Córtex Cognitivo del NPC.
+        Si se provee un llm_client online, realiza extracción estructurada agnóstica de dominio;
+        en caso contrario aplica extracción heurística multi-dominio (cocina, forja, alquimia, panadería, botánica, leyes).
         """
         reader_name = cortex.agent_name
         timestamp = time.time()
@@ -94,23 +97,36 @@ class KnowledgeIngestionEngine:
             metadata={"book_id": doc_id, "category": category}
         )
 
-        # 4. EXTRACCIÓN SEMÁNTICA (Hechos ontológicos y relaciones de grafo)
+        # 4. EXTRACCIÓN SEMÁNTICA (LLM estructurado si está online + heurística multi-dominio)
+        llm_extracted = None
+        if llm_client and hasattr(llm_client, "request_structured_json"):
+            prompt = (
+                f"Extrae conocimiento estructurado del tratado '{book_title}' ({category}) de {author}.\n"
+                f"Texto:\n{raw_text[:2500]}\n\n"
+                "Responde SOLO JSON con:\n"
+                "{\"facts\": [{\"subject\": \"...\", \"predicate\": \"...\", \"object_value\": \"...\"}], "
+                "\"skills\": [{\"name\": \"...\", \"station\": \"...\", \"tools\": [], \"materials\": {}, \"steps\": []}]}"
+            )
+            llm_extracted = llm_client.request_structured_json(prompt, max_tokens=500)
+
         semantic_facts, graph_edges = cls._extract_semantic_triplets(
             raw_text=raw_text,
             book_title=book_title,
             author=author,
             category=category,
             current_tick=current_tick,
-            cortex=cortex
+            cortex=cortex,
+            llm_facts=(llm_extracted.get("facts") if isinstance(llm_extracted, dict) else None),
         )
 
-        # 5. EXTRACCIÓN PROCEDIMENTAL (Habilidades y esquemas ejecutables estilo Voyager)
+        # 5. EXTRACCIÓN PROCEDIMENTAL (Habilidades ejecutables multi-dominio estilo Voyager)
         acquired_skills = cls._extract_procedural_skills(
             raw_text=raw_text,
             book_title=book_title,
             category=category,
             current_tick=current_tick,
-            cortex=cortex
+            cortex=cortex,
+            llm_skills=(llm_extracted.get("skills") if isinstance(llm_extracted, dict) else None),
         )
 
         # 6. ACTUALIZACIÓN DE MEMORIA CENTRAL (Letta Core Memory Block)
@@ -146,31 +162,53 @@ class KnowledgeIngestionEngine:
     @classmethod
     def _extract_semantic_triplets(cls, raw_text: str, book_title: str, author: str,
                                   category: str, current_tick: int,
-                                  cortex: VanguardCognitiveCortex) -> Tuple[List[Dict[str, Any]], List[Tuple[str, str, str]]]:
+                                  cortex: VanguardCognitiveCortex,
+                                  llm_facts: Optional[List[Dict[str, Any]]] = None) -> Tuple[List[Dict[str, Any]], List[Tuple[str, str, str]]]:
         """
         Extrae hechos ontológicos y propiedades del texto y los ancla en:
-        - BiTemporalMemoryStore (como hechos verificables)
+        - BiTemporalMemoryStore (como hechos verificables sin doble aserción)
         - Grafo de Entidades (como aristas tipadas)
         """
         facts = []
         edges = []
 
-        # Reglas de extracción heurístico-semánticas para cocina, botica y artesanía
+        # Incorporar tripletas extraídas por LLM si están disponibles
+        if isinstance(llm_facts, list):
+            for lf in llm_facts:
+                if not isinstance(lf, dict):
+                    continue
+                subj = str(lf.get("subject", "")).strip()
+                pred = str(lf.get("predicate", "")).strip().lower()
+                obj = str(lf.get("object_value", lf.get("object", ""))).strip()
+                if len(subj) > 2 and pred and len(obj) > 2:
+                    facts.append({"subject": subj, "predicate": pred, "object_value": obj, "object": obj})
+                    rel_type = "REQUIRES" if "requier" in pred else "PROVIDES" if "aport" in pred else "RELATES_TO"
+                    cortex.add_entity_relation(
+                        source_entity=subj, target_entity=obj, relation_type=rel_type,
+                        weight=0.90, sentiment=0.3, tick=current_tick, notes=f"Extraído por LLM de '{book_title}'"
+                    )
+                    edges.append((subj, rel_type, obj))
+
+        # Reglas de extracción heurístico-semánticas multi-dominio
         lines = [l.strip() for l in raw_text.split("\n") if l.strip()]
 
         for line in lines:
-            # Patrón 1: Propiedades o funciones ("X sirve para Y", "X requiere Y", "X tiene aroma Y")
-            prop_match = re.search(r"([A-Za-záéíóúÁÉÍÓÚñÑ\s]+)\s+(sirve para|sirven para|requiere|requieren|aporta|aportan|posee el aroma|poseen el aroma|tiene un sabor|tienen un sabor|es incompatible con|se cosecha en)\s+([A-Za-záéíóúÁÉÍÓÚñÑ\s,]+)", line, re.IGNORECASE)
+            prop_match = re.search(
+                r"([A-Za-záéíóúÁÉÍÓÚñÑ\s]+)\s+"
+                r"(sirve para|sirven para|requiere|requieren|aporta|aportan|posee el aroma|poseen el aroma|"
+                r"tiene un sabor|tienen un sabor|es incompatible con|se cosecha en|se funde a|cura|prohíbe|prohibe|exige|permite)\s+"
+                r"([A-Za-záéíóúÁÉÍÓÚñÑ0-9\s,%]+)",
+                line, re.IGNORECASE
+            )
             if prop_match:
                 subj = prop_match.group(1).strip().capitalize()
                 pred = prop_match.group(2).strip().lower()
-                obj = prop_match.group(3).strip()
-
-                if len(subj) > 2 and len(obj) > 2:
+                obj = prop_match.group(3).strip().rstrip(".")
+                if len(subj) > 2 and len(obj) > 2 and not any(
+                    f["subject"].lower() == subj.lower() and f["predicate"] == pred for f in facts
+                ):
                     facts.append({"subject": subj, "predicate": pred, "object_value": obj, "object": obj})
-
-                    # Registrar en el Grafo de Entidades
-                    rel_type = "REQUIRES" if "requiere" in pred else "PROVIDES" if "aporta" in pred else "RELATES_TO"
+                    rel_type = "REQUIRES" if ("requier" in pred or "exige" in pred) else ("PROVIDES" if ("aport" in pred or "cura" in pred) else "RELATES_TO")
                     cortex.add_entity_relation(
                         source_entity=subj,
                         target_entity=obj,
@@ -219,69 +257,129 @@ class KnowledgeIngestionEngine:
     @classmethod
     def _extract_procedural_skills(cls, raw_text: str, book_title: str,
                                    category: str, current_tick: int,
-                                   cortex: VanguardCognitiveCortex) -> List[ExecutableSkill]:
+                                   cortex: VanguardCognitiveCortex,
+                                   llm_skills: Optional[List[Dict[str, Any]]] = None) -> List[ExecutableSkill]:
         """
-        Detecta recetas y procesos operativos en el texto y los convierte
-        en habilidades ejecutables deterministas registradas en cortex.skill_library.
+        Detecta recetas, fórmulas y procesos operativos multi-dominio (cocina, forja, alquimia,
+        panadería, carpintería, herboristería) y los registra en cortex.skill_library.
         """
         acquired: List[ExecutableSkill] = []
+        cat_low = category.lower()
 
-        # Buscar bloques de recetas o fórmulas:
-        # Formato esperado o detectado:
-        # "Receta: [Nombre]" o "Elaboración de [Nombre]"
-        # seguido de ingredientes, herramientas y pasos.
-        recipe_blocks = re.split(r"(?:Receta|Elaboración|Fórmula|Instrucción):\s*", raw_text, flags=re.IGNORECASE)
+        # 0. Habilidades extraídas directamente por LLM si existen
+        if isinstance(llm_skills, list):
+            for lsk in llm_skills:
+                if not isinstance(lsk, dict) or not lsk.get("name"):
+                    continue
+                r_name = str(lsk["name"]).strip()
+                clean_id = f"skill_{re.sub(r'[^a-zA-Z0-9_]', '', r_name.lower().replace(' ', '_'))[:24]}"
+                steps_list = [
+                    SkillStep(i + 1, "ejecutar", str(lsk.get("station", "taller")), 8, str(st))
+                    for i, st in enumerate(lsk.get("steps", []) or [f"Ejecutar técnica de {r_name}"])
+                ]
+                skill = ExecutableSkill(
+                    skill_id=clean_id,
+                    name=r_name,
+                    category=cat_low,
+                    description=f"Procedimiento de {r_name} extraído de '{book_title}'.",
+                    source_origin=f"libro:{book_title}",
+                    required_tools=[str(t) for t in (lsk.get("tools") or [])],
+                    required_materials={str(k): int(v) for k, v in (lsk.get("materials") or {}).items()},
+                    required_station=str(lsk.get("station", cat_low or "taller")),
+                    station_state_req="libre",
+                    steps=steps_list,
+                    produced_item=clean_id.replace("skill_", "item_"),
+                    produced_item_name=r_name,
+                    market_value_silver=4.0,
+                    mastery_level=0.30,
+                )
+                cortex.skill_library.register_skill(skill)
+                acquired.append(skill)
 
-        for block in recipe_blocks[1:]: # El primer bloque suele ser prólogo
+        # Buscar bloques de recetas, fórmulas o protocolos:
+        recipe_blocks = re.split(r"(?:Receta|Elaboración|Fórmula|Protocolo|Forja|Instrucción):\s*", raw_text, flags=re.IGNORECASE)
+
+        TOOL_LEXICON = {
+            "caldero": "caldero_hierro",
+            "cuchillo": "cuchillo_ancho",
+            "sarten": "sarten_hierro",
+            "sartén": "sarten_hierro",
+            "horno": "horno_lena",
+            "artesa": "artesa",
+            "yunque": "yunque",
+            "martillo": "martillo_forja",
+            "fuelle": "fuelle",
+            "tenazas": "tenazas",
+            "alambique": "alambique_cobre",
+            "frasco": "frascos_vidrio",
+            "mortero": "mortero",
+            "sierra": "herramientas_taller",
+            "cincel": "herramientas_taller",
+        }
+        MATERIAL_LEXICON = {
+            "ciervo": ("carne_ciervo", 1, 1.5, 20.0),
+            "venado": ("carne_ciervo", 1, 1.5, 20.0),
+            "cordero": ("carne_cordero", 1, 1.0, 15.0),
+            "enebro": ("bayas_enebro", 2, 0.5, 5.0),
+            "cebolla": ("cebollas", 1, 0.2, 5.0),
+            "vino": ("vino_sylvia", 1, 0.8, 5.0),
+            "mantequilla": ("manteca", 1, 0.4, 8.0),
+            "manteca": ("manteca", 1, 0.4, 8.0),
+            "harina": ("harina", 1, 0.5, 15.0),
+            "lirio": ("lirios_lago", 2, 1.5, 10.0),
+            "miel": ("miel_brezo", 1, 0.8, 10.0),
+            "manantial": ("agua_manantial", 2, 0.2, 5.0),
+            "hierro": ("lingote_hierro", 1, 3.0, 0.0),
+            "acero": ("lingote_acero", 1, 4.5, 0.0),
+            "roble": ("madera_roble", 2, 1.0, 0.0),
+            "carbón": ("carbon_fragua", 2, 0.8, 0.0),
+            "carbon": ("carbon_fragua", 2, 0.8, 0.0),
+        }
+        DEFAULT_STATION_BY_CAT = {
+            "cocina": "cocina",
+            "panaderia": "tahona",
+            "forja": "forja",
+            "herreria": "forja",
+            "alquimia": "alquimia",
+            "herboristeria": "alquimia",
+            "carpinteria": "taller",
+        }
+
+        for block in recipe_blocks[1:]:
             lines = [l.strip() for l in block.split("\n") if l.strip()]
             if not lines:
                 continue
 
-            # La primera línea es el título de la receta / habilidad
             recipe_name = lines[0].strip(" :-–#*")
-            clean_id = f"skill_{re.sub(r'[^a-zA-Z0-9_]', '', recipe_name.lower().replace(' ', '_'))[:20]}"
+            clean_id = f"skill_{re.sub(r'[^a-zA-Z0-9_]', '', recipe_name.lower().replace(' ', '_'))[:24]}"
+            if any(s.skill_id == clean_id for s in acquired):
+                continue
 
-            # Extraer herramientas necesarias
             req_tools = []
             req_materials: Dict[str, int] = {}
             steps: List[SkillStep] = []
             market_val = 3.0
-            nutri_val = 30.0
+            nutri_val = 30.0 if cat_low in ("cocina", "panaderia") else 0.0
 
-            # Analizar el contenido del bloque
             full_block_text = " ".join(lines).lower()
 
-            # Herramientas
-            if "caldero" in full_block_text:
-                req_tools.append("caldero_hierro")
-            if "cuchillo" in full_block_text:
-                req_tools.append("cuchillo_ancho")
-            if "sarten" in full_block_text or "sartén" in full_block_text:
-                req_tools.append("sarten_hierro")
-            if "horno" in full_block_text or "artesa" in full_block_text:
-                req_tools.append("horno_lena")
+            for kw, tool_id in TOOL_LEXICON.items():
+                if kw in full_block_text and tool_id not in req_tools:
+                    req_tools.append(tool_id)
             if not req_tools:
-                req_tools = ["utensilios_cocina"]
+                req_tools = ["utensilios_cocina"] if cat_low == "cocina" else ["herramientas_taller"]
 
-            # Ingredientes
-            if "ciervo" in full_block_text or "venado" in full_block_text:
-                req_materials["carne_ciervo"] = 1
-                market_val += 1.5
-                nutri_val += 20.0
-            if "cordero" in full_block_text:
-                req_materials["carne_cordero"] = 1
-                market_val += 1.0
-                nutri_val += 15.0
-            if "enebro" in full_block_text:
-                req_materials["bayas_enebro"] = 2
-            if "cebolla" in full_block_text:
-                req_materials["cebollas"] = 1
-            if "vino" in full_block_text:
-                req_materials["vino_sylvia"] = 1
-            if "mantequilla" in full_block_text or "manteca" in full_block_text:
-                req_materials["manteca"] = 1
+            for kw, (mat_id, qty, m_add, n_add) in MATERIAL_LEXICON.items():
+                # Evitar confundir el material de un utensilio ('caldero de hierro', 'sartén de hierro') con un ingrediente culinario
+                if kw in ("hierro", "acero") and cat_low in ("cocina", "panaderia", "alquimia", "herboristeria"):
+                    if f"lingote de {kw}" not in full_block_text and f"mena de {kw}" not in full_block_text:
+                        continue
+                if kw in full_block_text and mat_id not in req_materials:
+                    req_materials[mat_id] = qty
+                    market_val += m_add
+                    nutri_val += n_add
             if not req_materials:
-                req_materials["viandas_frescas"] = 1
+                req_materials["viandas_frescas" if cat_low == "cocina" else "materias_primas"] = 1
 
             # Pasos cronológicos (buscar enumeraciones 1., 2., 3. o verbos imperativos)
             step_num = 1
@@ -330,8 +428,8 @@ class KnowledgeIngestionEngine:
                 source_origin=f"libro:{book_title}",
                 required_tools=req_tools,
                 required_materials=req_materials,
-                required_station="cocina" if category == "cocina" else "taller",
-                station_state_req="fuego_encendido",
+                required_station=DEFAULT_STATION_BY_CAT.get(cat_low, "taller"),
+                station_state_req="fuego_encendido" if cat_low in ("cocina", "panaderia", "forja", "herreria") else "libre",
                 energy_cost=12.0,
                 steps=steps,
                 produced_item=clean_id.replace("skill_", "item_"),

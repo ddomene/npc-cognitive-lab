@@ -264,9 +264,14 @@ class DualSystemNPC:
             "inventory_summary": self.sheet.inventory.list_summary()
         }
 
-    def trigger_awakening(self, stimulus: str) -> Dict[str, Any]:
+    def trigger_awakening(self, stimulus: str, llm_client: Optional[Any] = None) -> Dict[str, Any]:
         """Transición ontológica hacia la autonomía consciente en Aethelgard."""
-        result = self.system2.deliberate(trigger_stimulus=stimulus, current_mood=self.sheet.emotions.current_pad.pleasure)
+        result = self.system2.deliberate(
+            trigger_stimulus=stimulus,
+            current_mood=self.sheet.emotions.current_pad.pleasure,
+            current_tick=self.internal_tick,
+            llm_client=llm_client,
+        )
         self.autonomy_unlocked = True
         self.current_goal = result["new_objective"]
 
@@ -307,11 +312,13 @@ class DualSystemNPC:
             knowledge_node=top_node
         )
 
-        # Evaluación de Teoría de la Mente (ToM) en el oyente
+        # Evaluación de Teoría de la Mente (ToM) en el oyente con contraste bi-temporal real
+        listener_bt = getattr(getattr(target_npc.memory, "cortex", None), "bi_temporal", None)
         tom_eval = target_npc.sheet.tom.assess_statement_veracity(
             speaker_name=self.name,
             statement_text=utterance['speech_text'],
-            epistemic_graph=target_npc.sheet.knowledge
+            epistemic_graph=target_npc.sheet.knowledge,
+            bi_temporal_store=listener_bt
         )
 
         dossier_in_listener = target_npc.sheet.get_social_dossier(self.name)
@@ -371,14 +378,15 @@ class DualSystemNPC:
             threat_level=threat_level
         )
 
-    def sleep_cycle(self, current_tick: int) -> Dict[str, Any]:
+    def sleep_cycle(self, current_tick: int, llm_client: Optional[Any] = None) -> Dict[str, Any]:
         """Ejecuta un ciclo de sueño profundo y consolidación sináptica de memoria."""
         return SleepConsolidationEngine.run_sleep_cycle(
             agent_name=self.name,
             memory_graph=self.memory,
             homeostasis_drives=self.drives,
             emotional_state=self.sheet.emotions,
-            current_tick=current_tick
+            current_tick=current_tick,
+            llm_client=llm_client,
         )
 
     def get_pruned_actions(self, nearby_objects: Optional[List[PhysicalItem]] = None) -> List[Dict[str, str]]:

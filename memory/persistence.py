@@ -96,6 +96,7 @@ class SQLiteStateStore:
                     keywords_json TEXT NOT NULL,
                     metadata_json TEXT NOT NULL,
                     is_active INTEGER NOT NULL,
+                    embedding_json TEXT,
                     FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
                 );
 
@@ -147,6 +148,10 @@ class SQLiteStateStore:
                 );
                 """
             )
+            # Migración automática no destructiva si una BD previa no tiene embedding_json
+            cols = {row["name"] for row in conn.execute("PRAGMA table_info(cortex_memories);")}
+            if "embedding_json" not in cols:
+                conn.execute("ALTER TABLE cortex_memories ADD COLUMN embedding_json TEXT;")
 
     def save_world(self, world_server, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Guarda atómicamente el estado del mundo y de todos los agentes instanciados en SQLite."""
@@ -252,8 +257,8 @@ class SQLiteStateStore:
                         INSERT INTO cortex_memories (
                             id, agent_name, modality, content, tick, timestamp, importance,
                             emotional_valence, confidence, provenance_type, source_agent,
-                            entities_json, keywords_json, metadata_json, is_active
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            entities_json, keywords_json, metadata_json, is_active, embedding_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             item.id, name, item.modality, item.content, item.tick, item.timestamp,
@@ -263,6 +268,7 @@ class SQLiteStateStore:
                             json.dumps(item.keywords, ensure_ascii=False),
                             json.dumps(item.metadata, ensure_ascii=False, default=str),
                             1 if item.is_active else 0,
+                            json.dumps(item.embedding) if item.embedding is not None else None,
                         ),
                     )
                     counts["memories_saved"] += 1
@@ -459,6 +465,7 @@ class SQLiteStateStore:
                         keywords=json.loads(mrow["keywords_json"]),
                         metadata=json.loads(mrow["metadata_json"]),
                         is_active=bool(mrow["is_active"]),
+                        embedding=json.loads(mrow["embedding_json"]) if mrow["embedding_json"] else None,
                     )
                     cortex.items[item.id] = item
                     for ent in item.associated_entities:

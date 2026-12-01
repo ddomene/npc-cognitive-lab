@@ -1,32 +1,26 @@
-from core.spatial_topology import SpatialTopologyNetwork
 """
-Módulo de Simulación Autónoma y Rutinas Circadianas (core/autonomous_simulation.py).
-Permite que los 200 NPCs de Aethelgard:
-1. Se desplacen de forma 100% autónoma entre salas según la hora, estación, clima y oficio.
-2. Vuelvan a sus hogares para descansar y ejecutar la consolidación sináptica de memoria nocturna.
-3. Se encuentren en tabernas, plazas, talleres y templos, iniciando conversaciones espontáneas NPC-NPC.
-4. Generen nuevos recuerdos vivenciales (grafo episódico) y actualicen su Teoría de la Mente (ToM).
-5. Mantengan un registro cronológico de eventos autónomos accesible en tiempo real por la interfaz web.
+Módulo de Simulación Autónoma Multi-Agente con Utility GOAP + CogLOD Tier 1–3 (core/autonomous_simulation.py).
+Orquesta los 205 NPCs de Aethelgard:
+1. Asigna dinámicamente Tiers CogLOD (Tier 1: foco activo en el bioma del jugador,
+   Tier 2: biomas adyacentes, Tier 3: fondo estadístico O(1) en biomas lejanos).
+2. Toma decisiones de desplazamiento vía UtilityGOAPPlanner (homeostasis, clima, plata,
+   atractores narrativos y plan HTN) respetando cortes meteorológicos inter-bioma.
+3. Genera conversaciones espontáneas NPC-NPC grounded en memoria bi-temporal, rumores reales
+   y difusión social (SocialKnowledgeDiffusionEngine), sin plantillas rígidas repetitivas.
+4. Ejecuta consolidación sináptica nocturna/diurna (SleepTimeDreamingEngine) y economía gremial.
 """
 from typing import Dict, List, Any, Optional, Tuple
 import random
-import time
-import math
+
+from core.autonomy_engine import UtilityGOAPPlanner
+from core.cog_lod import CognitiveLODManager
+from core.narrative_attractors import NarrativeFieldManager
+from core.spatial_topology import SpatialTopologyNetwork
+from memory.social_diffusion import SocialKnowledgeDiffusionEngine
+
 
 class AutonomousSimulationEngine:
-    """
-    Motor de simulación multi-agente que orquesta el libre albedrío,
-    desplazamientos y diálogos espontáneos entre los 200 habitantes.
-    """
-
-    # Tópicos temáticos para intercambios espontáneos entre NPCs
-    SPONTANEOUS_TOPICS = [
-        {"domain": "comercio", "desc": "el precio del trigo y los aranceles de aduanas", "keywords": ["trigo", "monedas", "flete", "mercado"]},
-        {"domain": "oficio", "desc": "el estado de las herramientas y materias primas", "keywords": ["herramientas", "madera", "hierro", "calidad"]},
-        {"domain": "clima", "desc": "las nubes que bajan de las cumbres y el pronóstico del tiempo", "keywords": ["viento", "lluvia", "nieve", "solsticio"]},
-        {"domain": "vecindad", "desc": "los rumores sobre la puerta sellada de la cantera y la salud del pueblo", "keywords": ["rumores", "cantera", "salud", "vecinos"]},
-        {"domain": "solidaridad", "desc": "organizar el acopio de víveres y leña para los meses fríos", "keywords": ["leña", "acopio", "comunidad", "apoyo"]}
-    ]
+    """Motor multi-agente con Utility/GOAP + Cognitive LOD para los 205 habitantes de Aethelgard."""
 
     LEISURE_SPOTS = {
         "valle": "taberna_el_roble",
@@ -48,49 +42,132 @@ class AutonomousSimulationEngine:
         "canon": "poblado_meseta_roja",
         "ceniza": "fortaleza_basalto_ceniza",
         "delta": "aldea_palafitos_delta",
-        "selva": "campamento_arqueologia_selva"
+        "selva": "campamento_arqueologia_selva",
     }
+
+    SPONTANEOUS_TOPICS = [
+        {"domain": "comercio", "desc": "el precio del trigo y los aranceles de Bahiagris", "keywords": ["trigo", "plata", "flete", "mercado"]},
+        {"domain": "oficio", "desc": "el estado de las herramientas y materias primas del gremio", "keywords": ["herramientas", "madera", "hierro", "calidad"]},
+        {"domain": "clima", "desc": "los frentes meteorológicos y los pasos entre biomas", "keywords": ["viento", "lluvia", "nieve", "temporal"]},
+        {"domain": "vecindad", "desc": "los hallazgos en la cantera de Peña Gris y el orden en la comarca", "keywords": ["rumores", "cantera", "guardia", "vecinos"]},
+        {"domain": "solidaridad", "desc": "el acopio comunal de víveres y leña para los meses fríos", "keywords": ["leña", "acopio", "comunidad", "apoyo"]},
+    ]
 
     def __init__(self, world_server):
         self.world_server = world_server
         self.is_running = False
-        self.tick_delay_sec = 1.0  # Velocidad de simulación en segundo plano
+        self.tick_delay_sec = 1.0
         self.autonomous_events_log: List[Dict[str, Any]] = []
-        self.last_interactions: Dict[Tuple[str, str], int] = {}  # (npc_a, npc_b) -> tick de última charla
-        self._last_sleep_day: Dict[str, int] = {}  # npc_name -> último día con consolidación de sueño
+        self.last_interactions: Dict[Tuple[str, str], int] = {}
+        self._last_sleep_day: Dict[str, int] = {}
         self._step_counter = 0
+
+        # Motores de Fase 2 integrados en la simulación poblacional
+        self.lod_manager = CognitiveLODManager()
+        self.narrative_fields = NarrativeFieldManager()
+        self.player_focus_location: str = "plaza_valle"
+        self.last_decisions: Dict[str, Dict[str, Any]] = {}
+
+    def set_player_focus_location(self, location_id: str):
+        if location_id in self.world_server.locations:
+            self.player_focus_location = location_id
+
+    def get_autonomy_telemetry(self) -> Dict[str, Any]:
+        """Devuelve distribución CogLOD actual y decisiones GOAP recientes de la población."""
+        tier_counts = {1: 0, 2: 0, 3: 0}
+        for name in self.world_server.npcs:
+            t = self.lod_manager.get_tier(name)
+            tier_counts[t] = tier_counts.get(t, 0) + 1
+
+        goal_counts: Dict[str, int] = {}
+        for dec in self.last_decisions.values():
+            g = dec.get("selected_goal", "UNKNOWN")
+            goal_counts[g] = goal_counts.get(g, 0) + 1
+
+        return {
+            "player_focus_location": self.player_focus_location,
+            "total_npcs": len(self.world_server.npcs),
+            "instantiated_agents": len(self.world_server.active_agents),
+            "cog_lod_tiers": {
+                "tier_1_active_focus": tier_counts[1],
+                "tier_2_adjacent_biomes": tier_counts[2],
+                "tier_3_statistical_background": tier_counts[3],
+            },
+            "goal_distribution": goal_counts,
+            "sample_decisions": list(self.last_decisions.values())[:15],
+        }
+
+    def _refresh_cog_lod_tiers(self):
+        """Asigna Tiers CogLOD a los 205 NPCs según distancia topológica al foco del jugador."""
+        p_loc = self.world_server.locations.get(self.player_focus_location)
+        p_biome = p_loc.region if p_loc else "valle"
+
+        for name, npc in self.world_server.npcs.items():
+            cur_loc_id = npc.get("current_location", "plaza_valle")
+            cur_loc = self.world_server.locations.get(cur_loc_id)
+            npc_biome = cur_loc.region if cur_loc else "valle"
+            dist = UtilityGOAPPlanner.compute_cog_lod_distance(cur_loc_id, npc_biome, self.player_focus_location, p_biome)
+            self.lod_manager.update_agent_distance(name, dist)
+
+    def _determine_target_location(self, npc: Dict[str, Any], hour: int, weather_id: str) -> str:
+        """Determina el destino óptimo usando UtilityGOAPPlanner (compatible con inicialización)."""
+        work_id = npc.get("workplace_id", "plaza_valle")
+        work_loc = self.world_server.locations.get(work_id)
+        region = work_loc.region if work_loc else "valle"
+        b_node = SpatialTopologyNetwork.BIOMES.get(region)
+        refuge_id = b_node.refuge_location_id if b_node else npc.get("residence_id", "plaza_valle")
+        leisure_id = self.LEISURE_SPOTS.get(region, npc.get("residence_id", "plaza_valle"))
+
+        agent_obj = self.world_server.active_agents.get(npc.get("name"))
+        biome_weather = self.world_server.chronos.biome_weathers.get(region, weather_id)
+
+        decision = UtilityGOAPPlanner.choose_action(
+            npc_dict=npc,
+            hour=hour,
+            biome_weather_id=biome_weather,
+            leisure_spot_id=leisure_id,
+            refuge_spot_id=refuge_id,
+            valid_location_ids=set(self.world_server.locations.keys()),
+            agent_obj=agent_obj,
+            narrative_fields=self.narrative_fields if agent_obj is not None else None,
+        )
+        self.last_decisions[npc["name"]] = {
+            "npc": npc["name"],
+            "selected_goal": decision.selected_goal,
+            "target_location_id": decision.target_location_id,
+            "utility_score": decision.utility_score,
+            "rationale": decision.rationale,
+        }
+        return decision.target_location_id
 
     def step(self, steps: int = 1) -> Dict[str, Any]:
         """
-        Ejecuta N pasos de simulación autónoma:
-        1. Avanza el reloj circadiano y el clima.
-        2. Actualiza rutinas de movimiento de los 200 NPCs.
-        3. Simula diálogos espontáneos en salas con 2+ NPCs.
-        4. Ejecuta homeostasis y descanso en hogares.
+        Ejecuta N pasos de simulación autónoma gobernada por Utility GOAP + CogLOD:
+        1. Avanza reloj circadiano y microclimas.
+        2. Recalcula Tiers CogLOD para los 205 NPCs.
+        3. Evalúa decisiones de movimiento GOAP (Tier 1/2 en cada tick, Tier 3 cada 4 ticks).
+        4. Simula charlas espontáneas grounded en memoria/difusión social.
+        5. Procesa homeostasis, economía de fondo Tier 3 y consolidación en sueño.
         """
         new_events = []
 
         for _ in range(steps):
             self._step_counter += 1
-            # 1. Avanzar tiempo circadiano
-            atmo = self.world_server.chronos.advance_time(1)
+            self.world_server.chronos.advance_time(1)
             cur_tick = self.world_server.chronos.tick
             hour = self.world_server.chronos.hour
             minute = self.world_server.chronos.minute
             time_str = self.world_server.chronos.formatted_time
 
-            # 2. Movimiento de NPCs según horario
+            self._refresh_cog_lod_tiers()
             move_events = self._evaluate_and_move_npcs(cur_tick, hour, minute, time_str)
             new_events.extend(move_events)
 
-            # 3. Interacciones espontáneas NPC-to-NPC
             chat_events = self._simulate_spontaneous_interactions(cur_tick, time_str)
             new_events.extend(chat_events)
 
-            # 4. Homeostasis y sueño nocturno
             self._process_homeostasis_and_rest(cur_tick, hour)
 
-        # Mantener los últimos 150 eventos en el log histórico
         self.autonomous_events_log.extend(new_events)
         if len(self.autonomous_events_log) > 150:
             self.autonomous_events_log = self.autonomous_events_log[-150:]
@@ -101,87 +178,38 @@ class AutonomousSimulationEngine:
             "time_str": self.world_server.chronos.formatted_time,
             "environment": self.world_server.chronos.get_atmospheric_state(),
             "new_events_count": len(new_events),
-            "recent_events": new_events[-10:] if new_events else []
+            "recent_events": new_events[-10:] if new_events else [],
+            "autonomy_summary": self.get_autonomy_telemetry()["cog_lod_tiers"],
         }
 
-    def _determine_target_location(self, npc: Dict[str, Any], hour: int, weather_id: str) -> str:
-        """Determina a qué sala debe dirigirse el NPC según la hora, bioma y su turno."""
-        res_id = npc.get("residence_id", "plaza_valle")
-        work_id = npc.get("workplace_id", "plaza_valle")
-        shift = npc.get("shift_type", "diurnal")
-        
-        # Obtener región del lugar de trabajo
-        work_loc = self.world_server.locations.get(work_id)
-        region = work_loc.region if work_loc else "valle"
-
-        # NPCs Nocturnos (guardias, astrólogos, pescadores nocturnos)
-        if shift == "nocturnal":
-            if 6 <= hour < 14:
-                return res_id  # Dormir en casa
-            elif 14 <= hour < 17:
-                # Comida / Preparación
-                return self.LEISURE_SPOTS.get(region, res_id)
-            else:
-                return work_id  # Turno nocturno activo
-
-        # NPCs Diurnos (la gran mayoría)
-        if 22 <= hour or hour < 6:
-            # Noche cerrada: Descanso en su hogar
-            return res_id
-        elif 6 <= hour < 8:
-            # Alba: Levantarse, desayuno en casa o taller
-            return work_id if (hour == 7 and npc.get("age", 30) > 40) else res_id
-        elif 8 <= hour < 13:
-            # Mañana plena: Trabajo en su taller / campo / lonja
-            return work_id
-        elif 13 <= hour < 15:
-            # Mediodía / Comida: Tabernas, comedores o plaza
-            if "taberna" in work_id or "posada" in work_id or "comedor" in work_id:
-                return work_id
-            # 40% probabilidad de ir a comer a la taberna / lugar social de su zona
-            if random.random() < 0.40:
-                return self.LEISURE_SPOTS.get(region, work_id)
-            return work_id
-        elif 15 <= hour < 19:
-            # Tarde: Segunda jornada laboral / artesanía
-            return work_id
-        else: # 19 <= hour < 22
-            # Ocaso / Velada: Ocio en taberna, plaza, templo o visita
-            if random.random() < 0.45:
-                return self.LEISURE_SPOTS.get(region, res_id)
-            return res_id
-
     def _evaluate_and_move_npcs(self, cur_tick: int, hour: int, minute: int, time_str: str) -> List[Dict[str, Any]]:
-        """Evalúa si los NPCs deben desplazarse a su destino programado."""
         events = []
         weather_id = self.world_server.chronos.current_weather_id
 
-        # Para no mover a todos en el mismo instante, evaluamos con cierta dispersión
         for name, npc in self.world_server.npcs.items():
+            tier = self.lod_manager.get_tier(name)
+            # CogLOD: Tier 3 actualiza desplazamientos solo cada 4 ticks (ahorro computacional O(1))
+            if tier == 3 and (cur_tick % 4 != 0):
+                continue
+
             cur_loc_id = npc.get("current_location")
             target_loc_id = self._determine_target_location(npc, hour, weather_id)
+            dec = self.last_decisions.get(name, {})
+            goal_tag = dec.get("selected_goal", "ROUTINE")
 
             if cur_loc_id != target_loc_id:
-                # Transición a destino:
-                # Si es noche cerrada (23:00 a 06:00) y el destino es el hogar a descansar, prioridad 100% (cierre inmediato)
-                is_night_retreat = (23 <= hour or hour < 6) and (target_loc_id == npc.get("residence_id"))
-                prob = 1.0 if is_night_retreat else 0.35
+                is_urgent = goal_tag in ("SEEK_SHELTER", "REST_AT_HOME") and (23 <= hour or hour < 6 or goal_tag == "SEEK_SHELTER")
+                prob = 1.0 if is_urgent else (0.65 if tier == 1 else 0.40)
                 if random.random() < prob:
                     old_loc = self.world_server.locations.get(cur_loc_id)
                     new_loc = self.world_server.locations.get(target_loc_id)
                     if not old_loc or not new_loc:
                         continue
 
-                    cur_biome = old_loc.region
-                    target_biome = new_loc.region
-
-                    # EVALUACIÓN DE TRANSITABILIDAD Y BLOQUEO DE RUTAS INTER-BIOMA
                     route_eval = SpatialTopologyNetwork.find_travel_route(
-                        cur_biome, target_biome, self.world_server.chronos.biome_weathers
+                        old_loc.region, new_loc.region, self.world_server.chronos.biome_weathers
                     )
-
                     if not route_eval.get("can_travel", True):
-                        # Ruta cortada por temporal: confinamiento local y búsqueda de refugio en el bioma actual
                         refuge_id = route_eval.get("recommended_refuge_id")
                         refuge_loc = self.world_server.locations.get(refuge_id)
                         if refuge_loc and cur_loc_id != refuge_id:
@@ -190,84 +218,74 @@ class AutonomousSimulationEngine:
                             if name not in refuge_loc.occupants:
                                 refuge_loc.occupants.append(name)
                             npc["current_location"] = refuge_id
-
-                            ev = {
+                            events.append({
                                 "type": "weather_block",
                                 "tick": cur_tick,
                                 "time_str": time_str,
                                 "icon": "⛔",
                                 "actor": name,
                                 "role": npc.get("role", "Habitante"),
+                                "goal": "SEEK_SHELTER",
                                 "from_loc": old_loc.name,
                                 "to_loc": refuge_loc.name,
-                                "message": f"⛔ [{time_str}] {name} ({npc.get('role')}) no pudo viajar hacia '{new_loc.name}' por temporal ({route_eval.get('blocked_reason')}). Se refugia en '{refuge_loc.name}'."
-                            }
-                            events.append(ev)
+                                "message": f"⛔ [{time_str}] {name} ({npc.get('role')}) no pudo cruzar hacia '{new_loc.name}' por temporal ({route_eval.get('blocked_reason')}). Se refugia en '{refuge_loc.name}'."
+                            })
                         continue
 
-                    # Ruta despejada o desplazamiento local dentro del mismo bioma
                     if name in old_loc.occupants:
                         old_loc.occupants.remove(name)
-
                     if name not in new_loc.occupants:
                         new_loc.occupants.append(name)
                     npc["current_location"] = target_loc_id
 
-                    # Determinar motivo narrativo del viaje
-                    if target_loc_id == npc.get("residence_id"):
-                        action_desc = "regresó a su hogar a descansar"
-                        act_icon = "🏠"
-                    elif target_loc_id == npc.get("workplace_id"):
-                        action_desc = f"acudió a su puesto de trabajo en '{new_loc.name}'"
-                        act_icon = "🔨"
-                    elif "taberna" in target_loc_id or "comedor" in target_loc_id:
-                        action_desc = f"se dirigió a '{new_loc.name}' para almorzar o compartir un trago"
-                        act_icon = "🍻"
-                    else:
-                        action_desc = f"se desplazó a '{new_loc.name}' para atender quehaceres"
-                        act_icon = "🚶"
+                    goal_meta = {
+                        "REST_AT_HOME": ("🏠", "regresó a su hogar a descansar"),
+                        "WORK_CRAFT": ("🔨", f"acudió a trabajar en '{new_loc.name}'"),
+                        "SOCIALIZE_LEISURE": ("🍻", f"acudió a '{new_loc.name}' para socializar"),
+                        "SEEK_SHELTER": ("⛈️", f"buscó refugio en '{new_loc.name}' ante el temporal"),
+                        "INVESTIGATE_ATTRACTOR": ("🧭", f"se desplazó a '{new_loc.name}' atraído por los sucesos locales"),
+                        "EXECUTE_HTN_STEP": ("🎯", f"avanzó su plan propio dirigiéndose a '{new_loc.name}'"),
+                    }
+                    act_icon, action_desc = goal_meta.get(goal_tag, ("🚶", f"se desplazó a '{new_loc.name}'"))
 
-                    ev = {
+                    events.append({
                         "type": "movement",
                         "tick": cur_tick,
                         "time_str": time_str,
                         "icon": act_icon,
                         "actor": name,
                         "role": npc.get("role", "Habitante"),
+                        "goal": goal_tag,
+                        "tier": tier,
+                        "rationale": dec.get("rationale", ""),
                         "from_loc": old_loc.name,
                         "to_loc": new_loc.name,
-                        "message": f"{act_icon} [{time_str}] {name} ({npc.get('role')}) {action_desc}."
-                    }
-                    events.append(ev)
+                        "message": f"{act_icon} [{time_str} | {goal_tag}] {name} ({npc.get('role')}) {action_desc}."
+                    })
 
         return events
 
     def _simulate_spontaneous_interactions(self, cur_tick: int, time_str: str) -> List[Dict[str, Any]]:
-        """Genera diálogos autónomos entre dos NPCs presentes en la misma habitación."""
+        """Genera diálogos autónomos grounded en memoria real, clima local y difusión social."""
         events = []
-
-        # Recorrer salas con 2 o más ocupantes
         candidate_rooms = [loc for loc in self.world_server.locations.values() if len(loc.occupants) >= 2]
         if not candidate_rooms:
             return events
 
-        # Seleccionar al azar 1 a 3 salas por tick para simular charlas
-        selected_rooms = random.sample(candidate_rooms, min(len(candidate_rooms), random.randint(1, 3)))
+        # Priorizar salas del foco del jugador (Tier 1) + 1–2 salas aleatorias
+        focus_rooms = [l for l in candidate_rooms if l.id == self.player_focus_location]
+        other_rooms = [l for l in candidate_rooms if l.id != self.player_focus_location]
+        selected_rooms = focus_rooms + random.sample(other_rooms, min(len(other_rooms), random.randint(1, 2)))
 
         for loc in selected_rooms:
             occupants = list(loc.occupants)
             if len(occupants) < 2:
                 continue
 
-            # Elegir dos NPCs
             p_a_name, p_b_name = random.sample(occupants, 2)
             pair_key = tuple(sorted([p_a_name, p_b_name]))
-
-            # Evitar que los mismos dos hablen dos veces seguidas en menos de 8 ticks (2 horas)
-            last_t = self.last_interactions.get(pair_key, -999)
-            if cur_tick - last_t < 8:
+            if cur_tick - self.last_interactions.get(pair_key, -999) < 8:
                 continue
-
             self.last_interactions[pair_key] = cur_tick
 
             npc_a = self.world_server.npcs.get(p_a_name)
@@ -275,24 +293,53 @@ class AutonomousSimulationEngine:
             if not npc_a or not npc_b:
                 continue
 
-            # Elegir tópico
-            topic_obj = random.choice(self.SPONTANEOUS_TOPICS)
-            topic_desc = topic_obj["desc"]
+            ag_a = self.world_server.active_agents.get(p_a_name)
+            ag_b = self.world_server.active_agents.get(p_b_name)
 
-            # Generar acotaciones y réplicas coloquiales basadas en sus oficios
+            # Si ambos están instanciados, intentar difusión social real de hechos o habilidades
+            diffused_summary = None
+            if ag_a and ag_b:
+                diff_evs = SocialKnowledgeDiffusionEngine.diffuse_knowledge_in_location(
+                    location_id=loc.id, present_agents=[ag_a, ag_b], current_tick=cur_tick, diffusion_probability=0.55
+                )
+                if diff_evs:
+                    diffused_summary = diff_evs[0]
+
             role_a = npc_a.get("role", "Vecino")
             role_b = npc_b.get("role", "Vecina")
+            w_obj = self.world_server.chronos.get_weather_for_biome(loc.region)
 
-            stage_a = f"(asiente con gesto afable mientras intercambia unas palabras sobre {topic_obj['keywords'][0]})"
-            speech_a = f"Salud, {p_b_name}. ¿Cómo marchan hoy las cosas con {topic_desc}?"
+            if diffused_summary:
+                topic_desc = f"transmisión de {diffused_summary.knowledge_type.lower()}: {diffused_summary.content}"
+                stage_a = "(se inclina con atención compartiendo conocimiento contrastado)"
+                speech_a = f"{diffused_summary.receiver_npc}, escucha esto que conviene tener presente: {diffused_summary.content}."
+                stage_b = f"(asiente tomando buena nota desde su experiencia como {role_b})"
+                speech_b = f"Agradezco el aviso, {diffused_summary.sender_npc}; lo tendré muy en cuenta en mis decisiones."
+            else:
+                # Si ag_a tiene un hecho bi-temporal reciente, conversar sobre ese hecho real
+                shared_fact = None
+                if ag_a and getattr(ag_a.memory, "cortex", None):
+                    facts = ag_a.memory.cortex.bi_temporal.query_current_facts()
+                    if facts:
+                        shared_fact = facts[0]
 
-            stage_b = f"(le responde mirándole a los ojos con la franqueza propia de su oficio de {role_b})"
-            speech_b = f"Cada quien atiende lo suyo, {p_a_name}, pero no podemos descuidar la calidad de nuestro trabajo ni la solidaridad comunal."
+                if shared_fact:
+                    topic_desc = f"{shared_fact.subject} ({shared_fact.predicate})"
+                    stage_a = "(comenta en voz mesurada un dato que recuerda con claridad)"
+                    speech_a = f"Oye, {p_b_name}, ten presente que {shared_fact.subject} {shared_fact.predicate} {shared_fact.object_value}."
+                    stage_b = f"(pondera el dato con el criterio de {role_b})"
+                    speech_b = f"Buen apunte, {p_a_name}; con el tiempo que corre ({w_obj.name.lower()}) conviene no improvisar."
+                else:
+                    topic_obj = random.choice(self.SPONTANEOUS_TOPICS)
+                    topic_desc = topic_obj["desc"]
+                    stage_a = f"(intercambia impresiones sobre {topic_obj['keywords'][0]} mientras observa el entorno)"
+                    speech_a = f"¿Cómo ves hoy {topic_desc}, {p_b_name}? Con {w_obj.name.lower()} hay que medir bien la jornada."
+                    stage_b = f"(responde con franqueza desde su labor de {role_b})"
+                    speech_b = f"Haciendo lo posible en {loc.name}, {p_a_name}; lo importante es sostener el oficio y ayudarnos."
 
-            # Registrar como recuerdo en los grafos episódicos de ambos NPCs
             self._consolidate_npc_memory(npc_a, npc_b, loc.name, cur_tick, topic_desc)
 
-            ev = {
+            events.append({
                 "type": "conversation",
                 "tick": cur_tick,
                 "time_str": time_str,
@@ -301,13 +348,13 @@ class AutonomousSimulationEngine:
                 "interlocutor": p_b_name,
                 "location": loc.name,
                 "topic": topic_desc,
+                "knowledge_diffused": bool(diffused_summary),
                 "dialogue": [
                     {"speaker": p_a_name, "stage": stage_a, "text": speech_a},
-                    {"speaker": p_b_name, "stage": stage_b, "text": speech_b}
+                    {"speaker": p_b_name, "stage": stage_b, "text": speech_b},
                 ],
                 "message": f"💬 [{time_str} | {loc.name}]: {p_a_name} ({role_a}) y {p_b_name} ({role_b}) conversaron sobre {topic_desc}."
-            }
-            events.append(ev)
+            })
 
         return events
 
@@ -323,16 +370,16 @@ class AutonomousSimulationEngine:
                 agent.memory.cortex.record_event(
                     event_text=f"Conversación vecinal con {other_name} en {loc_name} sobre {topic}.",
                     tick=tick,
-                    importance=0.45,
+                    importance=0.48,
                     valence=0.15,
                     entities=[self_name, other_name, loc_name],
                     provenance="social_transmission",
-                    source_agent=other_name
+                    source_agent=other_name,
                 )
                 agent.drives.satisfy_social(0.15)
 
     def _process_homeostasis_and_rest(self, cur_tick: int, hour: int):
-        """Restaura energía y ejecuta consolidación sináptica nocturna/diurna una vez por ciclo de descanso."""
+        """Procesa homeostasis, progresión económica CogLOD Tier 3 y sueño sináptico."""
         diurnal_sleep = (hour >= 23 or hour <= 5)
         nocturnal_sleep = (6 <= hour < 14)
         current_day = self.world_server.chronos.total_days
@@ -342,13 +389,17 @@ class AutonomousSimulationEngine:
             loc = npc.get("current_location")
             home = npc.get("residence_id")
             shift = npc.get("shift_type", "diurnal")
+            tier = self.lod_manager.get_tier(name)
             is_resting_at_home = (loc == home) and (
                 (shift == "diurnal" and diurnal_sleep) or (shift == "nocturnal" and nocturnal_sleep)
             )
 
             agent = active_agents.get(name)
             if agent:
-                agent.tick_time(1, current_tick=cur_tick)
+                if tier == 3:
+                    self.lod_manager.simulate_background_tick(agent, elapsed_ticks=1)
+                else:
+                    agent.tick_time(1, current_tick=cur_tick)
 
             if is_resting_at_home:
                 pad = npc.get("pad", {})
@@ -356,7 +407,7 @@ class AutonomousSimulationEngine:
                 pad["pleasure"] = round(min(0.85, pad.get("pleasure", 0.3) + 0.02), 2)
 
                 if agent and self._last_sleep_day.get(name) != current_day:
-                    agent.sleep_cycle(current_tick=cur_tick)
+                    agent.sleep_cycle(current_tick=cur_tick, llm_client=getattr(self.world_server, "llm_client", None))
                     self._last_sleep_day[name] = current_day
                     npc["pad"] = {
                         "pleasure": round(agent.sheet.emotions.current_pad.pleasure, 2),

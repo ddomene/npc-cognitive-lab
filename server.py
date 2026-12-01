@@ -49,6 +49,7 @@ from core.multiplayer_influence import MultiplayerInfluenceEngine
 from core.visual_assets import generate_npc_avatar_svg, generate_location_badge_svg
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
+from experiments.benchmarks import ScientificBenchmarkSuite
 
 # Lock reentrante para proteger el estado compartido bajo ThreadingHTTPServer
 state_lock = threading.RLock()
@@ -281,6 +282,13 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         exp = world_server.export_state_json(city_market=city_market)
                         self._send_json_response(exp)
 
+                    elif path == "/api/autonomy/status":
+                        self._send_json_response(world_server.simulation.get_autonomy_telemetry())
+
+                    elif path == "/api/benchmarks/run":
+                        rep = ScientificBenchmarkSuite.run_full_scientific_suite()
+                        self._send_json_response(rep)
+
                     else:
                         self._send_json_response({"error": f"Endpoint desconocido: {path}"}, status=404)
 
@@ -361,11 +369,19 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         ag = world_server.get_or_create_full_agent(npc_name)
                         if ag:
                             cur_tick = world_server.chronos.tick
-                            res = ag.sleep_cycle(current_tick=cur_tick)
+                            res = ag.sleep_cycle(current_tick=cur_tick, llm_client=world_server.llm_client)
                             t = MemoryProfiler.profile_agent(ag, current_tick=cur_tick)
                             self._send_json_response({"success": True, "sleep_result": res, "telemetry": asdict(t)})
                         else:
                             self._send_json_response({"error": f"NPC '{npc_name}' no encontrado."}, status=404)
+
+                    elif path == "/api/memory/search":
+                        npc_name = data.get("npc_name", "Valia").strip()
+                        query = data.get("query", "").strip()
+                        top_k = int(data.get("top_k", 5))
+                        modal_filter = data.get("modal_filter")
+                        res = world_server.search_npc_memory(npc_name, query, top_k=top_k, modal_filter=modal_filter)
+                        self._send_json_response(res)
 
                     elif path == "/api/memory/core/rewrite":
                         npc_name = data.get("npc_name", "Bruno").strip()
@@ -454,7 +470,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                                 author=author,
                                 raw_text=raw_text,
                                 category=category,
-                                current_tick=tick_val
+                                current_tick=tick_val,
+                                llm_client=world_server.llm_client,
                             )
                             self._send_json_response({"success": True, "result": asdict(res)})
                         else:

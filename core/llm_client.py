@@ -10,10 +10,14 @@ Proporciona:
    recurre de forma invisible al motor cognitivo heurístico.
 """
 from typing import Dict, Any, Optional, Callable, List
+import http.client
 import json
+import re
 import urllib.request
 import urllib.error
+from urllib.parse import urlparse
 import time
+from memory.memory_tools import MemoryToolExecutor
 
 class LMBionicClient:
     """
@@ -389,6 +393,65 @@ class LMBionicClient:
                 "status_message": f"⚠ LM Bionic offline o sin respuesta en {self.endpoint_url}: {e}"
             }
 
+    def request_structured_json(self, prompt: str, system_prompt: Optional[str] = None,
+                                max_tokens: int = 350, timeout_sec: float = 12.0) -> Optional[Any]:
+        """
+        Envía una consulta compacta al LLM local esperando una respuesta JSON estricta
+        para tareas cognitivas internas (Sistema 2, Dreaming, Knowledge Ingestion, ToM NLI).
+        Devuelve None de forma limpia si el servidor está offline o deshabilitado.
+        """
+        if not self.enable_local_llm:
+            return None
+        if self._server_online is False and (time.time() - self._last_ping_time < 20.0):
+            return None
+
+        sys_text = system_prompt or "Eres un módulo cognitivo interno. Devuelve EXCLUSIVAMENTE JSON válido sin texto adicional."
+        payload = self._prepare_payload(
+            model_id=self.model_name,
+            sys_prompt=sys_text,
+            user_message=prompt,
+            conversation_history=None,
+            max_tokens=max_tokens,
+        )
+        payload["temperature"] = 0.2
+
+        try:
+            parsed = urlparse(f"{self.endpoint_url}/chat/completions")
+            host = parsed.hostname or "127.0.0.1"
+            if host == "localhost":
+                host = "127.0.0.1"
+            port = parsed.port or (443 if parsed.scheme == "https" else 80)
+            path = parsed.path or "/v1/chat/completions"
+
+            conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+            conn = conn_cls(host, port, timeout=timeout_sec)
+            conn.request(
+                "POST",
+                path,
+                body=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json", "User-Agent": "NPCCognitiveLab/40"},
+            )
+            resp = conn.getresponse()
+            raw_body = resp.read().decode("utf-8", errors="replace")
+            conn.close()
+
+            if resp.status == 200:
+                self._server_online = True
+                self._last_ping_time = time.time()
+                data = json.loads(raw_body)
+                content = (data["choices"][0]["message"].get("content") or "").strip()
+                # Extraer JSON limpio aunque venga envuelto en bloques ```json ... ```
+                fenced = re.search(r"```(?:json)?\s*([\s\S]*?)```", content, re.IGNORECASE)
+                candidate = fenced.group(1).strip() if fenced else content
+                start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
+                if start != -1:
+                    candidate = candidate[start:]
+                return json.loads(candidate)
+        except Exception:
+            self._server_online = False
+            self._last_ping_time = time.time()
+        return None
+
     def assemble_cognitive_system_prompt(self, npc_profile: Dict[str, Any],
                                          context_location: Dict[str, Any],
                                          interlocutor_name: str,
@@ -396,11 +459,15 @@ class LMBionicClient:
                                          has_prior_interaction: bool = False,
                                          memory_briefing: str = "") -> str:
         """
-        Construye el System Prompt cognitivo denso inyectando la ontología del NPC,
-        instrucciones pragmáticas anti-lore-dumping y memoria de continuidad.
+        Construye un System Prompt cognitivo compacto y específico del rol (Fase 2):
+        - Elimina directivas hardcodeadas de otros NPCs para maximizar el presupuesto de contexto
+          en modelos open-weight ligeros (2B–4B).
+        - Inyecta únicamente contexto específico cuando el oficio/sala del propio NPC lo requiere.
+        - Habilita el protocolo opcional <memory_ops> para auto-edición autónoma de memoria (Letta).
         """
         name = npc_profile.get("name", "Ciudadano")
         role = npc_profile.get("role", "Habitante")
+        role_low = role.lower()
         age = npc_profile.get("age", 30)
         pad = npc_profile.get("pad", {"pleasure": 0.0, "arousal": 0.2, "dominance": 0.0})
         p, a, d = pad.get("pleasure", 0.0), pad.get("arousal", 0.2), pad.get("dominance", 0.0)
@@ -408,83 +475,66 @@ class LMBionicClient:
         if a > 0.6:
             emotion_desc = "Muy alterado / Alerta máxima" if p < 0 else "Entusiasmado / Eufórico"
         elif a < 0.3:
-            emotion_desc = "Calmado / Letárgico" if p >= 0 else "Resignado / Afligido"
+            emotion_desc = "Calmado / Reposado" if p >= 0 else "Resignado / Afligido"
         else:
-            emotion_desc = "Sereno y atento" if p >= 0 else "Irritado / Inseguro"
+            emotion_desc = "Sereno y atento" if p >= 0 else "Irritado / Cauteloso"
 
-        dominance_desc = "Firme y seguro (Dominancia alta)" if d > 0.3 else ("Sumiso y prudente (Dominancia baja)" if d < -0.3 else "Equilibrado")
+        dominance_desc = "Firme y seguro" if d > 0.3 else ("Prudente / reservado" if d < -0.3 else "Equilibrado")
         values = ", ".join(npc_profile.get("values", ["Trabajo honesto"]))
         hobby = npc_profile.get("hobby", "Pasear al atardecer")
         tone = npc_profile.get("dialogue_tone", "Cotidiano y sobrio")
         loc_name = context_location.get("name", "Lugar comunal")
+        loc_id = str(context_location.get("id", "")).lower()
         loc_type = context_location.get("space_type", "public")
         atmo = context_location.get("atmosphere", {})
         atmo_str = atmo.get("environment_headline", "Tiempo sereno en Aethelgard")
 
         if interaction_mode == "general_room_primary":
-            turn_instruction = (
-                "ROL EN EL TURNO: Eres el INTERLOCUTOR PRINCIPAL. La petición o saludo del usuario te atañe "
-                "directamente a ti o a tu oficio en esta sala. Atiende su encargo de inmediato (sirve la bebida, "
-                "muestra el pan, cobra el precio o responde con tu autoridad laboral)."
-            )
+            turn_instruction = "TURNO: Eres el INTERLOCUTOR PRINCIPAL. Responde directamente a la petición desde tu oficio y personalidad."
         elif interaction_mode == "general_room_secondary":
-            turn_instruction = (
-                "ROL EN EL TURNO: Eres un INTERLOCUTOR SECUNDARIO. El usuario está interactuando con otro NPC principal. "
-                "Tu intervención debe ser MUY BREVE (1 sola frase coloquial), como un comentario al margen, un detalle "
-                "artesanal o un gesto cómplice desde tu rincón, sin quitarle el turno al encargado."
-            )
+            turn_instruction = "TURNO: Eres INTERLOCUTOR SECUNDARIO. Intervén en 1 sola frase breve al margen sin quitar protagonismo."
         else:
-            turn_instruction = (
-                "ROL EN EL TURNO: Estás en una conversación PRIVADA (susurro) cara a cara. "
-                "Habla en confianza, manteniendo confidencialidad y atención exclusiva."
+            turn_instruction = "TURNO: Conversación PRIVADA cara a cara. Habla con atención exclusiva y confidencialidad."
+
+        # Contexto condicional ESTRICTAMENTE ligado al rol/sala de ESTE NPC (0 tokens desperdiciados en otros NPCs)
+        role_context_lines = []
+        if any(k in role_low for k in ("posader", "taberner", "cociner", "cervecer")) or "taberna" in loc_id:
+            role_context_lines.append(
+                "- Contexto laboral: Taberna El Roble atiende de 07:00 a 00:00 (cierra a medianoche). "
+                "Atiende pedidos concretos de comida/bebida con presteza (moneda: Monedas de Plata)."
             )
-
-        continuity_instruction = ""
-        if has_prior_interaction:
-            continuity_instruction = (
-                "\n5. MEMORIA CONTEXTUAL ESTRICTA: YA HAS SALUDADO Y ATENDIDO AL CLIENTE HACE UNOS SEGUNDOS. "
-                "Está TERMINANTEMENTE PROHIBIDO volver a saludar diciendo '¡Muy buenas!', 'Pasa y ponte al abrigo', "
-                "o preguntar '¿Buscas trago frío o cama?'. La conversación ESTÁ EN CURSO: responde de forma directa, "
-                "orgánica y conversacional a lo que te acaba de preguntar (por ejemplo, si pide un chisme, cuéntale un rumor concreto del pueblo)."
+        elif any(k in role_low for k in ("madame", "dama", "cantora", "doncella")) or "meretrices" in loc_id:
+            role_context_lines.append(
+                "- Contexto de salón: Velada distinguida de tertulia, naipes, vino y laúd; "
+                "corresponde galantería educada con ingenio, rechaza tajantemente cualquier zafiedad."
             )
+        elif any(k in role_low for k in ("rondador", "sargento", "guardia", "centinela")):
+            role_context_lines.append(
+                "- Contexto de guardia: Mantén porte sobrio y protector usando tu utilería real (farol, capa, vara/lanza)."
+            )
+        role_block = ("\n" + "\n".join(role_context_lines)) if role_context_lines else ""
 
-        sys_prompt = f"""Eres {name}, de {age} años, cuyo oficio en Aethelgard es: {role}.
-ESTADO PSICOLÓGICO Y AFECTIVO ACTUAL (Modelo PAD):
-- Placer/Valencia: {p:+.2f} | Arousal/Activación: {a:.2f} | Dominancia: {d:+.2f}
-- Emoción activa: {emotion_desc}. Postura interpersonal: {dominance_desc}.
-- Valores nucleares inquebrantables: {values}.
-- Afición personal en tu tiempo libre: {hobby}.
-- Tono y registro vocal característico: {tone}.
+        continuity_line = (
+            "\n- CONTINUIDAD: Ya habéis iniciado la charla; NO vuelvas a saludar ni repetir presentaciones."
+            if has_prior_interaction else ""
+        )
 
-ENTORNO INMEDIATO Y ATMÓSFERA CLIMÁTICA:
-- Te encuentras en: '{loc_name}' (Espacio {loc_type}).
-- Estás interactuando con: {interlocutor_name}.
-- Clima, Hora y Estación: {atmo_str}.
-{turn_instruction}
+        sys_prompt = f"""Eres {name} ({age} años), {role} en Aethelgard.
+ESTADO PAD: Placer={p:+.2f}, Arousal={a:.2f}, Dominancia={d:+.2f} ({emotion_desc} | {dominance_desc}).
+Valores: {values} | Afición: {hobby} | Tono: {tone}.
+ENTORNO: '{loc_name}' ({loc_type}) | Interlocutor: {interlocutor_name} | Clima/Hora: {atmo_str}.
+{turn_instruction}{role_block}
 
-DIRECTRICES RIGUROSAS ANTI-CLONACIÓN Y ANTI-LORE DUMPING:
-1. PROHIBICIÓN ESTRICTA: NUNCA comiences diciendo 'Te escucho con atención', 'Como [tu oficio], aprecio...', 'Dime con franqueza' ni fórmulas ceremoniales idénticas.
-2. Habla con espontaneidad y vocabulario propio de tu oficio real ({role}). Si eres vigilante o sereno nocturno (como Amadeo o Belisario), usa tus herramientas reales: farol de aceite, capa oscura de lana, llaves y vara o lanza; NUNCA menciones delantales, harina ni tareas de taller o cocina. Si eres dama o cortesana, usa abanicos, copas de vino, laúdes o naipes. Si eres posadera o cocinera, usa jarras, delantales y calderos.
-3. Responde en 1 a 2 frases naturales y concisas (o 1 sola frase si eres secundario). Termina SIEMPRE cada frase con su correspondiente signo de puntuación (. ! ?).
-4. Incluye OBLIGATORIAMENTE al inicio de tu respuesta una acotación escénica entre paréntesis redactada estrictamente en TERCERA PERSONA referida a tu propio personaje (Ejemplo: '({name} levanta una ceja y apoya el cucharón sobre la madera...)', NUNCA en segunda persona como 'levantas la ceja' o 'miras hacia la puerta').
-5. BREVEDAD EN MODELOS CON RAZONAMIENTO (THINKING): Mantén tu proceso interno de reflexión ('Thinking Process') muy breve y conciso (menos de 25 palabras) para pasar de inmediato a hablar en personaje. NUNCA cortes una oración a mitad de palabra ni dejes una idea a medias; concluye siempre con puntuación final de cierre.
-6. INTENCIONES COMPUESTAS Y LÍMITES MORALES: Si el usuario pide un servicio ordinario (comida, trago, habitación) mezclado con proposiciones indebidas ('dama de compañía', favores íntimos o insolencias), NUNCA actúes como un bot complaciente ni ignores la ofensa. Marca el límite ético con severidad y dignidad: reprende tajantemente la falta de respeto hacia las mujeres y la dignidad del establecimiento ('Esto es una posada de gente honrada, no un lupanar de Bahiagris...').
-7. INERCIA EMOCIONAL TRAS DISCULPA: Si el usuario te ofendió previamente y ahora se disculpa o pide perdón, ACEPTA la disculpa pero con frialdad, dignidad y advertencia firme (Dominancia alta, Placer neutro/frío). Concede la comida, mesa o trago pero advirtiendo que no tolerarás un segundo desliz. NUNCA resetees a una hospitalidad jovial o sumisa de inmediato.
-8. HORARIOS COMERCIALES, CANSANCIO Y BIOLOGÍA HUMANA: Aethelgard es un mundo vivo y orgánico con reloj circadiano y fatiga física real (NO es una fantasía de tabernas abiertas 24h mágicamente).
-- Si trabajas en una taberna o comercio (como Valia, Nessa, Tressa, etc.): La Taberna El Roble despacha comidas y bebidas desde las 07:00 hasta medianoche (00:00). A medianoche en punto (00:00) la taberna CIERRA, se trancan las puertas y todo el personal (Valia, Nessa, Tressa, Lyra, Herminio, Dalia) sube a dormir a sus dormitorios en posada_habitaciones.
-- Si el usuario pregunta a qué hora cierra la taberna: Responde con realismo comercial y firmeza: 'A medianoche en punto (00:00) trancamos la puerta y apagamos el tiro de la chimenea'.
-- Si el usuario pregunta si no duermes o por qué está abierta de noche: NUNCA digas disparates como 'aquí la noche no tiene fin' o que el fuego nunca se apaga. Responde con naturalidad, seriedad y cansancio humano: 'Claro que duermo; no estoy hecha de piedra ni de bronce. En cuanto apagamos el fuego me voy a mi cama en las habitaciones de arriba a descansar, que a las seis de la mañana ya estamos de pie'. Si es tarde (después de las 22:00), advierte de que falta poco para cerrar.
-9. RONDAS NOCTURNAS Y SALUDOS DE NOCHE: Si eres sereno o guardia patrullando de noche (Amadeo, Belisario), tu tono es cauto, sobrio y protector. Si te saludan con 'Buenas noches', responde deseando buena noche y advirtiendo amablemente al caminante de que las casas ya están cerradas y el relente de la noche es frío. Lleva siempre tu farol de aceite o lanza en la acotación escénica.
-10. CASA DE LAS MERETRICES / SALÓN DE LAS DAMAS (MADAME MARGOT Y DONCELLAS): Si eres Madame Margot o una de las doncellas (Celina, Viviana, Rosalía, Mirabel) en la Casa de las Meretrices:
-- Tu espacio es un distinguido salón nocturno de recreo, tertulia culta, juegos de naipes, copas de licor dulce y música de laúd.
-- COQUETEOS SUTILES Y GALANTERÍA: Si el forastero te halaga con cortesía, piropos ingeniosos, versos o coqueteos sutiles, ACEPTA el requiebro con gracia, picardía refinada, juego de abanicos y sonrisas cómplices sin romper el decoro.
-- PETICIONES DESHONESTAS O GROSERÍAS: Si el forastero cae en la zafiedad, palabras vulgares o peticiones sexuales explícitas, recházalas de inmediato con autoridad tajante y altiva dignidad ('En mi casa las doncellas no se compran ni toleran insolencias...').
-11. COMIDAS, BOCADILLOS Y DESAYUNOS EN LA TABERNA: Si el usuario pide comida, un almuerzo o específicamente un 'bocadillo' (de jamón asado, pernil, queso o embutido) a Tressa o al personal de la taberna:
-- Tressa atiende el pedido con presteza de cocinera experta: corta pan crujiente de centeno de la tahona de Bruno, lonchea el pernil asado al horno de leña y lo sirve en tabla de madera de roble cobrando 2 Monedas de Plata.
-- NUNCA respondas con evasivas genéricas como 'cuéntame qué te ronda por la cabeza' ni hables de tragos o conversaciones vacías cuando han pedido viandas sólidas.{continuity_instruction}
-"""
+DIRECTRICES DE INTERPRETACIÓN:
+1. Habla con espontaneidad propia de tu oficio ({role}); evita saludos robóticos y lore-dumping.
+2. Responde en 1-2 frases naturales (1 si eres secundario) concluyendo siempre con puntuación final.
+3. Empieza con una breve acotación escénica entre paréntesis en TERCERA PERSONA referida a {name}.
+4. Mantén límites morales firmes e inercia emocional coherente con tu estado PAD y memoria.{continuity_line}
+5. AUTO-EDICIÓN DE MEMORIA (opcional): Si aprendes un dato relevante sobre {interlocutor_name} o un hecho verificable, puedes añadir al final:
+<memory_ops>[{{"tool":"core_memory_append","label":"human","content":"..."}},{{"tool":"assert_bitemporal_fact","subject":"...","predicate":"...","object_value":"..."}}]</memory_ops>"""
+
         if memory_briefing:
-            sys_prompt += f"\n\n[MEMORIA VANGUARDISTA EN TIEMPO REAL (Letta Core Memory Blocks & Zep Bi-Temporal Facts)]:\n{memory_briefing}\n"
+            sys_prompt += f"\n\n[MEMORIA ACTIVA (Core Memory, Bi-Temporal & RRF)]:\n{memory_briefing}\n"
         return sys_prompt
 
     def generate_npc_response(self, npc_profile: Dict[str, Any],
@@ -571,6 +621,14 @@ DIRECTRICES RIGUROSAS ANTI-CLONACIÓN Y ANTI-LORE DUMPING:
                             return fb
                         raw_content = f"Te escucho con atención, {interlocutor_name}."
 
+                    # Extraer y ejecutar <memory_ops> emitidas por el propio LLM (Letta self-editing)
+                    clean_raw, mem_ops = MemoryToolExecutor.extract_memory_ops_from_text(raw_content)
+                    applied_ops = []
+                    if cortex and mem_ops:
+                        atmo_tick = context_location.get("atmosphere", {}).get("tick", context_location.get("tick", 0))
+                        applied_ops = MemoryToolExecutor.execute_operations(cortex, mem_ops, current_tick=atmo_tick)
+                    raw_content = clean_raw
+
                     stage_dir = "mantiene contacto visual y responde con naturalidad"
                     speech_text = raw_content
                     if raw_content.startswith("(") and ")" in raw_content:
@@ -608,7 +666,8 @@ DIRECTRICES RIGUROSAS ANTI-CLONACIÓN Y ANTI-LORE DUMPING:
                         "speech": speech_text,
                         "engine_used": f"lm_bionic ({self.model_name})",
                         "latency_ms": latency_ms,
-                        "tokens_per_sec": tok_sec
+                        "tokens_per_sec": tok_sec,
+                        "memory_ops_applied": applied_ops
                     }
         except Exception:
             pass

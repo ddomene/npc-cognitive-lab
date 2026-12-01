@@ -118,7 +118,7 @@ class AethelgardCLI:
         print("  /brain [NPC], /memprof [NPC], /memaudit, /evolution [NPC]")
         print("  /coremem [bloque], /coremem_set <bloque> <texto>")
         print("  /facts [as_of_tick], /assert_fact <sujeto> | <predicado> | <valor>")
-        print("  /entities [query], /skills, /sleep")
+        print("  /entities [query], /skills, /search <consulta>, /sleep")
         print("  /read_book <titulo> | <autor> | <categoria> | <texto>")
         print("  /presets, /seed <preset_id>, /seed_custom <narrativa>")
         print("  /diffuse [loc_id]")
@@ -131,7 +131,7 @@ class AethelgardCLI:
         print("  /attractors, /rumor <receptor> | <tema> | <afirmacion>, /lod [dist_m]")
         print("  /market, /buy <recurso> <qty>, /npc_economy, /bounties")
         print("  /save [db_path], /load [db_path], /export [json_path]")
-        print("  /scenario <1|2|3>, /benchmark, /help, /exit")
+        print("  /scenario <1|2|3>, /autonomy, /benchmark, /help, /exit")
         print("=" * 88)
 
     def execute_command(self, cmd: str) -> bool:
@@ -563,13 +563,34 @@ class AethelgardCLI:
             else:
                 print("Uso: /scenario <1|2|3>")
 
+        elif action == "/search":
+            if not args:
+                print("Uso: /search <consulta semántica en español>")
+            else:
+                res = self.world_server.search_npc_memory(self.agent.name, args, top_k=5)
+                print(f"\nBúsqueda híbrida 5-canales RRF en {self.agent.name} (backend: {res.get('embedding_backend')}):")
+                for r in res.get("results", []):
+                    ch = r["channels"]
+                    print(
+                        f"  • [RRF={r['rrf_score']:.4f} | vec={ch['vector_cosine']:.2f} bm25={ch['bm25']:.2f} "
+                        f"graph={ch['entity_graph']:.2f}] [{r['modality']}] {r['content']}"
+                    )
+
+        elif action == "/autonomy":
+            tel = self.world_server.simulation.get_autonomy_telemetry()
+            tiers = tel["cog_lod_tiers"]
+            print(f"\nTelemetría de Autonomía GOAP + CogLOD (Foco: {tel['player_focus_location']}):")
+            print(
+                f"  Tiers ({tel['total_npcs']} NPCs): Tier1={tiers['tier_1_active_focus']} | "
+                f"Tier2={tiers['tier_2_adjacent_biomes']} | Tier3={tiers['tier_3_statistical_background']}"
+            )
+            print(f"  Distribución de metas: {tel['goal_distribution']}")
+
         elif action == "/benchmark":
-            bruno = self.world_server.get_or_create_full_agent("Bruno")
-            julian = self.world_server.get_or_create_full_agent("Julian")
-            print(ScientificBenchmarkSuite.run_personality_drift_test(self.agent, num_cycles=50))
-            print(ScientificBenchmarkSuite.run_curriculum_recovery_benchmark(self.agent, test_cases=5))
-            print(ScientificBenchmarkSuite.run_epistemic_resistance_test(bruno, julian, "la levadura quimica es mejor que la masa madre"))
-            print(ScientificBenchmarkSuite.run_cog_lod_performance_benchmark(self.lod_manager, list(self.world_server.active_agents.values()), ticks_to_benchmark=30))
+            rep = ScientificBenchmarkSuite.run_full_scientific_suite()
+            print(f"\n=== {rep['suite']} ({rep['benchmarks_passed']}/{rep['benchmarks_total']} PASS) ===")
+            for key, res in rep["results"].items():
+                print(f"  • {res['test']}: [{res['status']}] -> { {k: v for k, v in res.items() if k not in ('details', 'per_query', 'sally_anne_detail')} }")
 
         else:
             print(f"Comando desconocido: '{action}'. Usa /help para ver todos los comandos v40.")

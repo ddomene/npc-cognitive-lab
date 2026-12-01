@@ -11,7 +11,8 @@ class SleepConsolidationEngine:
     """Motor de sueño y consolidación sináptica de memorias de vanguardia."""
     @staticmethod
     def run_sleep_cycle(agent_name: str, memory_graph, homeostasis_drives,
-                        emotional_state, current_tick: int) -> Dict[str, Any]:
+                        emotional_state, current_tick: int,
+                        llm_client=None) -> Dict[str, Any]:
         # Si el agente cuenta con el córtex cognitivo de vanguardia (VanguardCognitiveCortex)
         cortex = getattr(memory_graph, "cortex", None)
         if cortex:
@@ -20,15 +21,17 @@ class SleepConsolidationEngine:
                 cortex=cortex,
                 homeostasis_drives=homeostasis_drives,
                 emotional_state=emotional_state,
-                current_tick=current_tick
+                current_tick=current_tick,
+                llm_client=llm_client,
             )
-            # También sincronizar con el grafo episódico clásico
             return {
                 "status": dream_res["status"],
+                "synthesis_engine": dream_res.get("synthesis_engine", "grounded_thematic_dreaming"),
                 "pruned_count": dream_res["pruned_count"],
                 "dedup_count": dream_res["dedup_count"],
                 "retained_count": dream_res["retained_memories"],
                 "synthesized_narratives": dream_res["reflections_content"],
+                "skills_consolidated": dream_res.get("skills_consolidated", []),
                 "core_memory_updated": dream_res["core_memory_updated"],
                 "active_bitemporal_facts": dream_res["active_bitemporal_facts"],
                 "energy_restored": 1.0,

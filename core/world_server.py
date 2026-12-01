@@ -25,6 +25,8 @@ from core.autonomous_simulation import AutonomousSimulationEngine
 from core.decision_gating import FastDecisionGate
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
+from memory.memory_tools import MemoryToolExecutor
+from memory.embeddings import get_shared_embedding_engine
 
 class WorldServer:
     def __init__(self, enable_local_llm: bool = True, llm_endpoint: str = "http://localhost:1234/v1"):
@@ -35,6 +37,9 @@ class WorldServer:
         self.active_agents: Dict[str, Any] = {}
         self._active_agents_cache = self.active_agents
         self.llm_client = LMBionicClient(endpoint_url=llm_endpoint, enable_local_llm=enable_local_llm)
+        emb = get_shared_embedding_engine(enable_remote=enable_local_llm)
+        emb.endpoint_url = llm_endpoint.rstrip("/")
+        emb.enable_remote_embeddings = enable_local_llm
         self.location_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
         self.whisper_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
         self.chronos = ChronosWeatherEngine()
@@ -203,6 +208,7 @@ class WorldServer:
                     }
 
         if loc.space_type != "private":
+            self.simulation.set_player_focus_location(location_id)
             return {"allowed": True, "message": f"{loc.name} es un espacio de libre acceso."}
 
         owner = self.npcs.get(loc.owner_npc)
@@ -238,6 +244,7 @@ class WorldServer:
         loc = self.locations.get(location_id)
         if not loc:
             return {"error": f"Ubicación '{location_id}' no encontrada."}
+        self.simulation.set_player_focus_location(location_id)
 
         present_npcs = [self.npcs[n] for n in loc.occupants if n in self.npcs]
         if not present_npcs:
@@ -343,7 +350,7 @@ class WorldServer:
                     "dominance": round(ag_primary.sheet.emotions.current_pad.dominance, 2),
                 }
 
-            # Ingestar en la memoria persistente de vanguardia del agente
+            # Ingestar en la memoria persistente de vanguardia del agente + auto-edición + evaluación ToM
             if primary_cortex:
                 primary_cortex.record_dialogue(
                     interlocutor=player_name,
@@ -353,6 +360,23 @@ class WorldServer:
                     valence=primary["pad"]["pleasure"],
                     topic=domain
                 )
+                if not primary_resp.get("memory_ops_applied"):
+                    ops_res = MemoryToolExecutor.extract_and_apply_from_turn(
+                        cortex=primary_cortex,
+                        interlocutor_name=player_name,
+                        user_message=message,
+                        current_tick=self.chronos.tick,
+                    )
+                    if ops_res:
+                        primary_resp["memory_ops_applied"] = ops_res
+                if ag_primary:
+                    tom_check = ag_primary.sheet.tom.assess_statement_veracity(
+                        speaker_name=player_name,
+                        statement_text=message,
+                        epistemic_graph=ag_primary.sheet.knowledge,
+                        bi_temporal_store=primary_cortex.bi_temporal,
+                    )
+                    primary_resp["tom_veracity"] = tom_check["verdict"]
 
         if secondary:
             time.sleep(0.12)  # Pausa breve para permitir que LM Studio libere el slot tras el primary_speaker
@@ -521,7 +545,9 @@ class WorldServer:
                 "dominance": round(ag_w.sheet.emotions.current_pad.dominance, 2),
             }
 
-        # Registrar el susurro en el Córtex persistente del agente
+        # Registrar el susurro en el Córtex persistente + auto-edición autónoma + verificación ToM
+        tom_veracity = "neutral_claim"
+        applied_ops = resp.get("memory_ops_applied", [])
         if w_cortex:
             w_cortex.record_dialogue(
                 interlocutor=player_name,
@@ -531,6 +557,21 @@ class WorldServer:
                 valence=npc["pad"]["pleasure"],
                 topic="whisper_direct"
             )
+            if not applied_ops:
+                applied_ops = MemoryToolExecutor.extract_and_apply_from_turn(
+                    cortex=w_cortex,
+                    interlocutor_name=player_name,
+                    user_message=message,
+                    current_tick=self.chronos.tick,
+                )
+            if ag_w:
+                tom_check = ag_w.sheet.tom.assess_statement_veracity(
+                    speaker_name=player_name,
+                    statement_text=message,
+                    epistemic_graph=ag_w.sheet.knowledge,
+                    bi_temporal_store=w_cortex.bi_temporal,
+                )
+                tom_veracity = tom_check["verdict"]
 
         w_hist.append({"speaker": player_name, "text": message, "is_user": True})
         w_hist.append({"speaker": real_name, "text": resp["speech"], "stage_direction": resp["stage_direction"], "is_user": False})
@@ -546,6 +587,8 @@ class WorldServer:
             "stage_direction": resp["stage_direction"],
             "speech": resp["speech"],
             "engine_used": resp.get("engine_used", "hybrid_engine"),
+            "memory_ops_applied": applied_ops,
+            "tom_veracity": tom_veracity,
             "tom_attention": "Foco de atención individual activo; confidencialidad respetada."
         }
 
@@ -895,6 +938,38 @@ class WorldServer:
 
         res["telemetry"] = asdict(telem)
         return res
+
+    def search_npc_memory(self, npc_name: str, query: str, top_k: int = 5,
+                          modal_filter: Optional[List[str]] = None) -> Dict[str, Any]:
+        """Ejecuta búsqueda híbrida 5-canales RRF (Vector + BM25 + Grafo + Recencia + PAD) sobre un NPC."""
+        agent = self.get_or_create_full_agent(npc_name)
+        if not agent or not getattr(agent.memory, "cortex", None):
+            return {"error": f"NPC '{npc_name}' no encontrado."}
+        cortex = agent.memory.cortex
+        detailed = cortex.retrieve_hybrid_detailed(
+            query=query,
+            current_tick=self.chronos.tick,
+            current_valence=agent.sheet.emotions.current_pad.pleasure,
+            modal_filter=modal_filter,
+            top_k=top_k,
+        )
+        return {
+            "npc": agent.name,
+            "query": query,
+            "tick": self.chronos.tick,
+            "embedding_backend": cortex.embedding_engine.active_backend,
+            "results": [
+                {
+                    "id": r["item"].id,
+                    "modality": r["item"].modality,
+                    "content": r["item"].content,
+                    "tick": r["item"].tick,
+                    "rrf_score": r["rrf_score"],
+                    "channels": r["channels"],
+                }
+                for r in detailed
+            ],
+        }
 
     def save_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Persiste el estado completo del mundo y agentes en SQLite."""
