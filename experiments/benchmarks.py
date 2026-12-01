@@ -590,6 +590,278 @@ class ScientificBenchmarkSuite:
             "status": "PASS" if passed else "FAIL",
         }
 
+    # ------------------------------------------------------------------
+    # 10. FASE 4: D2A HOBBY / ASPIRACIÓN, EVITACIÓN FÓBICA Y DIARIO A-MEM
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_phase4_d2a_hobby_aspiration_diary_benchmark() -> Dict[str, Any]:
+        """
+        Evalúa la autonomía intrínseca D2A + Humanoid Agents + A-MEM:
+        1. Elevada recreation_need -> elige PURSUE_HOBBY y la ejecuta dejando rastro en diario.
+        2. Elevada self_actualization -> elige PURSUE_ASPIRATION hacia sus sueños/anhelos reales.
+        3. Destino con disparadores fóbicos (fuego/volcán) -> penalización causal real > 0.25.
+        4. Diario episódico 24h y enlaces retrospectivos A-MEM operativos.
+        """
+        from core.autonomy_engine import UtilityGOAPPlanner
+
+        ws = WorldServer(enable_local_llm=False)
+        ws.chronos.tick = 18 * 4  # 18:00
+        ws.chronos.biome_weathers = {b: "despejado" for b in ws.chronos.biome_weathers}
+
+        valia = ws.get_or_create_full_agent("Valia")
+        valia.drives.energy = 0.85
+        valia.drives.social_need = 0.88
+        valia.drives.sustenance = 0.88
+        valia.drives.epistemic_hunger = 0.10
+        valia.drives.self_actualization = 0.15
+        valia.drives.recreation_need = 0.96
+
+        valid_locs = set(ws.locations.keys())
+        dec_hobby = UtilityGOAPPlanner.choose_action(
+            npc_dict=ws.npcs["Valia"],
+            hour=18,
+            biome_weather_id="despejado",
+            leisure_spot_id="taberna_el_roble",
+            refuge_spot_id="taberna_el_roble",
+            valid_location_ids=valid_locs,
+            agent_obj=valia,
+        )
+        hobby_selected = dec_hobby.selected_goal == "PURSUE_HOBBY"
+
+        # Avanzar 2 ticks para ejecutar la afición y escribir en el diario episódico
+        ws.advance_simulation(2)
+
+        # Ahora elevar autorrealización para perseguir sueños/esperanzas personales
+        valia.drives.energy = 0.85
+        valia.drives.social_need = 0.88
+        valia.drives.sustenance = 0.88
+        valia.drives.recreation_need = 0.12
+        valia.drives.epistemic_hunger = 0.10
+        valia.drives.self_actualization = 0.98
+        valia.autonomy_unlocked = True
+
+        dec_asp = UtilityGOAPPlanner.choose_action(
+            npc_dict=ws.npcs["Valia"],
+            hour=15,
+            biome_weather_id="despejado",
+            leisure_spot_id="taberna_el_roble",
+            refuge_spot_id="taberna_el_roble",
+            valid_location_ids=valid_locs,
+            agent_obj=valia,
+        )
+        asp_selected = dec_asp.selected_goal == "PURSUE_ASPIRATION"
+
+        # Evitación fóbica real ante fuego/volcán (Valia tiene fobia a catástrofes y fuego)
+        phobia_pen, phobia_reason = UtilityGOAPPlanner.compute_phobia_penalty(
+            valia, "gran_fundicion_volcan", "despejado"
+        )
+        phobia_ok = phobia_pen >= 0.25 and bool(phobia_reason)
+
+        # Verificar diario episódico y enlace retrospectivo A-MEM con 2 recuerdos afines de la jornada
+        cur_t = ws.chronos.tick
+        valia.memory.cortex.record_event(
+            event_text="Hoy revisé las barricas de vino especiado y las cuentas de la posada en el Valle.",
+            tick=cur_t,
+            importance=0.65,
+            valence=+0.25,
+            entities=["Valia", "vino", "posada", "Valle"],
+        )
+        valia.memory.cortex.record_event(
+            event_text="Al atardecer comenté con los vecinos el precio del vino especiado y el orden en la posada.",
+            tick=cur_t + 1,
+            importance=0.68,
+            valence=+0.30,
+            entities=["Valia", "vino", "posada", "vecinos"],
+        )
+
+        diary = valia.memory.cortex.get_daily_diary(current_tick=cur_t + 1, window_ticks=96)
+        amem_links = sum(len(m.metadata.get("linked_memory_ids", [])) for m in valia.memory.cortex.items.values() if m.is_active)
+
+        passed = hobby_selected and asp_selected and phobia_ok and len(diary) >= 3 and amem_links >= 2
+        return {
+            "test": "Phase4_D2A_Hobby_Aspiration_Phobia_AMEM_Diary",
+            "hobby_goal_selected": hobby_selected,
+            "aspiration_goal_selected": asp_selected,
+            "phobia_penalty_applied": phobia_ok,
+            "phobia_penalty_value": phobia_pen,
+            "daily_diary_entries": len(diary),
+            "amem_links_created": amem_links,
+            "status": "PASS" if passed else "FAIL",
+        }
+
+    # ------------------------------------------------------------------
+    # 11. FASE 4: ESTUDIO AUTODIRIGIDO -> MERCADO + EXPEL / REFLEXION
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_phase4_self_directed_study_and_expel_benchmark() -> Dict[str, Any]:
+        """
+        Verifica dos cierres cognitivos reales sin intervención del usuario:
+        1. Un NPC con hambre epistémica (Tressa) decide STUDY_SELF_DIRECTED, va a academia_gramatica,
+           lee autónomamente un tratado no leído y registra un producto nuevo en CityResourceMarket.
+        2. Experiencias reales de fallo meteorológico (Reflexion) y práctica laboral (ExpeL)
+           destilan lecciones que incrementan la cautela real (SEEK_SHELTER) en el GOAP.
+        """
+        from core.autonomy_engine import UtilityGOAPPlanner
+        from core.experiential_learning import ExperientialLearningEngine
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        market = CityResourceMarket()
+        ws.city_market = market
+        ws.chronos.tick = 16 * 4  # 16:00
+        ws.chronos.biome_weathers = {b: "despejado" for b in ws.chronos.biome_weathers}
+
+        tressa = ws.get_or_create_full_agent("Tressa")
+        tressa.drives.energy = 0.88
+        tressa.drives.social_need = 0.88
+        tressa.drives.sustenance = 0.88
+        tressa.drives.recreation_need = 0.12
+        tressa.drives.self_actualization = 0.15
+        tressa.drives.curiosity = 0.85
+        tressa.drives.epistemic_hunger = 0.98
+        tressa.autonomy_unlocked = True
+
+        # Simular 2 ticks autónomos: Tressa debe ir a academia_gramatica y leer por iniciativa propia
+        ws.advance_simulation(2)
+
+        books_read = [d.get("title", "") for d in tressa.memory.cortex.archival_documents.values()]
+        tressa_products = market.get_products_by_producer("Tressa")
+        book_read_ok = len(books_read) >= 1
+        market_prod_ok = len(tressa_products) >= 1
+
+        # Verificar Reflexion (fallo temporal) + ExpeL (2 éxitos laborales)
+        ExperientialLearningEngine.record_experience(
+            agent=tressa,
+            activity="Cruce hacia Puerto Bahiagris",
+            outcome_success=False,
+            context_details="Temporal severo y tormenta cortaron el camino de suministros",
+            current_tick=ws.chronos.tick + 1,
+            domain="viaje",
+        )
+        ExperientialLearningEngine.record_experience(
+            agent=tressa,
+            activity="Cocina de caldero",
+            outcome_success=True,
+            context_details="Preparó estofado aromático con precisión de fuego",
+            current_tick=ws.chronos.tick + 2,
+            domain="oficio",
+        )
+        ExperientialLearningEngine.record_experience(
+            agent=tressa,
+            activity="Cocina de caldero",
+            outcome_success=True,
+            context_details="Optimizó consumo de especias y tiempo de cocción",
+            current_tick=ws.chronos.tick + 3,
+            domain="oficio",
+        )
+        lessons = ExperientialLearningEngine.get_active_lessons(tressa.memory.cortex, limit=10)
+
+        # Comprobar que la lección Reflexion de tormenta elevó realmente SEEK_SHELTER (> 1.00 vs 0.92 base)
+        dec_storm = UtilityGOAPPlanner.choose_action(
+            npc_dict=ws.npcs["Tressa"],
+            hour=11,
+            biome_weather_id="tormenta",
+            leisure_spot_id="taberna_el_roble",
+            refuge_spot_id="taberna_el_roble",
+            valid_location_ids=set(ws.locations.keys()),
+            agent_obj=tressa,
+        )
+        shelter_boosted = dec_storm.all_scores.get("SEEK_SHELTER", 0.0) >= 1.02
+
+        passed = book_read_ok and market_prod_ok and len(lessons) >= 2 and shelter_boosted
+        return {
+            "test": "Phase4_SelfDirected_Study_And_ExpeL_Reflexion",
+            "autonomous_study_book_read": books_read[0] if books_read else "",
+            "market_product_registered": market_prod_ok,
+            "market_products_count": len(tressa_products),
+            "expel_lessons_count": len(lessons),
+            "expel_boosted_shelter_utility": shelter_boosted,
+            "shelter_score_under_storm": dec_storm.all_scores.get("SEEK_SHELTER", 0.0),
+            "status": "PASS" if passed else "FAIL",
+        }
+
+    # ------------------------------------------------------------------
+    # 12. FASE 4: DIÁLOGO EMERGENTE NPC-NPC + EMBEDDINGS NEURALES 384D
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_phase4_emergent_npc_dialogue_and_neural_embed_benchmark() -> Dict[str, Any]:
+        """
+        Verifica la eliminación de plantillas fijas en conversaciones NPC-NPC y la
+        discriminación semántica real del modelo transformer multilingüe local (384d ONNX).
+        """
+        from core.experiential_learning import ExperientialLearningEngine
+        from core.npc_dialogue_engine import EmergentNPCDialogueEngine
+        from memory.embeddings import get_shared_embedding_engine, HybridEmbeddingEngine
+
+        ws = WorldServer(enable_local_llm=False)
+        valia = ws.get_or_create_full_agent("Valia")
+        bruno = ws.get_or_create_full_agent("Bruno")
+
+        ExperientialLearningEngine.record_experience(
+            agent=valia,
+            activity="Gestión de bodega",
+            outcome_success=False,
+            context_details="Escasez de cebada obligó a racionar las barricas",
+            current_tick=5,
+            domain="oficio",
+        )
+        bruno.memory.cortex.record_event(
+            event_text="Esta mañana reparé el horno de leña con ladrillo refractario de Peña Gris.",
+            tick=6,
+            importance=0.75,
+            valence=+0.30,
+            entities=["Bruno", "horno", "Peña Gris"],
+        )
+
+        dlg = EmergentNPCDialogueEngine.conduct_dialogue(
+            npc_a=ws.npcs["Valia"],
+            npc_b=ws.npcs["Bruno"],
+            ag_a=valia,
+            ag_b=bruno,
+            location_name="Taberna El Roble",
+            weather_name="Despejado",
+            current_tick=8,
+            allow_llm=False,
+        )
+        turns = dlg.get("turns", [])
+        full_txt = " ".join(t["text"].lower() for t in turns)
+        legacy_phrases = (
+            "lo importante es sostener el oficio y ayudarnos",
+            "conviene no improvisar",
+            "haciendo lo posible en",
+        )
+        zero_boilerplate = not any(p in full_txt for p in legacy_phrases)
+        valia_logged = any(m.modality == "DIALOGUE" and "Bruno" in m.content for m in valia.memory.cortex.items.values())
+        bruno_logged = any(m.modality == "DIALOGUE" and "Valia" in m.content for m in bruno.memory.cortex.items.values())
+
+        # Verificar embeddings neurales multilingües reales (paráfrasis en español)
+        emb = get_shared_embedding_engine(enable_remote=False)
+        v_q = emb.embed("estafa pagando con monedas falsas de plomo")
+        v_rel = emb.embed("fraude mercantil usando dinero adulterado")
+        v_irr = emb.embed("recolección de flores silvestres y hierbas en la pradera")
+        sim_rel = HybridEmbeddingEngine.cosine_similarity(v_q, v_rel)
+        sim_irr = HybridEmbeddingEngine.cosine_similarity(v_q, v_irr)
+        margin = round(sim_rel - sim_irr, 4)
+
+        neural_ok = (
+            any(k in emb.active_backend for k in ("fastembed", "sentence_transformers", "remote_v1_embeddings"))
+            and emb.dim >= 384
+            and margin >= 0.15
+        )
+        passed = len(turns) == 3 and zero_boilerplate and valia_logged and bruno_logged and neural_ok
+        return {
+            "test": "Phase4_Emergent_NPC_Dialogue_And_Neural_Embeddings",
+            "dialogue_turns_count": len(turns),
+            "zero_legacy_boilerplate": zero_boilerplate,
+            "recorded_in_both_cortices": valia_logged and bruno_logged,
+            "embedding_backend": emb.active_backend,
+            "embedding_dim": emb.dim,
+            "paraphrase_similarity": round(sim_rel, 4),
+            "unrelated_similarity": round(sim_irr, 4),
+            "semantic_paraphrase_margin": margin,
+            "status": "PASS" if passed else "FAIL",
+        }
+
     # --- Aliases compatibles hacia atrás ---
     @staticmethod
     def run_curriculum_recovery_benchmark(agent, test_cases: int = 5) -> Dict[str, Any]:
@@ -666,7 +938,7 @@ class ScientificBenchmarkSuite:
     @classmethod
     def run_full_scientific_suite(cls, world_server: Optional[WorldServer] = None,
                                   log_path: Optional[str] = None) -> Dict[str, Any]:
-        """Ejecuta los 6 benchmarks científicos en entornos aislados y registra trazas si se solicita."""
+        """Ejecuta los 12 benchmarks científicos (Fases 1–4) en entornos aislados y registra trazas si se solicita."""
         b_bitemp = cls.run_bitemporal_recall_benchmark()
         b_rrf = cls.run_hybrid_retrieval_benchmark()
         b_tom = cls.run_tom_contradiction_and_false_belief_benchmark()
@@ -678,12 +950,19 @@ class ScientificBenchmarkSuite:
         b_grat = cls.run_gratitude_longitudinal_weeks_benchmark()
         b_fraud = cls.run_fraud_distrust_and_guild_rumor_benchmark()
         b_treatise = cls.run_treatise_to_market_offer_benchmark()
+        b_p4_d2a = cls.run_phase4_d2a_hobby_aspiration_diary_benchmark()
+        b_p4_study = cls.run_phase4_self_directed_study_and_expel_benchmark()
+        b_p4_dlg = cls.run_phase4_emergent_npc_dialogue_and_neural_embed_benchmark()
 
-        benchmarks = [b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod, b_grat, b_fraud, b_treatise]
+        benchmarks = [
+            b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod,
+            b_grat, b_fraud, b_treatise,
+            b_p4_d2a, b_p4_study, b_p4_dlg,
+        ]
         passed = sum(1 for b in benchmarks if b.get("status") == "PASS")
 
         report = {
-            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–3)",
+            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–4)",
             "timestamp": time.time(),
             "benchmarks_passed": passed,
             "benchmarks_total": len(benchmarks),
@@ -698,6 +977,9 @@ class ScientificBenchmarkSuite:
                 "living_world_gratitude_2weeks": b_grat,
                 "living_world_fraud_guild_rumor": b_fraud,
                 "living_world_treatise_market_offer": b_treatise,
+                "phase4_d2a_hobby_aspiration_diary": b_p4_d2a,
+                "phase4_self_directed_study_and_expel": b_p4_study,
+                "phase4_emergent_npc_dialogue_and_neural_embed": b_p4_dlg,
             },
         }
 

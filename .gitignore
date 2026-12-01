@@ -14,6 +14,7 @@ data/*.db-journal
 data/*.db-wal
 data/*.db-shm
 data/exports/
+data/models_cache/
 *.log
 
 # OS / IDE

@@ -14,8 +14,12 @@ import random
 
 from core.autonomy_engine import UtilityGOAPPlanner
 from core.cog_lod import CognitiveLODManager
+from core.emergent_economy import EmergentEconomyEngine
+from core.experiential_learning import ExperientialLearningEngine
 from core.narrative_attractors import NarrativeFieldManager
+from core.npc_dialogue_engine import EmergentNPCDialogueEngine
 from core.spatial_topology import SpatialTopologyNetwork
+from core.world_books import WORLD_TREATISES, select_book_for_npc
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 
 
@@ -45,14 +49,6 @@ class AutonomousSimulationEngine:
         "selva": "campamento_arqueologia_selva",
     }
 
-    SPONTANEOUS_TOPICS = [
-        {"domain": "comercio", "desc": "el precio del trigo y los aranceles de Bahiagris", "keywords": ["trigo", "plata", "flete", "mercado"]},
-        {"domain": "oficio", "desc": "el estado de las herramientas y materias primas del gremio", "keywords": ["herramientas", "madera", "hierro", "calidad"]},
-        {"domain": "clima", "desc": "los frentes meteorológicos y los pasos entre biomas", "keywords": ["viento", "lluvia", "nieve", "temporal"]},
-        {"domain": "vecindad", "desc": "los hallazgos en la cantera de Peña Gris y el orden en la comarca", "keywords": ["rumores", "cantera", "guardia", "vecinos"]},
-        {"domain": "solidaridad", "desc": "el acopio comunal de víveres y leña para los meses fríos", "keywords": ["leña", "acopio", "comunidad", "apoyo"]},
-    ]
-
     def __init__(self, world_server):
         self.world_server = world_server
         self.is_running = False
@@ -60,9 +56,10 @@ class AutonomousSimulationEngine:
         self.autonomous_events_log: List[Dict[str, Any]] = []
         self.last_interactions: Dict[Tuple[str, str], int] = {}
         self._last_sleep_day: Dict[str, int] = {}
+        self._last_goal_action_tick: Dict[str, int] = {}
         self._step_counter = 0
 
-        # Motores de Fase 2 integrados en la simulación poblacional
+        # Motores de Fase 2–4 integrados en la simulación poblacional
         self.lod_manager = CognitiveLODManager()
         self.narrative_fields = NarrativeFieldManager()
         self.player_focus_location: str = "plaza_valle"
@@ -140,6 +137,7 @@ class AutonomousSimulationEngine:
             "target_location_id": decision.target_location_id,
             "utility_score": decision.utility_score,
             "rationale": decision.rationale,
+            "metadata": decision.metadata,
         }
         return decision.target_location_id
 
@@ -185,6 +183,206 @@ class AutonomousSimulationEngine:
             "autonomy_summary": self.get_autonomy_telemetry()["cog_lod_tiers"],
         }
 
+    def _execute_goal_consequences(self,
+                                   npc: Dict[str, Any],
+                                   agent: Any,
+                                   dec: Dict[str, Any],
+                                   loc: Any,
+                                   cur_tick: int,
+                                   time_str: str,
+                                   just_arrived: bool = False) -> List[Dict[str, Any]]:
+        """
+        Ejecuta consecuencias reales y registra el diario episódico de la meta elegida por el NPC:
+        - STUDY_SELF_DIRECTED: lee autónomamente un tratado no leído en la biblioteca/academia -> nueva habilidad + producto en CityResourceMarket.
+        - WORK_CRAFT: practica el oficio, produce lote artesanal si corresponde y destila lecciones ExpeL / Reflexion.
+        - PURSUE_HOBBY: practica su afición personal, satisface recreación y registra recuerdo episódico positivo.
+        - PURSUE_ASPIRATION: avanza activamente en sus sueños/anhelos, satisface autorrealización y registra diario.
+        - SOCIALIZE_LEISURE / SEEK_SHELTER: repone sustento/ánimo y registra la vivencia del día.
+        """
+        out_events: List[Dict[str, Any]] = []
+        cortex = getattr(agent.memory, "cortex", None)
+        if not cortex:
+            return out_events
+
+        goal = dec.get("selected_goal", "ROUTINE")
+        meta = dec.get("metadata") or {}
+        last_t = self._last_goal_action_tick.get(agent.name, -999)
+        if not just_arrived and goal != "STUDY_SELF_DIRECTED" and (cur_tick - last_t) < 2:
+            return out_events
+
+        city_market = getattr(self.world_server, "city_market", None)
+        llm_client = getattr(self.world_server, "llm_client", None)
+        allow_llm = bool(llm_client and getattr(llm_client, "enable_local_llm", False) and getattr(llm_client, "_server_online", False))
+        llm_for_expel = llm_client if allow_llm else None
+
+        if goal == "STUDY_SELF_DIRECTED":
+            read_titles = {d.get("title", "") for d in getattr(cortex, "archival_documents", {}).values()}
+            book = None
+            book_id = meta.get("book_id")
+            if book_id:
+                for b in WORLD_TREATISES:
+                    if b.book_id == book_id and b.title not in read_titles:
+                        book = b
+                        break
+            if book is None:
+                dreams_txt = ""
+                if hasattr(agent.sheet, "psyche"):
+                    dreams_txt = " ".join(getattr(agent.sheet.psyche, "dreams_and_hopes", []) or [])
+                book = select_book_for_npc(
+                    npc_role=agent.role,
+                    hobby=npc.get("hobby", ""),
+                    dreams_text=dreams_txt,
+                    already_read_titles=read_titles,
+                    valid_location_ids=set(self.world_server.locations.keys()),
+                )
+            if book is not None and loc.id == book.location_id:
+                ing = self.world_server.ingest_treatise_and_update_offer(
+                    npc_name=agent.name,
+                    book_title=book.title,
+                    author=book.author,
+                    raw_text=book.raw_text,
+                    category=book.category,
+                    city_market=city_market,
+                    tick_override=cur_tick,
+                )
+                agent.drives.satisfy_epistemic(0.65)
+                agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.28, delta_arousal=+0.12, delta_dominance=+0.15)
+                self._last_goal_action_tick[agent.name] = cur_tick
+                added_prods = [p["name"] for p in ing.get("market_products_added", [])]
+                prod_str = f" Nueva oferta en mercado: {', '.join(added_prods)}." if added_prods else ""
+                out_events.append({
+                    "type": "self_directed_study",
+                    "tick": cur_tick,
+                    "time_str": time_str,
+                    "icon": "📚",
+                    "actor": agent.name,
+                    "role": agent.role,
+                    "location": loc.name,
+                    "book_title": book.title,
+                    "market_products_added": added_prods,
+                    "message": f"📚 [{time_str} | ESTUDIO AUTÓNOMO] {agent.name} leyó por iniciativa propia '{book.title}' en '{loc.name}'.{prod_str}",
+                })
+
+        elif goal == "WORK_CRAFT":
+            produced = EmergentEconomyEngine.execute_npc_autonomous_production(agent, city_market, current_tick=cur_tick) if city_market else []
+            w_obj = self.world_server.chronos.get_weather_for_biome(loc.region)
+            severe_weather = w_obj.id in ("tormenta", "nieve", "viento_fuerte")
+            outcome_ok = not severe_weather
+            if produced:
+                detail = f"Produjo lote de {', '.join(p['commodity_name'] for p in produced)} en {loc.name} ({w_obj.name})"
+            elif severe_weather:
+                detail = f"El temporal ({w_obj.name}) dificultó las entregas y el trabajo en {loc.name}"
+            else:
+                detail = f"Jornada regular de {agent.role} en {loc.name} con clima {w_obj.name.lower()}"
+            exp_res = ExperientialLearningEngine.record_experience(
+                agent=agent,
+                activity=f"Oficio de {agent.role}",
+                outcome_success=outcome_ok,
+                context_details=detail,
+                current_tick=cur_tick,
+                domain="oficio",
+                llm_client=llm_for_expel,
+            )
+            if outcome_ok:
+                agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + 2.5, 2)
+            self._last_goal_action_tick[agent.name] = cur_tick
+            if exp_res.get("lesson_extracted"):
+                out_events.append({
+                    "type": "experiential_lesson",
+                    "tick": cur_tick,
+                    "time_str": time_str,
+                    "icon": "🧠",
+                    "actor": agent.name,
+                    "role": agent.role,
+                    "lesson_type": exp_res["lesson_type"],
+                    "lesson": exp_res["lesson_extracted"],
+                    "message": f"🧠 [{time_str} | {exp_res['lesson_type'].upper()}] {agent.name} aprendió: \"{exp_res['lesson_extracted']}\"",
+                })
+
+        elif goal == "PURSUE_HOBBY":
+            hobby_name = meta.get("hobby") or npc.get("hobby", "su afición personal")
+            cortex.record_event(
+                event_text=f"Afición personal (T-{cur_tick}): dediqué tiempo a '{hobby_name}' en {loc.name}, recobrando el ánimo.",
+                tick=cur_tick,
+                importance=0.58,
+                valence=+0.45,
+                entities=[agent.name, hobby_name, loc.name, "aficion"],
+                provenance="direct_experience",
+                metadata={"goal": "PURSUE_HOBBY", "hobby": hobby_name},
+            )
+            agent.drives.satisfy_recreation(0.58)
+            agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.22, delta_arousal=+0.05, delta_dominance=+0.08)
+            self._last_goal_action_tick[agent.name] = cur_tick
+            out_events.append({
+                "type": "hobby_activity",
+                "tick": cur_tick,
+                "time_str": time_str,
+                "icon": "🎨",
+                "actor": agent.name,
+                "role": agent.role,
+                "hobby": hobby_name,
+                "location": loc.name,
+                "message": f"🎨 [{time_str} | AFICIÓN] {agent.name} dedicó un rato a '{hobby_name}' en '{loc.name}'.",
+            })
+
+        elif goal == "PURSUE_ASPIRATION":
+            aspiration = meta.get("aspiration") or (
+                agent.sheet.psyche.dreams_and_hopes[0]
+                if hasattr(agent.sheet, "psyche") and agent.sheet.psyche.dreams_and_hopes
+                else f"superarse en {agent.role}"
+            )
+            cortex.record_event(
+                event_text=f"Propósito personal (T-{cur_tick}): trabajé en '{loc.name}' para acercarme a mi sueño: {aspiration}.",
+                tick=cur_tick,
+                importance=0.72,
+                valence=+0.42,
+                entities=[agent.name, loc.name, "aspiracion", "proposito"],
+                provenance="direct_experience",
+                metadata={"goal": "PURSUE_ASPIRATION", "aspiration": aspiration},
+            )
+            agent.drives.satisfy_actualization(0.55)
+            agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.24, delta_arousal=+0.10, delta_dominance=+0.18)
+            self._last_goal_action_tick[agent.name] = cur_tick
+            out_events.append({
+                "type": "aspiration_progress",
+                "tick": cur_tick,
+                "time_str": time_str,
+                "icon": "✨",
+                "actor": agent.name,
+                "role": agent.role,
+                "aspiration": aspiration,
+                "location": loc.name,
+                "message": f"✨ [{time_str} | ASPIRACIÓN] {agent.name} dio un paso en '{loc.name}' hacia su sueño: {aspiration}.",
+            })
+
+        elif goal == "SOCIALIZE_LEISURE":
+            agent.drives.satisfy_sustenance(0.45)
+            agent.drives.satisfy_social(0.18)
+            cortex.record_event(
+                event_text=f"Descanso y sustento (T-{cur_tick}): compartí un respiro y alimento en {loc.name}.",
+                tick=cur_tick,
+                importance=0.42,
+                valence=+0.20,
+                entities=[agent.name, loc.name, "sustento"],
+                provenance="direct_experience",
+                metadata={"goal": "SOCIALIZE_LEISURE"},
+            )
+            self._last_goal_action_tick[agent.name] = cur_tick
+
+        elif goal == "SEEK_SHELTER":
+            cortex.record_event(
+                event_text=f"Refugio ante el temporal (T-{cur_tick}): me resguardé en {loc.name} evitando riesgos mayores.",
+                tick=cur_tick,
+                importance=0.55,
+                valence=-0.08,
+                entities=[agent.name, loc.name, "refugio"],
+                provenance="direct_experience",
+                metadata={"goal": "SEEK_SHELTER"},
+            )
+            self._last_goal_action_tick[agent.name] = cur_tick
+
+        return out_events
+
     def _evaluate_and_move_npcs(self, cur_tick: int, hour: int, minute: int, time_str: str) -> List[Dict[str, Any]]:
         events = []
         weather_id = self.world_server.chronos.current_weather_id
@@ -199,9 +397,13 @@ class AutonomousSimulationEngine:
             target_loc_id = self._determine_target_location(npc, hour, weather_id)
             dec = self.last_decisions.get(name, {})
             goal_tag = dec.get("selected_goal", "ROUTINE")
+            agent_obj = self.world_server.active_agents.get(name)
 
             if cur_loc_id != target_loc_id:
-                is_urgent = goal_tag in ("SEEK_SHELTER", "REST_AT_HOME") and (23 <= hour or hour < 6 or goal_tag == "SEEK_SHELTER")
+                is_urgent = (
+                    (goal_tag in ("SEEK_SHELTER", "REST_AT_HOME") and (23 <= hour or hour < 6 or goal_tag == "SEEK_SHELTER"))
+                    or (agent_obj is not None and goal_tag in ("STUDY_SELF_DIRECTED", "PURSUE_HOBBY", "PURSUE_ASPIRATION") and dec.get("utility_score", 0.0) >= 0.65)
+                )
                 prob = 1.0 if is_urgent else (0.65 if tier == 1 else 0.40)
                 if random.random() < prob:
                     old_loc = self.world_server.locations.get(cur_loc_id)
@@ -221,6 +423,15 @@ class AutonomousSimulationEngine:
                             if name not in refuge_loc.occupants:
                                 refuge_loc.occupants.append(name)
                             npc["current_location"] = refuge_id
+                            if agent_obj is not None:
+                                ExperientialLearningEngine.record_experience(
+                                    agent=agent_obj,
+                                    activity=f"Cruce hacia {new_loc.name}",
+                                    outcome_success=False,
+                                    context_details=f"Paso cortado por temporal ({route_eval.get('blocked_reason')}); refugio en {refuge_loc.name}",
+                                    current_tick=cur_tick,
+                                    domain="viaje",
+                                )
                             events.append({
                                 "type": "weather_block",
                                 "tick": cur_tick,
@@ -241,6 +452,7 @@ class AutonomousSimulationEngine:
                         new_loc.occupants.append(name)
                     npc["current_location"] = target_loc_id
 
+                    dec_meta = dec.get("metadata") or {}
                     goal_meta = {
                         "REST_AT_HOME": ("🏠", "regresó a su hogar a descansar"),
                         "WORK_CRAFT": ("🔨", f"acudió a trabajar en '{new_loc.name}'"),
@@ -248,6 +460,9 @@ class AutonomousSimulationEngine:
                         "SEEK_SHELTER": ("⛈️", f"buscó refugio en '{new_loc.name}' ante el temporal"),
                         "INVESTIGATE_ATTRACTOR": ("🧭", f"se desplazó a '{new_loc.name}' atraído por los sucesos locales"),
                         "EXECUTE_HTN_STEP": ("🎯", f"avanzó su plan propio dirigiéndose a '{new_loc.name}'"),
+                        "PURSUE_HOBBY": ("🎨", f"acudió a '{new_loc.name}' para practicar su afición ({dec_meta.get('hobby', npc.get('hobby', 'ocio'))})"),
+                        "PURSUE_ASPIRATION": ("✨", f"se encaminó a '{new_loc.name}' persiguiendo su anhelo personal"),
+                        "STUDY_SELF_DIRECTED": ("📚", f"acudió a '{new_loc.name}' por iniciativa propia a estudiar '{dec_meta.get('book_title', 'un tratado')}'"),
                     }
                     act_icon, action_desc = goal_meta.get(goal_tag, ("🚶", f"se desplazó a '{new_loc.name}'"))
 
@@ -266,10 +481,28 @@ class AutonomousSimulationEngine:
                         "message": f"{act_icon} [{time_str} | {goal_tag}] {name} ({npc.get('role')}) {action_desc}."
                     })
 
+                    if agent_obj is not None:
+                        cortex = getattr(agent_obj.memory, "cortex", None)
+                        if cortex:
+                            cortex.record_event(
+                                event_text=f"Desplazamiento (T-{cur_tick}): me trasladé desde {old_loc.name} hacia {new_loc.name} ({goal_tag}).",
+                                tick=cur_tick,
+                                importance=0.40,
+                                valence=+0.05,
+                                entities=[name, old_loc.name, new_loc.name, goal_tag],
+                                provenance="direct_experience",
+                                metadata={"goal": goal_tag, "from_loc": old_loc.id, "to_loc": new_loc.id},
+                            )
+                        events.extend(self._execute_goal_consequences(npc, agent_obj, dec, new_loc, cur_tick, time_str, just_arrived=True))
+            elif agent_obj is not None:
+                cur_loc_obj = self.world_server.locations.get(cur_loc_id)
+                if cur_loc_obj:
+                    events.extend(self._execute_goal_consequences(npc, agent_obj, dec, cur_loc_obj, cur_tick, time_str, just_arrived=False))
+
         return events
 
     def _simulate_spontaneous_interactions(self, cur_tick: int, time_str: str) -> List[Dict[str, Any]]:
-        """Genera diálogos autónomos grounded en memoria real, clima local y difusión social."""
+        """Genera diálogos emergentes multi-turno grounded en memoria RRF, psique, ExpeL y difusión social (cero plantillas fijas)."""
         events = []
         candidate_rooms = [loc for loc in self.world_server.locations.values() if len(loc.occupants) >= 2]
         if not candidate_rooms:
@@ -279,6 +512,9 @@ class AutonomousSimulationEngine:
         focus_rooms = [l for l in candidate_rooms if l.id == self.player_focus_location]
         other_rooms = [l for l in candidate_rooms if l.id != self.player_focus_location]
         selected_rooms = focus_rooms + random.sample(other_rooms, min(len(other_rooms), random.randint(1, 2)))
+
+        llm_client = getattr(self.world_server, "llm_client", None)
+        llm_ready = bool(llm_client and getattr(llm_client, "enable_local_llm", False) and getattr(llm_client, "_server_online", False))
 
         for loc in selected_rooms:
             occupants = list(loc.occupants)
@@ -311,37 +547,22 @@ class AutonomousSimulationEngine:
             role_a = npc_a.get("role", "Vecino")
             role_b = npc_b.get("role", "Vecina")
             w_obj = self.world_server.chronos.get_weather_for_biome(loc.region)
+            allow_llm_here = llm_ready and self.lod_manager.get_tier(p_a_name) == 1 and self.lod_manager.get_tier(p_b_name) == 1
 
-            if diffused_summary:
-                topic_desc = f"transmisión de {diffused_summary.knowledge_type.lower()}: {diffused_summary.content}"
-                stage_a = "(se inclina con atención compartiendo conocimiento contrastado)"
-                speech_a = f"{diffused_summary.receiver_npc}, escucha esto que conviene tener presente: {diffused_summary.content}."
-                stage_b = f"(asiente tomando buena nota desde su experiencia como {role_b})"
-                speech_b = f"Agradezco el aviso, {diffused_summary.sender_npc}; lo tendré muy en cuenta en mis decisiones."
-            else:
-                # Si ag_a tiene un hecho bi-temporal reciente, conversar sobre ese hecho real
-                shared_fact = None
-                if ag_a and getattr(ag_a.memory, "cortex", None):
-                    facts = ag_a.memory.cortex.bi_temporal.query_current_facts()
-                    if facts:
-                        shared_fact = facts[0]
+            dlg_res = EmergentNPCDialogueEngine.conduct_dialogue(
+                npc_a=npc_a,
+                npc_b=npc_b,
+                ag_a=ag_a,
+                ag_b=ag_b,
+                location_name=loc.name,
+                weather_name=w_obj.name,
+                current_tick=cur_tick,
+                diffused_summary=diffused_summary,
+                llm_client=llm_client,
+                allow_llm=allow_llm_here,
+            )
 
-                if shared_fact:
-                    topic_desc = f"{shared_fact.subject} ({shared_fact.predicate})"
-                    stage_a = "(comenta en voz mesurada un dato que recuerda con claridad)"
-                    speech_a = f"Oye, {p_b_name}, ten presente que {shared_fact.subject} {shared_fact.predicate} {shared_fact.object_value}."
-                    stage_b = f"(pondera el dato con el criterio de {role_b})"
-                    speech_b = f"Buen apunte, {p_a_name}; con el tiempo que corre ({w_obj.name.lower()}) conviene no improvisar."
-                else:
-                    topic_obj = random.choice(self.SPONTANEOUS_TOPICS)
-                    topic_desc = topic_obj["desc"]
-                    stage_a = f"(intercambia impresiones sobre {topic_obj['keywords'][0]} mientras observa el entorno)"
-                    speech_a = f"¿Cómo ves hoy {topic_desc}, {p_b_name}? Con {w_obj.name.lower()} hay que medir bien la jornada."
-                    stage_b = f"(responde con franqueza desde su labor de {role_b})"
-                    speech_b = f"Haciendo lo posible en {loc.name}, {p_a_name}; lo importante es sostener el oficio y ayudarnos."
-
-            self._consolidate_npc_memory(npc_a, npc_b, loc.name, cur_tick, topic_desc)
-
+            topic_desc = dlg_res["topic"]
             events.append({
                 "type": "conversation",
                 "tick": cur_tick,
@@ -351,11 +572,9 @@ class AutonomousSimulationEngine:
                 "interlocutor": p_b_name,
                 "location": loc.name,
                 "topic": topic_desc,
+                "engine_used": dlg_res["engine_used"],
                 "knowledge_diffused": bool(diffused_summary),
-                "dialogue": [
-                    {"speaker": p_a_name, "stage": stage_a, "text": speech_a},
-                    {"speaker": p_b_name, "stage": stage_b, "text": speech_b},
-                ],
+                "dialogue": dlg_res["turns"],
                 "message": f"💬 [{time_str} | {loc.name}]: {p_a_name} ({role_a}) y {p_b_name} ({role_b}) conversaron sobre {topic_desc}."
             })
 

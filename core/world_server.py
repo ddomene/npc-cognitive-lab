@@ -24,6 +24,7 @@ from core.cognitive_graphs import CognitiveGraphGenerator
 from core.chronos_weather import ChronosWeatherEngine
 from core.autonomous_simulation import AutonomousSimulationEngine
 from core.decision_gating import FastDecisionGate
+from core.experiential_learning import ExperientialLearningEngine
 from core.reputation_commerce import SocialReputationEngine
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
@@ -39,6 +40,7 @@ class WorldServer:
         # Fuente única de verdad para todos los agentes DualSystemNPC instanciados (chat, seeding, libros, simulación, difusión, API)
         self.active_agents: Dict[str, Any] = {}
         self._active_agents_cache = self.active_agents
+        self.city_market: Optional[Any] = None
         self.llm_client = LMBionicClient(endpoint_url=llm_endpoint, enable_local_llm=enable_local_llm)
         emb = get_shared_embedding_engine(enable_remote=enable_local_llm)
         emb.endpoint_url = llm_endpoint.rstrip("/")
@@ -296,7 +298,7 @@ class WorldServer:
         if primary:
             ag_primary = self.get_or_create_full_agent(primary["name"])
             primary_cortex = getattr(ag_primary.memory, "cortex", None) if ag_primary else None
-            primary_profile = {**primary, "cortex": primary_cortex}
+            primary_profile = {**primary, "cortex": primary_cortex, "psyche": ag_primary.sheet.psyche if ag_primary else None}
 
             def primary_fallback():
                 ctx_l = {**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)}
@@ -336,7 +338,7 @@ class WorldServer:
                 primary_resp = self.llm_client.generate_npc_response(
                     npc_profile=primary_profile,
                     user_message=message,
-                    context_location={**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                    context_location={**asdict(loc), "tick": self.chronos.tick, "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
                     interlocutor_name=player_name,
                     interaction_mode="general_room_primary",
                     conversation_history=history,
@@ -395,7 +397,7 @@ class WorldServer:
             time.sleep(0.12)  # Pausa breve para permitir que LM Studio libere el slot tras el primary_speaker
             ag_sec = self.get_or_create_full_agent(secondary["name"])
             sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
-            sec_profile = {**secondary, "cortex": sec_cortex}
+            sec_profile = {**secondary, "cortex": sec_cortex, "psyche": ag_sec.sheet.psyche if ag_sec else None}
 
             def secondary_fallback():
                 ctx_l = {**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)}
@@ -414,7 +416,7 @@ class WorldServer:
             secondary_resp = self.llm_client.generate_npc_response(
                 npc_profile=sec_profile,
                 user_message=message,
-                context_location={**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                context_location={**asdict(loc), "tick": self.chronos.tick, "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
                 interlocutor_name=player_name,
                 interaction_mode="general_room_secondary",
                 conversation_history=history,
@@ -519,7 +521,7 @@ class WorldServer:
         # Fast Decision Gate para el susurro directo (sobre el agente persistente en self.active_agents)
         ag_w = self.get_or_create_full_agent(real_name)
         w_cortex = getattr(ag_w.memory, "cortex", None) if ag_w else None
-        w_profile = {**npc, "cortex": w_cortex}
+        w_profile = {**npc, "cortex": w_cortex, "psyche": ag_w.sheet.psyche if ag_w else None}
 
         w_gate = FastDecisionGate.evaluate_request(
             npc_profile=w_profile,
@@ -544,7 +546,7 @@ class WorldServer:
             resp = self.llm_client.generate_npc_response(
                 npc_profile=w_profile,
                 user_message=message,
-                context_location={**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                context_location={**asdict(loc), "tick": self.chronos.tick, "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
                 interlocutor_name=player_name,
                 interaction_mode="direct_whisper",
                 conversation_history=w_hist,
@@ -855,13 +857,10 @@ class WorldServer:
                 "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
                 "active_emotion_label": agent.sheet.emotions.active_emotion_label
             },
-            "homeostasis_drives": {
-                "energy": round(agent.drives.energy, 2),
-                "social_need": round(agent.drives.social_need, 2),
-                "curiosity": round(agent.drives.curiosity, 2),
-                "autonomy_drive": round(agent.drives.autonomy_drive, 2),
-                "surprise_charge": round(agent.drives.surprise_charge, 2)
-            },
+            "homeostasis_drives": agent.drives.to_dict(),
+            "daily_diary": cortex_obj.get_daily_diary(current_tick=tick_val, window_ticks=96) if cortex_obj else [],
+            "experiential_lessons": ExperientialLearningEngine.get_active_lessons(cortex_obj, limit=10) if cortex_obj else [],
+            "amem_links_total": sum(len(m.metadata.get("linked_memory_ids", [])) for m in cortex_obj.items.values() if m.is_active) if cortex_obj else 0,
             "psyche": {
                 "dreams_and_hopes": agent.sheet.psyche.dreams_and_hopes,
                 "existential_longing": agent.sheet.psyche.existential_longing,
@@ -1219,6 +1218,41 @@ class WorldServer:
             "npc_silver_after": agent.sheet.inventory.silver_coins,
             "policy": policy.to_dict(),
             "npc_speech": speech,
+        }
+
+    # =========================================================================
+    # FASE 4: AUTONOMÍA COGNITIVA REAL (DIARIO EPISÓDICO, EXPEL Y A-MEM)
+    # =========================================================================
+
+    def get_npc_daily_diary(self, npc_name: str, window_ticks: int = 96) -> Dict[str, Any]:
+        """Devuelve el diario episódico de la jornada actual, lecciones ExpeL, pulsiones D2A y enlaces A-MEM."""
+        agent = self.get_or_create_full_agent(npc_name)
+        if not agent or not getattr(agent.memory, "cortex", None):
+            return {"error": f"NPC '{npc_name}' no encontrado."}
+        cortex = agent.memory.cortex
+        cur_tick = self.chronos.tick
+        diary = cortex.get_daily_diary(current_tick=cur_tick, window_ticks=window_ticks)
+        lessons = ExperientialLearningEngine.get_active_lessons(cortex, limit=10)
+        amem_links = sum(len(m.metadata.get("linked_memory_ids", [])) for m in cortex.items.values() if m.is_active)
+        books_read = [
+            {"title": d.get("title", ""), "author": d.get("author", ""), "category": d.get("category", "")}
+            for d in getattr(cortex, "archival_documents", {}).values()
+        ]
+        return {
+            "npc": agent.name,
+            "role": agent.role,
+            "tick": cur_tick,
+            "time_str": self.chronos.formatted_time,
+            "embedding_backend": cortex.embedding_engine.active_backend,
+            "d2a_drives": agent.drives.to_dict(),
+            "dreams_and_hopes": agent.sheet.psyche.dreams_and_hopes,
+            "hobby": self.npcs.get(agent.name, {}).get("hobby", ""),
+            "daily_diary": diary,
+            "diary_count": len(diary),
+            "experiential_lessons": lessons,
+            "lessons_count": len(lessons),
+            "amem_links_total": amem_links,
+            "books_read": books_read,
         }
 
     def save_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:

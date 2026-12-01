@@ -79,6 +79,7 @@ class AethelgardCLI:
     def __init__(self, enable_local_llm: bool = True, starter_npc: str = "Valia"):
         self.world_server = WorldServer(enable_local_llm=enable_local_llm)
         self.city_market = CityResourceMarket()
+        self.world_server.city_market = self.city_market
         self.multiplayer_engine = MultiplayerInfluenceEngine()
         self.lod_manager = CognitiveLODManager()
         self.narrative_fields = NarrativeFieldManager()
@@ -131,6 +132,7 @@ class AethelgardCLI:
         print("  /attractors, /rumor <receptor> | <tema> | <afirmacion>, /lod [dist_m]")
         print("  /market, /buy <recurso> <qty>, /trade <comm_id> [qty], /npc_economy, /bounties")
         print("  /reputation [NPC], /deed <help|scam|fair_trade> <descripcion>")
+        print("  /diary [NPC], /lessons [NPC]")
         print("  /save [db_path], /load [db_path], /export [json_path]")
         print("  /scenario <1|2|3>, /autonomy, /benchmark, /help, /exit")
         print("=" * 88)
@@ -630,6 +632,37 @@ class AethelgardCLI:
                 pol = res.get("policy", {})
                 print(f"✔ {res.get('npc_reaction')}")
                 print(f"  Política actualizada: {pol.get('tier')} | Trust={pol.get('trust_score', 0):+.2f} | Multiplicador={pol.get('price_multiplier', 1):.2f}x")
+
+        elif action == "/diary":
+            target = args if args else self.agent.name
+            d = self.world_server.get_npc_daily_diary(target)
+            if "error" in d:
+                print(d["error"])
+            else:
+                print(f"\n=== Diario Episódico de {d['npc']} ({d['role']}) | Tick {d['tick']} ({d['time_str']}) ===")
+                print(f"  Embeddings: {d['embedding_backend']} | Enlaces A-MEM: {d['amem_links_total']} | Afición: {d['hobby']}")
+                print(f"  Pulsiones D2A: {d['d2a_drives']}")
+                if d["daily_diary"]:
+                    for item in d["daily_diary"][-12:]:
+                        links = f" [A-MEM:{len(item['linked_memory_ids'])}]" if item.get("linked_memory_ids") else ""
+                        print(f"  • [T-{item['tick']} | {item['modality']}{links}] {item['content']}")
+                else:
+                    print("  (Sin sucesos registrados en las últimas 24h; avanza el tiempo con /tick o interactúa.)")
+
+        elif action == "/lessons":
+            target = args if args else self.agent.name
+            d = self.world_server.get_npc_daily_diary(target)
+            if "error" in d:
+                print(d["error"])
+            else:
+                print(f"\n=== Lecciones Experienciales ExpeL / Reflexion de {d['npc']} ({d['lessons_count']}) ===")
+                if d["experiential_lessons"]:
+                    for idx, les in enumerate(d["experiential_lessons"], 1):
+                        print(f"  {idx}. {les}")
+                else:
+                    print("  (Aún sin lecciones destiladas; trabaja con /tick o afronta contratiempos para extraer reglas.)")
+                if d["books_read"]:
+                    print(f"  Tratados leídos ({len(d['books_read'])}):", [b["title"] for b in d["books_read"]])
 
         elif action == "/trade":
             tp = args.split()

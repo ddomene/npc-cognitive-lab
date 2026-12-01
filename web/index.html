@@ -1882,10 +1882,44 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+        <!-- FILA 2.75: AUTONOMÍA COGNITIVA REAL FASE 4 (DIARIO EPISÓDICO, EXPEL, A-MEM & D2A) -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">📔 Diario Episódico, Pulsiones D2A & Lecciones ExpeL (Fase 4: Vida Interior Real)</div>
+            <span id="lab-p4-meta-badge" class="loc-tag" style="background:rgba(168,85,247,0.16); color:#c084fc;">A-MEM & Embeddings Neurales</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+              <select id="lab-p4-npc-select" onchange="refreshPhase4DiaryPanel()" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.45rem 0.65rem; border-radius:var(--radius-sm); font-size:0.8rem;">
+                <option value="Valia">Valia (Posadera)</option>
+                <option value="Bruno">Bruno (Panadero)</option>
+                <option value="Tressa">Tressa (Cocinera)</option>
+                <option value="Julian">Julian (Tasador Aduanas)</option>
+                <option value="Nessa">Nessa (Cervecera)</option>
+                <option value="Marta">Marta (Curandera)</option>
+                <option value="Guy">Guy (Cronista)</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="refreshPhase4DiaryPanel()">🔄 Inspeccionar Diario & ExpeL</button>
+              <button class="btn btn-primary btn-sm" onclick="stepAndRefreshPhase4(4)">⏩ Avanzar +4 Ticks (Ver Vida Autónoma)</button>
+            </div>
+            <div id="lab-p4-drives-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap:0.45rem; font-family:var(--font-mono); font-size:0.72rem;"></div>
+            <div style="display:grid; grid-template-columns: 1.35fr 1fr; gap:0.75rem;">
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#38bdf8; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">DIARIO EPISÓDICO DE LA JORNADA (ÚLTIMAS 24H)</div>
+                <div id="lab-p4-diary-list" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-size:0.76rem; color:#e2e8f0;">Pulsa "Inspeccionar Diario & ExpeL" para leer lo vivido hoy por el NPC.</div>
+              </div>
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#fbbf24; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">LECCIONES EXPEL / REFLEXION & TRATADOS LEÍDOS</div>
+                <div id="lab-p4-lessons-list" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-size:0.76rem; color:#cbd5e1;">Aún sin lecciones destiladas en esta sesión.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (9 Evaluaciones Ground-Truth)</div>
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (12 Evaluaciones Ground-Truth — Fases 1–4)</div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
               <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
@@ -2668,6 +2702,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         populateLabNPCSelector();
         refreshAutonomyPanel();
         if (typeof refreshLivingWorldRepPanel === 'function') refreshLivingWorldRepPanel();
+        if (typeof refreshPhase4DiaryPanel === 'function') refreshPhase4DiaryPanel();
       }
     }
 
@@ -6212,7 +6247,10 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
           SOCIALIZE_LEISURE: '#10b981',
           SEEK_SHELTER: '#ef4444',
           INVESTIGATE_ATTRACTOR: '#38bdf8',
-          EXECUTE_HTN_STEP: '#ec4899'
+          EXECUTE_HTN_STEP: '#ec4899',
+          PURSUE_HOBBY: '#14b8a6',
+          PURSUE_ASPIRATION: '#eab308',
+          STUDY_SELF_DIRECTED: '#a855f7'
         };
         if (entries.length === 0) {
           goalsWrap.innerHTML = '<div style="color:var(--text-muted); font-size:0.78rem;">Avanza ticks para observar la distribución de metas GOAP.</div>';
@@ -6359,7 +6397,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       const grid = document.getElementById('lab-bench-cards-grid');
       const badge = document.getElementById('lab-bench-summary-badge');
       if (btn) btn.disabled = true;
-      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 9 benchmarks científicos (Fases 1–3) con ground truth...</div>';
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 12 benchmarks científicos (Fases 1–4) con ground truth...</div>';
 
       try {
         const res = await fetch('/api/benchmarks/run');
@@ -6442,6 +6480,30 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
             lines: [
               `Producto: ${r.living_world_treatise_market_offer?.new_commodity_id} | Gate 0-tok: ${r.living_world_treatise_market_offer?.advertised_via_0token_gate ? '✔ Sí' : '✖ No'}`,
               `Compra y abono: ${r.living_world_treatise_market_offer?.purchase_executed_and_credited ? '✔ Sí' : '✖ No'} | SQLite: ${r.living_world_treatise_market_offer?.persisted_in_sqlite ? '✔ Sí' : '✖ No'}`
+            ]
+          },
+          {
+            title: '🎨 D2A Hobby/Aspiración, Fobias & Diario A-MEM',
+            status: r.phase4_d2a_hobby_aspiration_diary?.status,
+            lines: [
+              `Hobby: ${r.phase4_d2a_hobby_aspiration_diary?.hobby_goal_selected ? '✔' : '✖'} | Aspiración: ${r.phase4_d2a_hobby_aspiration_diary?.aspiration_goal_selected ? '✔' : '✖'} | Fobia evitada: ${r.phase4_d2a_hobby_aspiration_diary?.phobia_penalty_applied ? '✔' : '✖'}`,
+              `Diario hoy: ${r.phase4_d2a_hobby_aspiration_diary?.daily_diary_entries} entradas | Enlaces A-MEM: ${r.phase4_d2a_hobby_aspiration_diary?.amem_links_created}`
+            ]
+          },
+          {
+            title: '📚 Estudio Autodirigido & ExpeL / Reflexion',
+            status: r.phase4_self_directed_study_and_expel?.status,
+            lines: [
+              `Estudio autónomo: ${r.phase4_self_directed_study_and_expel?.autonomous_study_book_read || 'N/A'} | Producto: ${r.phase4_self_directed_study_and_expel?.market_product_registered ? '✔' : '✖'}`,
+              `Lecciones ExpeL/Reflexion: ${r.phase4_self_directed_study_and_expel?.expel_lessons_count} | Cautela temporal: ${r.phase4_self_directed_study_and_expel?.expel_boosted_shelter_utility ? '✔' : '✖'}`
+            ]
+          },
+          {
+            title: '💬 Diálogo Emergente NPC-NPC & Neural 384d',
+            status: r.phase4_emergent_npc_dialogue_and_neural_embed?.status,
+            lines: [
+              `Turnos grounded: ${r.phase4_emergent_npc_dialogue_and_neural_embed?.dialogue_turns_count} | Cero plantillas: ${r.phase4_emergent_npc_dialogue_and_neural_embed?.zero_legacy_boilerplate ? '✔' : '✖'}`,
+              `Backend: ${r.phase4_emergent_npc_dialogue_and_neural_embed?.embedding_backend} (dim=${r.phase4_emergent_npc_dialogue_and_neural_embed?.embedding_dim})`
             ]
           }
         ];
@@ -6603,6 +6665,92 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       } catch (e) {
         appendLabRepLog(`✖ Error en compra: ${e}`);
       }
+    }
+
+    // --- FASE 4: DIARIO EPISÓDICO, PULSIONES D2A, LECCIONES EXPEL & A-MEM ---
+    async function refreshPhase4DiaryPanel() {
+      if (!isOnlineServer) return;
+      const npc = (document.getElementById('lab-p4-npc-select') || {}).value || 'Valia';
+      try {
+        const res = await fetch(`/api/npc/diary?name=${encodeURIComponent(npc)}&window_ticks=96`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const badge = document.getElementById('lab-p4-meta-badge');
+        if (badge) {
+          badge.textContent = `${data.embedding_backend || 'neural'} | Enlaces A-MEM: ${data.amem_links_total || 0}`;
+        }
+        const dGrid = document.getElementById('lab-p4-drives-grid');
+        if (dGrid) {
+          const drives = data.d2a_drives || {};
+          const labels = [
+            ['energy', 'Energía', '#38bdf8'],
+            ['sustenance', 'Sustento', '#10b981'],
+            ['social_need', 'Social', '#818cf8'],
+            ['curiosity', 'Curiosidad', '#f59e0b'],
+            ['recreation_need', 'Afición', '#14b8a6'],
+            ['self_actualization', 'Anhelo', '#eab308'],
+            ['epistemic_hunger', 'Estudio', '#a855f7'],
+            ['autonomy_drive', 'Autonomía', '#ec4899']
+          ];
+          dGrid.innerHTML = labels.map(([k, lbl, col]) => {
+            const v = Number(drives[k] ?? 0);
+            const pct = Math.min(100, Math.max(0, Math.round(v * 100)));
+            return `
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:4px; padding:0.4rem 0.5rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                  <span style="color:#94a3b8;">${lbl}</span>
+                  <strong style="color:${col};">${v.toFixed(2)}</strong>
+                </div>
+                <div style="height:5px; background:#0f172a; border-radius:3px; overflow:hidden;">
+                  <div style="width:${pct}%; height:100%; background:${col};"></div>
+                </div>
+              </div>`;
+          }).join('');
+        }
+        const diaryBox = document.getElementById('lab-p4-diary-list');
+        if (diaryBox) {
+          const entries = data.daily_diary || [];
+          if (entries.length === 0) {
+            diaryBox.innerHTML = '<div style="color:var(--text-muted);">Sin sucesos recientes aún. Pulsa "Avanzar +4 Ticks" o interactúa con este NPC.</div>';
+          } else {
+            diaryBox.innerHTML = entries.slice(-10).reverse().map(e => {
+              const linkTag = (e.linked_memory_ids && e.linked_memory_ids.length)
+                ? `<span style="color:#c084fc; margin-left:0.35rem;">[A-MEM:${e.linked_memory_ids.length}]</span>` : '';
+              return `
+                <div style="padding:0.35rem 0.5rem; background:#0b1220; border-left:2px solid #38bdf8; border-radius:3px;">
+                  <div style="font-family:var(--font-mono); font-size:0.68rem; color:#94a3b8;">Tick ${e.tick} • ${escapeHtmlUI(e.modality)}${linkTag}</div>
+                  <div style="color:#e2e8f0; margin-top:2px;">${escapeHtmlUI(e.content)}</div>
+                </div>`;
+            }).join('');
+          }
+        }
+        const lesBox = document.getElementById('lab-p4-lessons-list');
+        if (lesBox) {
+          const lessons = data.experiential_lessons || [];
+          const books = data.books_read || [];
+          let html = '';
+          if (lessons.length > 0) {
+            html += lessons.map(l => `
+              <div style="padding:0.35rem 0.5rem; background:#0b1220; border-left:2px solid #fbbf24; border-radius:3px;">
+                🧠 ${escapeHtmlUI(l)}
+              </div>`).join('');
+          } else {
+            html += '<div style="color:var(--text-muted);">Sin lecciones ExpeL destiladas todavía (emergen al practicar oficio o superar contratiempos).</div>';
+          }
+          if (books.length > 0) {
+            html += '<div style="margin-top:0.45rem; font-family:var(--font-mono); font-size:0.7rem; color:#a855f7;">TRATADOS LEÍDOS:</div>';
+            html += books.map(b => `<div style="font-size:0.74rem; color:#e2e8f0;">📖 ${escapeHtmlUI(b.title)} <span style="color:#94a3b8;">(${escapeHtmlUI(b.category)})</span></div>`).join('');
+          }
+          lesBox.innerHTML = html;
+        }
+      } catch (e) {
+        console.warn('Error cargando diario Fase 4:', e);
+      }
+    }
+
+    async function stepAndRefreshPhase4(steps = 4) {
+      await stepAndRefreshAutonomy(steps);
+      await refreshPhase4DiaryPanel();
     }
 
   </script>

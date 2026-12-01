@@ -57,6 +57,7 @@ state_lock = threading.RLock()
 # Instancias compartidas del servidor de simulación (fuente única de verdad: world_server.active_agents)
 world_server = WorldServer(enable_local_llm=True)
 city_market = CityResourceMarket()
+world_server.city_market = city_market
 multiplayer_engine = MultiplayerInfluenceEngine()
 active_agents = world_server.active_agents
 
@@ -297,6 +298,15 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                             self._send_json_response(rep_st, status=404)
                         else:
                             self._send_json_response(rep_st)
+
+                    elif path == "/api/npc/diary":
+                        npc_name = params.get("name", ["Valia"])[0].strip()
+                        win = int(params.get("window_ticks", ["96"])[0])
+                        diary_st = world_server.get_npc_daily_diary(npc_name, window_ticks=win)
+                        if "error" in diary_st:
+                            self._send_json_response(diary_st, status=404)
+                        else:
+                            self._send_json_response(diary_st)
 
                     else:
                         self._send_json_response({"error": f"Endpoint desconocido: {path}"}, status=404)

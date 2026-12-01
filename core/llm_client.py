@@ -483,6 +483,33 @@ class LMBionicClient:
         values = ", ".join(npc_profile.get("values", ["Trabajo honesto"]))
         hobby = npc_profile.get("hobby", "Pasear al atardecer")
         tone = npc_profile.get("dialogue_tone", "Cotidiano y sobrio")
+
+        # Inyección compacta de psique real (sueños/esperanzas) y lecciones ExpeL + diario reciente (Fase 4)
+        inner_life_lines = []
+        psyche_obj = npc_profile.get("psyche")
+        if psyche_obj is not None:
+            dreams = getattr(psyche_obj, "dreams_and_hopes", None) or (psyche_obj.get("dreams_and_hopes") if isinstance(psyche_obj, dict) else [])
+            longing = getattr(psyche_obj, "existential_longing", None) or (psyche_obj.get("existential_longing") if isinstance(psyche_obj, dict) else "")
+            if dreams:
+                inner_life_lines.append(f"Sueños/Esperanzas: {'; '.join(str(x) for x in dreams[:2])}")
+            elif longing:
+                inner_life_lines.append(f"Anhelo vital: {longing}")
+        elif npc_profile.get("existential_longing"):
+            inner_life_lines.append(f"Anhelo vital: {npc_profile['existential_longing']}")
+
+        cortex_ref = npc_profile.get("cortex")
+        if cortex_ref is not None:
+            from core.experiential_learning import ExperientialLearningEngine
+            lessons = ExperientialLearningEngine.get_active_lessons(cortex_ref, limit=2)
+            if lessons:
+                inner_life_lines.append(f"Lecciones aprendidas en la práctica (ExpeL): {' | '.join(lessons)}")
+            if hasattr(cortex_ref, "get_daily_diary"):
+                cur_t = context_location.get("tick", 0)
+                diary = cortex_ref.get_daily_diary(current_tick=cur_t, window_ticks=96)[-3:]
+                if diary:
+                    diary_str = " / ".join(d["content"][:95] for d in diary)
+                    inner_life_lines.append(f"Lo vivido hoy: {diary_str}")
+        inner_life_block = ("\n" + "\n".join(inner_life_lines)) if inner_life_lines else ""
         loc_name = context_location.get("name", "Lugar comunal")
         loc_id = str(context_location.get("id", "")).lower()
         loc_type = context_location.get("space_type", "public")
@@ -521,7 +548,7 @@ class LMBionicClient:
 
         sys_prompt = f"""Eres {name} ({age} años), {role} en Aethelgard.
 ESTADO PAD: Placer={p:+.2f}, Arousal={a:.2f}, Dominancia={d:+.2f} ({emotion_desc} | {dominance_desc}).
-Valores: {values} | Afición: {hobby} | Tono: {tone}.
+Valores: {values} | Afición: {hobby} | Tono: {tone}.{inner_life_block}
 ENTORNO: '{loc_name}' ({loc_type}) | Interlocutor: {interlocutor_name} | Clima/Hora: {atmo_str}.
 {turn_instruction}{role_block}
 

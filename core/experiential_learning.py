@@ -1,0 +1,158 @@
+"""
+Motor de Aprendizaje Experiencial por Práctica Laboral y Reflexión ante Fallos (core/experiential_learning.py — Fase 4).
+Inspirado en ExpeL (arXiv:2308.10144) y Reflexion (arXiv:2303.11366):
+- Cada jornada laboral, elaboración artesanal, práctica de hobby o fallo causal (temporal, falta de
+  material, insolvencia, falta de técnica) se registra como trayectoria episódica real.
+- Ante fallos (Reflexion): genera una autorreflexión correctiva verificable y asienta una regla
+  'leccion_experiencial' en BiTemporalMemoryStore, elevando además epistemic_hunger para motivar
+  estudio autodirigido (STUDY_SELF_DIRECTED).
+- Tras práctica repetida exitosa (ExpeL): destila insights de maestría práctica que incrementan la
+  destreza real del oficio, actualizan <scratchpad> e influyen en decisiones futuras del GOAP.
+"""
+from typing import Any, Dict, List, Optional
+
+
+class ExperientialLearningEngine:
+    """Extrae lecciones reutilizables de la práctica diaria del oficio y de los fallos reales."""
+
+    @classmethod
+    def get_active_lessons(cls, cortex: Any, limit: int = 5) -> List[str]:
+        """Recupera las lecciones experienciales vigentes aprendidas por el NPC."""
+        if not cortex or not hasattr(cortex, "bi_temporal"):
+            return []
+        facts = [
+            f for f in cortex.bi_temporal.query_current_facts()
+            if f.predicate.startswith("leccion_experiencial")
+        ]
+        return [f.object_value for f in facts[-limit:]]
+
+    @classmethod
+    def record_experience(cls,
+                          agent: Any,
+                          activity: str,
+                          outcome_success: bool,
+                          context_details: str,
+                          current_tick: int,
+                          domain: str = "oficio",
+                          llm_client: Optional[Any] = None) -> Dict[str, Any]:
+        """
+        Registra una trayectoria de práctica/trabajo/fallo y destila una lección ExpeL o Reflexion.
+        """
+        cortex = getattr(agent.memory, "cortex", None)
+        if not cortex:
+            return {"recorded": False, "lesson_extracted": None}
+
+        ctx_low = f"{activity} {context_details}".lower()
+        val = +0.28 if outcome_success else -0.35
+        imp = 0.62 if outcome_success else 0.84
+
+        ev_text = (
+            f"Práctica de {domain} (T-{current_tick}): {activity} — resultado={'éxito' if outcome_success else 'contratiempo'}. "
+            f"Detalle: {context_details}."
+        )
+        ev_item = cortex.record_event(
+            event_text=ev_text,
+            tick=current_tick,
+            importance=imp,
+            valence=val,
+            entities=[agent.name, domain, activity[:40]],
+            provenance="direct_experience",
+            metadata={"experience_domain": domain, "outcome_success": outcome_success},
+        )
+
+        # Contar trayectorias acumuladas en este dominio
+        domain_successes = sum(
+            1 for m in cortex.items.values()
+            if m.is_active and m.metadata.get("experience_domain") == domain and m.metadata.get("outcome_success") is True
+        )
+
+        lesson_text: Optional[str] = None
+        lesson_type = "none"
+
+        # 1. REFLEXION ante fallo o contratiempo real
+        if not outcome_success:
+            lesson_type = "reflexion_failure"
+            # Intentar extracción estructurada con LLM local si está online
+            if llm_client and hasattr(llm_client, "request_structured_json"):
+                prompt = (
+                    f"Eres {agent.name} ({agent.role}). Acabas de sufrir un contratiempo en tu labor:\n"
+                    f"- Actividad: {activity}\n- Detalle: {context_details}\n"
+                    "Extrae en 1 sola frase concreta la lección práctica para evitarlo en el futuro en JSON:\n"
+                    "{\"lesson\": \"regla práctica breve y accionable\"}"
+                )
+                llm_out = llm_client.request_structured_json(prompt, max_tokens=110)
+                if isinstance(llm_out, dict) and llm_out.get("lesson"):
+                    lesson_text = str(llm_out["lesson"]).strip()
+
+            if not lesson_text:
+                if any(k in ctx_low for k in ("tormenta", "nieve", "temporal", "cortad", "viento", "lluvia")):
+                    lesson_text = f"Ante temporales en {activity}, acopiar suministros antes y buscar refugio a tiempo."
+                elif any(k in ctx_low for k in ("stock", "escas", "plata", "insolv", "harina", "madera", "hierro", "material")):
+                    lesson_text = f"Reservar margen de Monedas de Plata y reponer insumos críticos antes de iniciar {activity}."
+                elif any(k in ctx_low for k in ("técnica", "tecnica", "receta", "desconoc", "herramienta", "habilidad")):
+                    lesson_text = f"Estudiar un tratado técnico en la Academia antes de asumir encargos complejos de {activity}."
+                else:
+                    lesson_text = f"Ajustar la preparación de {activity} revisando entorno y recursos ({context_details[:60]})."
+
+            # Un fallo real despierta hambre epistémica (impulsa STUDY_SELF_DIRECTED)
+            if hasattr(agent, "drives"):
+                agent.drives.inject_surprise(0.55)
+                if hasattr(agent.drives, "epistemic_hunger"):
+                    agent.drives.epistemic_hunger = min(1.0, agent.drives.epistemic_hunger + 0.28)
+
+        # 2. EXPEL tras acumulación de prácticas exitosas (cada 2 éxitos en el oficio)
+        elif domain_successes >= 2 and domain_successes % 2 == 0:
+            lesson_type = "expel_practice_insight"
+            if llm_client and hasattr(llm_client, "request_structured_json"):
+                prompt = (
+                    f"Eres {agent.name} ({agent.role}). Has completado {domain_successes} sesiones exitosas de '{activity}'.\n"
+                    f"Contexto reciente: {context_details}\n"
+                    "Destila 1 insight práctico de maestría artesanal en JSON: {\"lesson\": \"...\"}"
+                )
+                llm_out = llm_client.request_structured_json(prompt, max_tokens=110)
+                if isinstance(llm_out, dict) and llm_out.get("lesson"):
+                    lesson_text = str(llm_out["lesson"]).strip()
+
+            if not lesson_text:
+                lesson_text = (
+                    f"Dominio práctico ({domain_successes} sesiones en {activity}): optimizar el ritmo y la calidad "
+                    f"en {agent.role} reduce desperdicio y consolida reputación en el valle."
+                )
+
+            # Elevar ligeramente maestría de la habilidad más relevante al destilar insight ExpeL
+            if getattr(cortex, "skill_library", None) and cortex.skill_library.skills:
+                first_sk = next(iter(cortex.skill_library.skills.values()))
+                first_sk.mastery_level = min(1.0, round(first_sk.mastery_level + 0.04, 3))
+
+        if lesson_text:
+            clean_dom = "".join(ch if ch.isalnum() else "_" for ch in domain.lower()).strip("_") or "general"
+            cortex.bi_temporal.assert_fact(
+                subject=agent.name,
+                predicate=f"leccion_experiencial:{clean_dom}",
+                object_value=lesson_text,
+                tick=current_tick,
+                source_type="deduction",
+                source_agent=agent.name,
+                confidence=0.92,
+                tags=["expel", "reflexion", domain],
+            )
+            ref = cortex.record_reflection(
+                insight=f"[{lesson_type.upper()} T-{current_tick}] {lesson_text}",
+                tick=current_tick,
+                inductive_basis=[ev_item.id],
+                valence=+0.35 if outcome_success else -0.10,
+                importance=0.86,
+            )
+            ref.metadata["protected_landmark"] = True
+            cortex.core_memory.rewrite(
+                label="scratchpad",
+                new_value=f"Lección práctica (T-{current_tick}): {lesson_text[:220]}",
+            )
+
+        return {
+            "recorded": True,
+            "event_id": ev_item.id,
+            "lesson_type": lesson_type,
+            "lesson_extracted": lesson_text,
+            "domain_successes": domain_successes,
+        }

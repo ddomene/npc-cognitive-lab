@@ -13,6 +13,7 @@ import hashlib
 import http.client
 import json
 import math
+import os
 import re
 import time
 import unicodedata
@@ -20,6 +21,12 @@ from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 import numpy as np
+
+DEFAULT_MODEL_CACHE_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "data",
+    "models_cache",
+)
 
 
 SPANISH_STOPWORDS = {
@@ -170,13 +177,32 @@ class HybridEmbeddingEngine:
             self._try_init_local_cpu_model()
 
     def _try_init_local_cpu_model(self):
-        """Detecta opcionalmente fastembed o sentence-transformers sin fallar si no están instalados."""
+        """
+        Inicializa modelo Transformer multilingüe real en CPU vía fastembed/ONNX
+        (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, 384d) usando caché persistente local,
+        con fallback automático a sentence_transformers o proyección densa NumPy si no está disponible.
+        """
+        os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+        os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
         try:
             from fastembed import TextEmbedding  # type: ignore
-            self._local_model = TextEmbedding(model_name="intfloat/multilingual-e5-small")
-            self._local_backend = "fastembed"
-            self.active_backend = "fastembed (multilingual-e5-small)"
-            return
+            os.makedirs(DEFAULT_MODEL_CACHE_DIR, exist_ok=True)
+            model_name = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+            # Solo inicializar automáticamente si los pesos ya están en caché local o si FASTEMBED_AUTO_DOWNLOAD != "0"
+            has_local_cache = any(
+                "paraphrase-multilingual-MiniLM" in entry
+                for entry in os.listdir(DEFAULT_MODEL_CACHE_DIR)
+            )
+            if has_local_cache or os.environ.get("FASTEMBED_AUTO_DOWNLOAD", "1") == "1":
+                self._local_model = TextEmbedding(
+                    model_name=model_name,
+                    cache_dir=DEFAULT_MODEL_CACHE_DIR,
+                    local_files_only=has_local_cache,
+                )
+                self._local_backend = "fastembed"
+                self.dim = 384
+                self.active_backend = "fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, 384d)"
+                return
         except Exception:
             pass
 
@@ -184,7 +210,8 @@ class HybridEmbeddingEngine:
             from sentence_transformers import SentenceTransformer  # type: ignore
             self._local_model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
             self._local_backend = "sentence_transformers"
-            self.active_backend = "sentence_transformers (multilingual-MiniLM)"
+            self.dim = 384
+            self.active_backend = "sentence_transformers (paraphrase-multilingual-MiniLM-L12-v2, 384d)"
             return
         except Exception:
             pass
@@ -224,7 +251,8 @@ class HybridEmbeddingEngine:
                         arr = arr / norm
                     self._remote_available = True
                     self._last_probe_ts = now
-                    self.active_backend = f"remote_v1_embeddings ({self.embedding_model})"
+                    self.dim = int(arr.shape[0])
+                    self.active_backend = f"remote_v1_embeddings ({self.embedding_model}, {self.dim}d)"
                     return arr
         except Exception:
             pass
@@ -243,6 +271,11 @@ class HybridEmbeddingEngine:
                 vec = self._local_model.encode(text, normalize_embeddings=True)
             arr = np.asarray(vec, dtype=np.float32)
             norm = float(np.linalg.norm(arr))
+            self.dim = int(arr.shape[0])
+            if self._local_backend == "fastembed":
+                self.active_backend = f"fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
+            else:
+                self.active_backend = f"sentence_transformers (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
             return (arr / norm) if norm > 0 else arr
         except Exception:
             return None
@@ -295,8 +328,15 @@ class HybridEmbeddingEngine:
         key = text.strip()
         if not key:
             return np.zeros(self.dim, dtype=np.float32)
-        cached = self._cache.get(key)
+        mode_tag = "remote" if self.enable_remote_embeddings else (self._local_backend or "fallback")
+        cache_key = f"{mode_tag}::{key}"
+        cached = self._cache.get(cache_key)
         if cached is not None:
+            self.dim = int(cached.shape[0])
+            if mode_tag == "fastembed":
+                self.active_backend = f"fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
+            elif mode_tag == "sentence_transformers":
+                self.active_backend = f"sentence_transformers (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
             return cached
 
         vec = self._request_remote_embedding(key)
@@ -307,7 +347,7 @@ class HybridEmbeddingEngine:
             if not self._local_backend:
                 self.active_backend = "dense_spanish_ngram_256d"
 
-        self._cache[key] = vec
+        self._cache[cache_key] = vec
         return vec
 
     @staticmethod

@@ -218,7 +218,7 @@ class SQLiteStateStore:
             for name, agent in world_server.active_agents.items():
                 pad = agent.sheet.emotions.current_pad
                 base_pad = agent.sheet.emotions.baseline_pad
-                drives = {
+                drives = agent.drives.to_dict() if hasattr(agent.drives, "to_dict") else {
                     "energy": agent.drives.energy,
                     "social_need": agent.drives.social_need,
                     "curiosity": agent.drives.curiosity,
@@ -472,11 +472,14 @@ class SQLiteStateStore:
                     }
 
                 drives = json.loads(arow["drives_json"])
-                agent.drives.energy = drives.get("energy", 0.8)
-                agent.drives.social_need = drives.get("social_need", 0.5)
-                agent.drives.curiosity = drives.get("curiosity", 0.6)
-                agent.drives.autonomy_drive = drives.get("autonomy_drive", 0.7)
-                agent.drives.surprise_charge = drives.get("surprise_charge", 0.0)
+                if hasattr(agent.drives, "load_dict"):
+                    agent.drives.load_dict(drives)
+                else:
+                    agent.drives.energy = drives.get("energy", 0.8)
+                    agent.drives.social_need = drives.get("social_need", 0.5)
+                    agent.drives.curiosity = drives.get("curiosity", 0.6)
+                    agent.drives.autonomy_drive = drives.get("autonomy_drive", 0.7)
+                    agent.drives.surprise_charge = drives.get("surprise_charge", 0.0)
                 agent.sheet.inventory.silver_coins = float(arow["silver_coins"])
                 agent.memory.beliefs = json.loads(arow["beliefs_json"])
 
