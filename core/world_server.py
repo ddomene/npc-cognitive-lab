@@ -1,0 +1,892 @@
+from core.spatial_topology import SpatialTopologyNetwork
+"""
+Servidor Backend REST / WebSocket para la Simulación del Mundo Vivo a Gran Escala (Aethelgard).
+Gestiona:
+- 28 Ubicaciones en 6 Biomas/Regiones (Poblado, Cantera, Granja, Bosque, Lago/Río, Puerto).
+- 26 Solares Edificables con seguimiento de materiales y licencias comunales.
+- Población Completa de 50 NPCs Orgánicos con residencias, lugares de trabajo, aficiones,
+  estados emocionales PAD y roles productivos/sociales interconectados.
+- Integración nativa con LM Bionic (Gemma) mediante LMBionicClient con fallback cognitivo resiliente.
+- Régimen de Acceso (Público, Comercial, Privado) y control de allanamiento.
+- Chat General Acústico de Sala vs. Chat Directo (Susurro ToM).
+"""
+from dataclasses import dataclass, field, asdict
+from typing import Dict, List, Any, Optional
+import time
+from core.llm_client import LMBionicClient
+from core.conversational_arbiter import ConversationalArbiter
+from core.world_catalog import REGIONS, get_all_locations, get_all_npcs, get_all_plots
+from core.cognitive_graphs import CognitiveGraphGenerator
+from core.chronos_weather import ChronosWeatherEngine
+from core.autonomous_simulation import AutonomousSimulationEngine
+from core.decision_gating import FastDecisionGate
+from memory.social_diffusion import SocialKnowledgeDiffusionEngine
+from memory.cognitive_seeding import CognitiveSeedingEngine
+
+@dataclass
+class LocationSpace:
+    id: str
+    name: str
+    region: str
+    space_type: str  # 'public', 'commercial', 'private'
+    owner_npc: Optional[str] = None
+    description: str = ""
+    capacity: int = 25
+    occupants: List[str] = field(default_factory=list)
+    is_locked: bool = False
+
+@dataclass
+class BuildablePlot:
+    id: str
+    name: str
+    region: str
+    area_m2: int
+    required_wood: int
+    required_stone: int
+    current_wood: int = 0
+    current_stone: int = 0
+    is_constructed: bool = False
+    building_name: Optional[str] = None
+    builder_id: Optional[str] = None
+
+class WorldServer:
+    def __init__(self, enable_local_llm: bool = True, llm_endpoint: str = "http://localhost:1234/v1"):
+        self.locations: Dict[str, LocationSpace] = {}
+        self.buildable_plots: Dict[str, BuildablePlot] = {}
+        self.npcs: Dict[str, Dict[str, Any]] = {}
+        self.llm_client = LMBionicClient(endpoint_url=llm_endpoint, enable_local_llm=enable_local_llm)
+        self.location_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
+        self.whisper_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
+        self.chronos = ChronosWeatherEngine()
+        self.simulation = AutonomousSimulationEngine(self)
+        self._initialize_world_state()
+
+    def _initialize_world_state(self):
+        # 1. Cargar las 160 Ubicaciones en los 20 Biomas desde world_catalog
+        for loc in get_all_locations():
+            self.locations[loc.id] = loc
+
+        # 2. Cargar los 100 Solares Edificables en los 20 Biomas
+        for p in get_all_plots():
+            self.buildable_plots[p.id] = p
+
+        # 3. Cargar el Censo Completo de los 50 NPCs con Clanes y Familias
+        for n in get_all_npcs():
+            self.npcs[n["name"]] = n
+
+        # Sincronizar la ubicación inicial de cada NPC según el horario circadiano actual
+        cur_hour = self.chronos.hour
+        cur_weather = self.chronos.current_weather_id
+        for npc in self.npcs.values():
+            target_loc_id = self.simulation._determine_target_location(npc, cur_hour, cur_weather)
+            npc["current_location"] = target_loc_id
+            loc = self.locations.get(target_loc_id)
+            if loc and npc["name"] not in loc.occupants:
+                loc.occupants.append(npc["name"])
+
+    # --- ENDPOINTS Y MÉTODOS DEL SERVIDOR ---
+
+
+    def get_spatial_map(self) -> Dict[str, Any]:
+        """
+        Devuelve el Grafo Espacial Completo de Aethelgard con:
+        - Los 20 Biomas con coordenadas 2D, colores, microclimas locales y temperaturas.
+        - Las 30 Conexiones / Pasos inter-bioma con estado en tiempo real (abierto / cortado).
+        - Las 160 Ubicaciones situadas en sus biomas correspondientes con sus ocupantes.
+        """
+        biomes_dict = {}
+        for b_id, b_node in SpatialTopologyNetwork.BIOMES.items():
+            w_obj = self.chronos.get_weather_for_biome(b_id)
+            temp = self.chronos.calculate_temperature(b_id)
+            biomes_dict[b_id] = {
+                "id": b_id,
+                "name": b_node.name,
+                "short_name": b_node.short_name,
+                "icon": b_node.icon,
+                "coords": b_node.coords_2d,
+                "color": b_node.color,
+                "description": b_node.description,
+                "refuge_id": b_node.refuge_location_id,
+                "refuge_name": b_node.refuge_name,
+                "terrain_type": b_node.terrain_type,
+                "weather": {
+                    "id": w_obj.id,
+                    "name": w_obj.name,
+                    "icon": w_obj.icon,
+                    "temperature": temp,
+                    "wind_kmh": w_obj.wind_speed_kmh,
+                    "precipitation": w_obj.precipitation,
+                    "description": w_obj.description
+                }
+            }
+
+        transit_info = SpatialTopologyNetwork.evaluate_transit_matrix(self.chronos.biome_weathers)
+
+        # Distribuir ubicaciones con coordenadas relativas dentro de su bioma para el renderizado 2D
+        locations_data = []
+        locs_by_biome = {}
+        for loc in self.locations.values():
+            locs_by_biome.setdefault(loc.region, []).append(loc)
+
+        import math
+        for b_id, loc_list in locs_by_biome.items():
+            b_coords = SpatialTopologyNetwork.BIOMES.get(b_id, SpatialTopologyNetwork.BIOMES["valle"]).coords_2d
+            radius = 65
+            for idx, loc in enumerate(loc_list):
+                angle = (idx / max(1, len(loc_list))) * 2 * math.pi
+                lx = int(b_coords["x"] + math.cos(angle) * radius)
+                ly = int(b_coords["y"] + math.sin(angle) * radius)
+                locations_data.append({
+                    "id": loc.id,
+                    "name": loc.name,
+                    "region": loc.region,
+                    "space_type": loc.space_type,
+                    "owner_npc": loc.owner_npc,
+                    "description": loc.description,
+                    "occupants": loc.occupants,
+                    "occupants_count": len(loc.occupants),
+                    "coords_2d": {"x": lx, "y": ly}
+                })
+
+        return {
+            "biomes": biomes_dict,
+            "passes": transit_info["passes"],
+            "total_passes": transit_info["total_passes"],
+            "open_passes": transit_info["open_passes"],
+            "blocked_passes": transit_info["blocked_passes"],
+            "locations": locations_data,
+            "total_locations": len(locations_data),
+            "chronos": self.chronos.get_atmospheric_state("valle")
+        }
+
+    def get_world_map(self) -> Dict[str, Any]:
+        """Devuelve la topología de regiones, lugares y parcelas de construcción."""
+        return {
+            "world_name": "Aethelgard (Mundo Vivo Orgánico a Gran Escala)",
+            "regions": REGIONS,
+            "locations": [asdict(loc) for loc in self.locations.values()],
+            "buildable_plots": [asdict(p) for p in self.buildable_plots.values()],
+            "total_locations": len(self.locations),
+            "total_plots": len(self.buildable_plots),
+            "total_npcs": len(self.npcs),
+            "chronos": self.chronos.get_atmospheric_state(),
+            "simulation_events_count": len(self.simulation.autonomous_events_log)
+        }
+
+    def advance_simulation(self, steps: int = 1) -> Dict[str, Any]:
+        """Avanza la simulación autónoma: reloj, clima, movimientos y charlas NPC-NPC."""
+        return self.simulation.step(steps)
+
+    def get_simulation_events(self) -> List[Dict[str, Any]]:
+        """Devuelve el registro histórico de eventos autónomos del mundo."""
+        return self.simulation.autonomous_events_log
+
+    def get_location_details(self, location_id: str) -> Dict[str, Any]:
+        """Devuelve el estado de una sala, régimen de acceso y NPCs presentes."""
+        loc = self.locations.get(location_id)
+        if not loc:
+            return {"error": f"La ubicación '{location_id}' no existe."}
+        present_npcs = [self.npcs[name] for name in loc.occupants if name in self.npcs]
+        return {
+            "location": asdict(loc),
+            "present_npcs": present_npcs,
+            "requires_permission": loc.space_type == "private"
+        }
+
+    def request_entry_permission(self, location_id: str, player_name: str, from_location_id: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Evalúa si el jugador puede desplazarse y acceder a un espacio:
+        1. Comprueba si el camino inter-bioma está cortado por temporal (ventisca, tormenta, oleaje).
+        2. Si el espacio es privado, comprueba si el dueño concede acceso o detecta allanamiento.
+        """
+        loc = self.locations.get(location_id)
+        if not loc:
+            return {"allowed": False, "reason": "Lugar desconocido."}
+
+        # Comprobación de corte de rutas climáticas entre biomas
+        if from_location_id and from_location_id in self.locations:
+            from_loc = self.locations[from_location_id]
+            if from_loc.region != loc.region:
+                route_res = SpatialTopologyNetwork.find_travel_route(
+                    from_loc.region, loc.region, self.chronos.biome_weathers
+                )
+                if not route_res.get("can_travel", True):
+                    return {
+                        "allowed": False,
+                        "weather_blocked": True,
+                        "reason": "camino_cortado_por_temporal",
+                        "blocked_reason": route_res.get("blocked_reason"),
+                        "message": f"⛔ PASO BLOQUEADO POR TEMPORAL: {route_res.get('blocked_reason')}",
+                        "dialogue": f"Un retén de guardias y vecinos bloquea el paso: '¡Alto ahí, viajero! {route_res.get('blocked_reason')} Nadie puede cruzar hacia {SpatialTopologyNetwork.BIOMES.get(loc.region, loc).name} hasta que amanse el temporal. Se aconseja tomar refugio en {route_res.get('recommended_refuge_name')}.'",
+                        "recommended_refuge_id": route_res.get("recommended_refuge_id"),
+                        "recommended_refuge_name": route_res.get("recommended_refuge_name")
+                    }
+
+        if loc.space_type != "private":
+            return {"allowed": True, "message": f"{loc.name} es un espacio de libre acceso."}
+
+        owner = self.npcs.get(loc.owner_npc)
+        if not owner:
+            return {"allowed": True, "message": "No hay ningún propietario presente que impida el paso."}
+
+        # Dueño presente en el lugar
+        if owner["name"] in loc.occupants:
+            if owner["pad"]["pleasure"] < -0.2:
+                return {
+                    "allowed": False,
+                    "owner": owner["name"],
+                    "dialogue": f"{owner['name']} frunce el ceño: 'Ahora no es momento, forastero. Este es mi espacio íntimo y necesito calma.'"
+                }
+            return {
+                "allowed": True,
+                "owner": owner["name"],
+                "dialogue": f"{owner['name']} asiente con cortesía y abre la puerta: 'Adelante, {player_name}. Pasa, pero respeta el lugar.'"
+            }
+        else:
+            return {
+                "allowed": False,
+                "trespassing_warning": True,
+                "message": f"La puerta de {loc.name} está cerrada y {owner['name']} no está en casa. Forzar la entrada se considerará allanamiento de morada."
+            }
+
+    def broadcast_general_room_chat(self, location_id: str, player_name: str, message: str) -> Dict[str, Any]:
+        """
+        Chat General de Sala gobernado por el Árbitro de Turnos e Iniciativa (ConversationalArbiter).
+        Evita el 'efecto coro': selecciona al Hablante Principal por saliencia pragmática,
+        un Comentarista Secundario si procede, y asigna micro-reacciones ambientales a los demás.
+        """
+        loc = self.locations.get(location_id)
+        if not loc:
+            return {"error": f"Ubicación '{location_id}' no encontrada."}
+
+        present_npcs = [self.npcs[n] for n in loc.occupants if n in self.npcs]
+        if not present_npcs:
+            time_str = self.chronos.formatted_time
+            is_night = self.chronos.is_night
+            if is_night:
+                if "taberna" in loc.id or "comedor" in loc.id or loc.space_type == "commercial":
+                    echo_text = (
+                        f"Tus palabras resuenan en la penumbra silenciosa de {loc.name} [{time_str}]. "
+                        f"El establecimiento está completamente cerrado y a oscuras. Las mesas están desiertas, los bancos recogidos sobre los tablones "
+                        f"y el fogón apagado en cenizas frías. Nadie responde; todo el mundo se ha retirado a dormir a sus aposentos."
+                    )
+                else:
+                    echo_text = (
+                        f"Tus palabras resuenan en la penumbra de {loc.name} [{time_str}]. "
+                        f"No hay nadie en la estancia para responderte a estas horas de la noche; los habitantes duermen al abrigo de sus hogares."
+                    )
+            else:
+                echo_text = (
+                    f"Tus palabras resuenan en el silencio de {loc.name} [{time_str}]. "
+                    f"No hay nadie presente en la estancia en este momento para responderte."
+                )
+            return {
+                "location_name": loc.name,
+                "speaker": player_name,
+                "mode": "general_room_chat",
+                "message": message,
+                "audience_size": 0,
+                "empty_room": True,
+                "empty_room_echo": echo_text,
+                "primary_speaker": None,
+                "secondary_speaker": None,
+                "npc_responses": [],
+                "ambient_reactions": []
+            }
+
+        history = self.location_dialogue_history.get(location_id, [])
+        arbitration = ConversationalArbiter.arbitrate_turn_taking(present_npcs, message, asdict(loc), conversation_history=history)
+        primary = arbitration["primary_speaker"]
+        secondary = arbitration["secondary_speaker"]
+        ambient = arbitration["ambient_actors"]
+        domain = arbitration["domain"]
+
+        npc_responses = []
+
+        if primary:
+            ag_primary = self.get_or_create_full_agent(primary["name"], getattr(self, "_active_agents_cache", {}))
+            primary_cortex = getattr(ag_primary.memory, "cortex", None) if ag_primary else None
+            primary_profile = {**primary, "cortex": primary_cortex}
+
+            def primary_fallback():
+                ctx_l = {**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)}
+                res = ConversationalArbiter.generate_contextual_response(
+                    primary, message, ctx_l, player_name, is_primary=True, domain=domain, conversation_history=history,
+                    primary_name=primary["name"] if primary else None
+                )
+                return {
+                    "npc": primary["name"],
+                    "role": primary["role"],
+                    "stage_direction": res["stage_direction"],
+                    "speech": res["speech"],
+                    "turn_role": "primary_speaker"
+                }
+
+            # Evaluación previa por Fast Decision Gate (Hindsight & GARP style: 0ms, 0 tokens)
+            gate_eval = FastDecisionGate.evaluate_request(
+                npc_profile=primary_profile,
+                user_message=message,
+                location_context={**asdict(loc), "tick": self.chronos.tick},
+                cortex=primary_cortex,
+                conversation_history=history
+            )
+            if gate_eval.verdict != "ESCALATE_TO_SYSTEM2" and gate_eval.direct_speech:
+                primary_resp = {
+                    "npc": primary["name"],
+                    "role": primary["role"],
+                    "stage_direction": gate_eval.stage_direction or "(responde con presteza)",
+                    "speech": gate_eval.direct_speech,
+                    "engine_used": f"decision_gate ({gate_eval.verdict.lower()})",
+                    "latency_ms": gate_eval.latency_ms,
+                    "tokens_used": 0,
+                    "turn_role": "primary_speaker"
+                }
+            else:
+                primary_resp = self.llm_client.generate_npc_response(
+                    npc_profile=primary_profile,
+                    user_message=message,
+                    context_location={**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                    interlocutor_name=player_name,
+                    interaction_mode="general_room_primary",
+                    conversation_history=history,
+                    fallback_handler=primary_fallback
+                )
+                primary_resp["turn_role"] = "primary_speaker"
+            npc_responses.append(primary_resp)
+
+            # Ingestar en la memoria persistente de vanguardia del agente
+            if primary_cortex:
+                primary_cortex.record_dialogue(
+                    interlocutor=player_name,
+                    message_spoken=message,
+                    my_reply=primary_resp["speech"],
+                    tick=self.chronos.tick,
+                    topic=domain
+                )
+
+        if secondary:
+            time.sleep(0.12)  # Pausa breve para permitir que LM Studio libere el slot tras el primary_speaker
+            ag_sec = self.get_or_create_full_agent(secondary["name"], getattr(self, "_active_agents_cache", {}))
+            sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
+            sec_profile = {**secondary, "cortex": sec_cortex}
+
+            def secondary_fallback():
+                ctx_l = {**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)}
+                res = ConversationalArbiter.generate_contextual_response(
+                    secondary, message, ctx_l, player_name, is_primary=False, domain=domain, conversation_history=history,
+                    primary_name=primary["name"] if primary else None
+                )
+                return {
+                    "npc": secondary["name"],
+                    "role": secondary["role"],
+                    "stage_direction": res["stage_direction"],
+                    "speech": res["speech"],
+                    "turn_role": "secondary_speaker"
+                }
+
+            secondary_resp = self.llm_client.generate_npc_response(
+                npc_profile=sec_profile,
+                user_message=message,
+                context_location={**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                interlocutor_name=player_name,
+                interaction_mode="general_room_secondary",
+                conversation_history=history,
+                fallback_handler=secondary_fallback
+            )
+            secondary_resp["turn_role"] = "secondary_speaker"
+            npc_responses.append(secondary_resp)
+
+            if sec_cortex:
+                sec_cortex.record_dialogue(
+                    interlocutor=player_name,
+                    message_spoken=message,
+                    my_reply=secondary_resp["speech"],
+                    tick=self.chronos.tick,
+                    topic=domain
+                )
+
+        # Actualizar memoria de trabajo del diálogo en la sala
+        history.append({
+            "speaker": player_name,
+            "text": message,
+            "is_user": True,
+            "location": location_id,
+            "domain": domain
+        })
+        if primary:
+            history.append({
+                "speaker": primary["name"],
+                "text": primary_resp["speech"],
+                "stage_direction": primary_resp["stage_direction"],
+                "is_user": False,
+                "location": location_id,
+                "domain": domain,
+                "is_primary": True
+            })
+        if secondary:
+            history.append({
+                "speaker": secondary["name"],
+                "text": secondary_resp["speech"],
+                "stage_direction": secondary_resp["stage_direction"],
+                "is_user": False,
+                "location": location_id,
+                "domain": domain,
+                "is_primary": False
+            })
+
+        # Mantener últimos 10 turnos
+        if len(history) > 10:
+            history = history[-10:]
+        self.location_dialogue_history[location_id] = history
+
+        return {
+            "location_name": loc.name,
+            "speaker": player_name,
+            "mode": "general_room_chat",
+            "message": message,
+            "domain": domain,
+            "audience_size": len(present_npcs),
+            "primary_speaker": primary["name"] if primary else None,
+            "secondary_speaker": secondary["name"] if secondary else None,
+            "npc_responses": npc_responses,
+            "ambient_reactions": ambient,
+            "dialogue_history_turns": len(history)
+        }
+
+    def whisper_direct_npc_chat(self, npc_name: str, player_name: str, message: str) -> Dict[str, Any]:
+        """
+        Chat Directo / Susurro con Inferencia Dual (LM Bionic Gemma + ToM + Fallback).
+        """
+        target_match = None
+        for n in self.npcs:
+            if n.lower() == npc_name.strip().lower():
+                target_match = n
+                break
+        real_name = target_match if target_match else npc_name.strip()
+        npc = self.npcs.get(real_name)
+        if not npc:
+            return {"error": f"NPC '{npc_name}' no encontrado."}
+
+        loc = self.locations.get(npc["current_location"], LocationSpace("valle", "El Valle", "valle", "public"))
+
+        w_key = f"{player_name}_{npc_name}"
+        w_hist = self.whisper_dialogue_history.get(w_key, [])
+
+        def fallback_direct_builder():
+            ctx_res = ConversationalArbiter.generate_contextual_response(
+                npc=npc,
+                user_message=message,
+                location=asdict(loc),
+                player_name=player_name,
+                is_primary=True,
+                domain="whisper_direct",
+                conversation_history=w_hist
+            )
+            return {
+                "npc": npc["name"],
+                "role": npc["role"],
+                "stage_direction": ctx_res["stage_direction"],
+                "speech": ctx_res["speech"]
+            }
+
+        # Fast Decision Gate para el susurro directo
+        ag_w = self.get_or_create_full_agent(real_name, getattr(self, "_active_agents_cache", {}))
+        w_cortex = getattr(ag_w.memory, "cortex", None) if ag_w else None
+        w_profile = {**npc, "cortex": w_cortex}
+
+        w_gate = FastDecisionGate.evaluate_request(
+            npc_profile=w_profile,
+            user_message=message,
+            location_context={**asdict(loc), "tick": self.chronos.tick},
+            cortex=w_cortex,
+            conversation_history=w_hist
+        )
+
+        if w_gate.verdict != "ESCALATE_TO_SYSTEM2" and w_gate.direct_speech:
+            resp = {
+                "npc": npc["name"],
+                "role": npc["role"],
+                "stage_direction": w_gate.stage_direction or "(responde en privado)",
+                "speech": w_gate.direct_speech,
+                "engine_used": f"decision_gate ({w_gate.verdict.lower()})",
+                "latency_ms": w_gate.latency_ms,
+                "tokens_used": 0
+            }
+        else:
+            resp = self.llm_client.generate_npc_response(
+                npc_profile=w_profile,
+                user_message=message,
+                context_location={**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                interlocutor_name=player_name,
+                interaction_mode="direct_whisper",
+                conversation_history=w_hist,
+                fallback_handler=fallback_direct_builder
+            )
+
+        w_hist.append({"speaker": player_name, "text": message, "is_user": True})
+        w_hist.append({"speaker": npc_name, "text": resp["speech"], "stage_direction": resp["stage_direction"], "is_user": False})
+        if len(w_hist) > 10:
+            w_hist = w_hist[-10:]
+        self.whisper_dialogue_history[w_key] = w_hist
+
+        return {
+            "mode": "direct_whisper",
+            "interlocutor": resp["npc"],
+            "role": resp["role"],
+            "emotional_state": npc["pad"],
+            "stage_direction": resp["stage_direction"],
+            "speech": resp["speech"],
+            "engine_used": resp.get("engine_used", "hybrid_engine"),
+            "tom_attention": "Foco de atención individual activo; confidencialidad respetada."
+        }
+
+    def contribute_to_buildable_plot(self, plot_id: str, builder_name: str, wood: int, stone: int, building_name: str = "Taller Comunal") -> Dict[str, Any]:
+        """Aporta materiales a un solar libre para edificar una nueva estructura."""
+        plot = self.buildable_plots.get(plot_id)
+        if not plot:
+            return {"success": False, "reason": "Parcela no encontrada."}
+
+        if plot.is_constructed:
+            return {"success": False, "reason": f"La parcela ya cuenta con el edificio '{plot.building_name}'."}
+
+        plot.current_wood += max(0, wood)
+        plot.current_stone += max(0, stone)
+
+        completed = False
+        if plot.current_wood >= plot.required_wood and plot.current_stone >= plot.required_stone:
+            plot.is_constructed = True
+            plot.building_name = building_name
+            plot.builder_id = builder_name
+            completed = True
+
+        return {
+            "success": True,
+            "plot_id": plot.id,
+            "plot_name": plot.name,
+            "current_wood": f"{plot.current_wood}/{plot.required_wood}",
+            "current_stone": f"{plot.current_stone}/{plot.required_stone}",
+            "is_completed": completed,
+            "message": f"¡Construcción finalizada con éxito: '{building_name}'!" if completed else "Materiales aportados al solar correctamente."
+        }
+
+    def get_or_create_full_agent(self, npc_name: str, active_agents: Dict[str, Any]) -> Any:
+        """
+        Obtiene el agente DualSystemNPC si ya existe en active_agents, o lo instancia
+        con una CharacterSheet completa a partir de su perfil de 50 NPCs en Aethelgard.
+        """
+        target_match = None
+        for n in self.npcs:
+            if n.lower() == npc_name.strip().lower():
+                target_match = n
+                break
+        clean_name = target_match if target_match else npc_name.strip()
+        if clean_name in active_agents:
+            return active_agents[clean_name]
+
+        npc_info = self.npcs.get(clean_name)
+        if not npc_info:
+            return None
+
+        from core.character_sheet import (
+            CharacterSheet, FixedIdentity, ProceduralSkill, SocialDossier
+        )
+        from core.psyche import PsycheProfile, PhobiaTrigger
+        from core.agent import DualSystemNPC
+        from core.emotions import EmotionalState, PADCoordinates
+
+        pad_data = npc_info.get("pad", {"pleasure": 0.2, "arousal": 0.3, "dominance": 0.3})
+        role = npc_info.get("role", "Habitante")
+        values = npc_info.get("values", ["Trabajo honesto", "Respeto comunitario"])
+        hobby = npc_info.get("hobby", "Pasear al atardecer")
+
+        # Configurar psique contextual según oficio
+        dreams = [
+            f"Perfeccionar la labor de {role} y legar un oficio respetado en Aethelgard",
+            f"Disfrutar de su afición ({hobby}) con tranquilidad al final de la jornada",
+            "Vivir en una comunidad próspera donde los contratos y la palabra se cumplan"
+        ]
+        longing = f"Ser reconocido como alguien justo y diestro en su oficio de {role}."
+        fears = [
+            "Pérdida de sustento por carestía de materiales o sequía en el valle",
+            "Conflictos violentos o abusos de autoridad burocrática"
+        ]
+        phobias = [
+            PhobiaTrigger(name="Pánico a catástrofes y fuego", keywords=["incendio", "derrumbe", "ruina"], reaction_narrative="se sobresalta y busca con la mirada la salida más cercana con respiración agitada", intensity=0.70)
+        ]
+        passions = [hobby, "Trato honesto con los vecinos", f"Materiales nobles de {role}"]
+        aversions = ["Engaños comerciales", "Usura", "Holgazanería"]
+
+        psyche = PsycheProfile(
+            dreams_and_hopes=dreams,
+            existential_longing=longing,
+            rational_fears=fears,
+            irrational_phobias=phobias,
+            passions=passions,
+            aversiones=aversions
+        )
+
+        identity = FixedIdentity(
+            name=clean_name,
+            age=npc_info.get("age", 35),
+            gender=npc_info.get("gender", "Femenino" if clean_name in ["Valia", "Elena", "Marta", "Sira", "Fiona", "Maeve", "Elowen", "Lyra", "Tressa", "Nessa", "Mira"] else "Masculino"),
+            cognitive_style=npc_info.get("dialogue_tone", "Cotidiano y sobrio"),
+            core_values=values
+        )
+
+        init_pad = PADCoordinates(
+            pleasure=pad_data.get("pleasure", 0.2),
+            arousal=pad_data.get("arousal", 0.3),
+            dominance=pad_data.get("dominance", 0.3)
+        )
+        sheet = CharacterSheet(
+            fixed_identity=identity,
+            initial_role=role,
+            psyche=psyche,
+            initial_pad=init_pad
+        )
+        sheet.emotions.current_pad = PADCoordinates(
+            pleasure=pad_data.get("pleasure", 0.2),
+            arousal=pad_data.get("arousal", 0.3),
+            dominance=pad_data.get("dominance", 0.3)
+        )
+
+        # Habilidad inicial de oficio
+        sheet.add_skill(ProceduralSkill(
+            name=f"Maestría en {role}",
+            description=f"Protocolo de ejecución práctica de las tareas de {role}.",
+            steps=["Preparar herramientas del oficio", "Evaluar calidad de materias primas", "Ejecutar la labor con esmero artesanal", "Inspeccionar el resultado final"],
+            prerequisites=[f"Taller en {npc_info.get('workplace_id', 'valle')}"],
+            mastery_narrative="Décadas de experiencia acumulada en Aethelgard."
+        ))
+
+        # Conocimiento de partida en el Grafo Epistémico
+        sheet.knowledge.add_knowledge(
+            topic=role.lower(),
+            insight=f"En el oficio de {role}, el secreto reside en: {values[0] if values else 'la constancia'}.",
+            provenance_type="empirical",
+            source_details={"origen": "Práctica cotidiana en Aethelgard"},
+            confidence=0.92,
+            tags=[role.lower(), "oficio", clean_name.lower()]
+        )
+
+        # Crear agente cognitivo dual
+        new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role)
+        active_agents[clean_name] = new_agent
+        return new_agent
+
+    def get_npc_full_brain(self, npc_name: str, active_agents: Dict[str, Any], current_tick: int = 0) -> Optional[Dict[str, Any]]:
+        """
+        Construye la radiografía cognitiva completa y multidimensional de cualquier NPC
+        para inspeccionar su psique, afecto PAD, pulsiones, grafo de memoria, ToM y evolución.
+        """
+        agent = self.get_or_create_full_agent(npc_name, active_agents)
+        if not agent:
+            return None
+
+        from core.memory_profiler import MemoryProfiler, MemoryEvolutionTracker
+        from dataclasses import asdict
+
+        telem = MemoryProfiler.profile_agent(agent, current_tick=current_tick)
+        MemoryEvolutionTracker.record_snapshot(agent.name, current_tick, telem)
+        history = MemoryEvolutionTracker.get_history(agent.name)
+
+        npc_info = self.npcs.get(agent.name, {})
+
+        # Extraer modelos ToM
+        tom_models = []
+        if hasattr(agent.sheet, 'tom') and agent.sheet.tom:
+            for target, model in agent.sheet.tom.mental_models.items():
+                tom_models.append({
+                    "target_name": model.target_name,
+                    "inferred_role_intent": model.inferred_role_intent,
+                    "suspicion_level": round(model.suspicion_level, 2),
+                    "second_order_beliefs": model.second_order_beliefs,
+                    "deceptions_detected_count": len(model.detected_deceptions)
+                })
+
+        # Extraer conocimientos epistémicos
+        knowledge_list = []
+        if hasattr(agent.sheet, 'knowledge') and agent.sheet.knowledge:
+            for k in agent.sheet.knowledge.nodes.values():
+                knowledge_list.append({
+                    "id": k.id,
+                    "topic": k.topic,
+                    "insight": k.insight,
+                    "provenance": k.provenance_type,
+                    "confidence": round(k.confidence, 2)
+                })
+
+        # Extraer habilidades
+        skills_list = []
+        if hasattr(agent.sheet, 'skills'):
+            for s in agent.sheet.skills.values():
+                skills_list.append({
+                    "name": s.name,
+                    "description": s.description,
+                    "steps": s.steps,
+                    "mastery": s.mastery_narrative
+                })
+
+        # Extraer contratos e instituciones
+        contracts_list = []
+        if hasattr(agent.sheet, 'institutions') and agent.sheet.institutions:
+            for c in agent.sheet.institutions.active_contracts:
+                contracts_list.append({
+                    "id": c.id,
+                    "with": c.counterparty_name,
+                    "terms": c.description_terms,
+                    "status": c.status,
+                    "deadline_tick": c.deadline_tick
+                })
+        # Generar grafos epistémico y episódico de experiencias
+        ep_graph = CognitiveGraphGenerator.build_epistemic_graph(npc_info)
+        xp_graph = CognitiveGraphGenerator.build_episodic_experience_graph(npc_info, current_tick=current_tick)
+        evo_traj = CognitiveGraphGenerator.build_evolution_trajectory(npc_info, current_tick=current_tick)
+        cog_arch = CognitiveGraphGenerator.build_cognitive_architecture_matrix(npc_info)
+
+        # Si el personaje tiene conocimientos asimilados en su CharacterSheet, sumarlos al grafo
+        if hasattr(agent.sheet, 'knowledge') and agent.sheet.knowledge:
+            for k in agent.sheet.knowledge.nodes.values():
+                node_id = f"k_{agent.name.lower()}_{k.id.lower()}"
+                if not any(n["id"] == node_id for n in ep_graph["nodes"]):
+                    ep_graph["nodes"].append({
+                        "id": node_id,
+                        "label": k.topic,
+                        "insight": k.insight,
+                        "provenance": k.provenance_type,
+                        "provenance_label": f"Procedencia: {k.provenance_type.capitalize()}",
+                        "confidence": round(k.confidence, 2),
+                        "weight": 0.85,
+                        "category": "acquired",
+                        "tags": k.tags
+                    })
+                    if ep_graph["nodes"]:
+                        ep_graph["edges"].append({
+                            "source": ep_graph["nodes"][0]["id"],
+                            "target": node_id,
+                            "relation": "integra_aprendizaje",
+                            "label": "Asimilado",
+                            "strength": 0.75
+                        })
+            ep_graph["total_nodes"] = len(ep_graph["nodes"])
+            ep_graph["total_edges"] = len(ep_graph["edges"])
+
+        return {
+            "name": agent.name,
+            "family": npc_info.get("family", "Gremio Libre"),
+            "role": agent.role,
+            "age": agent.sheet.identity.age,
+            "gender": agent.sheet.identity.gender,
+            "cognitive_style": agent.sheet.identity.cognitive_style,
+            "core_values": agent.sheet.identity.core_values,
+            "residence_id": npc_info.get("residence_id", ""),
+            "workplace_id": npc_info.get("workplace_id", ""),
+            "hobby": npc_info.get("hobby", ""),
+            "dialogue_tone": npc_info.get("dialogue_tone", ""),
+            "autonomy_unlocked": agent.autonomy_unlocked,
+            "current_goal": agent.current_goal,
+            "pad": {
+                "pleasure": round(agent.sheet.emotions.current_pad.pleasure, 2),
+                "arousal": round(agent.sheet.emotions.current_pad.arousal, 2),
+                "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
+                "active_emotion_label": agent.sheet.emotions.active_emotion_label
+            },
+            "homeostasis_drives": {
+                "energy": round(agent.drives.energy, 2),
+                "social_need": round(agent.drives.social_need, 2),
+                "curiosity": round(agent.drives.curiosity, 2),
+                "autonomy_drive": round(agent.drives.autonomy_drive, 2),
+                "surprise_charge": round(agent.drives.surprise_charge, 2)
+            },
+            "psyche": {
+                "dreams_and_hopes": agent.sheet.psyche.dreams_and_hopes,
+                "existential_longing": agent.sheet.psyche.existential_longing,
+                "rational_fears": agent.sheet.psyche.rational_fears,
+                "irrational_phobias": [
+                    {"name": p.name, "triggers": p.keywords, "intensity": round(p.intensity, 2)}
+                    for p in agent.sheet.psyche.irrational_phobias
+                ],
+                "passions": agent.sheet.psyche.passions,
+                "aversiones": agent.sheet.psyche.aversiones
+            },
+            "knowledge_nodes": knowledge_list,
+            "skills": skills_list,
+            "tom_models": tom_models,
+            "contracts": contracts_list,
+            "memory_telemetry": asdict(telem),
+            "evolution_snapshots": [asdict(s) for s in history[-10:]],
+            "epistemic_graph": ep_graph,
+            "episodic_experience_graph": xp_graph,
+            "evolution_trajectory": evo_traj,
+            "cognitive_architecture": cog_arch,
+            "core_memory_blocks": getattr(agent.memory, "cortex", None).core_memory.to_dict() if getattr(agent.memory, "cortex", None) else {},
+            "bi_temporal_facts": getattr(agent.memory, "cortex", None).bi_temporal.to_dict() if getattr(agent.memory, "cortex", None) else {},
+            "entity_relations": [asdict(r) for r in getattr(agent.memory, "cortex", None).relations] if getattr(agent.memory, "cortex", None) else [],
+            "vanguard_diagnostics": getattr(agent.memory, "cortex", None).to_diagnostics_dict() if getattr(agent.memory, "cortex", None) else {}
+        }
+
+
+
+    def diffuse_social_knowledge(self, location_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """
+        Ejecuta la propagación social de conocimientos (rumores y habilidades) en una sala o en todo el mundo.
+        """
+        target_locs = [self.locations[location_id]] if (location_id and location_id in self.locations) else list(self.locations.values())
+        all_events = []
+        for loc in target_locs:
+            if len(loc.occupants) >= 2:
+                agents_in_room = [self.get_or_create_full_agent(name, getattr(self, "_active_agents_cache", {})) for name in loc.occupants]
+                valid_agents = [ag for ag in agents_in_room if ag is not None]
+                if len(valid_agents) >= 2:
+                    evs = SocialKnowledgeDiffusionEngine.diffuse_knowledge_in_location(
+                        location_id=loc.id,
+                        present_agents=valid_agents,
+                        current_tick=self.chronos.tick
+                    )
+                    all_events.extend([asdict(e) for e in evs])
+        return all_events
+
+
+    def inject_npc_cognitive_memory(self, npc_name: str, preset_id: Optional[str] = None,
+                                    custom_data: Optional[Dict[str, Any]] = None,
+                                    active_agents: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """
+        Ejecuta el sembrado cognitivo (Cognitive Seeding / Memory Injection) en un NPC.
+        Aplica un arquetipo preconfigurado o un paquete libre de recuerdos, reflexiones y hechos.
+        """
+        agent = self.get_or_create_full_agent(npc_name, active_agents or getattr(self, "_active_agents_cache", {}))
+        if not agent:
+            raise ValueError(f"No se pudo inicializar el agente cognitivo '{npc_name}'.")
+
+        npc_dict = self.npcs.get(npc_name)
+        if not npc_dict:
+            raise ValueError(f"NPC '{npc_name}' no existe en el catálogo del mundo.")
+
+        current_tick = self.chronos.tick
+
+        if preset_id:
+            res = CognitiveSeedingEngine.apply_preset_to_agent(
+                agent_name=npc_name,
+                agent_obj=agent,
+                npc_dict=npc_dict,
+                preset_id=preset_id,
+                current_tick=current_tick
+            )
+        elif custom_data:
+            res = CognitiveSeedingEngine.apply_custom_injection(
+                agent_name=npc_name,
+                agent_obj=agent,
+                npc_dict=npc_dict,
+                custom_data=custom_data,
+                current_tick=current_tick
+            )
+        else:
+            raise ValueError("Debes especificar un 'preset_id' o 'custom_data' para inyectar memoria.")
+
+        # Registrar snapshot en el tracker de evolución de memoria
+        from core.memory_profiler import MemoryProfiler, MemoryEvolutionTracker
+        telem = MemoryProfiler.profile_agent(agent, current_tick=current_tick)
+        MemoryEvolutionTracker.record_snapshot(npc_name, current_tick, telem)
+
+        res["telemetry"] = asdict(telem)
+        return res
