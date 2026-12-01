@@ -316,6 +316,22 @@ def test_web_ui_phase2_views_and_persistence_endpoints(tmp_path):
         assert sum(tiers.values()) == 205
         assert tiers["tier_3_statistical_background"] > 0
 
+        # Verificar que el motor cartográfico 2D v40 se sirve correctamente y /api/spatial/map expone 20 biomas y 30 pasos
+        conn.request("GET", "/cartography_engine.js")
+        r_js = conn.getresponse()
+        js_body = r_js.read().decode("utf-8")
+        assert r_js.status == 200
+        assert "ORBIS AETHELGARDIS" in js_body
+        assert "renderCartographyMap2D" in js_body
+        assert not re.search(r"(?:fillStyle|strokeStyle)\s*=\s*['\"][^'\"]*var\(--", js_body)
+
+        conn.request("GET", "/api/spatial/map")
+        r_sp = conn.getresponse()
+        d_sp = json.loads(r_sp.read().decode("utf-8"))
+        assert r_sp.status == 200
+        assert len(d_sp["biomes"]) == 20
+        assert d_sp["total_passes"] == 30
+
         conn.close()
     finally:
         httpd.shutdown()

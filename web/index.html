@@ -117,26 +117,32 @@
     }
 
     
-    /* Vistas Cartográficas 2D y Observatorio Circadiano (v31) */
+    /* Vistas Cartográficas 2D y Observatorio Circadiano (v40 Atlas Maestro) */
     .cartography-layout {
       display: grid;
-      grid-template-columns: 1fr 360px;
-      gap: 1.5rem;
-      min-height: 1150px;
+      grid-template-columns: minmax(0, 1fr) 370px;
+      gap: 1.15rem;
+      align-items: start;
     }
-    @media (max-width: 1250px) {
+    @media (max-width: 1220px) {
       .cartography-layout { grid-template-columns: 1fr; }
     }
     .canvas-map-wrap {
       position: relative;
-      background: radial-gradient(circle at 50% 50%, #0b1528 0%, #040914 100%);
-      border: 2px solid rgba(245, 158, 11, 0.45);
+      background: #040c18;
+      border: 1.5px solid rgba(212, 168, 83, 0.45);
       border-radius: var(--radius-md);
       overflow: hidden;
-      box-shadow: 0 16px 54px rgba(0, 0, 0, 0.85), inset 0 0 80px rgba(0, 0, 0, 0.8);
-      min-height: 1150px;
-      height: 1150px;
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72), inset 0 0 48px rgba(0, 0, 0, 0.55);
+      height: calc(100vh - 185px);
+      min-height: 670px;
+      max-height: 920px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .canvas-map-wrap.theme-parchment {
+      background: #c8d6d8;
+      border-color: rgba(139, 98, 52, 0.75);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 0 0 36px rgba(92, 64, 34, 0.28);
     }
     .canvas-map-wrap.fullscreen-atlas {
       position: fixed;
@@ -144,9 +150,19 @@
       z-index: 9999;
       height: calc(100vh - 24px) !important;
       min-height: calc(100vh - 24px) !important;
-      border: 3px solid var(--accent-gold);
+      max-height: calc(100vh - 24px) !important;
+      border: 2px solid var(--accent-gold);
       box-shadow: 0 0 100px rgba(0, 0, 0, 0.95);
       border-radius: var(--radius-lg);
+    }
+    .carto-sidebar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: calc(100vh - 185px);
+      min-height: 670px;
+      overflow-y: auto;
+      padding-right: 2px;
     }
     /* Estilos de Seeding & Inyección de Memoria */
     .seeding-card {
@@ -166,33 +182,90 @@
     }
     .map-floating-controls {
       position: absolute;
-      top: 15px;
-      left: 15px;
-      z-index: 10;
+      top: 14px;
+      left: 14px;
+      right: 118px;
+      z-index: 12;
       display: flex;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.5rem;
       align-items: center;
-      background: rgba(10, 15, 26, 0.85);
-      backdrop-filter: blur(8px);
-      padding: 0.4rem 0.75rem;
+      background: rgba(8, 14, 24, 0.86);
+      backdrop-filter: blur(10px);
+      padding: 0.42rem 0.7rem;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
+    .map-layer-pill {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.18rem 0.42rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .map-layer-pill:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .map-layer-pill input { accent-color: #f59e0b; cursor: pointer; margin: 0; }
     .map-legend-card {
       position: absolute;
-      bottom: 15px;
-      left: 15px;
-      z-index: 10;
-      background: rgba(10, 15, 26, 0.90);
-      backdrop-filter: blur(8px);
-      padding: 0.5rem 0.85rem;
+      bottom: 14px;
+      left: 14px;
+      z-index: 12;
+      background: rgba(8, 14, 24, 0.88);
+      backdrop-filter: blur(10px);
+      padding: 0.55rem 0.8rem;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      font-size: 0.72rem;
+      border: 1px solid rgba(212, 168, 83, 0.28);
+      font-size: 0.69rem;
       font-family: var(--font-mono);
+      color: #cbd5e1;
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.22rem;
+      max-width: 315px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .map-hover-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 20;
+      display: none;
+      max-width: 280px;
+      background: rgba(7, 12, 22, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 7px;
+      padding: 0.5rem 0.7rem;
+      color: #f1f5f9;
+      font-size: 0.74rem;
+      line-height: 1.4;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .map-coords-readout {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 12;
+      background: rgba(8, 14, 24, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 168, 83, 0.24);
+      border-radius: 4px;
+      padding: 0.24rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: #94a3b8;
+      pointer-events: none;
     }
     .radar-grid-12 {
       display: grid;
@@ -800,43 +873,39 @@
     <section id="cartography-tab" class="tab-content active">
       <div class="cartography-layout">
         <!-- Lienzo de Dibujo del Mapa Cartográfico 2D -->
-        <div class="canvas-map-wrap">
-          <canvas id="canvas-cartography-2d" style="width: 100%; height: 100%; cursor: grab;"></canvas>
+        <div class="canvas-map-wrap" id="carto-map-wrap">
+          <canvas id="canvas-cartography-2d" style="width: 100%; height: 100%; display: block; cursor: grab;"></canvas>
+
+          <!-- Tooltip Flotante de Alta Legibilidad -->
+          <div class="map-hover-tooltip" id="carto-hover-tooltip"></div>
 
           <!-- Controles Flotantes Superiores del Mapa -->
           <div class="map-floating-controls">
-            <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(1.15)" title="Acercar">🔍 +</button>
-            <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(0.85)" title="Alejar">🔍 -</button>
-            <button class="btn btn-secondary btn-sm" onclick="resetCartographyMap()" title="Centrar Vista">⟲ Centrar</button>
-            <button class="btn btn-gold btn-sm" id="btn-toggle-atlas-fullscreen" onclick="toggleAtlasFullscreen()" title="Modo Atlas Panorámico (Pantalla Completa)">🗖 Atlas Panorámico (+60%)</button>
-            <span style="width: 1px; height: 16px; background: var(--border-color); margin: 0 0.2rem;"></span>
-            <label style="font-size: 0.72rem; font-family: var(--font-mono); color: #cbd5e1; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
-              <input type="checkbox" id="chk-map-roads" checked onchange="toggleMapLayer('roads')"> Caminos
-            </label>
-            <label style="font-size: 0.72rem; font-family: var(--font-mono); color: #cbd5e1; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
-              <input type="checkbox" id="chk-map-weather" checked onchange="toggleMapLayer('weather')"> Microclimas
-            </label>
-            <label style="font-size: 0.72rem; font-family: var(--font-mono); color: #cbd5e1; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
-              <input type="checkbox" id="chk-map-locations" checked onchange="toggleMapLayer('locations')"> Salas (162)
-            </label>
-            <label style="font-size: 0.72rem; font-family: var(--font-mono); color: #cbd5e1; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
-              <input type="checkbox" id="chk-map-terrain" checked onchange="toggleMapLayer('terrain')"> Relieve
-            </label>
-            <label style="font-size: 0.72rem; font-family: var(--font-mono); color: #cbd5e1; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
-              <input type="checkbox" id="chk-map-particles" checked onchange="toggleMapLayer('particles')"> Atmósfera
-            </label>
-            <span style="width: 1px; height: 16px; background: var(--border-color); margin: 0 0.2rem;"></span>
-            <select id="carto-jump-biome" onchange="jumpCameraToBiome(this.value)" style="background: var(--bg-surface); color: var(--accent-gold); border: 1px solid var(--border-color); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-family: var(--font-mono);">
-              <option value="fit">🌐 Vista Completa (20 Biomas)</option>
+            <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(1.22)" title="Acercar">+</button>
+            <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(0.82)" title="Alejar">−</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetCartographyMap()" title="Encuadrar los 20 biomas">⟲ Encuadrar</button>
+            <button class="btn btn-gold btn-sm" id="btn-toggle-atlas-fullscreen" onclick="toggleAtlasFullscreen()" title="Modo Atlas Panorámico (ESC para salir)">🗖 Panorámico</button>
+            <button class="btn btn-secondary btn-sm" id="btn-carto-theme" onclick="toggleCartoTheme()" title="Alternar estilo Nocturno / Pergamino Clásico">📜 Pergamino</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportCartographyPNG()" title="Exportar figura de alta resolución PNG para informes y artículos">📸 PNG</button>
+            <span style="width: 1px; height: 16px; background: var(--border-color); margin: 0 0.1rem;"></span>
+            <label class="map-layer-pill"><input type="checkbox" id="chk-map-roads" checked onchange="toggleMapLayer('roads')"> Caminos</label>
+            <label class="map-layer-pill"><input type="checkbox" id="chk-map-weather" checked onchange="toggleMapLayer('weather')"> Clima</label>
+            <label class="map-layer-pill"><input type="checkbox" id="chk-map-locations" checked onchange="toggleMapLayer('locations')"> Salas</label>
+            <label class="map-layer-pill"><input type="checkbox" id="chk-map-terrain" checked onchange="toggleMapLayer('terrain')"> Relieve</label>
+            <label class="map-layer-pill" title="Visualizar anillos operativos Cognitive LOD (Tier 1 Foco, Tier 2 Adyacentes, Tier 3 Fondo O(1))"><input type="checkbox" id="chk-map-coglod" onchange="toggleMapLayer('coglod')"> 🧭 CogLOD</label>
+            <label class="map-layer-pill"><input type="checkbox" id="chk-map-particles" checked onchange="toggleMapLayer('particles')"> Atmósfera</label>
+            <span style="width: 1px; height: 16px; background: var(--border-color); margin: 0 0.1rem;"></span>
+            <select id="carto-jump-biome" onchange="jumpCameraToBiome(this.value)" style="background: var(--bg-surface); color: var(--accent-gold); border: 1px solid rgba(245,158,11,0.35); padding: 0.22rem 0.5rem; border-radius: 4px; font-size: 0.71rem; font-family: var(--font-mono);">
+              <option value="fit">🌐 Atlas Completo (20 Biomas)</option>
               <option value="valle">🌿 1. Valle de Oakhaven</option>
               <option value="cantera">⛏️ 2. Cantera Peña Gris</option>
               <option value="granja">🌾 3. Tierras Altas</option>
               <option value="bosque">🌲 4. Sombraverde</option>
               <option value="lago">💧 5. Lago Espejo</option>
               <option value="costa">⚓ 6. Costa Bahiagris</option>
-              <option value="montana">❄️ 7. Cumbres Vientofrío</option>
+              <option value="montana">❄️ 7. Picos Vientofrío</option>
               <option value="pantano">🌫️ 8. Ciénaga Nieblas</option>
-              <option value="desierto">🏜️ 9. Dunas Sílice</option>
+              <option value="desierto">🏜️ 9. Dunas de Sílice</option>
               <option value="volcan">🌋 10. Caldera Obsidiana</option>
               <option value="subterraneo">💎 11. Galerías Abisales</option>
               <option value="isla">🏝️ 12. Archipiélago Coral</option>
@@ -851,18 +920,27 @@
             </select>
           </div>
 
-          <!-- Leyenda Flotante del Mapa Cartográfico -->
-          <div class="map-legend-card">
-            <div style="font-weight: 700; color: var(--accent-gold); margin-bottom: 0.1rem;">LEYENDA CARTOGRÁFICA:</div>
-            <div><span style="color: #38bdf8;">━━</span> Camino Despejado (Transitabilidad Activa)</div>
-            <div><span style="color: #ef4444; font-weight: bold;">--⛔--</span> Paso Cortado por Temporal (Aislamiento)</div>
-            <div><span style="color: #10b981;">●</span> Ubicación / Sala (Número = Ocupantes en vivo)</div>
-            <div style="color: var(--text-muted); font-size: 0.68rem; margin-top: 0.2rem;">✦ Haz clic en un bioma o sala para inspeccionar el clima y la ruta.</div>
+          <!-- Leyenda Flotante del Mapa Cartográfico (compacta y colapsable) -->
+          <div class="map-legend-card" id="carto-legend-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.1rem;">
+              <span style="font-weight: 700; color: var(--accent-gold); letter-spacing: 0.04em;">LEYENDA CARTOGRÁFICA</span>
+              <button onclick="toggleCartoLegend()" id="btn-toggle-legend" style="background:none; border:none; color:#94a3b8; cursor:pointer; font-size:0.7rem; padding:0;" title="Ocultar/Mostrar leyenda">▾</button>
+            </div>
+            <div id="carto-legend-body" style="display:flex; flex-direction:column; gap:0.2rem;">
+              <div><span style="color:#f5c26b;">━━</span> Calzada Real &nbsp;|&nbsp; <span style="color:#38bdf8;">- - -</span> Ruta Marítima</div>
+              <div><span style="color:#cbd5e1;">····</span> Paso Alpino &nbsp;|&nbsp; <span style="color:#c084fc;">═ ═</span> Galería Minera</div>
+              <div><span style="color:#ef4444; font-weight:700;">--⛔--</span> Paso Cortado por Temporal</div>
+              <div><span style="color:#34d399;">●</span> Sala Habitada &nbsp;|&nbsp; <span style="color:#fbbf24;">◎</span> Tu Posición Actual</div>
+              <div style="color: var(--text-muted); font-size: 0.65rem; margin-top: 0.1rem;">Rueda = zoom al cursor • Arrastrar = mover • Clic = inspeccionar</div>
+            </div>
           </div>
+
+          <!-- Telemetría de Coordenadas y Zoom -->
+          <div class="map-coords-readout" id="carto-coords-readout">Zoom 100% • 20 Biomas • 30 Pasos</div>
         </div>
 
         <!-- Barra Lateral: Inspector Espacial & Estado de Tránsito -->
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="carto-sidebar-col">
           
           <!-- Tarjeta del Elemento Seleccionado en el Mapa -->
           <div class="card" id="carto-inspector-card" style="border: 1px solid var(--accent-blue); background: linear-gradient(180deg, #131b2a 0%, #0d121c 100%);">
@@ -922,11 +1000,11 @@
           <!-- Resumen de Pasos Cortados y Frentes Meteorológicos -->
           <div class="card" style="flex: 1;">
             <div class="card-header">
-              <span class="card-title">⚠️ Pasos de Montaña y Rutas</span>
-              <span class="badge-sat badge-optimal" id="carto-passes-badge">11 Abiertos / 4 Cortados</span>
+              <span class="card-title">⚠️ Red de 30 Pasos Inter-Bioma</span>
+              <span class="badge-sat badge-optimal" id="carto-passes-badge">24 Abiertos / 6 Cortados</span>
             </div>
-            <div id="carto-blocked-passes-list" style="display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.75rem; font-family: var(--font-mono); max-height: 280px; overflow-y: auto;">
-              <!-- Se puebla dinámicamente con los pasos cortados -->
+            <div id="carto-blocked-passes-list" style="display: flex; flex-direction: column; gap: 0.42rem; font-size: 0.74rem; font-family: var(--font-mono); max-height: 310px; overflow-y: auto;">
+              <!-- Se puebla dinámicamente con los pasos cortados y abiertos -->
             </div>
           </div>
 
@@ -2386,6 +2464,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
       }
 
       // Si las vistas están activas, redibujar Canvas reactivamente
+      if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
       const cartoTab = document.getElementById('cartography-tab');
       if (cartoTab && cartoTab.classList.contains('active')) {
         renderCartographyMap2D();
@@ -2525,8 +2604,10 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
       checkLLMStatus();
       startSimulationTimer();
       setTimeout(() => {
-        renderCartographyMap2D();
-        inspectCartographyNode(selectedCartoNode);
+        if (typeof rebuildCartoLocationIndex === 'function') rebuildCartoLocationIndex();
+        if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
+        if (typeof renderCartographyMap2D === 'function') renderCartographyMap2D();
+        if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: 'valle' });
         renderObservatoryView();
       }, 80);
     });
@@ -2540,7 +2621,11 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
       if (target) target.classList.add('active');
 
       if (tabId === 'cartography-tab') {
-        setTimeout(renderCartographyMap2D, 50);
+        setTimeout(() => {
+          if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
+          if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: 'valle' });
+          if (typeof renderCartographyMap2D === 'function') renderCartographyMap2D();
+        }, 50);
       } else if (tabId === 'observatory-tab') {
         setTimeout(renderObservatoryView, 50);
       } else if (tabId === 'lab-tab') {
@@ -2584,10 +2669,30 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
             WORLD_DATA.npcs = nData.npcs;
             if (hNpc) hNpc.textContent = nData.total || nData.npcs.length;
           }
+          if (fullRefresh) {
+            const spRes = await fetch('/api/spatial/map');
+            if (spRes.ok) {
+              const spData = await spRes.json();
+              if (spData.biomes) {
+                Object.keys(spData.biomes).forEach(bid => {
+                  const b = spData.biomes[bid];
+                  if (b && b.coords && !b.coords_2d) b.coords_2d = b.coords;
+                  WORLD_DATA.spatial_biomes[bid] = Object.assign({}, WORLD_DATA.spatial_biomes[bid] || {}, b);
+                });
+              }
+              if (Array.isArray(spData.passes) && spData.passes.length > 0) {
+                const existingById = {};
+                (WORLD_DATA.spatial_passes || []).forEach(p => { existingById[p.id] = p; });
+                WORLD_DATA.spatial_passes = spData.passes.map(p => Object.assign({}, existingById[p.id] || {}, p));
+              }
+            }
+          }
         } catch (e) {
           console.warn("Fallback to simulated world data:", e);
         }
       }
+      if (typeof rebuildCartoLocationIndex === 'function') rebuildCartoLocationIndex();
+      if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
       populateProfilerSelect();
       renderMapLocations();
       renderCensusTable();
@@ -5573,43 +5678,6 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       });
     }
 
-            // =========================================================================
-    // --- MOTOR DE CARTOGRAFÍA 2D INTERACTIVA DE ALTA FIDELIDAD (20 BIOMAS) ---
-    // =========================================================================
-    let cartoZoom = 0.85;
-    let cartoPanX = 0;
-    let cartoPanY = 0;
-    let isCartoDragging = false;
-    let cartoDragStartX = 0;
-    let cartoDragStartY = 0;
-    let selectedCartoNode = { type: 'biome', id: 'valle' };
-    let cartoPulseTick = 0;
-    let cartoAnimFrame = null;
-    let cartoInitializedZoom = false;
-
-    // Capas visuales configurables
-    let cartoShowRoads = true;
-    let cartoShowWeather = true;
-    let cartoShowLocations = true;
-    let cartoShowTerrain = true;
-    let cartoShowParticles = true;
-    let hoveredCartoItem = null;
-
-    // Partículas meteorológicas en vivo en el lienzo
-    let cartoParticles = [];
-    for (let i = 0; i < 45; i++) {
-      cartoParticles.push({
-        x: Math.random() * 1150,
-        y: Math.random() * 780,
-        vx: (Math.random() - 0.5) * 0.8,
-        vy: 0.6 + Math.random() * 1.2,
-        size: 1.5 + Math.random() * 2.2,
-        opacity: 0.3 + Math.random() * 0.5,
-        type: i % 3 === 0 ? 'snow' : (i % 3 === 1 ? 'mist' : 'spark')
-      });
-    }
-
-    
     // --- FUNCIONES DE SEEDING Y ACELERACIÓN COGNITIVA (v40) ---
     function modalOpenSeeding() {
       switchBrainSubTab('seeding');
@@ -5704,1167 +5772,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       }
     }
 
-    function toggleAtlasFullscreen() {
-      const wrap = document.querySelector('.canvas-map-wrap');
-      if (!wrap) return;
-      wrap.classList.toggle('fullscreen-atlas');
-      const btn = document.getElementById('btn-toggle-atlas-fullscreen');
-      if (wrap.classList.contains('fullscreen-atlas')) {
-        if (btn) btn.innerHTML = '🗗 Salir de Pantalla Completa';
-      } else {
-        if (btn) btn.innerHTML = '🗖 Atlas Panorámico (+60%)';
-      }
-      setTimeout(() => {
-        fitCartographyMapToScreen();
-        renderCartographyMap2D();
-      }, 100);
-    }
-
-    function fitCartographyMapToScreen() {
-      const canvas = document.getElementById('canvas-cartography-2d');
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const W = rect.width || 1200;
-      const H = rect.height || 1150;
-      // Bounding box canónico amplio para vista de atlas de alta definición: 1200 x 840
-      const zoomX = (W - 40) / 1200;
-      const zoomY = (H - 40) / 840;
-      cartoZoom = Math.max(0.65, Math.min(zoomX, zoomY, 2.5));
-      cartoPanX = 0;
-      cartoPanY = 0;
-    }
-
-    // Partículas de mercaderes y caravanas que viajan entre biomas
-    let cartoTradeCaravans = [];
-    for (let c = 0; c < 18; c++) {
-      cartoTradeCaravans.push({
-        passIdx: c % 30,
-        progress: Math.random(),
-        speed: 0.0018 + Math.random() * 0.0025,
-        color: c % 2 === 0 ? '#f59e0b' : '#38bdf8'
-      });
-    }
-
-    function renderCartographyMap2D() {
-      const canvas = document.getElementById('canvas-cartography-2d');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const rect = canvas.getBoundingClientRect();
-      const W = rect.width || 1200;
-      const H = rect.height || 1150;
-      
-      canvas.width = W * (window.devicePixelRatio || 1);
-      canvas.height = H * (window.devicePixelRatio || 1);
-      ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
-
-      ctx.clearRect(0, 0, W, H);
-      cartoPulseTick += 0.032;
-
-      const biomes = WORLD_DATA.spatial_biomes || {};
-      const passes = WORLD_DATA.spatial_passes || [];
-      const locations = WORLD_DATA.locations || [];
-      const chronos = WORLD_DATA.chronos || {};
-      const biomesWeathers = chronos.all_biomes || {};
-
-      if (!cartoInitializedZoom) {
-        fitCartographyMapToScreen();
-        cartoInitializedZoom = true;
-      }
-
-      // --- 1. FONDO OCEÁNICO DE ALTA FIDELIDAD & PORTULANOS ---
-      const oceanGrad = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, Math.max(W, H) * 0.98);
-      oceanGrad.addColorStop(0, '#061328');
-      oceanGrad.addColorStop(0.35, '#040d1c');
-      oceanGrad.addColorStop(0.75, '#030812');
-      oceanGrad.addColorStop(1, '#010408');
-      ctx.fillStyle = oceanGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Transformación de cámara (Pan & Zoom centrado en 560, 380)
-      ctx.save();
-      ctx.translate(W / 2 + cartoPanX, H / 2 + cartoPanY);
-      ctx.scale(cartoZoom, cartoZoom);
-      ctx.translate(-560, -380);
-
-      // Líneas de rumbo náutico (Rhumb lines / Portulanos renacentistas)
-      ctx.save();
-      ctx.lineWidth = 1;
-      const rhumbCenters = [{ x: 1050, y: 110 }, { x: 280, y: 680 }];
-      rhumbCenters.forEach(rc => {
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.03)';
-        for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
-          ctx.beginPath();
-          ctx.moveTo(rc.x, rc.y);
-          ctx.lineTo(rc.x + Math.cos(a) * 1200, rc.y + Math.sin(a) * 1200);
-          ctx.stroke();
-        }
-      });
-      // Rejilla de cartas náuticas tenues
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.025)';
-      for (let x = -20; x <= 1260; x += 65) {
-        ctx.beginPath(); ctx.moveTo(x, -20); ctx.lineTo(x, 860); ctx.stroke();
-      }
-      for (let y = -20; y <= 860; y += 65) {
-        ctx.beginPath(); ctx.moveTo(-20, y); ctx.lineTo(1260, y); ctx.stroke();
-      }
-      ctx.restore();
-
-      // --- 2. CURVAS BATIMÉTRICAS Y MASAS CONTINENTALES ORGÁNICAS ---
-      if (cartoShowTerrain) {
-        drawBathymetricSoundings(ctx);
-        drawDetailedContinentalCoastlines(ctx, biomes);
-        drawRiverSystems(ctx);
-      }
-
-      // --- 3. CAMINOS, RUTAS Y CARAVANAS DE MERCADERES ANIMADAS ---
-      if (cartoShowRoads) {
-        passes.forEach((p, pIdx) => {
-          const bFrom = biomes[p.from_biome];
-          const bTo = biomes[p.to_biome];
-          if (!bFrom || !bTo) return;
-
-          const p1 = bFrom.coords_2d;
-          const p2 = bTo.coords_2d;
-
-          const wA = (biomesWeathers[p.from_biome] ? biomesWeathers[p.from_biome].weather_id : 'despejado');
-          const wB = (biomesWeathers[p.to_biome] ? biomesWeathers[p.to_biome].weather_id : 'despejado');
-          const isBlocked = (p.blocked_by || []).includes(wA) || (p.blocked_by || []).includes(wB);
-
-          const midX = (p1.x + p2.x) / 2;
-          const midY = (p1.y + p2.y) / 2;
-          const dx = p2.x - p1.x;
-          const dy = p2.y - p1.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          
-          // Curvatura sinuosa natural
-          const seed = Math.sin((p1.x * 7 + p2.y * 13) * 0.02);
-          const curveDist = seed * 32;
-          const ctrlX = midX - (dy / dist) * curveDist;
-          const ctrlY = midY + (dx / dist) * curveDist;
-
-          if (isBlocked) {
-            // Paso Cortado: Barrera luminosa carmesí y pulsos de peligro
-            ctx.lineWidth = 6;
-            ctx.strokeStyle = `rgba(239, 68, 68, ${0.40 + Math.sin(cartoPulseTick * 2.8) * 0.25})`;
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, p2.x, p2.y);
-            ctx.stroke();
-
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#ef4444';
-            ctx.setLineDash([8, 6]);
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, p2.x, p2.y);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Señalética heráldica de corte
-            const ptMidX = (p1.x + 2 * ctrlX + p2.x) / 4;
-            const ptMidY = (p1.y + 2 * ctrlY + p2.y) / 4;
-
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.arc(ptMidX, ptMidY, 12, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#fff';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 11px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('⛔', ptMidX, ptMidY + 4);
-          } else {
-            // Paso Abierto: Calzada con relieve de losa dorada y zanja lateral
-            ctx.lineWidth = p.pass_type === 'maritime_channel' ? 3 : 5.5;
-            ctx.strokeStyle = p.pass_type === 'maritime_channel' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(217, 119, 6, 0.30)';
-            if (p.pass_type === 'maritime_channel') ctx.setLineDash([8, 8]);
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, p2.x, p2.y);
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Línea interior de adoquines dorados
-            ctx.lineWidth = p.pass_type === 'maritime_channel' ? 1.5 : 2.2;
-            ctx.strokeStyle = p.pass_type === 'maritime_channel' ? '#38bdf8' : '#fde68a';
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.quadraticCurveTo(ctrlX, ctrlY, p2.x, p2.y);
-            ctx.stroke();
-
-            // Medallón de kilometraje y mojón de legua
-            const ptMidX = (p1.x + 2 * ctrlX + p2.x) / 4;
-            const ptMidY = (p1.y + 2 * ctrlY + p2.y) / 4;
-
-            ctx.fillStyle = 'rgba(10, 16, 28, 0.92)';
-            ctx.beginPath();
-            ctx.arc(ptMidX, ptMidY, 9, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = p.pass_type === 'maritime_channel' ? '#38bdf8' : 'rgba(245, 158, 11, 0.85)';
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-
-            ctx.fillStyle = p.pass_type === 'maritime_channel' ? '#38bdf8' : '#fef08a';
-            ctx.font = 'bold 8px JetBrains Mono, monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText(`${Math.round(p.distance_km)}k`, ptMidX, ptMidY + 2.5);
-          }
-        });
-
-        // Dibujar y animar micro-caravanas comerciales en ruta
-        cartoTradeCaravans.forEach(caravan => {
-          const p = passes[caravan.passIdx % passes.length];
-          if (!p) return;
-          const bFrom = biomes[p.from_biome];
-          const bTo = biomes[p.to_biome];
-          if (!bFrom || !bTo) return;
-
-          caravan.progress = (caravan.progress + caravan.speed) % 1.0;
-          const t = caravan.progress;
-          const p1 = bFrom.coords_2d;
-          const p2 = bTo.coords_2d;
-          const midX = (p1.x + p2.x) / 2;
-          const midY = (p1.y + p2.y) / 2;
-          const dx = p2.x - p1.x;
-          const dy = p2.y - p1.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const curveDist = Math.sin((p1.x * 7 + p2.y * 13) * 0.02) * 32;
-          const ctrlX = midX - (dy / dist) * curveDist;
-          const ctrlY = midY + (dx / dist) * curveDist;
-
-          // Punto Bezier Q(t) = (1-t)^2 P1 + 2(1-t)t Ctrl + t^2 P2
-          const cx = Math.pow(1 - t, 2) * p1.x + 2 * (1 - t) * t * ctrlX + Math.pow(t, 2) * p2.x;
-          const cy = Math.pow(1 - t, 2) * p1.y + 2 * (1 - t) * t * ctrlY + Math.pow(t, 2) * p2.y;
-
-          ctx.fillStyle = caravan.color;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-
-      // --- 4. ACCIDENTES GEOGRÁFICOS DE LOS 20 BIOMAS ---
-      if (cartoShowTerrain) {
-        Object.values(biomes).forEach(b => {
-          drawBiomeTerrainDecorations(ctx, b);
-        });
-      }
-
-      // --- 5. PINES TÁCTICOS DE LAS 162 SALAS (Con Balizas de Vida) ---
-      if (cartoShowLocations) {
-        locations.forEach((loc, idx) => {
-          const b = biomes[loc.region];
-          if (!b) return;
-
-          const locsInBiome = locations.filter(l => l.region === loc.region);
-          const iInB = locsInBiome.findIndex(l => l.id === loc.id);
-          
-          const angle = (iInB / Math.max(1, locsInBiome.length)) * Math.PI * 2 + (b.id.length * 0.45);
-          const spreadR = 52 + (iInB % 3) * 18;
-          const px = b.coords_2d.x + Math.cos(angle) * spreadR;
-          const py = b.coords_2d.y + Math.sin(angle) * spreadR;
-
-          loc._render_coords = { x: px, y: py };
-
-          const isHovered = (hoveredCartoItem && hoveredCartoItem.type === 'location' && hoveredCartoItem.id === loc.id);
-          const isSelected = (selectedCartoNode && selectedCartoNode.type === 'location' && selectedCartoNode.id === loc.id);
-          const occCount = (loc.occupants || []).length;
-          const isCurrentLoc = (loc.id === currentLocationId);
-
-          let funcGlyph = '📍';
-          let glyphColor = '#10b981';
-          if (loc.space_type === 'private') {
-            funcGlyph = '🏠'; glyphColor = '#f59e0b';
-          } else if (loc.id.includes('taberna') || loc.id.includes('posada') || loc.id.includes('comedor')) {
-            funcGlyph = '🍻'; glyphColor = '#eab308';
-          } else if (loc.space_type === 'commercial') {
-            funcGlyph = '⚒️'; glyphColor = '#38bdf8';
-          } else if (loc.id.includes('templo') || loc.id.includes('santuario') || loc.id.includes('monolito') || loc.id.includes('ermita')) {
-            funcGlyph = '⛪'; glyphColor = '#c084fc';
-          } else if (loc.id.includes('puerto') || loc.id.includes('muelle') || loc.id.includes('faro') || loc.id.includes('darsena')) {
-            funcGlyph = '⚓'; glyphColor = '#3b82f6';
-          }
-
-          // Baliza pulsante concéntrica de ocupantes
-          if (occCount > 0) {
-            const pulseR = 10 + Math.sin(cartoPulseTick * 3.5 + idx) * 4;
-            ctx.fillStyle = `rgba(16, 185, 129, ${0.30 + Math.sin(cartoPulseTick * 3) * 0.20})`;
-            ctx.beginPath();
-            ctx.arc(px, py, pulseR + 6, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Indicador del Aventurero
-          if (isCurrentLoc) {
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.arc(px, py, 15 + Math.sin(cartoPulseTick * 4) * 2.5, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-
-          // Pin heráldico central
-          ctx.fillStyle = isCurrentLoc ? '#f59e0b' : (isSelected ? '#38bdf8' : (isHovered ? '#fff' : (occCount > 0 ? '#10b981' : 'rgba(24, 34, 52, 0.95)')));
-          ctx.beginPath();
-          ctx.arc(px, py, isSelected || isHovered ? 10 : 8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = isSelected ? 'var(--accent-gold)' : (isCurrentLoc ? '#fff' : glyphColor);
-          ctx.lineWidth = isSelected ? 2.5 : 1.4;
-          ctx.stroke();
-
-          // Glifo representativo
-          ctx.font = '10px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(funcGlyph, px, py + 3.5);
-
-          // Tooltip refinado al posar el cursor
-          if (isHovered || isSelected || isCurrentLoc) {
-            ctx.fillStyle = 'rgba(6, 11, 20, 0.96)';
-            const locLabel = isCurrentLoc ? `📍 ${loc.name} (Tú estás aquí)` : `${funcGlyph} ${loc.name}`;
-            ctx.font = 'bold 11px Inter, sans-serif';
-            const textW = ctx.measureText(locLabel).width;
-            ctx.beginPath();
-            ctx.roundRect(px - textW / 2 - 10, py - 32, textW + 20, 24, 6);
-            ctx.fill();
-            ctx.strokeStyle = isCurrentLoc ? 'var(--accent-gold)' : (isSelected ? '#38bdf8' : 'rgba(245, 158, 11, 0.5)');
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-
-            ctx.fillStyle = isCurrentLoc ? '#fef08a' : '#fff';
-            ctx.textAlign = 'center';
-            ctx.fillText(locLabel, px, py - 16);
-
-            if (occCount > 0) {
-              ctx.fillStyle = '#34d399';
-              ctx.font = 'bold 9px JetBrains Mono, monospace';
-              ctx.fillText(`👤 ${occCount} Presentes`, px, py - 38);
-            }
-          }
-        });
-      }
-
-      // --- 6. CARTELAS HERÁLDICAS DE LOS 20 BIOMAS ---
-      Object.values(biomes).forEach(b => {
-        const cx = b.coords_2d.x;
-        const cy = b.coords_2d.y;
-        const isHovered = (hoveredCartoItem && hoveredCartoItem.type === 'biome' && hoveredCartoItem.id === b.id);
-        const isSelected = (selectedCartoNode && selectedCartoNode.type === 'biome' && selectedCartoNode.id === b.id);
-        const bw = biomesWeathers[b.id] || { weather_icon: '☀️', weather_name: 'Despejado', temperature: 16.0, weather_id: 'despejado' };
-        const hasSevereWeather = ['nieve', 'tormenta', 'ola_calor', 'viento_fuerte'].includes(bw.weather_id);
-
-        // Halo territorial de color
-        const haloGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 85);
-        haloGrad.addColorStop(0, b.color + '38');
-        haloGrad.addColorStop(0.65, b.color + '15');
-        haloGrad.addColorStop(1, 'transparent');
-        ctx.fillStyle = haloGrad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 85, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Anillo de advertencia climática severa
-        if (hasSevereWeather) {
-          ctx.strokeStyle = `rgba(239, 68, 68, ${0.50 + Math.sin(cartoPulseTick * 2.8) * 0.30})`;
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([5, 5]);
-          ctx.beginPath();
-          ctx.arc(cx, cy, 60, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        // Placa Heráldica Estilo Esmalte y Bronce
-        const cardW = 126;
-        const cardH = 50;
-        ctx.fillStyle = isSelected ? 'rgba(22, 34, 56, 0.98)' : 'rgba(10, 16, 28, 0.94)';
-        ctx.beginPath();
-        ctx.roundRect(cx - cardW / 2, cy - cardH / 2, cardW, cardH, 9);
-        ctx.fill();
-
-        ctx.strokeStyle = isSelected ? 'var(--accent-gold)' : (isHovered ? '#fff' : b.color);
-        ctx.lineWidth = isSelected ? 2.8 : 1.6;
-        ctx.stroke();
-
-        // Esquinas doradas labradas en selección
-        if (isSelected) {
-          ctx.fillStyle = 'var(--accent-gold)';
-          ctx.fillRect(cx - cardW / 2 - 2, cy - cardH / 2 - 2, 7, 7);
-          ctx.fillRect(cx + cardW / 2 - 5, cy - cardH / 2 - 2, 7, 7);
-          ctx.fillRect(cx - cardW / 2 - 2, cy + cardH / 2 - 5, 7, 7);
-          ctx.fillRect(cx + cardW / 2 - 5, cy + cardH / 2 - 5, 7, 7);
-        }
-
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 11px Cinzel, serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${b.icon} ${b.short_name}`, cx, cy - 7);
-
-        // Cápsula meteorológica en vivo
-        if (cartoShowWeather) {
-          const tempColor = bw.temperature < 0 ? '#38bdf8' : (bw.temperature > 28 ? '#f87171' : '#34d399');
-          ctx.fillStyle = tempColor;
-          ctx.font = 'bold 10px JetBrains Mono, monospace';
-          ctx.fillText(`${bw.weather_icon} ${bw.temperature > 0 ? '+' : ''}${bw.temperature.toFixed(1)}°C`, cx, cy + 14);
-        }
-      });
-
-      // --- 7. PARTÍCULAS ATMOSFÉRICAS EN VIVO ---
-      if (cartoShowParticles) {
-        drawAtmosphericParticles(ctx);
-      }
-
-      // --- 8. CARTELA HERÁLDICA MONUMENTAL & ROSA DE LOS VIENTOS ---
-      drawTitleCartouche(ctx, 160, 68);
-      drawCompassRose(ctx, 1100, 105);
-      drawMapScaleBar(ctx, 55, 785);
-      drawNeatlineAndCornerEmbellishments(ctx);
-
-      ctx.restore();
-
-      setupCartographyCanvasEvents(canvas);
-
-      if (!cartoAnimFrame) {
-        cartoAnimFrame = requestAnimationFrame(() => {
-          cartoAnimFrame = null;
-          renderCartographyMap2D();
-        });
-      }
-    }
-
-    // --- CURVAS BATIMÉTRICAS OCEÁNICAS Y SONDAS NÁUTICAS ---
-    function drawBathymetricSoundings(ctx) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 6]);
-
-      const depths = [
-        { cx: 580, cy: 390, rx: 550, ry: 390, label: 'L Fathoms' },
-        { cx: 580, cy: 390, rx: 620, ry: 440, label: 'C Fathoms' },
-        { cx: 580, cy: 390, rx: 680, ry: 490, label: 'Abyssus Nauticus' }
-      ];
-
-      depths.forEach(d => {
-        ctx.beginPath();
-        ctx.ellipse(d.cx, d.cy, d.rx, d.ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-        ctx.font = 'italic 8px Cinzel, serif';
-        ctx.fillText(d.label, d.cx - d.rx + 60, d.cy);
-      });
-      ctx.restore();
-    }
-
-    // --- DIBUJO DETALLADO DE MASAS DE TIERRA, COSTAS Y OLEAJE ANIMADO ---
-    function drawDetailedContinentalCoastlines(ctx, biomes) {
-      ctx.save();
-      
-      // 1. Aguas Someras Costeras (Shallows)
-      ctx.fillStyle = 'rgba(12, 38, 68, 0.60)';
-      ctx.beginPath();
-      ctx.moveTo(90, 80);
-      ctx.bezierCurveTo(220, 25, 520, 15, 890, 45);
-      ctx.bezierCurveTo(1080, 75, 1100, 320, 1045, 470);
-      ctx.bezierCurveTo(1020, 660, 810, 690, 620, 640);
-      ctx.bezierCurveTo(460, 730, 240, 700, 120, 580);
-      ctx.bezierCurveTo(60, 440, 55, 220, 90, 80);
-      ctx.closePath();
-      ctx.fill();
-
-      // 2. Oleaje Marino Rompiente Animado (3 Capas de Espuma Concéntrica)
-      const surfOffset1 = Math.sin(cartoPulseTick * 2.2) * 5;
-      const surfOffset2 = Math.sin(cartoPulseTick * 2.2 + 1.2) * 6;
-
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.32)';
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.18 + Math.sin(cartoPulseTick * 2.2) * 0.12})`;
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // 3. Masa Continental Principal (Tierra Firme con Orográfico y Gradiente)
-      const landGrad = ctx.createLinearGradient(120, 70, 920, 670);
-      landGrad.addColorStop(0, '#1b2c48');    // Norte alpino y permafrost
-      landGrad.addColorStop(0.30, '#163529'); // Valle esmeralda y robledal
-      landGrad.addColorStop(0.65, '#352b1b'); // Altiplano dorado y cañón
-      landGrad.addColorStop(1, '#2a161c');    // Faldas de basalto volcánico
-      ctx.fillStyle = landGrad;
-
-      ctx.beginPath();
-      ctx.moveTo(110, 95);
-      ctx.bezierCurveTo(240, 45, 500, 35, 870, 65);
-      ctx.bezierCurveTo(1030, 95, 1050, 310, 1010, 450);
-      ctx.bezierCurveTo(980, 630, 780, 650, 600, 600);
-      ctx.bezierCurveTo(450, 680, 230, 660, 130, 550);
-      ctx.bezierCurveTo(75, 430, 70, 230, 110, 95);
-      ctx.closePath();
-      ctx.fill();
-
-      // Borde de roca y playa dorada
-      ctx.strokeStyle = 'rgba(217, 164, 114, 0.45)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // 4. Archipiélago de Coral (Sureste) con Atolones
-      const islands = [
-        { x: 660, y: 650, r1: 46, r2: 26, a: 0.3 },
-        { x: 740, y: 685, r1: 30, r2: 20, a: -0.2 },
-        { x: 605, y: 690, r1: 24, r2: 16, a: 0.5 },
-        { x: 805, y: 645, r1: 20, r2: 14, a: 0.1 }
-      ];
-      islands.forEach(isl => {
-        ctx.fillStyle = 'rgba(14, 165, 233, 0.28)';
-        ctx.beginPath();
-        ctx.ellipse(isl.x, isl.y, isl.r1 + 12, isl.r2 + 12, isl.a, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#1e3c48';
-        ctx.beginPath();
-        ctx.ellipse(isl.x, isl.y, isl.r1, isl.r2, isl.a, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-
-      ctx.restore();
-    }
-
-    // --- REDES FLUVIALES ORGÁNICAS CON MEANDROS Y DELTA ---
-    function drawRiverSystems(ctx) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(6, 182, 212, 0.70)';
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = 'round';
-
-      // Gran Río de las Cumbres que baja al Lago Espejo
-      ctx.beginPath();
-      ctx.moveTo(310, 120);
-      ctx.bezierCurveTo(340, 210, 390, 290, 420, 380);
-      ctx.bezierCurveTo(430, 420, 420, 450, 420, 470);
-      ctx.stroke();
-
-      // Desembocadura hacia la Costa y el Delta Salino
-      ctx.beginPath();
-      ctx.moveTo(420, 490);
-      ctx.bezierCurveTo(430, 540, 450, 590, 460, 630);
-      ctx.stroke();
-
-      // Brazo caudaloso hacia el Delta
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(425, 520);
-      ctx.bezierCurveTo(370, 560, 320, 600, 280, 630);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    // --- ACCIDENTES GEOGRÁFICOS DE LOS 20 BIOMAS ---
-    function drawBiomeTerrainDecorations(ctx, b) {
-      const cx = b.coords_2d.x;
-      const cy = b.coords_2d.y;
-
-      ctx.save();
-      if (['montana', 'fiordos', 'cantera', 'tundra'].includes(b.id)) {
-        drawMountainPeak(ctx, cx - 40, cy - 38, 30, 36, '#283344', '#f8fafc');
-        drawMountainPeak(ctx, cx + 28, cy - 44, 34, 42, '#182230', '#f8fafc');
-        drawMountainPeak(ctx, cx - 10, cy - 50, 26, 32, '#38465a', '#f8fafc');
-      } else if (['bosque', 'selva', 'delta'].includes(b.id)) {
-        const treeColor = b.id === 'selva' ? '#15803d' : (b.id === 'delta' ? '#0f766e' : '#059669');
-        drawTreeCluster(ctx, cx - 42, cy - 34, treeColor);
-        drawTreeCluster(ctx, cx + 36, cy - 30, treeColor);
-        drawTreeCluster(ctx, cx - 20, cy + 34, treeColor);
-      } else if (b.id === 'lago') {
-        ctx.fillStyle = 'rgba(6, 182, 212, 0.45)';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + 34, 48, 26, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#06b6d4';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      } else if (['desierto', 'canon', 'estepa'].includes(b.id)) {
-        const col = b.id === 'canon' ? 'rgba(234, 88, 12, 0.55)' : (b.id === 'estepa' ? 'rgba(163, 230, 53, 0.45)' : 'rgba(217, 119, 6, 0.50)');
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(cx - 28, cy - 34, 28, 0.2, Math.PI - 0.2);
-        ctx.arc(cx + 20, cy - 40, 24, 0.2, Math.PI - 0.2);
-        ctx.stroke();
-      } else if (['volcan', 'ceniza'].includes(b.id)) {
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cx - 30, cy - 36);
-        ctx.lineTo(cx, cy - 46);
-        ctx.lineTo(cx + 32, cy - 34);
-        ctx.stroke();
-      } else if (['monolitos', 'subterraneo'].includes(b.id)) {
-        const cColor = b.id === 'monolitos' ? '#8b5cf6' : '#a855f7';
-        ctx.fillStyle = cColor;
-        ctx.beginPath();
-        ctx.roundRect(cx - 34, cy - 46, 9, 24, 3);
-        ctx.roundRect(cx + 24, cy - 46, 9, 24, 3);
-        ctx.roundRect(cx - 5, cy - 54, 11, 28, 3);
-        ctx.fill();
-      } else if (b.id === 'granja') {
-        ctx.strokeStyle = 'rgba(234, 179, 8, 0.5)';
-        ctx.lineWidth = 1.8;
-        ctx.strokeRect(cx - 42, cy - 44, 32, 20);
-        ctx.strokeRect(cx + 12, cy - 40, 28, 18);
-      }
-      ctx.restore();
-    }
-
-    function drawMountainPeak(ctx, x, y, w, h, baseColor, snowColor) {
-      ctx.save();
-      // Cara oriental en sombra
-      ctx.beginPath();
-      ctx.moveTo(x, y - h);
-      ctx.lineTo(x + w / 2, y);
-      ctx.lineTo(x, y);
-      ctx.closePath();
-      ctx.fillStyle = baseColor;
-      ctx.fill();
-
-      // Cara occidental iluminada
-      ctx.beginPath();
-      ctx.moveTo(x, y - h);
-      ctx.lineTo(x - w / 2, y);
-      ctx.lineTo(x, y);
-      ctx.closePath();
-      ctx.fillStyle = '#4a5b74';
-      ctx.fill();
-
-      // Cumbre nevada
-      ctx.beginPath();
-      ctx.moveTo(x, y - h);
-      ctx.lineTo(x - w / 4, y - h / 2);
-      ctx.lineTo(x + w / 4, y - h / 2);
-      ctx.closePath();
-      ctx.fillStyle = snowColor;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawTreeCluster(ctx, x, y, color) {
-      ctx.save();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x, y, 8, 0, Math.PI * 2);
-      ctx.arc(x + 7, y - 5, 9, 0, Math.PI * 2);
-      ctx.arc(x - 7, y - 4, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawAtmosphericParticles(ctx) {
-      ctx.save();
-      cartoParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x > 1220) p.x = 20;
-        if (p.x < 20) p.x = 1220;
-        if (p.y > 840) p.y = 20;
-
-        if (p.type === 'snow') {
-          ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.type === 'spark') {
-          ctx.fillStyle = `rgba(239, 68, 68, ${p.opacity * 0.85})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = `rgba(148, 163, 184, ${p.opacity * 0.4})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-      ctx.restore();
-    }
-
-    // --- CARTELA MONUMENTAL RENACENTISTA ("ORBIS AETHELGARDIS") ---
-    function drawTitleCartouche(ctx, cx, cy) {
-      ctx.save();
-      const cartW = 270;
-      const cartH = 68;
-
-      // Sombra proyectada
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
-      ctx.beginPath();
-      ctx.roundRect(cx - cartW / 2 + 4, cy - cartH / 2 + 4, cartW, cartH, 10);
-      ctx.fill();
-
-      // Placa de pergamino oscuro
-      const cGrad = ctx.createLinearGradient(cx, cy - cartH / 2, cx, cy + cartH / 2);
-      cGrad.addColorStop(0, '#1a2336');
-      cGrad.addColorStop(1, '#0e1422');
-      ctx.fillStyle = cGrad;
-      ctx.beginPath();
-      ctx.roundRect(cx - cartW / 2, cy - cartH / 2, cartW, cartH, 10);
-      ctx.fill();
-
-      // Marco dorado de doble filete barroco
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(cx - cartW / 2 + 4, cy - cartH / 2 + 4, cartW - 8, cartH - 8);
-
-      // Florones esquineros
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(cx - cartW / 2 + 2, cy - cartH / 2 + 2, 5, 5);
-      ctx.fillRect(cx + cartW / 2 - 7, cy - cartH / 2 + 2, 5, 5);
-      ctx.fillRect(cx - cartW / 2 + 2, cy + cartH / 2 - 7, 5, 5);
-      ctx.fillRect(cx + cartW / 2 - 7, cy + cartH / 2 - 7, 5, 5);
-
-      // Título en Cinzel clásico grabado
-      ctx.fillStyle = '#fef08a';
-      ctx.font = 'bold 15px Cinzel, serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('ORBIS AETHELGARDIS', cx, cy - 8);
-
-      // Subtítulo histórico
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = 'italic 8px Cinzel, serif';
-      ctx.fillText('CHOROGRAPHIA UNIVERSALIS REGNORUM • ANNO 1026', cx, cy + 8);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 7.5px JetBrains Mono, monospace';
-      ctx.fillText('ATLAS TÁCTICO COGNITIVO • 20 BIOMAS • 162 SALAS', cx, cy + 22);
-
-      ctx.restore();
-    }
-
-    // --- ROSA DE LOS VIENTOS NÁUTICA DE 16 PUNTAS ---
-    function drawCompassRose(ctx, cx, cy) {
-      ctx.save();
-      const R = 44;
-
-      // Anillo graduado exterior
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R + 6, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R + 2, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // 16 Puntas de Rumbo
-      for (let i = 0; i < 16; i++) {
-        const a = (i * Math.PI) / 8;
-        const isCardinal = (i % 4 === 0);
-        const isSemi = (i % 2 === 0);
-        const len = isCardinal ? R : (isSemi ? R * 0.75 : R * 0.55);
-
-        const xTip = cx + Math.cos(a) * len;
-        const yTip = cy + Math.sin(a) * len;
-        const xPerp1 = cx + Math.cos(a + Math.PI / 2) * (isCardinal ? 7 : 4);
-        const yPerp1 = cy + Math.sin(a + Math.PI / 2) * (isCardinal ? 7 : 4);
-        const xPerp2 = cx + Math.cos(a - Math.PI / 2) * (isCardinal ? 7 : 4);
-        const yPerp2 = cy + Math.sin(a - Math.PI / 2) * (isCardinal ? 7 : 4);
-
-        // Faceta iluminada (Oro)
-        ctx.fillStyle = isCardinal ? '#f59e0b' : (isSemi ? '#d97706' : '#78350f');
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(xTip, yTip);
-        ctx.lineTo(xPerp1, yPerp1);
-        ctx.closePath();
-        ctx.fill();
-
-        // Faceta sombreada (Latón oscuro)
-        ctx.fillStyle = isCardinal ? '#78350f' : 'rgba(10, 16, 28, 0.90)';
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(xTip, yTip);
-        ctx.lineTo(xPerp2, yPerp2);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Flor de lis calada en el Norte
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(cx, cy - R - 3, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Puntos cardinales principales
-      const labels = [
-        { label: 'N', angle: -Math.PI / 2, color: '#fef08a' },
-        { label: 'S', angle: Math.PI / 2, color: '#cbd5e1' },
-        { label: 'E', angle: 0, color: '#cbd5e1' },
-        { label: 'O', angle: Math.PI, color: '#cbd5e1' }
-      ];
-      labels.forEach(l => {
-        ctx.fillStyle = l.color;
-        ctx.font = 'bold 11px Cinzel, serif';
-        ctx.textAlign = 'center';
-        const lx = cx + Math.cos(l.angle) * (R + 18);
-        const ly = cy + Math.sin(l.angle) * (R + 18);
-        ctx.fillText(l.label, lx, ly + 4);
-      });
-
-      // Rubí central
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    // --- ESCALA GRÁFICA CARTOGRÁFICA ---
-    function drawMapScaleBar(ctx, x, y) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 120, y);
-      ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5);
-      ctx.moveTo(x + 60, y - 4); ctx.lineTo(x + 60, y + 4);
-      ctx.moveTo(x + 120, y - 5); ctx.lineTo(x + 120, y + 5);
-      ctx.stroke();
-
-      // Bloques alternados de escala náutica
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(x, y - 3, 60, 3);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(x + 60, y - 3, 60, 3);
-
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 9px JetBrains Mono, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('0', x, y - 8);
-      ctx.fillText('10 Leguas', x + 60, y - 8);
-      ctx.fillText('20 Leguas (30 km)', x + 120, y - 8);
-      ctx.restore();
-    }
-
-    // --- NEATLINE Y MEDALLONES ESQUINEROS NÁUTICOS ---
-    function drawNeatlineAndCornerEmbellishments(ctx) {
-      ctx.save();
-      const x1 = 15;
-      const y1 = 15;
-      const x2 = 1180;
-      const y2 = 820;
-
-      // Marco exterior de latón
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.50)';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
-
-      // Marco interior fino
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x1 + 6, y1 + 6, x2 - x1 - 12, y2 - y1 - 12);
-
-      // Medallones en las cuatro esquinas
-      const corners = [
-        { x: x1 + 6, y: y1 + 6 },
-        { x: x2 - 6, y: y1 + 6 },
-        { x: x1 + 6, y: y2 - 6 },
-        { x: x2 - 6, y: y2 - 6 }
-      ];
-      corners.forEach(c => {
-        ctx.fillStyle = '#f59e0b';
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      });
-
-      ctx.restore();
-    }
-
-
-    // --- EVENTOS DEL RATÓN EN EL MAPA CARTOGRÁFICO ---
-    function setupCartographyCanvasEvents(canvas) {
-      if (canvas._hasCartoEvents) return;
-      canvas._hasCartoEvents = true;
-
-      canvas.addEventListener('mousedown', (e) => {
-        isCartoDragging = true;
-        cartoDragStartX = e.clientX - cartoPanX;
-        cartoDragStartY = e.clientY - cartoPanY;
-        canvas.style.cursor = 'grabbing';
-      });
-
-      window.addEventListener('mouseup', () => {
-        isCartoDragging = false;
-        if (canvas) canvas.style.cursor = 'grab';
-      });
-
-      canvas.addEventListener('mousemove', (e) => {
-        if (isCartoDragging) {
-          cartoPanX = e.clientX - cartoDragStartX;
-          cartoPanY = e.clientY - cartoDragStartY;
-          renderCartographyMap2D();
-          return;
-        }
-
-        // Detección de Hover
-        const rect = canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        const W = rect.width;
-        const H = rect.height;
-
-        const worldX = (mx - W / 2 - cartoPanX) / cartoZoom + 545;
-        const worldY = (my - H / 2 - cartoPanY) / cartoZoom + 365;
-
-        const biomes = WORLD_DATA.spatial_biomes || {};
-        const locations = WORLD_DATA.locations || [];
-        let found = null;
-
-        if (cartoShowLocations) {
-          for (const loc of locations) {
-            if (loc._render_coords) {
-              const d = Math.hypot(loc._render_coords.x - worldX, loc._render_coords.y - worldY);
-              if (d <= 14) {
-                found = { type: 'location', id: loc.id };
-                break;
-              }
-            }
-          }
-        }
-
-        if (!found) {
-          for (const b of Object.values(biomes)) {
-            const d = Math.hypot(b.coords_2d.x - worldX, b.coords_2d.y - worldY);
-            if (d <= 58) {
-              found = { type: 'biome', id: b.id };
-              break;
-            }
-          }
-        }
-
-        if (JSON.stringify(hoveredCartoItem) !== JSON.stringify(found)) {
-          hoveredCartoItem = found;
-          renderCartographyMap2D();
-        }
-      });
-
-      canvas.addEventListener('click', (e) => {
-        if (hoveredCartoItem) {
-          selectedCartoNode = hoveredCartoItem;
-          inspectCartographyNode(selectedCartoNode);
-          renderCartographyMap2D();
-        }
-      });
-
-      canvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const zoomDelta = e.deltaY < 0 ? 1.12 : 0.88;
-        zoomCartographyMap(zoomDelta);
-      }, { passive: false });
-    }
-
-    function zoomCartographyMap(factor) {
-      cartoZoom = Math.max(0.40, Math.min(2.8, cartoZoom * factor));
-      renderCartographyMap2D();
-    }
-
-    function resetCartographyMap() {
-      fitCartographyMapToScreen();
-      renderCartographyMap2D();
-    }
-
-    function toggleMapLayer(layer) {
-      if (layer === 'roads') cartoShowRoads = document.getElementById('chk-map-roads').checked;
-      if (layer === 'weather') cartoShowWeather = document.getElementById('chk-map-weather').checked;
-      if (layer === 'locations') cartoShowLocations = document.getElementById('chk-map-locations').checked;
-      const tEl = document.getElementById('chk-map-terrain');
-      if (tEl && layer === 'terrain') cartoShowTerrain = tEl.checked;
-      const pEl = document.getElementById('chk-map-particles');
-      if (pEl && layer === 'particles') cartoShowParticles = pEl.checked;
-      renderCartographyMap2D();
-    }
-
-    function jumpCameraToBiome(biomeId) {
-      if (biomeId === 'fit') {
-        resetCartographyMap();
-        return;
-      }
-      const biomes = WORLD_DATA.spatial_biomes || {};
-      const b = biomes[biomeId];
-      if (!b) return;
-
-      selectedCartoNode = { type: 'biome', id: biomeId };
-      inspectCartographyNode(selectedCartoNode);
-
-      // Centrar suavemente la cámara en las coordenadas del bioma
-      cartoZoom = 1.35;
-      cartoPanX = (545 - b.coords_2d.x) * cartoZoom;
-      cartoPanY = (365 - b.coords_2d.y) * cartoZoom;
-      renderCartographyMap2D();
-    }
-
-    function inspectCartographyNode(nodeRef) {
-      if (!nodeRef) return;
-      const biomes = WORLD_DATA.spatial_biomes || {};
-      const locations = WORLD_DATA.locations || [];
-      const chronos = WORLD_DATA.chronos || {};
-      const biomesWeathers = chronos.all_biomes || {};
-
-      const titleEl = document.getElementById('carto-node-title');
-      const tagEl = document.getElementById('carto-node-tag');
-      const descEl = document.getElementById('carto-node-desc');
-      const wIcon = document.getElementById('carto-node-weather-icon');
-      const wName = document.getElementById('carto-node-weather-name');
-      const wDesc = document.getElementById('carto-node-weather-desc');
-      const wTemp = document.getElementById('carto-node-weather-temp');
-      const occList = document.getElementById('carto-occupants-list');
-      const evalBox = document.getElementById('carto-travel-evaluation-box');
-      const evalText = document.getElementById('carto-travel-evaluation-text');
-      const btnTravel = document.getElementById('btn-carto-travel');
-      const btnChat = document.getElementById('btn-carto-chat');
-
-      let targetBiomeId = 'valle';
-      let locIdToTravel = 'plaza_valle';
-
-      if (nodeRef.type === 'location') {
-        const loc = locations.find(l => l.id === nodeRef.id) || locations[0];
-        targetBiomeId = loc.region;
-        locIdToTravel = loc.id;
-        const b = biomes[loc.region] || {};
-
-        titleEl.innerHTML = `
-          <div style="display:flex; align-items:center; gap:0.55rem;">
-            <div style="width:30px; height:30px; flex-shrink:0;">${getLocationBadgeSVG(loc, 30)}</div>
-            <span>${loc.name}</span>
-          </div>
-        `;
-        tagEl.className = `loc-tag ${loc.space_type === 'public' ? 'tag-public' : (loc.space_type === 'commercial' ? 'tag-commercial' : 'tag-private')}`;
-        tagEl.textContent = `${b.short_name || loc.region} • ${loc.space_type.toUpperCase()}`;
-        descEl.textContent = loc.description || "Ubicación detallada en Aethelgard.";
-
-        // Ocupantes
-        const occs = loc.occupants || [];
-        if (occs.length === 0) {
-          occList.innerHTML = '<span style="color:#64748b; font-style:italic;">No hay habitantes aquí en este momento.</span>';
-        } else {
-          occList.innerHTML = occs.map(name => {
-            const nObj = (WORLD_DATA.npcs || []).find(n => n.name === name) || { name: name, role: 'Habitante' };
-            return `<span style="background:var(--bg-card); border:1px solid var(--border-color); padding:2px 7px; border-radius:4px; font-size:0.75rem; color:#fff; cursor:pointer;" onclick="selectWhisperTarget('${name}'); switchTab('chat-tab');" title="Hablar con ${name}">👤 <strong>${name}</strong> (${nObj.role})</span>`;
-          }).join('');
-        }
-      } else {
-        const b = biomes[nodeRef.id] || biomes['valle'];
-        targetBiomeId = b.id;
-        const locsInBiome = locations.filter(l => l.region === b.id);
-        const centralLoc = locsInBiome.find(l => l.space_type === 'public') || locsInBiome[0];
-        locIdToTravel = centralLoc ? centralLoc.id : 'plaza_valle';
-
-        titleEl.textContent = `${b.icon} ${b.name}`;
-        tagEl.className = 'loc-tag tag-public';
-        tagEl.textContent = 'Bioma Regional';
-        descEl.textContent = `${b.description} Alberga ${locsInBiome.length} salas conectadas. Refugio ante temporal: '${b.refuge_name}'.`;
-
-        // Habitantes en todo el bioma
-        const allBiomeOccupants = [];
-        locsInBiome.forEach(l => {
-          (l.occupants || []).forEach(name => {
-            if (!allBiomeOccupants.includes(name)) allBiomeOccupants.push(name);
-          });
-        });
-
-        if (allBiomeOccupants.length === 0) {
-          occList.innerHTML = '<span style="color:#64748b; font-style:italic;">No hay habitantes en este bioma ahora.</span>';
-        } else {
-          occList.innerHTML = allBiomeOccupants.map(name => {
-            const nObj = (WORLD_DATA.npcs || []).find(n => n.name === name) || { name: name, role: 'Habitante' };
-            return `<span style="background:var(--bg-card); border:1px solid var(--border-color); padding:2px 7px; border-radius:4px; font-size:0.75rem; color:#fff; cursor:pointer;" onclick="selectWhisperTarget('${name}'); switchTab('chat-tab');">👤 <strong>${name}</strong> (${nObj.role})</span>`;
-          }).join('');
-        }
-      }
-
-      // Microclima local del bioma
-      const bw = biomesWeathers[targetBiomeId] || { weather_icon: '☀️', weather_name: 'Despejado', weather_desc: 'Cielo despejado', temperature: 16.0 };
-      wIcon.textContent = bw.weather_icon || '☀️';
-      wName.textContent = bw.weather_name || 'Despejado';
-      wDesc.textContent = bw.weather_desc || 'Condiciones estables';
-      wTemp.textContent = `${bw.temperature > 0 ? '+' : ''}${bw.temperature ? bw.temperature.toFixed(1) : '16.0'}°C`;
-
-      // Evaluación de Ruta desde Ubicación Actual
-      const currentLoc = locations.find(l => l.id === currentLocationId) || locations[0];
-      const curRegion = currentLoc.region || 'valle';
-
-      if (curRegion === targetBiomeId) {
-        evalBox.style.borderColor = 'var(--accent-green)';
-        evalBox.style.background = 'rgba(16, 185, 129, 0.08)';
-        evalText.innerHTML = `🟢 <strong>Te encuentras actualmente en este mismo bioma.</strong> Desplazamiento local libre sin cortes de paso.`;
-        btnTravel.disabled = false;
-      } else {
-        const passes = WORLD_DATA.spatial_passes || [];
-        const isDirectNeighbor = passes.some(p => (p.from_biome === curRegion && p.to_biome === targetBiomeId) || (p.to_biome === curRegion && p.from_biome === targetBiomeId));
-        
-        let pathBlocked = false;
-        let blockedReason = "";
-
-        passes.forEach(p => {
-          const connects = (p.from_biome === curRegion && p.to_biome === targetBiomeId) || (p.to_biome === curRegion && p.from_biome === targetBiomeId);
-          if (connects) {
-            const w1 = biomesWeathers[p.from_biome] ? biomesWeathers[p.from_biome].weather_id : 'despejado';
-            const w2 = biomesWeathers[p.to_biome] ? biomesWeathers[p.to_biome].weather_id : 'despejado';
-            if ((p.blocked_by || []).includes(w1) || (p.blocked_by || []).includes(w2)) {
-              pathBlocked = true;
-              blockedReason = p.block_reason || "Corte de paso por temporal severo.";
-            }
-          }
-        });
-
-        if (pathBlocked) {
-          evalBox.style.borderColor = 'var(--accent-red)';
-          evalBox.style.background = 'rgba(239, 68, 68, 0.08)';
-          evalText.innerHTML = `⛔ <strong>Paso Inter-Bioma Cortado:</strong> ${blockedReason} Se aconseja tomar refugio.`;
-          btnTravel.disabled = true;
-        } else {
-          evalBox.style.borderColor = 'var(--accent-blue)';
-          evalBox.style.background = 'rgba(56, 189, 248, 0.08)';
-          evalText.innerHTML = `🟢 <strong>Ruta Despejada:</strong> Conexión inter-bioma transitable sin advertencias de temporal.`;
-          btnTravel.disabled = false;
-        }
-      }
-
-      window._currentCartoTargetLocationId = locIdToTravel;
-    }
-
-    async function cartoTravelToCurrent() {
-      const targetId = window._currentCartoTargetLocationId || 'plaza_valle';
-      await moveToLocation(targetId);
-      inspectCartographyNode(selectedCartoNode);
-      renderCartographyMap2D();
-    }
-
-    function cartoOpenChatCurrent() {
-      const targetId = window._currentCartoTargetLocationId || currentLocationId;
-      currentLocationId = targetId;
-      updateCurrentLocationUI();
-      switchTab('chat-tab');
-    }
-
+    // [Motor Cartográfico 2D v40 cargado desde web/cartography_engine.js]
 
     // =========================================================================
     // --- OBSERVATORIO CIRCADIANO & ECOSISTEMA TEMPORAL EN VIVO (20 BIOMAS) ---
@@ -6951,7 +5859,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       ctx.beginPath();
       ctx.arc(cx, cy, 14, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'var(--accent-gold)';
+      ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = '#fff';
@@ -7503,5 +6411,6 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
     }
 
   </script>
+  <script src="cartography_engine.js"></script>
 </body>
 </html>
