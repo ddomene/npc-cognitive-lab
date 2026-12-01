@@ -1919,7 +1919,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (12 Evaluaciones Ground-Truth — Fases 1–4)</div>
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (13 Evaluaciones Ground-Truth — Fases 1–4.5)</div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
               <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
@@ -6397,7 +6397,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       const grid = document.getElementById('lab-bench-cards-grid');
       const badge = document.getElementById('lab-bench-summary-badge');
       if (btn) btn.disabled = true;
-      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 12 benchmarks científicos (Fases 1–4) con ground truth...</div>';
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 13 benchmarks científicos (Fases 1–4.5 + LongMemEval/Ablación) con ground truth...</div>';
 
       try {
         const res = await fetch('/api/benchmarks/run');
@@ -6504,6 +6504,14 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
             lines: [
               `Turnos grounded: ${r.phase4_emergent_npc_dialogue_and_neural_embed?.dialogue_turns_count} | Cero plantillas: ${r.phase4_emergent_npc_dialogue_and_neural_embed?.zero_legacy_boilerplate ? '✔' : '✖'}`,
               `Backend: ${r.phase4_emergent_npc_dialogue_and_neural_embed?.embedding_backend} (dim=${r.phase4_emergent_npc_dialogue_and_neural_embed?.embedding_dim})`
+            ]
+          },
+          {
+            title: '🧪 LongMemEval/LoCoMo 20Q + Ablación + HTN',
+            status: r.phase45_longmemeval_ablation_and_htn?.status,
+            lines: [
+              `LongMemEval 20Q: ${r.phase45_longmemeval_ablation_and_htn?.longmemeval_items} (${((r.phase45_longmemeval_ablation_and_htn?.longmemeval_accuracy || 0) * 100).toFixed(1)}%) | Ablación: ${r.phase45_longmemeval_ablation_and_htn?.ablation_full_composite} vs ${r.phase45_longmemeval_ablation_and_htn?.ablation_lexical_composite}`,
+              `Psique única: ${r.phase45_longmemeval_ablation_and_htn?.unique_psyche_preserved ? '✔' : '✖'} | Libros afines: ${r.phase45_longmemeval_ablation_and_htn?.book_specialization_strict ? '✔' : '✖'} | HTN pasos: ${r.phase45_longmemeval_ablation_and_htn?.htn_steps_completed}`
             ]
           }
         ];

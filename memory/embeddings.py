@@ -350,6 +350,50 @@ class HybridEmbeddingEngine:
         self._cache[cache_key] = vec
         return vec
 
+    def embed_batch(self, texts: List[str]) -> List[np.ndarray]:
+        """Genera embeddings en lote (1 sola invocación ONNX para textos no cacheados)."""
+        if not texts:
+            return []
+        mode_tag = "remote" if self.enable_remote_embeddings else (self._local_backend or "fallback")
+        results: List[Optional[np.ndarray]] = [None] * len(texts)
+        missing_idx: List[int] = []
+        missing_keys: List[str] = []
+
+        for i, raw in enumerate(texts):
+            key = (raw or "").strip()
+            if not key:
+                results[i] = np.zeros(self.dim, dtype=np.float32)
+                continue
+            c_key = f"{mode_tag}::{key}"
+            cached = self._cache.get(c_key)
+            if cached is not None:
+                results[i] = cached
+            else:
+                missing_idx.append(i)
+                missing_keys.append(key)
+
+        if missing_keys:
+            if (not self.enable_remote_embeddings) and self._local_model is not None and self._local_backend == "fastembed":
+                try:
+                    vecs = list(self._local_model.embed(missing_keys))
+                    for idx, key, raw_v in zip(missing_idx, missing_keys, vecs):
+                        arr = np.asarray(raw_v, dtype=np.float32)
+                        norm = float(np.linalg.norm(arr))
+                        if norm > 0:
+                            arr = arr / norm
+                        self.dim = int(arr.shape[0])
+                        self.active_backend = f"fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
+                        self._cache[f"{mode_tag}::{key}"] = arr
+                        results[idx] = arr
+                except Exception:
+                    for idx, key in zip(missing_idx, missing_keys):
+                        results[idx] = self.embed(key)
+            else:
+                for idx, key in zip(missing_idx, missing_keys):
+                    results[idx] = self.embed(key)
+
+        return [r if r is not None else np.zeros(self.dim, dtype=np.float32) for r in results]
+
     @staticmethod
     def cosine_similarity(vec_a: np.ndarray, vec_b: np.ndarray) -> float:
         """Similitud coseno segura entre dos vectores NumPy (incluso si difieren en dimensión tras cambio de backend)."""

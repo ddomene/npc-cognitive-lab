@@ -94,7 +94,7 @@ WORLD_TREATISES: List[WorldTreatise] = [
         author="Maestro Lucas de Sombraverde",
         category="carpinteria",
         location_id="academia_gramatica",
-        role_keywords=("carpint", "ebanist", "aserrad", "astiller", "talla", "madera", "roble"),
+        role_keywords=("carpint", "ebanist", "aserrad", "astiller", "talla", "madera", "tablón", "tablon", "mueble"),
         raw_text=(
             "Técnica: Arcón Tallado de Roble Sellado.\n"
             "Materiales: tablones de roble, cola natural y bisagras de hierro.\n"
@@ -133,20 +133,31 @@ WORLD_TREATISES: List[WorldTreatise] = [
 def select_book_for_npc(npc_role: str, hobby: str, dreams_text: str,
                         already_read_titles: Set[str],
                         valid_location_ids: Optional[Set[str]] = None) -> Optional[WorldTreatise]:
-    """Selecciona el tratado no leído más afín al oficio, afición o sueños de un NPC."""
+    """
+    Selecciona el tratado no leído más afín al oficio, afición o sueños de un NPC.
+    Exige afinidad real (score > 0) para evitar deriva absurda (p. ej. un panadero leyendo
+    herbología o una cocinera leyendo ebanistería). Los tratados transversales de filosofía/leyes
+    actúan como lectura de interés cívico solo si hay coincidencia temática real.
+    """
     profile_blob = f"{npc_role} {hobby} {dreams_text}".lower()
     read_low = {t.strip().lower() for t in already_read_titles}
 
     best: Optional[WorldTreatise] = None
-    best_score = -1
+    best_score = 0
     for book in WORLD_TREATISES:
         if book.title.lower() in read_low:
             continue
         if valid_location_ids and book.location_id not in valid_location_ids:
             continue
         score = sum(2 for kw in book.role_keywords if kw in profile_blob)
+        # Afición o anhelo general de saber/comunidad aporta afinidad ligera solo a filosofía o leyes
+        if score == 0 and book.category == "filosofia" and any(k in profile_blob for k in ("lectur", "libr", "crónic", "libertad", "verdad", "legar", "comunidad")):
+            score = 1
+        elif score == 0 and book.category == "leyes" and any(k in profile_blob for k in ("gremio", "justo", "préstamo", "deuda", "comercio", "tabern", "posad")):
+            score = 1
+
         if score > best_score:
             best_score = score
             best = book
 
-    return best
+    return best if best_score > 0 else None

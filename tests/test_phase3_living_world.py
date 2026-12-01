@@ -178,7 +178,7 @@ def test_phase3_http_api_cli_and_9_scientific_benchmarks():
     # 1. Los 9 benchmarks científicos (Fases 1–3) pasan al 100%
     rep = ScientificBenchmarkSuite.run_full_scientific_suite()
     assert rep["all_passed"] is True, f"Benchmarks fallidos: {rep}"
-    assert rep["benchmarks_passed"] == 12 and rep["benchmarks_total"] == 12
+    assert rep["benchmarks_passed"] == 13 and rep["benchmarks_total"] == 13
 
     # 2. Comandos CLI Fase 3
     cli = AethelgardCLI(enable_local_llm=False, starter_npc="Bruno")

@@ -862,6 +862,94 @@ class ScientificBenchmarkSuite:
             "status": "PASS" if passed else "FAIL",
         }
 
+    # ------------------------------------------------------------------
+    # 13. FASE 4.5: LONGMEMEVAL/LOCOMO (20Q) + ABLACIÓN MULTI-SEMILLA + HTN VIVO
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_phase45_longmemeval_ablation_and_htn_benchmark() -> Dict[str, Any]:
+        """
+        Evalúa las 3 garantías científicas de cierre (Fase 4.5):
+        1. Evaluación externa estilo LongMemEval/LoCoMo (20 preguntas en 5 categorías).
+        2. Estudio de ablación ceteris paribus multi-semilla (Full vs. 4 ablaciones).
+        3. Psique/fobias únicas del catálogo preservadas, especialización estricta de libros
+           y ejecución real de pasos HTN (EXECUTE_HTN_STEP) en la simulación autónoma.
+        """
+        from core.world_books import select_book_for_npc
+        from experiments.ablation_and_external_eval import ExternalEvalAndAblationSuite
+
+        ev20 = ExternalEvalAndAblationSuite.run_longmemeval_locomo_eval(seed=42)
+        abl = ExternalEvalAndAblationSuite.run_ablation_study(seeds=(42, 101, 2026))
+
+        ws = WorldServer(enable_local_llm=False)
+        ws.chronos.tick = 15 * 4  # 15:00
+        ws.chronos.biome_weathers = {b: "despejado" for b in ws.chronos.biome_weathers}
+        bruno = ws.get_or_create_full_agent("Bruno")
+        valia = ws.get_or_create_full_agent("Valia")
+        marta = ws.get_or_create_full_agent("Marta")
+
+        unique_psyche_ok = (
+            "levadura madre" in bruno.sheet.psyche.existential_longing.lower()
+            and "el roble" in valia.sheet.psyche.existential_longing.lower()
+            and bruno.sheet.psyche.irrational_phobias[0].name != marta.sheet.psyche.irrational_phobias[0].name
+        )
+
+        # Especialización estricta de libros: tras leer su tratado culinario, Tressa NO salta a carpintería/forja/alquimia;
+        # y Bruno (hobby 'Botánica silvestre') solo puede elegir libros de panadería/alquimia/leyes/filosofía, jamás carpintería/forja.
+        tressa = ws.get_or_create_full_agent("Tressa")
+        next_book_tressa = select_book_for_npc(
+            npc_role=tressa.role,
+            hobby=ws.npcs["Tressa"]["hobby"],
+            dreams_text=tressa.sheet.psyche.existential_longing,
+            already_read_titles={"Compendio de Alta Cocina de Aethelgard", "Tratado de Masas Madres y Panes de Centeno"},
+            valid_location_ids=set(ws.locations.keys()),
+        )
+        next_book_bruno = select_book_for_npc(
+            npc_role=bruno.role,
+            hobby=ws.npcs["Bruno"]["hobby"],
+            dreams_text=bruno.sheet.psyche.existential_longing,
+            already_read_titles={"Tratado de Masas Madres y Panes de Centeno", "Herbología Aplicada del Lago Espejo"},
+            valid_location_ids=set(ws.locations.keys()),
+        )
+        book_spec_ok = (
+            (next_book_tressa is None or next_book_tressa.category not in ("carpinteria", "forja", "alquimia"))
+            and (next_book_bruno is None or next_book_bruno.category not in ("carpinteria", "forja"))
+        )
+
+        # Ejecución real de HTN en simulación autónoma
+        bruno.autonomy_unlocked = True
+        bruno.drives.energy = 0.90
+        bruno.drives.social_need = 0.90
+        bruno.drives.sustenance = 0.90
+        bruno.drives.recreation_need = 0.10
+        bruno.drives.epistemic_hunger = 0.10
+        bruno.drives.self_actualization = 0.85
+        ws.advance_simulation(3)
+        plan = bruno.sheet.planner.active_plan
+        htn_completed_steps = sum(1 for ms in plan.milestones for a in ms.actions if a.completed) if plan else 0
+
+        full_comp = abl["variants"]["Full_VanguardCortex"]["composite_score_mean"]
+        lex_comp = abl["variants"]["Baseline_Lexical_Exact"]["composite_score_mean"]
+
+        passed = (
+            ev20["status"] == "PASS"
+            and abl["status"] == "PASS"
+            and unique_psyche_ok
+            and book_spec_ok
+            and htn_completed_steps >= 1
+        )
+        return {
+            "test": "Phase45_LongMemEval20Q_MultiSeedAblation_LiveHTN",
+            "longmemeval_items": f"{ev20['items_passed']}/{ev20['items_total']}",
+            "longmemeval_accuracy": ev20["overall_accuracy"],
+            "ablation_full_composite": full_comp,
+            "ablation_lexical_composite": lex_comp,
+            "ablation_gain": abl["full_vs_lexical_gain"],
+            "unique_psyche_preserved": unique_psyche_ok,
+            "book_specialization_strict": book_spec_ok,
+            "htn_steps_completed": htn_completed_steps,
+            "status": "PASS" if passed else "FAIL",
+        }
+
     # --- Aliases compatibles hacia atrás ---
     @staticmethod
     def run_curriculum_recovery_benchmark(agent, test_cases: int = 5) -> Dict[str, Any]:
@@ -938,7 +1026,7 @@ class ScientificBenchmarkSuite:
     @classmethod
     def run_full_scientific_suite(cls, world_server: Optional[WorldServer] = None,
                                   log_path: Optional[str] = None) -> Dict[str, Any]:
-        """Ejecuta los 12 benchmarks científicos (Fases 1–4) en entornos aislados y registra trazas si se solicita."""
+        """Ejecuta los 13 benchmarks científicos (Fases 1–4.5) en entornos aislados y registra trazas si se solicita."""
         b_bitemp = cls.run_bitemporal_recall_benchmark()
         b_rrf = cls.run_hybrid_retrieval_benchmark()
         b_tom = cls.run_tom_contradiction_and_false_belief_benchmark()
@@ -953,16 +1041,17 @@ class ScientificBenchmarkSuite:
         b_p4_d2a = cls.run_phase4_d2a_hobby_aspiration_diary_benchmark()
         b_p4_study = cls.run_phase4_self_directed_study_and_expel_benchmark()
         b_p4_dlg = cls.run_phase4_emergent_npc_dialogue_and_neural_embed_benchmark()
+        b_p45_eval = cls.run_phase45_longmemeval_ablation_and_htn_benchmark()
 
         benchmarks = [
             b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod,
             b_grat, b_fraud, b_treatise,
-            b_p4_d2a, b_p4_study, b_p4_dlg,
+            b_p4_d2a, b_p4_study, b_p4_dlg, b_p45_eval,
         ]
         passed = sum(1 for b in benchmarks if b.get("status") == "PASS")
 
         report = {
-            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–4)",
+            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–4.5)",
             "timestamp": time.time(),
             "benchmarks_passed": passed,
             "benchmarks_total": len(benchmarks),
@@ -980,6 +1069,7 @@ class ScientificBenchmarkSuite:
                 "phase4_d2a_hobby_aspiration_diary": b_p4_d2a,
                 "phase4_self_directed_study_and_expel": b_p4_study,
                 "phase4_emergent_npc_dialogue_and_neural_embed": b_p4_dlg,
+                "phase45_longmemeval_ablation_and_htn": b_p45_eval,
             },
         }
 

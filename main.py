@@ -134,7 +134,7 @@ class AethelgardCLI:
         print("  /reputation [NPC], /deed <help|scam|fair_trade> <descripcion>")
         print("  /diary [NPC], /lessons [NPC]")
         print("  /save [db_path], /load [db_path], /export [json_path]")
-        print("  /scenario <1|2|3>, /autonomy, /benchmark, /help, /exit")
+        print("  /scenario <1|2|3>, /autonomy, /benchmark, /ablation, /help, /exit")
         print("=" * 88)
 
     def execute_command(self, cmd: str) -> bool:
@@ -601,6 +601,21 @@ class AethelgardCLI:
             print(f"\n=== {rep['suite']} ({rep['benchmarks_passed']}/{rep['benchmarks_total']} PASS) ===")
             for key, res in rep["results"].items():
                 print(f"  • {res['test']}: [{res['status']}] -> { {k: v for k, v in res.items() if k not in ('details', 'per_query', 'sally_anne_detail')} }")
+
+        elif action == "/ablation":
+            from experiments.ablation_and_external_eval import ExternalEvalAndAblationSuite
+            ev20 = ExternalEvalAndAblationSuite.run_longmemeval_locomo_eval(seed=42)
+            abl = ExternalEvalAndAblationSuite.run_ablation_study(seeds=(42, 101, 2026))
+            print(f"\n=== LongMemEval / LoCoMo Style (20Q): {ev20['items_passed']}/{ev20['items_total']} ({ev20['overall_accuracy']*100:.1f}%) [{ev20['status']}] ===")
+            for cat, st in ev20["categories"].items():
+                print(f"  • {cat:<30}: {st['passed']}/{st['total']} ({st['accuracy']*100:.0f}%)")
+            print(f"\n=== Estudio de Ablación Multi-Semilla {abl['seeds']} [{abl['status']}] ===")
+            for vname, m in abl["variants"].items():
+                print(
+                    f"  • {vname:<26}: MRR={m['mrr_mean']:.3f}±{m['mrr_std']:.3f} | "
+                    f"R@3={m['recall_at_3_mean']*100:.1f}% | Temp={m['temporal_acc_mean']*100:.0f}% | "
+                    f"Comp={m['composite_score_mean']:.3f}±{m['composite_score_std']:.3f}"
+                )
 
         elif action == "/reputation":
             target = args if args else self.agent.name

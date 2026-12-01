@@ -290,6 +290,12 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         rep = ScientificBenchmarkSuite.run_full_scientific_suite()
                         self._send_json_response(rep)
 
+                    elif path == "/api/benchmarks/ablation":
+                        from experiments.ablation_and_external_eval import ExternalEvalAndAblationSuite
+                        ev20 = ExternalEvalAndAblationSuite.run_longmemeval_locomo_eval(seed=42)
+                        abl = ExternalEvalAndAblationSuite.run_ablation_study(seeds=(42, 101, 2026))
+                        self._send_json_response({"longmemeval_20q": ev20, "ablation_study": abl})
+
                     elif path == "/api/reputation":
                         npc_name = params.get("npc", ["Valia"])[0].strip()
                         p_name = params.get("player", ["Aventurero"])[0].strip()

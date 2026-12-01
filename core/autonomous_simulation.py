@@ -121,6 +121,22 @@ class AutonomousSimulationEngine:
         agent_obj = self.world_server.active_agents.get(npc.get("name"))
         biome_weather = self.world_server.chronos.biome_weathers.get(region, weather_id)
 
+        # AutoCurriculum HTN vivo: si un agente hidratado tiene impulso de autorrealización o autonomía
+        # y no posee plan activo, sintetiza su plan jerárquico ejecutable en salas reales de Aethelgard.
+        if agent_obj is not None and getattr(agent_obj.sheet, "planner", None):
+            cur_plan = agent_obj.sheet.planner.active_plan
+            if (cur_plan is None or cur_plan.status != "active") and (
+                agent_obj.autonomy_unlocked or getattr(agent_obj.drives, "self_actualization", 0.0) >= 0.68
+            ):
+                longing = getattr(agent_obj.sheet.psyche, "existential_longing", "")
+                agent_obj.sheet.planner.generate_plan_from_existential_dream(
+                    dream=longing,
+                    role=agent_obj.role,
+                    unlocked_autonomy=agent_obj.autonomy_unlocked,
+                    workplace_id=work_id,
+                    leisure_spot_id=leisure_id,
+                )
+
         decision = UtilityGOAPPlanner.choose_action(
             npc_dict=npc,
             hour=hour,
@@ -248,7 +264,7 @@ class AutonomousSimulationEngine:
                 agent.drives.satisfy_epistemic(0.65)
                 agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.28, delta_arousal=+0.12, delta_dominance=+0.15)
                 self._last_goal_action_tick[agent.name] = cur_tick
-                added_prods = [p["name"] for p in ing.get("market_products_added", [])]
+                added_prods = [p["name"].rstrip(".") for p in ing.get("market_products_added", [])]
                 prod_str = f" Nueva oferta en mercado: {', '.join(added_prods)}." if added_prods else ""
                 out_events.append({
                     "type": "self_directed_study",
@@ -267,9 +283,35 @@ class AutonomousSimulationEngine:
             produced = EmergentEconomyEngine.execute_npc_autonomous_production(agent, city_market, current_tick=cur_tick) if city_market else []
             w_obj = self.world_server.chronos.get_weather_for_biome(loc.region)
             severe_weather = w_obj.id in ("tormenta", "nieve", "viento_fuerte")
-            outcome_ok = not severe_weather
+
+            # Comprobar escasez real de insumos o insolvencia en CityResourceMarket como contratiempo laboral genuino
+            market_shortage_detail = ""
+            if city_market is not None and not produced:
+                needs = EmergentEconomyEngine.evaluate_npc_resource_needs(agent, city_market)
+                for n in needs:
+                    comm = city_market.get_commodity(n["commodity_id"])
+                    if comm is None:
+                        continue
+                    needed_cost = comm.current_price * min(2.0, float(n.get("desired_quantity", 1.0)))
+                    if comm.total_stock <= 1.5:
+                        market_shortage_detail = f"Escasez crítica de {comm.name} en mercado (stock={comm.total_stock:.1f})"
+                        break
+                    elif n.get("urgency", 0.0) >= 0.85 and agent.sheet.inventory.silver_coins < needed_cost:
+                        market_shortage_detail = (
+                            f"Insolvencia al reponer {comm.name}: cuesta {needed_cost:.1f} MP y solo dispone de "
+                            f"{agent.sheet.inventory.silver_coins:.1f} MP"
+                        )
+                        break
+
+            outcome_ok = (not severe_weather) and (not market_shortage_detail)
+            used_skill_id = None
             if produced:
                 detail = f"Produjo lote de {', '.join(p['commodity_name'] for p in produced)} en {loc.name} ({w_obj.name})"
+                if city_market:
+                    p_comm = city_market.get_commodity(produced[0]["commodity_id"])
+                    used_skill_id = getattr(p_comm, "source_skill_id", None) if p_comm else None
+            elif market_shortage_detail:
+                detail = market_shortage_detail
             elif severe_weather:
                 detail = f"El temporal ({w_obj.name}) dificultó las entregas y el trabajo en {loc.name}"
             else:
@@ -282,6 +324,7 @@ class AutonomousSimulationEngine:
                 current_tick=cur_tick,
                 domain="oficio",
                 llm_client=llm_for_expel,
+                skill_id=used_skill_id,
             )
             if outcome_ok:
                 agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + 2.5, 2)
@@ -298,6 +341,41 @@ class AutonomousSimulationEngine:
                     "lesson": exp_res["lesson_extracted"],
                     "message": f"🧠 [{time_str} | {exp_res['lesson_type'].upper()}] {agent.name} aprendió: \"{exp_res['lesson_extracted']}\"",
                 })
+
+        elif goal == "EXECUTE_HTN_STEP":
+            planner = getattr(agent.sheet, "planner", None)
+            if planner and planner.active_plan and planner.active_plan.status == "active":
+                next_act = planner.active_plan.next_action()
+                if next_act and next_act.target == loc.id:
+                    step_done = planner.complete_current_action()
+                    if step_done:
+                        cortex.record_event(
+                            event_text=(
+                                f"Paso HTN completado (T-{cur_tick}): {step_done['action_description']} en {loc.name} "
+                                f"(plan: {step_done['plan_title']})."
+                            ),
+                            tick=cur_tick,
+                            importance=0.74,
+                            valence=+0.38,
+                            entities=[agent.name, loc.name, "plan_htn"],
+                            provenance="direct_experience",
+                            metadata={"goal": "EXECUTE_HTN_STEP", "plan_completed": step_done["plan_completed"]},
+                        )
+                        agent.drives.satisfy_actualization(0.40)
+                        agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.20, delta_arousal=+0.08, delta_dominance=+0.15)
+                        self._last_goal_action_tick[agent.name] = cur_tick
+                        out_events.append({
+                            "type": "htn_step_completed",
+                            "tick": cur_tick,
+                            "time_str": time_str,
+                            "icon": "🎯",
+                            "actor": agent.name,
+                            "role": agent.role,
+                            "location": loc.name,
+                            "action": step_done["action_description"],
+                            "plan_completed": step_done["plan_completed"],
+                            "message": f"🎯 [{time_str} | HTN] {agent.name} completó paso de su plan en '{loc.name}': {step_done['action_description']}.",
+                        })
 
         elif goal == "PURSUE_HOBBY":
             hobby_name = meta.get("hobby") or npc.get("hobby", "su afición personal")
@@ -402,7 +480,7 @@ class AutonomousSimulationEngine:
             if cur_loc_id != target_loc_id:
                 is_urgent = (
                     (goal_tag in ("SEEK_SHELTER", "REST_AT_HOME") and (23 <= hour or hour < 6 or goal_tag == "SEEK_SHELTER"))
-                    or (agent_obj is not None and goal_tag in ("STUDY_SELF_DIRECTED", "PURSUE_HOBBY", "PURSUE_ASPIRATION") and dec.get("utility_score", 0.0) >= 0.65)
+                    or (agent_obj is not None and goal_tag in ("STUDY_SELF_DIRECTED", "PURSUE_HOBBY", "PURSUE_ASPIRATION", "EXECUTE_HTN_STEP") and dec.get("utility_score", 0.0) >= 0.60)
                 )
                 prob = 1.0 if is_urgent else (0.65 if tier == 1 else 0.40)
                 if random.random() < prob:

@@ -34,7 +34,8 @@ class ExperientialLearningEngine:
                           context_details: str,
                           current_tick: int,
                           domain: str = "oficio",
-                          llm_client: Optional[Any] = None) -> Dict[str, Any]:
+                          llm_client: Optional[Any] = None,
+                          skill_id: Optional[str] = None) -> Dict[str, Any]:
         """
         Registra una trayectoria de práctica/trabajo/fallo y destila una lección ExpeL o Reflexion.
         """
@@ -44,7 +45,7 @@ class ExperientialLearningEngine:
 
         ctx_low = f"{activity} {context_details}".lower()
         val = +0.28 if outcome_success else -0.35
-        imp = 0.62 if outcome_success else 0.84
+        imp = 0.55 if outcome_success else 0.84
 
         ev_text = (
             f"Práctica de {domain} (T-{current_tick}): {activity} — resultado={'éxito' if outcome_success else 'contratiempo'}. "
@@ -100,8 +101,8 @@ class ExperientialLearningEngine:
                 if hasattr(agent.drives, "epistemic_hunger"):
                     agent.drives.epistemic_hunger = min(1.0, agent.drives.epistemic_hunger + 0.28)
 
-        # 2. EXPEL tras acumulación de prácticas exitosas (cada 2 éxitos en el oficio)
-        elif domain_successes >= 2 and domain_successes % 2 == 0:
+        # 2. EXPEL tras acumulación de prácticas exitosas en hitos espaciados (2, 5, 10, 20 sesiones)
+        elif domain_successes in (2, 5, 10, 20):
             lesson_type = "expel_practice_insight"
             if llm_client and hasattr(llm_client, "request_structured_json"):
                 prompt = (
@@ -114,15 +115,32 @@ class ExperientialLearningEngine:
                     lesson_text = str(llm_out["lesson"]).strip()
 
             if not lesson_text:
-                lesson_text = (
-                    f"Dominio práctico ({domain_successes} sesiones en {activity}): optimizar el ritmo y la calidad "
-                    f"en {agent.role} reduce desperdicio y consolida reputación en el valle."
-                )
+                clean_ctx = context_details.strip().rstrip(".")
+                if len(clean_ctx) > 80:
+                    clean_ctx = clean_ctx[:80].rsplit(" ", 1)[0].rstrip(",;: ")
+                if domain_successes == 2:
+                    lesson_text = f"Base práctica en {activity} ({domain_successes} sesiones): confirmar que '{clean_ctx}' mantiene calidad constante."
+                elif domain_successes == 5:
+                    lesson_text = f"Oficio afianzado ({domain_successes} sesiones de {activity}): encadenar tiempos tras '{clean_ctx}' evita mermas."
+                else:
+                    lesson_text = f"Maestría probada ({domain_successes} sesiones en {activity}): '{clean_ctx}' consolida reputación sin desperdicio."
 
-            # Elevar ligeramente maestría de la habilidad más relevante al destilar insight ExpeL
+            # Elevar maestría SOLO de la habilidad realmente practicada (por skill_id o coincidencia semántica)
             if getattr(cortex, "skill_library", None) and cortex.skill_library.skills:
-                first_sk = next(iter(cortex.skill_library.skills.values()))
-                first_sk.mastery_level = min(1.0, round(first_sk.mastery_level + 0.04, 3))
+                target_sk = None
+                if skill_id and skill_id in cortex.skill_library.skills:
+                    target_sk = cortex.skill_library.skills[skill_id]
+                else:
+                    act_blob = f"{activity} {context_details}".lower()
+                    best_hits = 0
+                    for sk in cortex.skill_library.skills.values():
+                        sk_tokens = [w for w in f"{sk.name} {sk.category} {sk.produced_item_name}".lower().split() if len(w) > 3]
+                        hits = sum(1 for tok in sk_tokens if tok in act_blob)
+                        if hits > best_hits:
+                            best_hits = hits
+                            target_sk = sk
+                if target_sk is not None:
+                    target_sk.mastery_level = min(1.0, round(target_sk.mastery_level + 0.04, 3))
 
         if lesson_text:
             clean_dom = "".join(ch if ch.isalnum() else "_" for ch in domain.lower()).strip("_") or "general"

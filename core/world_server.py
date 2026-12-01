@@ -679,23 +679,114 @@ class WorldServer:
         role = npc_info.get("role", "Habitante")
         values = npc_info.get("values", ["Trabajo honesto", "Respeto comunitario"])
         hobby = npc_info.get("hobby", "Pasear al atardecer")
+        work_loc = self.locations.get(npc_info.get("workplace_id", ""))
+        biome_id = work_loc.region if work_loc else "valle"
 
-        # Configurar psique contextual según oficio
+        # Respetar el anhelo existencial ÚNICO del catálogo de Aethelgard (sin sobrescribir con plantilla genérica)
+        catalog_longing = str(npc_info.get("existential_longing") or "").strip()
+        longing = catalog_longing or f"Ser reconocido como alguien justo y diestro en su oficio de {role}."
         dreams = [
-            f"Perfeccionar la labor de {role} y legar un oficio respetado en Aethelgard",
-            f"Disfrutar de su afición ({hobby}) con tranquilidad al final de la jornada",
-            "Vivir en una comunidad próspera donde los contratos y la palabra se cumplan"
+            longing,
+            f"Dedicar tiempo sereno a su afición personal: {hobby}",
+            f"Honrar sus principios ({values[0]}) junto a los vecinos de Aethelgard" if values else "Vivir en una comunidad justa y próspera",
         ]
-        longing = f"Ser reconocido como alguien justo y diestro en su oficio de {role}."
-        fears = [
-            "Pérdida de sustento por carestía de materiales o sequía en el valle",
-            "Conflictos violentos o abusos de autoridad burocrática"
-        ]
-        phobias = [
-            PhobiaTrigger(name="Pánico a catástrofes y fuego", keywords=["incendio", "derrumbe", "ruina"], reaction_narrative="se sobresalta y busca con la mirada la salida más cercana con respiración agitada", intensity=0.70)
-        ]
-        passions = [hobby, "Trato honesto con los vecinos", f"Materiales nobles de {role}"]
-        aversions = ["Engaños comerciales", "Usura", "Holgazanería"]
+
+        # Fobias y miedos racionales diferenciados según oficio y bioma (en vez de clonar la misma fobia a los 205 NPCs)
+        role_low = role.lower()
+        if any(k in role_low for k in ("posader", "taberner", "cociner", "panader", "horner", "carpint", "ebanist")):
+            phobias = [
+                PhobiaTrigger(
+                    name="Pánico a incendios en el obrador",
+                    keywords=["incendio", "fuego", "llamas", "ceniza"],
+                    reaction_narrative="se sobresalta mirando hacia la chimenea y busca agua o la salida con respiración agitada",
+                    intensity=0.72,
+                )
+            ]
+            fears = [
+                f"Que un incendio o una escasez súbita arruine su labor de {role}",
+                "Perder la confianza de los clientes por mercancía adulterada",
+            ]
+        elif any(k in role_low for k in ("miner", "canter", "picapedr", "espele", "subterr")) or biome_id in ("cantera", "subterraneo"):
+            phobias = [
+                PhobiaTrigger(
+                    name="Claustrofobia por derrumbes subterráneos",
+                    keywords=["derrumbe", "encierro", "oscuridad", "claustrofobia"],
+                    reaction_narrative="se queda rígido mirando el techo y retrocede buscando cielo abierto",
+                    intensity=0.78,
+                )
+            ]
+            fears = [
+                "Quedar atrapado en una galería hundida sin relevo",
+                "Siniestros por sobrecarga de extracción sin entibado",
+            ]
+        elif any(k in role_low for k in ("marin", "pescad", "barquer", "naveg", "farer", "puerto")) or biome_id in ("costa", "lago", "isla", "delta", "fiordos"):
+            phobias = [
+                PhobiaTrigger(
+                    name="Aversión a naufragios y galernas en niebla",
+                    keywords=["naufragio", "ahogamiento", "niebla", "tormenta"],
+                    reaction_narrative="aprieta los puños vigilando el oleaje y evita acercarse al borde del muelle",
+                    intensity=0.74,
+                )
+            ]
+            fears = [
+                "Perder la embarcación o la carga en una galerna inesperada",
+                "Quedar aislado en la bruma lejos de la costa",
+            ]
+        elif any(k in role_low for k in ("curand", "botic", "sanad", "herbor", "alquim", "médic")) or biome_id in ("pantano", "selva"):
+            phobias = [
+                PhobiaTrigger(
+                    name="Terror a plagas y contaminación de remedios",
+                    keywords=["plaga", "veneno", "contagio", "podredumbre"],
+                    reaction_narrative="retrocede cubriéndose boca y nariz mientras inspecciona sus frascos con inquietud",
+                    intensity=0.68,
+                )
+            ]
+            fears = [
+                "No llegar a tiempo con un antídoto o infusión ante una fiebre grave",
+                "Contaminación de las aguas o de las hierbas medicinales",
+            ]
+        elif any(k in role_low for k in ("tasador", "aduan", "banquer", "mercader", "comerc", "notari")):
+            phobias = [
+                PhobiaTrigger(
+                    name="Ansiedad aguda ante motines y saqueos",
+                    keywords=["saqueo", "motín", "incendio", "ruina"],
+                    reaction_narrative="palidece y protege instintivamente sus registros buscando a la guardia",
+                    intensity=0.70,
+                )
+            ]
+            fears = [
+                "Insolvencia repentina, falsificación de moneda o quiebra de rutas",
+                "Perder los libros de cuentas o el crédito gremial",
+            ]
+        elif any(k in role_low for k in ("montañ", "cazad", "vigía", "explor", "astrón", "erudit", "cronist")) or biome_id in ("montana", "canon", "tundra"):
+            phobias = [
+                PhobiaTrigger(
+                    name="Vértigo ante abismos y tormentas de altura",
+                    keywords=["abismo", "alturas", "caida", "tormenta"],
+                    reaction_narrative="se aferra a un punto firme evitando mirar al vacío con pulso acelerado",
+                    intensity=0.66,
+                )
+            ]
+            fears = [
+                "Quedar atrapado en un paso cerrado por ventisca o desprendimiento",
+                "Perder los cuadernos de campo o la memoria de lo documentado",
+            ]
+        else:
+            phobias = [
+                PhobiaTrigger(
+                    name="Sobresalto ante tormentas violentas y fuego",
+                    keywords=["tormenta", "incendio", "derrumbe"],
+                    reaction_narrative="busca resguardo bajo techo firme con expresión tensa",
+                    intensity=0.62,
+                )
+            ]
+            fears = [
+                f"Pérdida de sustento o herramientas esenciales para {role}",
+                "Conflictos violentos o abusos de autoridad en la comarca",
+            ]
+
+        passions = [hobby, values[0] if values else "Trato honesto", f"Excelencia en {role}"]
+        aversions = ["Engaños comerciales", "Usura", "Deslealtad"]
 
         psyche = PsycheProfile(
             dreams_and_hopes=dreams,

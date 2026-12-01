@@ -107,7 +107,8 @@ class VanguardCognitiveCortex:
                       importance: float = 0.5, valence: float = 0.0,
                       confidence: float = 0.90, provenance: str = "direct_experience",
                       source_agent: str = "self", entities: Optional[List[str]] = None,
-                      keywords: Optional[List[str]] = None, metadata: Optional[Dict[str, Any]] = None) -> CognitiveMemoryItem:
+                      keywords: Optional[List[str]] = None, metadata: Optional[Dict[str, Any]] = None,
+                      lazy_embed: bool = False) -> CognitiveMemoryItem:
         """Registra una nueva memoria tipificada en la modalidad correspondiente."""
         self._item_counter += 1
         item_id = f"mem_{self.agent_name.lower()[:3]}_{modality.lower()[:3]}_{self._item_counter:04d}"
@@ -117,12 +118,19 @@ class VanguardCognitiveCortex:
             self.entities.add(e)
 
         clean_kw = keywords if keywords else [w.lower().strip(".,;:?!\"'") for w in content.split() if len(w) > 3]
-        embed_input = f"{content.strip()} {' '.join(clean_entities)} {' '.join(clean_kw)}".strip()
-        emb_vec = self.embedding_engine.embed(embed_input)
+        mod_up = modality.upper()
+        # Lazy embedding (Fase 4.5): eventos rutinarios (<0.65) o con lazy_embed=True
+        # se guardan en O(1) en el diario y se embeben en lote bajo demanda al ejecutar RRF;
+        # hitos salientes (>=0.65), hechos, reflexiones, habilidades y diálogos directos se embeben de inmediato para A-MEM.
+        should_embed_eager = (not lazy_embed) and ((mod_up in ("FACT", "REFLECTION", "SKILL", "DIALOGUE")) or (importance >= 0.65))
+        emb_vec = None
+        if should_embed_eager:
+            embed_input = f"{content.strip()} {' '.join(clean_entities)} {' '.join(clean_kw)}".strip()
+            emb_vec = self.embedding_engine.embed(embed_input)
 
         item = CognitiveMemoryItem(
             id=item_id,
-            modality=modality.upper(),
+            modality=mod_up,
             content=content.strip(),
             tick=tick,
             timestamp=time.time(),
@@ -139,12 +147,12 @@ class VanguardCognitiveCortex:
         )
         self.items[item_id] = item
 
-        # A-MEM (arXiv:2502.12110): Enlazado asociativo retrospectivo tipo Zettelkasten
-        if modality.upper() in ("EVENT", "DIALOGUE", "REFLECTION", "FACT", "SKILL") and len(self.items) > 1:
+        # A-MEM (arXiv:2502.12110): Enlazado asociativo retrospectivo vectorizado tipo Zettelkasten
+        if emb_vec is not None and mod_up in ("EVENT", "DIALOGUE", "REFLECTION", "FACT", "SKILL") and len(self.items) > 1:
             self._link_memory_amem(item, emb_vec)
 
         # Si es un hecho verificable (FACT), asertar en la capa bi-temporal
-        if modality.upper() == "FACT" and metadata and "subject" in metadata and "predicate" in metadata:
+        if mod_up == "FACT" and metadata and "subject" in metadata and "predicate" in metadata:
             self.bi_temporal.assert_fact(
                 subject=metadata["subject"],
                 predicate=metadata["predicate"],
@@ -161,23 +169,29 @@ class VanguardCognitiveCortex:
     def _link_memory_amem(self, new_item: CognitiveMemoryItem, new_vec: Optional[np.ndarray],
                           max_links: int = 2, min_sim: float = 0.42):
         """
-        Enlazado bidireccional retrospectivo estilo A-MEM (Zettelkasten):
-        conecta el nuevo recuerdo con los recuerdos previos más afines y actualiza etiquetas contextuales.
+        Enlazado bidireccional retrospectivo estilo A-MEM (Zettelkasten) vectorizado en NumPy:
+        compara contra los últimos 36 recuerdos ya embebidos (evita inferencias ONNX en cascada).
         """
         if new_vec is None or len(new_vec) == 0:
             return
+        dim = int(new_vec.shape[0])
         self_name_low = self.agent_name.lower()
         new_ents = {e for e in new_item.associated_entities if e and e != self_name_low}
-        scored: List[Tuple[float, CognitiveMemoryItem]] = []
 
-        # Evaluar sobre los últimos 60 recuerdos activos para mantener O(1) acotado en sesiones largas
         recent_pool = [
-            m for m in list(self.items.values())[-60:]
+            m for m in list(self.items.values())[-48:]
             if m.is_active and m.id != new_item.id and m.modality != "BACKGROUND"
-        ]
-        for other in recent_pool:
-            o_vec = self._ensure_item_embedding(other)
-            sim = float(self.embedding_engine.cosine_similarity(new_vec, o_vec))
+            and m.embedding is not None and len(m.embedding) == dim
+        ][-36:]
+        if not recent_pool:
+            return
+
+        mat = np.asarray([m.embedding for m in recent_pool], dtype=np.float32)
+        sims = mat @ new_vec.astype(np.float32)
+
+        scored: List[Tuple[float, CognitiveMemoryItem]] = []
+        for idx, other in enumerate(recent_pool):
+            sim = float(sims[idx])
             other_ents = {e for e in other.associated_entities if e and e != self_name_low}
             ent_overlap = len(new_ents & other_ents)
             combined = sim + (0.12 * min(2, ent_overlap))
@@ -243,7 +257,8 @@ class VanguardCognitiveCortex:
         )
 
     def record_dialogue(self, interlocutor: str, message_spoken: str, my_reply: str,
-                        tick: int, valence: float = 0.0, topic: str = "general") -> CognitiveMemoryItem:
+                        tick: int, valence: float = 0.0, topic: str = "general",
+                        lazy_embed: bool = False) -> CognitiveMemoryItem:
         """Registra un intercambio dialógico entre el NPC y un interlocutor."""
         diag_summary = f"Diálogo con {interlocutor} sobre '{topic}': {interlocutor} dijo \"{message_spoken}\" | Respondí: \"{my_reply}\""
         return self.record_memory(
@@ -257,7 +272,8 @@ class VanguardCognitiveCortex:
             source_agent=interlocutor,
             entities=[interlocutor, self.agent_name],
             keywords=[interlocutor.lower(), topic.lower(), "charla", "dialogo"],
-            metadata={"interlocutor": interlocutor, "topic": topic}
+            metadata={"interlocutor": interlocutor, "topic": topic},
+            lazy_embed=lazy_embed,
         )
 
     def record_reflection(self, insight: str, tick: int, inductive_basis: List[str],
@@ -351,15 +367,24 @@ class VanguardCognitiveCortex:
     def retrieve_hybrid_detailed(self, query: str, current_tick: int,
                                  current_valence: float = 0.0,
                                  modal_filter: Optional[List[str]] = None,
-                                 top_k: int = 5) -> List[Dict[str, Any]]:
+                                 top_k: int = 5,
+                                 ablation_flags: Optional[Dict[str, bool]] = None,
+                                 embed_missing_lazy: bool = True) -> List[Dict[str, Any]]:
         """
         Recuperación híbrida de 5 canales con Fusión Reciprocal Rank (RRF) y desglose por canal:
-          Canal 1: Similitud Semántica Vectorial (Coseno sobre embeddings híbridos).
+          Canal 1: Similitud Semántica Vectorial (Coseno sobre embeddings neurales 384d+ / híbridos).
           Canal 2: Okapi BM25 en español (con normalización de acentos y stemming).
           Canal 3: Activación Propagada en el Grafo de Entidades (Spreading Activation).
-          Canal 4: Recencia con curva exponencial Ebbinghaus.
+          Canal 4: Recencia con curva exponencial Ebbinghaus (modulada por relevancia semántica).
           Canal 5: Saliencia compuesta (Importancia + Certeza Epistémica + Congruencia PAD).
+        Admite ablation_flags opcionales para estudios de ablación ceteris paribus.
         """
+        flags = ablation_flags or {}
+        use_vector = flags.get("use_vector", True)
+        use_bm25 = flags.get("use_bm25", True)
+        use_graph = flags.get("use_graph", True)
+        use_amem = flags.get("use_amem", True)
+
         candidates = [m for m in self.items.values() if m.is_active]
         if modal_filter:
             m_set = set(m.upper() for m in modal_filter)
@@ -368,17 +393,27 @@ class VanguardCognitiveCortex:
         if not candidates:
             return []
 
-        # Canal 1: Vector coseno
-        q_vec = self.embedding_engine.embed(query)
+        # Canal 1: Vector coseno (con batch embedding lazy para recuerdos sin vector vigente)
+        q_vec = self.embedding_engine.embed(query) if use_vector else None
+        if use_vector and embed_missing_lazy:
+            target_dim = int(q_vec.shape[0]) if q_vec is not None else self.embedding_engine.dim
+            need_embed_items = [m for m in candidates if m.embedding is None or len(m.embedding) != target_dim]
+            if need_embed_items:
+                batch_texts = [f"{m.content} {' '.join(m.associated_entities)} {' '.join(m.keywords)}".strip() for m in need_embed_items]
+                batch_vecs = self.embedding_engine.embed_batch(batch_texts)
+                for m, bv in zip(need_embed_items, batch_vecs):
+                    m.embedding = bv.tolist()
 
         # Canal 2: BM25 sobre el corpus de candidatos
         doc_texts = [f"{m.content} {' '.join(m.associated_entities)} {' '.join(m.keywords)}" for m in candidates]
-        bm25_scores = self.bm25.score_documents(query, doc_texts)
+        bm25_scores = self.bm25.score_documents(query, doc_texts) if use_bm25 else [0.0] * len(candidates)
 
         # Canal 3: Spreading activation en el grafo de entidades
-        q_norm = normalize_spanish(query)
-        query_entities = [e for e in self.entities if normalize_spanish(e) in q_norm]
-        entity_activation = self.spreading_activation(query_entities, max_hops=2)
+        entity_activation: Dict[str, float] = {}
+        if use_graph:
+            q_norm = normalize_spanish(query)
+            query_entities = [e for e in self.entities if normalize_spanish(e) in q_norm]
+            entity_activation = self.spreading_activation(query_entities, max_hops=2)
 
         channel_vector: List[Tuple[CognitiveMemoryItem, float]] = []
         channel_bm25: List[Tuple[CognitiveMemoryItem, float]] = []
@@ -388,14 +423,18 @@ class VanguardCognitiveCortex:
         raw_signals: Dict[str, Dict[str, float]] = {}
 
         for idx, item in enumerate(candidates):
-            item_vec = self._ensure_item_embedding(item)
-            vec_sim = max(0.0, self.embedding_engine.cosine_similarity(q_vec, item_vec))
+            if use_vector and q_vec is not None and item.embedding is not None:
+                item_vec = np.asarray(item.embedding, dtype=np.float32)
+                vec_sim = max(0.0, self.embedding_engine.cosine_similarity(q_vec, item_vec))
+            else:
+                vec_sim = 0.0
             bm25_s = float(bm25_scores[idx])
 
             graph_s = 0.0
-            for ent in item.associated_entities:
-                if ent in entity_activation:
-                    graph_s = max(graph_s, entity_activation[ent])
+            if use_graph:
+                for ent in item.associated_entities:
+                    if ent in entity_activation:
+                        graph_s = max(graph_s, entity_activation[ent])
 
             delta_ticks = max(0, current_tick - item.tick)
             recency_s = math.exp(-self.decay_lambda * delta_ticks)
@@ -424,39 +463,45 @@ class VanguardCognitiveCortex:
         channel_salience.sort(key=lambda x: x[1], reverse=True)
 
         rrf_scores: Dict[str, float] = {item.id: 0.0 for item in candidates}
-        weights = {"vector": 1.6, "bm25": 1.4, "graph": 1.0, "recency": 0.45, "salience": 0.65}
+        rrf_k = min(self.rrf_k, 25)
+        weights = {"vector": 2.2, "bm25": 1.4, "graph": 1.15, "recency": 0.28, "salience": 0.38}
 
         for rank, (item, score) in enumerate(channel_vector):
-            if score > 0.02:
-                rrf_scores[item.id] += weights["vector"] * (1.0 / (self.rrf_k + rank + 1))
-                # Bonificación proporcional directa para desempatar alta similitud coseno
-                rrf_scores[item.id] += 0.08 * score
+            if score > 0.04:
+                rrf_scores[item.id] += weights["vector"] * (1.0 / (rrf_k + rank + 1))
+                rrf_scores[item.id] += 0.16 * score
 
         for rank, (item, score) in enumerate(channel_bm25):
             if score > 0.0:
-                rrf_scores[item.id] += weights["bm25"] * (1.0 / (self.rrf_k + rank + 1))
+                rrf_scores[item.id] += weights["bm25"] * (1.0 / (rrf_k + rank + 1))
 
         for rank, (item, score) in enumerate(channel_graph):
             if score > 0.0:
-                rrf_scores[item.id] += weights["graph"] * (1.0 / (self.rrf_k + rank + 1))
+                rrf_scores[item.id] += weights["graph"] * (1.0 / (rrf_k + rank + 1))
 
+        # Modular recencia y saliencia por señal semántica para que distractores recientes irrelevantes no desplacen recuerdos clave
         for rank, (item, _) in enumerate(channel_recency):
-            rrf_scores[item.id] += weights["recency"] * (1.0 / (self.rrf_k + rank + 1))
+            sig = raw_signals[item.id]
+            rel_gate = 1.0 if (sig["vector_cosine"] >= 0.22 or sig["bm25"] > 0.0 or sig["entity_graph"] > 0.0) else 0.25
+            rrf_scores[item.id] += (weights["recency"] * rel_gate) * (1.0 / (rrf_k + rank + 1))
 
         for rank, (item, _) in enumerate(channel_salience):
-            rrf_scores[item.id] += weights["salience"] * (1.0 / (self.rrf_k + rank + 1))
+            sig = raw_signals[item.id]
+            rel_gate = 1.0 if (sig["vector_cosine"] >= 0.22 or sig["bm25"] > 0.0 or sig["entity_graph"] > 0.0) else 0.25
+            rrf_scores[item.id] += (weights["salience"] * rel_gate) * (1.0 / (rrf_k + rank + 1))
 
         item_map = {m.id: m for m in candidates}
 
         # Propagación asociativa A-MEM multi-salto sobre recuerdos enlazados retrospectivamente
-        top_seeds = sorted(rrf_scores.keys(), key=lambda i: rrf_scores[i], reverse=True)[:3]
-        for sid in top_seeds:
-            seed_score = rrf_scores[sid]
-            if seed_score <= 0.02:
-                continue
-            for linked_id in item_map[sid].metadata.get("linked_memory_ids", []):
-                if linked_id in rrf_scores and linked_id != sid:
-                    rrf_scores[linked_id] += 0.14 * seed_score
+        if use_amem:
+            top_seeds = sorted(rrf_scores.keys(), key=lambda i: rrf_scores[i], reverse=True)[:3]
+            for sid in top_seeds:
+                seed_score = rrf_scores[sid]
+                if seed_score <= 0.04:
+                    continue
+                for linked_id in item_map[sid].metadata.get("linked_memory_ids", []):
+                    if linked_id in rrf_scores and linked_id != sid:
+                        rrf_scores[linked_id] += 0.14 * seed_score
 
         ordered_ids = sorted(rrf_scores.keys(), key=lambda i: rrf_scores[i], reverse=True)[:top_k]
 

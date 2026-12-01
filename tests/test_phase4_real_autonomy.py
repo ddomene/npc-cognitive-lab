@@ -258,7 +258,95 @@ def test_emergent_npc_dialogue_inner_life_prompt_api_cli_and_12_benchmarks():
         httpd.server_close()
         api_server.world_server.llm_client.enable_local_llm = prev_llm
 
-    # 5. Suite completa de 12 benchmarks científicos (Fases 1–4) al 100%
+    # 5. Suite completa de 13 benchmarks científicos (Fases 1–4.5) al 100%
     rep = ScientificBenchmarkSuite.run_full_scientific_suite()
     assert rep["all_passed"] is True, f"Benchmarks fallidos: {rep}"
-    assert rep["benchmarks_passed"] == 12 and rep["benchmarks_total"] == 12
+    assert rep["benchmarks_passed"] == 13 and rep["benchmarks_total"] == 13
+
+
+def test_phase45_psyche_htn_market_scarcity_longmemeval_and_ablation():
+    from core.world_books import select_book_for_npc
+    from experiments.ablation_and_external_eval import ExternalEvalAndAblationSuite
+
+    ws = WorldServer(enable_local_llm=False)
+    market = CityResourceMarket()
+    ws.city_market = market
+    ws.chronos.tick = 15 * 4  # 15:00
+    ws.chronos.biome_weathers = {b: "despejado" for b in ws.chronos.biome_weathers}
+
+    bruno = ws.get_or_create_full_agent("Bruno")
+    valia = ws.get_or_create_full_agent("Valia")
+    marta = ws.get_or_create_full_agent("Marta")
+    tressa = ws.get_or_create_full_agent("Tressa")
+
+    # 1. Psique y fobias preservadas del catálogo (no sobrescritas por plantilla genérica)
+    assert "levadura madre" in bruno.sheet.psyche.existential_longing.lower()
+    assert "el roble" in valia.sheet.psyche.existential_longing.lower()
+    assert bruno.sheet.psyche.irrational_phobias[0].name != marta.sheet.psyche.irrational_phobias[0].name
+
+    # 2. Especialización estricta de libros (Tressa cocinera no salta a carpintería/forja/alquimia)
+    nxt = select_book_for_npc(
+        npc_role=tressa.role, hobby=ws.npcs["Tressa"]["hobby"],
+        dreams_text=tressa.sheet.psyche.existential_longing,
+        already_read_titles={"Compendio de Alta Cocina de Aethelgard", "Tratado de Masas Madres y Panes de Centeno"},
+        valid_location_ids=set(ws.locations.keys()),
+    )
+    assert nxt is None or nxt.category not in ("carpinteria", "forja", "alquimia")
+
+    # 3. Escasez real de mercado dispara Reflexion laboral durante WORK_CRAFT
+    harina = market.get_commodity("harina")
+    harina.total_stock = 0.5
+    ws.npcs["Bruno"]["current_location"] = ws.npcs["Bruno"]["workplace_id"]
+    bruno.drives.energy = 0.90
+    bruno.drives.social_need = 0.90
+    bruno.drives.sustenance = 0.90
+    bruno.drives.recreation_need = 0.10
+    bruno.drives.self_actualization = 0.10
+    bruno.drives.epistemic_hunger = 0.10
+    ws.chronos.tick = 10 * 4  # 10:00 (jornada laboral)
+    ws.advance_simulation(2)
+    lessons_b = ExperientialLearningEngine.get_active_lessons(bruno.memory.cortex, limit=10)
+    assert any("escasez" in l.lower() or "insumos" in l.lower() or "harina" in l.lower() or "plata" in l.lower() for l in lessons_b), f"Lecciones Bruno: {lessons_b}"
+
+    # 4. AutoCurriculum HTN vivo: genera plan con ubicaciones reales y completa al menos 1 paso
+    ws.chronos.tick = 15 * 4
+    bruno.autonomy_unlocked = True
+    bruno.drives.self_actualization = 0.88
+    ws.advance_simulation(3)
+    plan = bruno.sheet.planner.active_plan
+    assert plan is not None
+    assert sum(1 for ms in plan.milestones for a in ms.actions if a.completed) >= 1
+
+    # 5. LongMemEval/LoCoMo 20Q + Ablation Study multi-semilla ceteris paribus
+    ev20 = ExternalEvalAndAblationSuite.run_longmemeval_locomo_eval(seed=42)
+    assert ev20["status"] == "PASS" and ev20["overall_accuracy"] >= 0.90
+    abl = ExternalEvalAndAblationSuite.run_ablation_study(seeds=(42, 101, 2026))
+    assert abl["status"] == "PASS"
+    assert abl["variants"]["Full_VanguardCortex"]["composite_score_mean"] > abl["variants"]["Ablation_No_Graph_AMEM"]["composite_score_mean"]
+    assert abl["variants"]["Full_VanguardCortex"]["composite_score_mean"] > abl["variants"]["Ablation_No_BiTemporal"]["composite_score_mean"]
+    assert abl["variants"]["Full_VanguardCortex"]["composite_score_mean"] > abl["variants"]["Ablation_No_Neural_Vector"]["composite_score_mean"]
+
+    # 6. CLI /ablation + HTTP GET /api/benchmarks/ablation
+    cli = AethelgardCLI(enable_local_llm=False, starter_npc="Valia")
+    assert cli.execute_command("/ablation") is True
+
+    prev_llm = api_server.world_server.llm_client.enable_local_llm
+    api_server.world_server.llm_client.enable_local_llm = False
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), api_server.NPCWorldAPIHandler)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+        conn.request("GET", "/api/benchmarks/ablation")
+        r = conn.getresponse()
+        d = json.loads(r.read().decode("utf-8"))
+        assert r.status == 200
+        assert d["longmemeval_20q"]["status"] == "PASS"
+        assert d["ablation_study"]["status"] == "PASS"
+        conn.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        api_server.world_server.llm_client.enable_local_llm = prev_llm
+

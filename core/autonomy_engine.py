@@ -252,16 +252,17 @@ class UtilityGOAPPlanner:
         targets["INVESTIGATE_ATTRACTOR"] = attr_target
         rationales["INVESTIGATE_ATTRACTOR"] = attr_reason
 
-        # 6. EXECUTE_HTN_STEP: plan jerárquico activo
+        # 6. EXECUTE_HTN_STEP: plan jerárquico activo (solo si status == 'active')
         htn_score = 0.0
         htn_target = work_id
         htn_reason = "Sin acción HTN de desplazamiento"
-        if agent_obj is not None and getattr(agent_obj.sheet.planner, "active_plan", None):
-            next_act = agent_obj.sheet.planner.active_plan.next_action()
+        active_plan = getattr(agent_obj.sheet.planner, "active_plan", None) if agent_obj is not None else None
+        if active_plan is not None and getattr(active_plan, "status", "active") == "active":
+            next_act = active_plan.next_action()
             if next_act and next_act.target in valid_location_ids:
-                htn_score = (0.78 if autonomy_unlocked else 0.45) + (0.15 * curiosity)
-                if energy < 0.25:
-                    htn_score *= 0.4
+                htn_score = (0.78 if autonomy_unlocked else 0.56) + (0.14 * curiosity) + (0.12 * self_actualization)
+                if in_rest_window or energy < 0.28 or is_severe:
+                    htn_score *= 0.35
                 htn_target = next_act.target
                 htn_reason = f"HTN: {next_act.description}"
         scores["EXECUTE_HTN_STEP"] = round(htn_score, 3)
