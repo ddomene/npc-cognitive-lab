@@ -249,3 +249,76 @@ def test_full_scientific_benchmarks_and_phase2_api_cli(tmp_path):
         httpd.shutdown()
         httpd.server_close()
         api_server.world_server.llm_client.enable_local_llm = prev_llm
+
+
+def test_web_ui_phase2_views_and_persistence_endpoints(tmp_path):
+    """Verifica que web/index.html conecta todas las vistas Fase 2 y que SQLite/JSON responden vía HTTP sin fugas de handles."""
+    import pathlib
+    import re
+
+    html = pathlib.Path("web/index.html").read_text(encoding="utf-8")
+
+    # 1. Vistas y endpoints conectados en el frontend
+    for required_token in (
+        'id="lab-tab"',
+        'id="bm-tab-rrfsearch"',
+        'id="btn-bm-rrfsearch"',
+        "/api/autonomy/status",
+        "/api/memory/search",
+        "/api/benchmarks/run",
+        "/api/persistence/save",
+        "/api/persistence/load",
+        "/api/persistence/export",
+    ):
+        assert required_token in html, f"Falta integración UI: {required_token}"
+
+    # 2. Todos los IDs lab-* y bm-rrf-* referenciados por JS existen en el DOM
+    all_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
+    ref_ids = set(re.findall(r"getElementById\(['\"]((?:lab-|bm-rrf-|btn-run-sci-bench)[^'\"]*)['\"]\)", html))
+    assert ref_ids, "Se esperaban referencias DOM para vistas Fase 2"
+    missing = ref_ids - all_ids
+    assert not missing, f"IDs referenciados en JS pero ausentes en HTML: {missing}"
+
+    # 3. Verificación HTTP en vivo de persistencia SQLite + JSON y limpieza de archivo en Windows
+    prev_llm = api_server.world_server.llm_client.enable_local_llm
+    api_server.world_server.llm_client.enable_local_llm = False
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), api_server.NPCWorldAPIHandler)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        db_file = str(tmp_path / "ui_test.db")
+        json_file = str(tmp_path / "ui_export.json")
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+
+        conn.request("POST", "/api/persistence/save", body=json.dumps({"db_path": db_file}).encode("utf-8"), headers={"Content-Type": "application/json"})
+        r_save = conn.getresponse()
+        d_save = json.loads(r_save.read().decode("utf-8"))
+        assert r_save.status == 200 and d_save["success"] is True
+
+        conn.request("POST", "/api/persistence/load", body=json.dumps({"db_path": db_file}).encode("utf-8"), headers={"Content-Type": "application/json"})
+        r_load = conn.getresponse()
+        d_load = json.loads(r_load.read().decode("utf-8"))
+        assert r_load.status == 200 and d_load["success"] is True
+
+        conn.request("POST", "/api/persistence/export", body=json.dumps({"output_path": json_file}).encode("utf-8"), headers={"Content-Type": "application/json"})
+        r_exp = conn.getresponse()
+        d_exp = json.loads(r_exp.read().decode("utf-8"))
+        assert r_exp.status == 200 and d_exp["success"] is True
+        assert pathlib.Path(json_file).exists()
+
+        # Verificar que /api/autonomy/status inicializa CogLOD Tiers en 205 NPCs incluso sin step previo
+        conn.request("GET", "/api/autonomy/status")
+        r_auto = conn.getresponse()
+        d_auto = json.loads(r_auto.read().decode("utf-8"))
+        assert r_auto.status == 200
+        tiers = d_auto["cog_lod_tiers"]
+        assert sum(tiers.values()) == 205
+        assert tiers["tier_3_statistical_background"] > 0
+
+        conn.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        api_server.world_server.llm_client.enable_local_llm = prev_llm
+

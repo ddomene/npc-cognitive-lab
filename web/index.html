@@ -730,7 +730,7 @@
       <div class="brand-icon">A</div>
       <div>
         <div class="brand-title">AETHELGARD</div>
-        <div class="brand-subtitle">Ecosistema Circadiano & 200 NPCs Autónomos (v28)</div>
+        <div class="brand-subtitle">NPC Cognitive Lab v40 • 205 NPCs Autónomos (GOAP + RRF + SQLite)</div>
       </div>
     </div>
 
@@ -771,6 +771,9 @@
         <div class="status-dot" id="llm-dot"></div>
         <span id="llm-text">LM Bionic: Listo</span>
       </div>
+      <button class="btn btn-secondary btn-sm" onclick="persistSaveSQLite()" title="Guardar estado completo del mundo y memorias en SQLite" style="padding:0.25rem 0.55rem; font-size:0.74rem;">💾 Guardar</button>
+      <button class="btn btn-secondary btn-sm" onclick="persistLoadSQLite()" title="Cargar sesión guardada desde data/aethelgard.db" style="padding:0.25rem 0.55rem; font-size:0.74rem;">📂 Cargar</button>
+      <button class="btn btn-secondary btn-sm" onclick="persistExportJSON()" title="Exportar volcado científico en JSON" style="padding:0.25rem 0.55rem; font-size:0.74rem;">📤 JSON</button>
     </div>
   </header>
 
@@ -785,6 +788,7 @@
     <button class="tab-btn" onclick="switchTab('economy-tab')">⚖️ Mercado & Solares Libres</button>
     <button class="tab-btn" onclick="switchTab('config-tab')">⚡ Modelos LM Bionic & Benchmarks</button>
     <button class="tab-btn" onclick="switchTab('tester-tab')">🧪 Consola en Vivo LM Bionic</button>
+    <button class="tab-btn" onclick="switchTab('lab-tab')" style="color:#34d399; font-weight:600;">🔬 Lab Fase 2 (GOAP, RRF & Benchmarks)</button>
   </nav>
 
   <!-- Main Content Area -->
@@ -1655,6 +1659,138 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
       </div>
     </section>
 
+    <!-- TAB FASE 2: LABORATORIO CIENTÍFICO (AUTONOMÍA GOAP/COGLOD, RRF 5-CANALES, BENCHMARKS & SQLITE) -->
+    <section id="lab-tab" class="tab-content">
+      <div style="display:flex; flex-direction:column; gap:1.25rem;">
+
+        <!-- FILA 1: AUTONOMÍA GOAP & COGLOD (205 NPCS) + PERSISTENCIA SQLITE -->
+        <div style="display:grid; grid-template-columns: 1.55fr 1fr; gap:1.25rem;">
+
+          <!-- Panel Autonomía GOAP & CogLOD -->
+          <div class="panel">
+            <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div class="panel-title">🧭 Autonomía GOAP / Utilidad & Cognitive LOD (205 NPCs)</div>
+              <div style="display:flex; gap:0.5rem;">
+                <button class="btn btn-secondary btn-sm" onclick="refreshAutonomyPanel()">🔄 Actualizar</button>
+                <button class="btn btn-primary btn-sm" onclick="stepAndRefreshAutonomy(4)">▶ Avanzar +4 Ticks</button>
+              </div>
+            </div>
+            <div class="panel-body" style="display:flex; flex-direction:column; gap:1rem;">
+              <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.65rem;">
+                <div style="background:var(--bg-surface); border:1px solid rgba(56,189,248,0.35); border-radius:var(--radius-sm); padding:0.65rem; text-align:center;">
+                  <div style="font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono);">TIER 1 (FOCO)</div>
+                  <div id="lab-tier1-count" style="font-size:1.4rem; font-weight:700; color:#38bdf8;">—</div>
+                </div>
+                <div style="background:var(--bg-surface); border:1px solid rgba(168,85,247,0.35); border-radius:var(--radius-sm); padding:0.65rem; text-align:center;">
+                  <div style="font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono);">TIER 2 (ADYAC.)</div>
+                  <div id="lab-tier2-count" style="font-size:1.4rem; font-weight:700; color:#c084fc;">—</div>
+                </div>
+                <div style="background:var(--bg-surface); border:1px solid rgba(148,163,184,0.3); border-radius:var(--radius-sm); padding:0.65rem; text-align:center;">
+                  <div style="font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono);">TIER 3 (FONDO)</div>
+                  <div id="lab-tier3-count" style="font-size:1.4rem; font-weight:700; color:#94a3b8;">—</div>
+                </div>
+                <div style="background:var(--bg-surface); border:1px solid rgba(16,185,129,0.35); border-radius:var(--radius-sm); padding:0.65rem; text-align:center;">
+                  <div style="font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono);">HIDRATADOS</div>
+                  <div id="lab-instantiated-count" style="font-size:1.4rem; font-weight:700; color:#34d399;">—</div>
+                </div>
+              </div>
+
+              <div style="font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono);">
+                Foco actual del jugador: <strong id="lab-focus-loc" style="color:var(--accent-gold);">plaza_valle</strong>
+              </div>
+
+              <div>
+                <div style="font-size:0.8rem; font-weight:600; color:#fff; margin-bottom:0.45rem;">Distribución Viva de Metas GOAP</div>
+                <div id="lab-goap-goals-bars" style="display:flex; flex-direction:column; gap:0.4rem;">
+                  <div style="color:var(--text-muted); font-size:0.78rem;">Pulsa "Actualizar" o "Avanzar +4 Ticks" para auditar decisiones GOAP.</div>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:0.8rem; font-weight:600; color:#fff; margin-bottom:0.45rem;">Muestra Auditable de Decisiones Recientes (clic en NPC para Brain Inspector)</div>
+                <div id="lab-goap-decisions-table" style="max-height:210px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-family:var(--font-mono); font-size:0.74rem;">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Persistencia SQLite & Exportación Científica -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">💾 Persistencia SQLite & Exportación Científica</div>
+            </div>
+            <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+              <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+                Guarda atómicamente en <code style="color:#38bdf8;">data/aethelgard.db</code> el reloj circadiano, microclimas, solares, ubicaciones de los 205 NPCs y todas las capas del <code style="color:var(--accent-gold);">VanguardCognitiveCortex</code> (Core Memory, memorias con embeddings, hechos bi-temporales, relaciones y SkillLibrary).
+              </div>
+              <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                <button class="btn btn-primary" onclick="persistSaveSQLite()" style="justify-content:center;">💾 Guardar Sesión en SQLite</button>
+                <button class="btn btn-secondary" onclick="persistLoadSQLite()" style="justify-content:center;">📂 Restaurar Última Sesión SQLite</button>
+                <button class="btn btn-gold" onclick="persistExportJSON()" style="justify-content:center;">📤 Exportar Volcado Científico JSON</button>
+              </div>
+              <div id="lab-persistence-log" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.75rem; min-height:140px; max-height:230px; overflow-y:auto; font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1; white-space:pre-wrap;">Esperando operación de persistencia...</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- FILA 2: BUSCADOR SEMÁNTICO HÍBRIDO RRF 5-CANALES -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">🔍 Buscador Semántico Híbrido RRF (5 Canales: Vector + BM25 + Grafo + Recencia + PAD)</div>
+            <span id="lab-rrf-backend-badge" class="loc-tag" style="background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.35);">Backend: pendiente</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:grid; grid-template-columns: 220px 1fr 160px 160px; gap:0.65rem; align-items:center;">
+              <select id="lab-rrf-npc-select" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.5rem; border-radius:var(--radius-sm); font-size:0.82rem;">
+                <option value="Valia">Valia</option>
+                <option value="Bruno">Bruno</option>
+                <option value="Tressa">Tressa</option>
+                <option value="Rosalía">Rosalía</option>
+                <option value="Garret">Garret</option>
+                <option value="Guy">Guy</option>
+              </select>
+              <input type="text" id="lab-rrf-query-input" placeholder="Ej: fraude con pagarés falsos, especias para caza, puerta en la cantera..." onkeydown="if(event.key==='Enter') runLabRRFSearch()" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.5rem 0.75rem; border-radius:var(--radius-sm); font-size:0.82rem;">
+              <select id="lab-rrf-modal-select" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.5rem; border-radius:var(--radius-sm); font-size:0.82rem;">
+                <option value="">Todas las modalidades</option>
+                <option value="EVENT">EVENT</option>
+                <option value="FACT">FACT</option>
+                <option value="DIALOGUE">DIALOGUE</option>
+                <option value="REFLECTION">REFLECTION</option>
+                <option value="SKILL">SKILL</option>
+                <option value="BACKGROUND">BACKGROUND</option>
+              </select>
+              <button class="btn btn-primary" onclick="runLabRRFSearch()" style="justify-content:center;">🔍 Buscar RRF</button>
+            </div>
+            <div id="lab-rrf-results" style="display:flex; flex-direction:column; gap:0.6rem;">
+              <div style="color:var(--text-muted); font-size:0.8rem;">Introduce una consulta en lenguaje natural para inspeccionar el ranking multi-señal de los 5 canales.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (6 Evaluaciones Ground-Truth)</div>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
+              <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
+            </div>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.9rem;">
+            <div id="lab-bench-cards-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:0.85rem;">
+              <div style="color:var(--text-muted); font-size:0.8rem;">Pulsa "Ejecutar Suite Científica" para medir Bi-Temporal `as_of`, MRR Híbrido vs. Léxico, ToM F1 + Sally-Anne, Decision Gate p50/p95 ms, Deriva/Sueño y Escalabilidad CogLOD en 205 NPCs.</div>
+            </div>
+            <details id="lab-bench-raw-wrap" style="display:none; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.65rem;">
+              <summary style="cursor:pointer; font-size:0.78rem; color:#38bdf8; font-family:var(--font-mono);">Ver JSON científico completo</summary>
+              <pre id="lab-bench-raw-json" style="margin-top:0.5rem; font-size:0.72rem; max-height:260px; overflow:auto; color:#cbd5e1;"></pre>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
 
   <!-- MODAL DE INSPECCIÓN DEL CEREBRO DEL NPC (CENSO CON GRAFOS INTERACTIVOS) -->
   <div id="brain-modal" class="modal-backdrop">
@@ -1697,6 +1833,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         <button class="mode-pill" id="btn-bm-evolution" onclick="switchBrainSubTab('evolution')">📈 Curva de Evolución & Agencia</button>
         <button class="mode-pill" id="btn-bm-psyche" onclick="switchBrainSubTab('psyche')">📊 Psicometría PAD, Psique & ToM</button>
         <button class="mode-pill" id="btn-bm-seeding" onclick="switchBrainSubTab('seeding')" style="color:var(--accent-gold); font-weight:600;">⚡ Inyección Acelerada (Seeding)</button>
+        <button class="mode-pill" id="btn-bm-rrfsearch" onclick="switchBrainSubTab('rrfsearch')" style="color:#38bdf8; font-weight:600;">🔍 Búsqueda RRF (5 Canales)</button>
       </div>
 
       <!-- Modal Body (Scrollable Container) -->
@@ -2132,6 +2269,23 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+        <!-- SUBTAB 9: BÚSQUEDA SEMÁNTICA HÍBRIDA RRF 5-CANALES EN EL CÓRTEX DE ESTE NPC -->
+        <div id="bm-tab-rrfsearch" class="bm-subtab" style="display:none;">
+          <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <div style="font-weight:600; font-size:0.95rem; color:#38bdf8;">🔍 Recuperación Híbrida 5-Canales RRF (Vector Coseno + BM25 + Grafo + Recencia + PAD)</div>
+              <span id="bm-rrf-backend" class="loc-tag" style="background:rgba(56,189,248,0.12); color:#38bdf8;">Backend: —</span>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <input type="text" id="bm-rrf-query" placeholder="Consulta semántica en el córtex de este NPC..." onkeydown="if(event.key==='Enter') runModalRRFSearch()" style="flex:1; min-width:240px; background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.5rem 0.75rem; border-radius:var(--radius-sm); font-size:0.82rem;">
+              <button class="btn btn-primary btn-sm" onclick="runModalRRFSearch()">🔍 Consultar Córtex</button>
+            </div>
+            <div id="bm-rrf-results" style="display:flex; flex-direction:column; gap:0.55rem;">
+              <div style="color:var(--text-muted); font-size:0.8rem;">Escribe una consulta para evaluar el peso exacto de cada canal RRF sobre los recuerdos reales de este personaje.</div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -2139,7 +2293,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
 
   <!-- Footer -->
   <footer>
-    <div>Aethelgard Living World Simulator v11 | Arquitectura Dual + Cognitive LOD</div>
+    <div>Aethelgard Cognitive Lab v40 (Fase 2) | Utility GOAP + CogLOD + RRF 5-Canales + Persistencia SQLite</div>
     <div style="color: var(--accent-gold);">Desarrollado para Investigación de NPCs Autónomos</div>
   </footer>
 
@@ -2389,6 +2543,9 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         setTimeout(renderCartographyMap2D, 50);
       } else if (tabId === 'observatory-tab') {
         setTimeout(renderObservatoryView, 50);
+      } else if (tabId === 'lab-tab') {
+        populateLabNPCSelector();
+        refreshAutonomyPanel();
       }
     }
 
@@ -3832,6 +3989,10 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
 
       document.getElementById('modal-npc-name').textContent = npcName;
       document.getElementById('modal-npc-sub').textContent = 'Cargando arquitectura cognitiva en tiempo real...';
+      const rrfIn = document.getElementById('bm-rrf-query');
+      if (rrfIn) rrfIn.value = '';
+      const rrfOut = document.getElementById('bm-rrf-results');
+      if (rrfOut) rrfOut.innerHTML = '<div style="color:var(--text-muted); font-size:0.8rem;">Escribe una consulta para evaluar el peso exacto de cada canal RRF sobre los recuerdos reales de este personaje.</div>';
       const avBox = document.getElementById('modal-npc-avatar-box');
       if (avBox) {
         avBox.innerHTML = getNPCAvatarSVG(npcName, 72);
@@ -4709,7 +4870,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
 
     function switchBrainSubTab(tab) {
       activeBrainSubTab = tab;
-      ['epistemic', 'episodic', 'coremem', 'bitemporal', 'architecture', 'evolution', 'psyche', 'seeding'].forEach(t => {
+      ['epistemic', 'episodic', 'coremem', 'bitemporal', 'architecture', 'evolution', 'psyche', 'seeding', 'rrfsearch'].forEach(t => {
         const btn = document.getElementById(`btn-bm-${t}`);
         const pane = document.getElementById(`bm-tab-${t}`);
         if (btn) btn.classList.toggle('active', t === tab);
@@ -4725,6 +4886,12 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
         else if (tab === 'bitemporal') renderBiTemporalTable(currentBrainData.bi_temporal_facts);
         else if (tab === 'architecture') renderArchitectureLayers(currentBrainData.cognitive_architecture);
         else if (tab === 'evolution') renderEvolutionChart(currentBrainData.evolution_trajectory || currentBrainData.evolution_snapshots);
+        else if (tab === 'rrfsearch') {
+          const b = document.getElementById('bm-rrf-backend');
+          if (b && currentBrainData.vanguard_diagnostics) {
+            b.textContent = `Backend: ${currentBrainData.vanguard_diagnostics.embedding_backend || 'híbrido'}`;
+          }
+        }
       }, 50);
     }
 
@@ -6941,6 +7108,397 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
           div.innerHTML = `<span style="color:var(--accent-gold);">${ev.time_str || '12:00'}</span> <span>${ev.message}</span>`;
           feed.appendChild(div);
         });
+      }
+    }
+
+    // =========================================================================
+    // VISTAS FASE 2: AUTONOMÍA GOAP/COGLOD, RRF 5-CANALES, BENCHMARKS & SQLITE
+    // =========================================================================
+
+    function escapeHtmlUI(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showPhase2Toast(msg, isError = false) {
+      let el = document.getElementById('phase2-toast-banner');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'phase2-toast-banner';
+        el.style.cssText = 'position:fixed; bottom:18px; right:18px; z-index:9999; max-width:460px; padding:0.75rem 1rem; border-radius:8px; font-family:var(--font-mono); font-size:0.78rem; box-shadow:0 10px 30px rgba(0,0,0,0.45); transition:opacity 0.25s ease;';
+        document.body.appendChild(el);
+      }
+      el.style.background = isError ? 'rgba(127, 29, 29, 0.96)' : 'rgba(15, 23, 42, 0.96)';
+      el.style.border = isError ? '1px solid #f87171' : '1px solid #34d399';
+      el.style.color = isError ? '#fecaca' : '#d1fae5';
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => { el.style.opacity = '0'; }, 4800);
+    }
+
+    function appendPersistLog(msg) {
+      const box = document.getElementById('lab-persistence-log');
+      const ts = new Date().toLocaleTimeString();
+      if (box) {
+        if (box.textContent.includes('Esperando operación')) box.textContent = '';
+        box.textContent = `[${ts}] ${msg}\n` + box.textContent;
+      }
+    }
+
+    async function persistSaveSQLite() {
+      if (!isOnlineServer) {
+        showPhase2Toast('La persistencia SQLite requiere ejecutar: python server.py', true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/persistence/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (data.success) {
+          const line = `✔ SQLite guardado (Tick ${data.tick}): ${data.agents_saved} agentes | ${data.memories_saved} memorias | ${data.facts_saved} hechos | ${data.skills_saved} skills.`;
+          appendPersistLog(line);
+          showPhase2Toast(line);
+        } else {
+          const err = `✖ Error al guardar: ${data.error || data.reason}`;
+          appendPersistLog(err);
+          showPhase2Toast(err, true);
+        }
+      } catch (e) {
+        appendPersistLog(`✖ Fallo de red guardando SQLite: ${e}`);
+        showPhase2Toast(`✖ Fallo de red guardando SQLite`, true);
+      }
+    }
+
+    async function persistLoadSQLite() {
+      if (!isOnlineServer) {
+        showPhase2Toast('La carga desde SQLite requiere ejecutar: python server.py', true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/persistence/load', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (data.success) {
+          const line = `✔ SQLite restaurado (Tick ${data.tick} - ${data.time_str}): ${data.agents_loaded} agentes | ${data.memories_loaded} memorias | ${data.facts_loaded} hechos.`;
+          appendPersistLog(line);
+          await loadWorldData(true);
+          await refreshAutonomyPanel();
+          showPhase2Toast(line);
+        } else {
+          const err = `⚠ ${data.reason || data.error || 'No hay sesión guardada aún.'}`;
+          appendPersistLog(err);
+          showPhase2Toast(err, true);
+        }
+      } catch (e) {
+        appendPersistLog(`✖ Fallo de red cargando SQLite: ${e}`);
+        showPhase2Toast(`✖ Fallo de red cargando SQLite`, true);
+      }
+    }
+
+    async function persistExportJSON() {
+      if (!isOnlineServer) {
+        showPhase2Toast('La exportación JSON requiere ejecutar: python server.py', true);
+        return;
+      }
+      try {
+        const res = await fetch('/api/persistence/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (data.success) {
+          const line = `📤 Volcado JSON exportado (Tick ${data.tick}, ${data.instantiated_agents} agentes): ${data.export_path}`;
+          appendPersistLog(line);
+          showPhase2Toast(line);
+        } else {
+          const err = `✖ Error exportando JSON: ${data.error}`;
+          appendPersistLog(err);
+          showPhase2Toast(err, true);
+        }
+      } catch (e) {
+        appendPersistLog(`✖ Fallo de red exportando JSON: ${e}`);
+        showPhase2Toast(`✖ Fallo de red exportando JSON`, true);
+      }
+    }
+
+    function populateLabNPCSelector() {
+      const sel = document.getElementById('lab-rrf-npc-select');
+      if (!sel || !WORLD_DATA.npcs || WORLD_DATA.npcs.length === 0) return;
+      if (sel.options.length >= WORLD_DATA.npcs.length) return;
+      const prev = sel.value || 'Valia';
+      sel.innerHTML = WORLD_DATA.npcs
+        .map(n => `<option value="${n.name}">${n.name} — ${n.role}</option>`)
+        .join('');
+      sel.value = prev;
+    }
+
+    async function refreshAutonomyPanel() {
+      if (!isOnlineServer) return;
+      try {
+        const res = await fetch('/api/autonomy/status');
+        if (!res.ok) return;
+        const data = await res.json();
+        const tiers = data.cog_lod_tiers || {};
+        document.getElementById('lab-tier1-count').textContent = tiers.tier_1_active_focus ?? 0;
+        document.getElementById('lab-tier2-count').textContent = tiers.tier_2_adjacent_biomes ?? 0;
+        document.getElementById('lab-tier3-count').textContent = tiers.tier_3_statistical_background ?? 0;
+        document.getElementById('lab-instantiated-count').textContent = data.instantiated_agents ?? 0;
+        document.getElementById('lab-focus-loc').textContent = data.player_focus_location || 'plaza_valle';
+
+        const goalsWrap = document.getElementById('lab-goap-goals-bars');
+        const goals = data.goal_distribution || {};
+        const entries = Object.entries(goals).sort((a, b) => b[1] - a[1]);
+        const totalGoals = entries.reduce((acc, [, v]) => acc + v, 0) || 1;
+        const goalColors = {
+          WORK_CRAFT: '#f59e0b',
+          REST_AT_HOME: '#818cf8',
+          SOCIALIZE_LEISURE: '#10b981',
+          SEEK_SHELTER: '#ef4444',
+          INVESTIGATE_ATTRACTOR: '#38bdf8',
+          EXECUTE_HTN_STEP: '#ec4899'
+        };
+        if (entries.length === 0) {
+          goalsWrap.innerHTML = '<div style="color:var(--text-muted); font-size:0.78rem;">Avanza ticks para observar la distribución de metas GOAP.</div>';
+        } else {
+          goalsWrap.innerHTML = entries.map(([g, cnt]) => {
+            const pct = Math.round((cnt / totalGoals) * 100);
+            const col = goalColors[g] || '#94a3b8';
+            return `
+              <div style="display:flex; align-items:center; gap:0.65rem; font-family:var(--font-mono); font-size:0.74rem;">
+                <span style="width:175px; color:#e2e8f0;">${g}</span>
+                <div style="flex:1; height:10px; background:var(--bg-surface); border-radius:4px; overflow:hidden; border:1px solid var(--border-color);">
+                  <div style="width:${pct}%; height:100%; background:${col};"></div>
+                </div>
+                <span style="width:72px; text-align:right; color:${col}; font-weight:600;">${cnt} (${pct}%)</span>
+              </div>`;
+          }).join('');
+        }
+
+        const tbl = document.getElementById('lab-goap-decisions-table');
+        const sample = data.sample_decisions || [];
+        if (sample.length === 0) {
+          tbl.innerHTML = '<div style="color:var(--text-muted);">Sin decisiones registradas todavía.</div>';
+        } else {
+          tbl.innerHTML = sample.map(d => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.35rem 0.55rem; background:var(--bg-surface); border-radius:4px; border-left:3px solid ${goalColors[d.selected_goal] || '#38bdf8'};">
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <a href="javascript:void(0)" onclick="openNPCBrainModal('${escapeHtmlUI(d.npc)}')" style="color:#38bdf8; font-weight:700; text-decoration:none;">${escapeHtmlUI(d.npc)}</a>
+                <span style="color:${goalColors[d.selected_goal] || '#fff'};">[${escapeHtmlUI(d.selected_goal)}]</span>
+                <span style="color:#94a3b8;">➔ ${escapeHtmlUI(d.target_location_id)}</span>
+                <span style="color:var(--text-muted);">(${escapeHtmlUI(d.rationale || '')})</span>
+              </div>
+              <span style="color:var(--accent-gold); font-weight:600;">U=${Number(d.utility_score || 0).toFixed(2)}</span>
+            </div>`).join('');
+        }
+      } catch (e) {
+        console.warn('Error cargando telemetría de autonomía:', e);
+      }
+    }
+
+    async function stepAndRefreshAutonomy(steps = 4) {
+      if (!isOnlineServer) return;
+      try {
+        await fetch('/api/simulation/step', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ steps })
+        });
+        await loadWorldData(true);
+        await refreshAutonomyPanel();
+      } catch (e) {
+        console.warn('Error avanzando simulación desde Lab:', e);
+      }
+    }
+
+    function renderRRFResultCards(container, data) {
+      if (!data || !data.results || data.results.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.8rem;">Sin memorias coincidentes en el córtex.</div>';
+        return;
+      }
+      container.innerHTML = data.results.map((r, idx) => {
+        const ch = r.channels || {};
+        const bar = (lbl, val, maxV, col) => {
+          const pct = Math.min(100, Math.round((Math.max(0, val || 0) / maxV) * 100));
+          return `
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.66rem; color:var(--text-muted);">
+                <span>${lbl}</span><strong style="color:${col};">${Number(val || 0).toFixed(3)}</strong>
+              </div>
+              <div style="height:5px; background:#0f172a; border-radius:3px; overflow:hidden;">
+                <div style="width:${pct}%; height:100%; background:${col};"></div>
+              </div>
+            </div>`;
+        };
+        return `
+          <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-left:3px solid #38bdf8; border-radius:var(--radius-sm); padding:0.7rem; display:flex; flex-direction:column; gap:0.45rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; font-family:var(--font-mono); font-size:0.74rem;">
+              <div>
+                <span style="color:var(--accent-gold); font-weight:700;">#${idx + 1}</span>
+                <span class="loc-tag" style="margin-left:0.35rem; background:rgba(168,85,247,0.18); color:#c084fc;">${escapeHtmlUI(r.modality)}</span>
+                <span style="color:var(--text-muted); margin-left:0.4rem;">Tick ${Number(r.tick || 0)}</span>
+              </div>
+              <strong style="color:#34d399;">RRF = ${Number(r.rrf_score).toFixed(4)}</strong>
+            </div>
+            <div style="font-size:0.82rem; color:#f1f5f9; line-height:1.4;">${escapeHtmlUI(r.content)}</div>
+            <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:0.5rem; margin-top:0.2rem; font-family:var(--font-mono);">
+              ${bar('Vector', ch.vector_cosine, 1.0, '#38bdf8')}
+              ${bar('BM25', ch.bm25, 4.0, '#f59e0b')}
+              ${bar('Grafo', ch.entity_graph, 1.0, '#c084fc')}
+              ${bar('Recencia', ch.recency, 1.0, '#10b981')}
+              ${bar('PAD/Sal.', ch.salience_pad, 1.0, '#ec4899')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function runLabRRFSearch() {
+      const npc = document.getElementById('lab-rrf-npc-select').value || 'Valia';
+      const query = document.getElementById('lab-rrf-query-input').value.trim();
+      const mod = document.getElementById('lab-rrf-modal-select').value;
+      const out = document.getElementById('lab-rrf-results');
+      if (!query) {
+        out.innerHTML = '<div style="color:var(--accent-gold); font-size:0.8rem;">Escribe una consulta para buscar en el córtex.</div>';
+        return;
+      }
+      out.innerHTML = '<div style="color:var(--text-muted); font-size:0.8rem;">Ejecutando fusión RRF 5-canales...</div>';
+      try {
+        const res = await fetch('/api/memory/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ npc_name: npc, query, top_k: 5, modal_filter: mod ? [mod] : null })
+        });
+        const data = await res.json();
+        const badge = document.getElementById('lab-rrf-backend-badge');
+        if (badge) badge.textContent = `Backend: ${data.embedding_backend || 'híbrido'}`;
+        renderRRFResultCards(out, data);
+      } catch (e) {
+        out.innerHTML = `<div style="color:#f87171; font-size:0.8rem;">Error consultando /api/memory/search: ${e}</div>`;
+      }
+    }
+
+    async function runModalRRFSearch() {
+      if (!currentModalNPC) return;
+      const query = document.getElementById('bm-rrf-query').value.trim();
+      const out = document.getElementById('bm-rrf-results');
+      if (!query) return;
+      out.innerHTML = '<div style="color:var(--text-muted); font-size:0.8rem;">Consultando los 5 canales RRF...</div>';
+      try {
+        const res = await fetch('/api/memory/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ npc_name: currentModalNPC, query, top_k: 5 })
+        });
+        const data = await res.json();
+        const badge = document.getElementById('bm-rrf-backend');
+        if (badge) badge.textContent = `Backend: ${data.embedding_backend || 'híbrido'}`;
+        renderRRFResultCards(out, data);
+      } catch (e) {
+        out.innerHTML = `<div style="color:#f87171; font-size:0.8rem;">Error: ${e}</div>`;
+      }
+    }
+
+    async function runScientificBenchmarksUI() {
+      const btn = document.getElementById('btn-run-sci-bench');
+      const grid = document.getElementById('lab-bench-cards-grid');
+      const badge = document.getElementById('lab-bench-summary-badge');
+      if (btn) btn.disabled = true;
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 6 benchmarks científicos con ground truth...</div>';
+
+      try {
+        const res = await fetch('/api/benchmarks/run');
+        const rep = await res.json();
+        if (badge) {
+          badge.textContent = `${rep.benchmarks_passed}/${rep.benchmarks_total} PASS`;
+          badge.style.background = rep.all_passed ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)';
+          badge.style.color = rep.all_passed ? '#34d399' : '#fbbf24';
+        }
+
+        const r = rep.results || {};
+        const cards = [
+          {
+            title: '⏱️ Bi-Temporal Point-in-Time (as_of)',
+            status: r.bitemporal_recall?.status,
+            lines: [
+              `Exactitud: ${((r.bitemporal_recall?.accuracy || 0) * 100).toFixed(0)}% (${r.bitemporal_recall?.checks_passed}/${r.bitemporal_recall?.checks_total})`,
+              `Versiones audit trail (Trigo): ${r.bitemporal_recall?.audit_trail_versions_trigo}`
+            ]
+          },
+          {
+            title: '🔍 Hybrid RRF 5-Canales vs. Léxico',
+            status: r.hybrid_retrieval_rrf?.status,
+            lines: [
+              `MRR Híbrido: ${r.hybrid_retrieval_rrf?.hybrid_rrf_mrr} vs Léxico: ${r.hybrid_retrieval_rrf?.lexical_baseline_mrr} (+${r.hybrid_retrieval_rrf?.mrr_gain})`,
+              `Recall@3: ${((r.hybrid_retrieval_rrf?.hybrid_rrf_recall_at_3 || 0) * 100).toFixed(1)}% vs ${((r.hybrid_retrieval_rrf?.lexical_baseline_recall_at_3 || 0) * 100).toFixed(1)}%`
+            ]
+          },
+          {
+            title: '🧠 ToM Contradicciones + Sally-Anne',
+            status: r.tom_contradiction_and_false_belief?.status,
+            lines: [
+              `F1 = ${r.tom_contradiction_and_false_belief?.f1_score} (P=${r.tom_contradiction_and_false_belief?.precision}, R=${r.tom_contradiction_and_false_belief?.recall})`,
+              `Falsa Creencia 2º orden (Sally-Anne): ${r.tom_contradiction_and_false_belief?.sally_anne_false_belief_passed ? '✔ PASS' : '✖ FAIL'}`
+            ]
+          },
+          {
+            title: '⚡ FastDecisionGate (Enrutamiento)',
+            status: r.decision_gate_efficiency?.status,
+            lines: [
+              `Precisión: ${((r.decision_gate_efficiency?.routing_accuracy || 0) * 100).toFixed(0)}% | 0-Token: ${((r.decision_gate_efficiency?.zero_token_resolution_rate || 0) * 100).toFixed(1)}%`,
+              `Latencia p50: ${r.decision_gate_efficiency?.latency_p50_ms} ms | p95: ${r.decision_gate_efficiency?.latency_p95_ms} ms`
+            ]
+          },
+          {
+            title: '🌙 Deriva bajo Estrés y Sueño',
+            status: r.personality_drift_and_sleep?.status,
+            lines: [
+              `Deriva pico: ${r.personality_drift_and_sleep?.peak_stress_drift} ➔ Post-sueño: ${r.personality_drift_and_sleep?.post_sleep_drift}`,
+              `Identidad <persona> preservada: ${r.personality_drift_and_sleep?.core_persona_preserved ? '✔ Sí' : '✖ No'}`
+            ]
+          },
+          {
+            title: '🧭 Escalabilidad CogLOD (205 NPCs)',
+            status: r.cog_lod_205_scalability?.status,
+            lines: [
+              `${r.cog_lod_205_scalability?.ms_per_tick} ms/tick (${r.cog_lod_205_scalability?.ticks_per_sec} ticks/s)`,
+              `Tiers: T1=${r.cog_lod_205_scalability?.cog_lod_tiers?.tier_1_active_focus} | T2=${r.cog_lod_205_scalability?.cog_lod_tiers?.tier_2_adjacent_biomes} | T3=${r.cog_lod_205_scalability?.cog_lod_tiers?.tier_3_statistical_background}`
+            ]
+          }
+        ];
+
+        grid.innerHTML = cards.map(c => {
+          const ok = c.status === 'PASS';
+          return `
+            <div style="background:var(--bg-surface); border:1px solid ${ok ? 'rgba(16,185,129,0.4)' : 'rgba(245,158,11,0.4)'}; border-left:4px solid ${ok ? '#10b981' : '#f59e0b'}; border-radius:var(--radius-sm); padding:0.8rem; display:flex; flex-direction:column; gap:0.4rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-size:0.84rem; color:#fff;">${c.title}</strong>
+                <span style="font-family:var(--font-mono); font-size:0.7rem; padding:2px 6px; border-radius:4px; background:${ok ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${ok ? '#34d399' : '#fbbf24'};">${c.status || 'N/A'}</span>
+              </div>
+              ${c.lines.map(l => `<div style="font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1;">${l}</div>`).join('')}
+            </div>`;
+        }).join('');
+
+        const rawWrap = document.getElementById('lab-bench-raw-wrap');
+        const rawPre = document.getElementById('lab-bench-raw-json');
+        if (rawWrap && rawPre) {
+          rawWrap.style.display = 'block';
+          rawPre.textContent = JSON.stringify(rep, null, 2);
+        }
+      } catch (e) {
+        grid.innerHTML = `<div style="color:#f87171; font-size:0.82rem;">Error ejecutando benchmarks: ${e}</div>`;
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 

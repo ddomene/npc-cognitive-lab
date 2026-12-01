@@ -71,9 +71,12 @@ class AutonomousSimulationEngine:
     def set_player_focus_location(self, location_id: str):
         if location_id in self.world_server.locations:
             self.player_focus_location = location_id
+            self._refresh_cog_lod_tiers()
 
     def get_autonomy_telemetry(self) -> Dict[str, Any]:
         """Devuelve distribución CogLOD actual y decisiones GOAP recientes de la población."""
+        if len(self.lod_manager.agent_tiers) < len(self.world_server.npcs):
+            self._refresh_cog_lod_tiers()
         tier_counts = {1: 0, 2: 0, 3: 0}
         for name in self.world_server.npcs:
             t = self.lod_manager.get_tier(name)
