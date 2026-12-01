@@ -9,7 +9,7 @@ from typing import Dict, List, Any, Optional
 
 @dataclass
 class MarketCommodity:
-    """Bien económico comerciable con stock limitado y elasticidad de precio."""
+    """Bien económico comerciable con stock limitado, elasticidad de precio y procedencia artesanal."""
     id: str
     name: str
     base_price: float
@@ -18,6 +18,10 @@ class MarketCommodity:
     daily_consumption: float # Tasa de consumo basal de la población
     min_price: float = 1.0
     max_price: float = 500.0
+    producer_npc: Optional[str] = None
+    source_skill_id: Optional[str] = None
+    category: str = "materia_prima"
+    origin_book: Optional[str] = None
 
     def update_price_from_scarcity(self):
         """Ajusta el precio dinámicamente según la escasez relativa."""
@@ -45,6 +49,55 @@ class CityResourceMarket:
     def get_commodity(self, comm_id: str) -> Optional[MarketCommodity]:
         return self.commodities.get(comm_id.lower())
 
+    def register_artisan_product(self, comm_id: str, name: str, base_price: float,
+                                 initial_stock: float = 4.0,
+                                 producer_npc: Optional[str] = None,
+                                 source_skill_id: Optional[str] = None,
+                                 category: str = "artesania",
+                                 origin_book: Optional[str] = None) -> MarketCommodity:
+        """Registra o repone en el mercado un producto nuevo derivado de una habilidad aprendida."""
+        key = comm_id.strip().lower()
+        existing = self.commodities.get(key)
+        if existing:
+            existing.total_stock = round(existing.total_stock + initial_stock, 2)
+            if producer_npc and not existing.producer_npc:
+                existing.producer_npc = producer_npc
+            if origin_book and not existing.origin_book:
+                existing.origin_book = origin_book
+            existing.update_price_from_scarcity()
+            return existing
+
+        bp = round(max(1.0, float(base_price)), 2)
+        comm = MarketCommodity(
+            id=key,
+            name=name,
+            base_price=bp,
+            current_price=bp,
+            total_stock=round(max(1.0, float(initial_stock)), 2),
+            daily_consumption=1.5,
+            min_price=max(1.0, round(bp * 0.5, 2)),
+            max_price=max(50.0, round(bp * 4.0, 2)),
+            producer_npc=producer_npc,
+            source_skill_id=source_skill_id,
+            category=category,
+            origin_book=origin_book,
+        )
+        comm.update_price_from_scarcity()
+        self.commodities[key] = comm
+        return comm
+
+    def produce_artisan_batch(self, comm_id: str, quantity: float = 2.0) -> Optional[MarketCommodity]:
+        comm = self.get_commodity(comm_id)
+        if not comm:
+            return None
+        comm.total_stock = round(comm.total_stock + max(0.5, float(quantity)), 2)
+        comm.update_price_from_scarcity()
+        return comm
+
+    def get_products_by_producer(self, npc_name: str) -> List[MarketCommodity]:
+        low = npc_name.strip().lower()
+        return [c for c in self.commodities.values() if (c.producer_npc or "").lower() == low]
+
     def simulate_consumption_and_replenishment(self, elapsed_ticks: int = 1):
         """Simula el flujo diario: consumo vecinal y reposición de caravanas."""
         for comm in self.commodities.values():
@@ -54,8 +107,8 @@ class CityResourceMarket:
             comm.update_price_from_scarcity()
 
     def execute_transaction(self, buyer_name: str, comm_id: str, quantity: float,
-                            buyer_funds: float) -> Dict[str, Any]:
-        """Ejecuta una compra en el mercado abierto con impacto inmediato de precios."""
+                            buyer_funds: float, price_multiplier: float = 1.0) -> Dict[str, Any]:
+        """Ejecuta una compra en el mercado abierto con impacto inmediato de precios y multiplicador de confianza."""
         comm = self.get_commodity(comm_id)
         if not comm:
             return {"success": False, "reason": f"El recurso '{comm_id}' no existe en el mercado."}
@@ -66,14 +119,16 @@ class CityResourceMarket:
                 "reason": f"Stock insuficiente en mercado. Solo quedan {comm.total_stock:.1f} unidades de {comm.name}."
             }
 
-        total_cost = round(comm.current_price * quantity, 2)
+        unit_effective = round(max(comm.min_price, comm.current_price * max(0.25, float(price_multiplier))), 2)
+        total_cost = round(unit_effective * quantity, 2)
         if buyer_funds < total_cost:
             return {
                 "success": False,
                 "reason": f"Fondos insuficientes. Se requieren {total_cost:.2f} Monedas de Plata pero {buyer_name} tiene {buyer_funds:.2f}."
             }
 
-        comm.total_stock -= quantity
+        comm.total_stock = round(comm.total_stock - quantity, 2)
+        base_unit_snapshot = comm.current_price
         comm.update_price_from_scarcity()
 
         return {
@@ -81,9 +136,12 @@ class CityResourceMarket:
             "commodity_id": comm.id,
             "commodity_name": comm.name,
             "quantity": quantity,
-            "unit_price": comm.current_price,
+            "base_unit_price": base_unit_snapshot,
+            "unit_price": unit_effective,
+            "price_multiplier": price_multiplier,
             "total_cost": total_cost,
-            "remaining_stock": comm.total_stock
+            "remaining_stock": comm.total_stock,
+            "producer_npc": comm.producer_npc,
         }
 
     def dump_market_report(self) -> str:

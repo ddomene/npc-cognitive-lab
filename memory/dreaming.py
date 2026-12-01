@@ -44,6 +44,9 @@ class SleepTimeDreamingEngine:
         for item in active_items:
             if not item.is_active:
                 continue
+            # Los hitos emocionales/comerciales protegidos (gratitud, estafa, tratados) sobreviven a semanas de poda
+            if item.metadata.get("protected_landmark"):
+                continue
             if item.modality in ("EVENT", "DIALOGUE") and item.importance < 0.30:
                 item.is_active = False
                 pruned_count += 1
@@ -127,11 +130,18 @@ class SleepTimeDreamingEngine:
             last_diag = player_dialogues[-1]
             avg_p_val = sum(d.emotional_valence for d in player_dialogues[-4:]) / len(player_dialogues[-4:])
             tone_lbl = "favorable" if avg_p_val > 0.15 else ("tenso/desconfiado" if avg_p_val < -0.15 else "prudente")
-            cortex.core_memory.append(
-                label="human",
-                content=f"- Consolidación T-{current_tick}: {len(player_dialogues)} diálogos acumulados; trato {tone_lbl} (último tema: {last_diag.metadata.get('topic', 'general')})."
-            )
-            core_updated = True
+            # Reemplazar únicamente la línea previa de resumen de consolidación para no saturar <human> en semanas simuladas
+            human_blk = cortex.core_memory.get_block("human")
+            if human_blk:
+                preserved_lines = [
+                    ln for ln in human_blk.value.splitlines()
+                    if not ln.strip().startswith("- Consolidación T-")
+                ]
+                preserved_lines.append(
+                    f"- Consolidación T-{current_tick}: {len(player_dialogues)} diálogos acumulados; trato {tone_lbl} (último tema: {last_diag.metadata.get('topic', 'general')})."
+                )
+                cortex.core_memory.rewrite("human", "\n".join(preserved_lines))
+                core_updated = True
 
         if synthesized_reflections:
             cortex.core_memory.rewrite(

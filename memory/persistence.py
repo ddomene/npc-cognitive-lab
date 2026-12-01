@@ -19,6 +19,8 @@ from memory.bi_temporal import TemporalFact
 from memory.cognitive_cortex import CognitiveMemoryItem, EntityRelation
 from memory.core_memory import CoreMemoryBlock
 from memory.skill_library import ExecutableSkill, SkillStep
+from core.resource_market import MarketCommodity
+from core.theory_of_mind import MentalModelOfOther
 
 
 DEFAULT_DB_PATH = os.path.join(
@@ -157,10 +159,13 @@ class SQLiteStateStore:
                 );
                 """
             )
-            # Migración automática no destructiva si una BD previa no tiene embedding_json
+            # Migración automática no destructiva si una BD previa no tiene embedding_json o tom_models_json
             cols = {row["name"] for row in conn.execute("PRAGMA table_info(cortex_memories);")}
             if "embedding_json" not in cols:
                 conn.execute("ALTER TABLE cortex_memories ADD COLUMN embedding_json TEXT;")
+            acols = {row["name"] for row in conn.execute("PRAGMA table_info(agents);")}
+            if "tom_models_json" not in acols:
+                conn.execute("ALTER TABLE agents ADD COLUMN tom_models_json TEXT;")
 
     def save_world(self, world_server, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Guarda atómicamente el estado del mundo y de todos los agentes instanciados en SQLite."""
@@ -220,13 +225,25 @@ class SQLiteStateStore:
                     "autonomy_drive": agent.drives.autonomy_drive,
                     "surprise_charge": agent.drives.surprise_charge,
                 }
+                tom_blob = {}
+                if hasattr(agent.sheet, "tom") and getattr(agent.sheet.tom, "mental_models", None):
+                    for tname, tm in agent.sheet.tom.mental_models.items():
+                        tom_blob[tname] = {
+                            "target_name": tm.target_name,
+                            "inferred_role_intent": tm.inferred_role_intent,
+                            "perceived_goals": list(getattr(tm, "perceived_goals", []) or []),
+                            "suspicion_level": float(tm.suspicion_level),
+                            "detected_deceptions": list(getattr(tm, "detected_deceptions", []) or []),
+                            "attributed_world_beliefs": dict(getattr(tm, "attributed_world_beliefs", {}) or {}),
+                            "second_order_beliefs": dict(getattr(tm, "second_order_beliefs", {}) or {}),
+                        }
                 conn.execute(
                     """
                     INSERT INTO agents (
                         name, role, current_goal, autonomy_unlocked, internal_tick,
                         pad_json, baseline_pad_json, active_emotion, drives_json,
-                        silver_coins, beliefs_json, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        silver_coins, beliefs_json, tom_models_json, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         name,
@@ -240,6 +257,7 @@ class SQLiteStateStore:
                         json.dumps(drives),
                         float(agent.sheet.inventory.silver_coins),
                         json.dumps(agent.memory.beliefs, ensure_ascii=False),
+                        json.dumps(tom_blob, ensure_ascii=False),
                         now,
                     ),
                 )
@@ -391,13 +409,32 @@ class SQLiteStateStore:
             world_server.whisper_dialogue_history = ws_rows.get("whisper_dialogue_history", {})
             world_server.simulation.autonomous_events_log = ws_rows.get("autonomous_events_log", [])
 
-            # 5. Restaurar mercado de recursos
+            # 5. Restaurar mercado de recursos (incluyendo productos artesanales dinámicos)
             if city_market is not None and "city_market" in ws_rows:
                 for cid, cdata in ws_rows["city_market"].items():
                     comm = city_market.commodities.get(cid)
                     if comm:
                         comm.total_stock = float(cdata.get("total_stock", comm.total_stock))
                         comm.current_price = float(cdata.get("current_price", comm.current_price))
+                        comm.producer_npc = cdata.get("producer_npc", comm.producer_npc)
+                        comm.source_skill_id = cdata.get("source_skill_id", comm.source_skill_id)
+                        comm.category = cdata.get("category", comm.category)
+                        comm.origin_book = cdata.get("origin_book", comm.origin_book)
+                    else:
+                        city_market.commodities[cid] = MarketCommodity(
+                            id=cdata.get("id", cid),
+                            name=cdata.get("name", cid),
+                            base_price=float(cdata.get("base_price", 10.0)),
+                            current_price=float(cdata.get("current_price", 10.0)),
+                            total_stock=float(cdata.get("total_stock", 2.0)),
+                            daily_consumption=float(cdata.get("daily_consumption", 1.5)),
+                            min_price=float(cdata.get("min_price", 1.0)),
+                            max_price=float(cdata.get("max_price", 500.0)),
+                            producer_npc=cdata.get("producer_npc"),
+                            source_skill_id=cdata.get("source_skill_id"),
+                            category=cdata.get("category", "artesania"),
+                            origin_book=cdata.get("origin_book"),
+                        )
 
             # 6. Restaurar agentes instanciados y sus córtex completos
             loaded_agents = 0
@@ -442,6 +479,21 @@ class SQLiteStateStore:
                 agent.drives.surprise_charge = drives.get("surprise_charge", 0.0)
                 agent.sheet.inventory.silver_coins = float(arow["silver_coins"])
                 agent.memory.beliefs = json.loads(arow["beliefs_json"])
+
+                # Restaurar modelos TheoryOfMind (sospecha, engaños, creencias 2º orden)
+                if "tom_models_json" in arow.keys() and arow["tom_models_json"] and hasattr(agent.sheet, "tom"):
+                    tom_loaded = json.loads(arow["tom_models_json"])
+                    agent.sheet.tom.mental_models.clear()
+                    for tname, tdata in tom_loaded.items():
+                        agent.sheet.tom.mental_models[tname] = MentalModelOfOther(
+                            target_name=tdata.get("target_name", tname),
+                            inferred_role_intent=tdata.get("inferred_role_intent", "Neutral"),
+                            perceived_goals=list(tdata.get("perceived_goals", [])),
+                            second_order_beliefs=dict(tdata.get("second_order_beliefs", {})),
+                            attributed_world_beliefs=dict(tdata.get("attributed_world_beliefs", {})),
+                            suspicion_level=float(tdata.get("suspicion_level", 0.10)),
+                            detected_deceptions=list(tdata.get("detected_deceptions", [])),
+                        )
 
                 cortex = agent.memory.cortex
                 # Restaurar Core Memory Blocks

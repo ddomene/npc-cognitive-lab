@@ -1846,10 +1846,46 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+        <!-- FILA 2.5: LABORATORIO MUNDO VIVO FASE 3 (GRATITUD, ESTAFA GREMIAL & OFERTA ORGÁNICA) -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">⚖️ Laboratorio Mundo Vivo (Fase 3: Gratitud, Estafa Gremial & Oferta Comercial Orgánica)</div>
+            <span id="lab-rep-tier-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Política: NEUTRAL (1.00x)</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+              <select id="lab-rep-npc-select" onchange="refreshLivingWorldRepPanel()" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.45rem 0.65rem; border-radius:var(--radius-sm); font-size:0.8rem;">
+                <option value="Valia">Valia (Posadera)</option>
+                <option value="Bruno">Bruno (Panadero)</option>
+                <option value="Tressa">Tressa (Cocinera)</option>
+                <option value="Julian">Julian (Tasador Aduanas)</option>
+                <option value="Nessa">Nessa (Cervecera)</option>
+                <option value="Kaelen">Kaelen (Herrero)</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="refreshLivingWorldRepPanel()">🔄 Consultar Reputación</button>
+              <button class="btn btn-primary btn-sm" onclick="triggerLabDeed('help_aid')">🤝 Registrar Ayuda (-20%)</button>
+              <button class="btn btn-sm" style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.5); color:#fca5a5;" onclick="triggerLabDeed('scam_fraud')">🎭 Simular Estafa (⛔ Bloqueo)</button>
+              <button class="btn btn-secondary btn-sm" onclick="triggerLabGuildDiffuse()">📣 Difundir Rumor Gremial</button>
+              <button class="btn btn-gold btn-sm" onclick="triggerLabTreatiseToMarket()">📖 Ingerir Tratado ➔ Oferta Mercado</button>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:0.75rem;">
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem; font-family:var(--font-mono); font-size:0.75rem;">
+                <div style="color:var(--accent-gold); font-weight:700; margin-bottom:0.35rem;">ESTADO DE CONFIANZA & ToM</div>
+                <div id="lab-rep-metrics" style="color:#e2e8f0; line-height:1.55;">Selecciona un comerciante y pulsa "Consultar Reputación".</div>
+              </div>
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem; font-family:var(--font-mono); font-size:0.75rem;">
+                <div style="color:#38bdf8; font-weight:700; margin-bottom:0.35rem;">CATÁLOGO ARTESANAL EN MERCADO</div>
+                <div id="lab-rep-catalog" style="color:#cbd5e1; line-height:1.55;">Pulsa "Ingerir Tratado ➔ Oferta Mercado" para ver cómo el NPC añade nuevas especialidades vendibles.</div>
+              </div>
+            </div>
+            <div id="lab-rep-log" style="background:#080e1a; border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.65rem; font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1; max-height:140px; overflow-y:auto; white-space:pre-wrap;">Consola causal Fase 3 lista...</div>
+          </div>
+        </div>
+
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (6 Evaluaciones Ground-Truth)</div>
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (9 Evaluaciones Ground-Truth)</div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
               <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
@@ -2631,6 +2667,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
       } else if (tabId === 'lab-tab') {
         populateLabNPCSelector();
         refreshAutonomyPanel();
+        if (typeof refreshLivingWorldRepPanel === 'function') refreshLivingWorldRepPanel();
       }
     }
 
@@ -6322,7 +6359,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       const grid = document.getElementById('lab-bench-cards-grid');
       const badge = document.getElementById('lab-bench-summary-badge');
       if (btn) btn.disabled = true;
-      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 6 benchmarks científicos con ground truth...</div>';
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 9 benchmarks científicos (Fases 1–3) con ground truth...</div>';
 
       try {
         const res = await fetch('/api/benchmarks/run');
@@ -6382,6 +6419,30 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
               `${r.cog_lod_205_scalability?.ms_per_tick} ms/tick (${r.cog_lod_205_scalability?.ticks_per_sec} ticks/s)`,
               `Tiers: T1=${r.cog_lod_205_scalability?.cog_lod_tiers?.tier_1_active_focus} | T2=${r.cog_lod_205_scalability?.cog_lod_tiers?.tier_2_adjacent_biomes} | T3=${r.cog_lod_205_scalability?.cog_lod_tiers?.tier_3_statistical_background}`
             ]
+          },
+          {
+            title: '🤝 Gratitud 2 Semanas + Sueño + SQLite',
+            status: r.living_world_gratitude_2weeks?.status,
+            lines: [
+              `Ruido podado: ${r.living_world_gratitude_2weeks?.noise_memories_pruned} | Recuerdo Top-3: ${r.living_world_gratitude_2weeks?.gratitude_recalled_top3_after_sqlite ? '✔ Sí' : '✖ No'}`,
+              `Política: ${r.living_world_gratitude_2weeks?.policy_tier} | Descuento -20%: ${r.living_world_gratitude_2weeks?.discount_applied ? '✔ Aplicado' : '✖ No'}`
+            ]
+          },
+          {
+            title: '🎭 Estafa ➔ Bloqueo + Rumor Gremial',
+            status: r.living_world_fraud_guild_rumor?.status,
+            lines: [
+              `Víctima bloquea (0-tok): ${r.living_world_fraud_guild_rumor?.victim_trade_blocked_0tokens ? '✔ Sí' : '✖ No'} | Rumor gremial: ${r.living_world_fraud_guild_rumor?.guild_rumor_propagated ? '✔ Sí' : '✖ No'}`,
+              `Colega (${r.living_world_fraud_guild_rumor?.peer_merchant_tier}): Trust=${r.living_world_fraud_guild_rumor?.peer_merchant_trust} | Recargo +30%: ${r.living_world_fraud_guild_rumor?.peer_surcharge_applied ? '✔ Sí' : '✖ No'}`
+            ]
+          },
+          {
+            title: '📖 Tratado Técnico ➔ Oferta Mercado',
+            status: r.living_world_treatise_market_offer?.status,
+            lines: [
+              `Producto: ${r.living_world_treatise_market_offer?.new_commodity_id} | Gate 0-tok: ${r.living_world_treatise_market_offer?.advertised_via_0token_gate ? '✔ Sí' : '✖ No'}`,
+              `Compra y abono: ${r.living_world_treatise_market_offer?.purchase_executed_and_credited ? '✔ Sí' : '✖ No'} | SQLite: ${r.living_world_treatise_market_offer?.persisted_in_sqlite ? '✔ Sí' : '✖ No'}`
+            ]
           }
         ];
 
@@ -6407,6 +6468,140 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
         grid.innerHTML = `<div style="color:#f87171; font-size:0.82rem;">Error ejecutando benchmarks: ${e}</div>`;
       } finally {
         if (btn) btn.disabled = false;
+      }
+    }
+
+    // --- FASE 3: CONTROLES DEL LABORATORIO MUNDO VIVO (REPUTACIÓN, ESTAFA Y OFERTA ORGÁNICA) ---
+    function appendLabRepLog(msg) {
+      const box = document.getElementById('lab-rep-log');
+      if (!box) return;
+      const ts = new Date().toLocaleTimeString();
+      if (box.textContent.includes('Consola causal Fase 3 lista')) box.textContent = '';
+      box.textContent = `[${ts}] ${msg}\n` + box.textContent;
+    }
+
+    async function refreshLivingWorldRepPanel() {
+      if (!isOnlineServer) return;
+      const npc = (document.getElementById('lab-rep-npc-select') || {}).value || 'Valia';
+      try {
+        const res = await fetch(`/api/reputation?npc=${encodeURIComponent(npc)}&player=Aventurero`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const pol = data.policy || {};
+        const badge = document.getElementById('lab-rep-tier-badge');
+        if (badge) {
+          badge.textContent = `Política: ${pol.tier} (${Number(pol.price_multiplier || 0).toFixed(2)}x)`;
+          badge.style.color = pol.allow_trade ? (pol.trust_score >= 0.4 ? '#34d399' : (pol.trust_score < 0 ? '#fbbf24' : '#cbd5e1')) : '#fca5a5';
+        }
+        const mBox = document.getElementById('lab-rep-metrics');
+        if (mBox) {
+          mBox.innerHTML = `
+            <div><strong>${escapeHtmlUI(data.npc)}</strong> (${escapeHtmlUI(data.role)}) • Plata: <span style="color:#fbbf24;">${data.silver_coins} MP</span></div>
+            <div>Confianza: <strong>${Number(pol.trust_score || 0).toFixed(2)}</strong> | Sospecha ToM: <strong>${Number(pol.suspicion_level || 0).toFixed(2)}</strong> | Comercio: <strong>${pol.allow_trade ? '✔ ACTIVO' : '⛔ BLOQUEADO'}</strong></div>
+            <div style="color:var(--text-muted); margin-top:0.2rem;">Evidencia: ${escapeHtmlUI(pol.evidence_summary || '')}</div>`;
+        }
+        const cBox = document.getElementById('lab-rep-catalog');
+        if (cBox) {
+          const prods = data.artisan_market_products || [];
+          if (prods.length === 0) {
+            cBox.innerHTML = '<div style="color:var(--text-muted);">Sin especialidades artesanales aún en mercado. Ingiere un tratado para crear una oferta orgánica.</div>';
+          } else {
+            cBox.innerHTML = prods.map(p => `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; padding:0.25rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <span><strong>${escapeHtmlUI(p.name)}</strong> (${p.current_price} MP • Stock ${p.total_stock})</span>
+                <button class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:0.68rem;" onclick="triggerLabBuyProduct('${escapeHtmlUI(p.id)}')">🛒 Comprar</button>
+              </div>`).join('');
+          }
+        }
+      } catch (e) {
+        appendLabRepLog(`✖ Error consultando reputación: ${e}`);
+      }
+    }
+
+    async function triggerLabDeed(deedType) {
+      if (!isOnlineServer) { showPhase2Toast('Requiere servidor activo (python server.py)', true); return; }
+      const npc = (document.getElementById('lab-rep-npc-select') || {}).value || 'Valia';
+      const desc = deedType === 'help_aid'
+        ? 'Ayudó saldando deudas de suministros del taller'
+        : 'Intentó pagar con monedas falsas de plomo bañadas en plata';
+      try {
+        const res = await fetch('/api/reputation/deed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ npc_name: npc, player_name: 'Aventurero', deed_type: deedType, description: desc, silver_amount: 25 })
+        });
+        const data = await res.json();
+        appendLabRepLog(`${npc}: "${data.npc_reaction || ''}" -> [${data.policy?.tier} | Trust=${data.policy?.trust_score}]`);
+        await refreshLivingWorldRepPanel();
+      } catch (e) {
+        appendLabRepLog(`✖ Error registrando acción: ${e}`);
+      }
+    }
+
+    async function triggerLabGuildDiffuse() {
+      if (!isOnlineServer) return;
+      try {
+        const res = await fetch('/api/social/diffuse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        appendLabRepLog(`📣 Difusión gremial ejecutada: ${data.total_diffusions || 0} transmisiones inter-NPC.`);
+        (data.events || []).slice(0, 4).forEach(ev => appendLabRepLog(`   • [${ev.knowledge_type}] ${ev.summary}`));
+        await refreshLivingWorldRepPanel();
+      } catch (e) {
+        appendLabRepLog(`✖ Error en difusión gremial: ${e}`);
+      }
+    }
+
+    async function triggerLabTreatiseToMarket() {
+      if (!isOnlineServer) return;
+      const npc = (document.getElementById('lab-rep-npc-select') || {}).value || 'Tressa';
+      const rawText = 'Receta: Estofado Especiado de Ciervo del Bosque.\nIngredientes: carne de ciervo, bayas de enebro, cebollas y vino de Sylvia.\nPreparación: Sellar la carne en caldero de hierro, incorporar las bayas y cocer lentamente hasta reducir el caldo.';
+      try {
+        const res = await fetch('/api/npc/read_book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            npc_name: npc,
+            book_title: 'Tratado Técnico de Oficios de Aethelgard',
+            author: 'Maestro Gaston de Sylvia',
+            category: 'cocina',
+            raw_text: rawText
+          })
+        });
+        const data = await res.json();
+        const added = data.market_products_added || [];
+        appendLabRepLog(`📖 ${npc} asimiló el tratado -> ${added.length} nuevo(s) producto(s) añadidos a CityResourceMarket.`);
+        await refreshLivingWorldRepPanel();
+      } catch (e) {
+        appendLabRepLog(`✖ Error ingiriendo tratado: ${e}`);
+      }
+    }
+
+    async function triggerLabBuyProduct(commId) {
+      if (!isOnlineServer) return;
+      const npc = (document.getElementById('lab-rep-npc-select') || {}).value || 'Valia';
+      try {
+        const res = await fetch('/api/trade/buy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ npc_name: npc, player_name: 'Aventurero', commodity_id: commId, quantity: 1 })
+        });
+        const data = await res.json();
+        if (data.blocked_by_distrust) {
+          appendLabRepLog(`⛔ COMPRA BLOQUEADA por ${npc}: "${data.npc_speech}"`);
+          showPhase2Toast(`⛔ ${npc} rechazó tus monedas (${data.policy?.tier})`, true);
+        } else if (data.success) {
+          appendLabRepLog(`🛒 COMPRA EXITOSA con ${npc}: "${data.npc_speech}"`);
+          showPhase2Toast(`✔ Compra completada (${data.transaction?.total_cost} MP)`);
+        } else {
+          appendLabRepLog(`⚠ ${data.reason || data.error}`);
+        }
+        await refreshLivingWorldRepPanel();
+      } catch (e) {
+        appendLabRepLog(`✖ Error en compra: ${e}`);
       }
     }
 

@@ -129,7 +129,8 @@ class AethelgardCLI:
         print("  /psyche, /kinesics, /plan, /fail_task <razon>, /inventory, /actions")
         print("  /tom [NPC], /contracts, /propose_contract <NPC> | <terminos> | <pago>")
         print("  /attractors, /rumor <receptor> | <tema> | <afirmacion>, /lod [dist_m]")
-        print("  /market, /buy <recurso> <qty>, /npc_economy, /bounties")
+        print("  /market, /buy <recurso> <qty>, /trade <comm_id> [qty], /npc_economy, /bounties")
+        print("  /reputation [NPC], /deed <help|scam|fair_trade> <descripcion>")
         print("  /save [db_path], /load [db_path], /export [json_path]")
         print("  /scenario <1|2|3>, /autonomy, /benchmark, /help, /exit")
         print("=" * 88)
@@ -343,12 +344,19 @@ class AethelgardCLI:
             if len(b_parts) < 4:
                 print("Uso: /read_book <titulo> | <autor> | <categoria> | <texto>")
             else:
-                res = KnowledgeIngestionEngine.ingest_book_or_document(
-                    cortex=self.agent.memory.cortex,
+                res = self.world_server.ingest_treatise_and_update_offer(
+                    npc_name=self.agent.name,
                     book_title=b_parts[0], author=b_parts[1], category=b_parts[2],
-                    raw_text=b_parts[3].replace("\\n", "\n"), current_tick=self.current_tick
+                    raw_text=b_parts[3].replace("\\n", "\n"),
+                    city_market=self.city_market,
+                    tick_override=self.current_tick,
                 )
-                print(f"✔ {res.summary}")
+                if res.get("success"):
+                    print(f"✔ {res['result']['summary']}")
+                    for mp in res.get("market_products_added", []):
+                        print(f"  🛒 Nuevo producto en mercado: {mp['name']} ({mp['id']}) a {mp['current_price']:.2f} MP | Stock: {mp['total_stock']:.0f}")
+                else:
+                    print(f"✖ {res.get('error')}")
 
         elif action == "/presets":
             print("\nPresets de Cognitive Seeding disponibles:")
@@ -591,6 +599,58 @@ class AethelgardCLI:
             print(f"\n=== {rep['suite']} ({rep['benchmarks_passed']}/{rep['benchmarks_total']} PASS) ===")
             for key, res in rep["results"].items():
                 print(f"  • {res['test']}: [{res['status']}] -> { {k: v for k, v in res.items() if k not in ('details', 'per_query', 'sally_anne_detail')} }")
+
+        elif action == "/reputation":
+            target = args if args else self.agent.name
+            st = self.world_server.get_reputation_status(target, player_name=self.player_name, city_market=self.city_market)
+            if "error" in st:
+                print(st["error"])
+            else:
+                pol = st["policy"]
+                print(
+                    f"\nReputación de {self.player_name} ante {st['npc']} ({st['role']}): "
+                    f"Tier={pol['tier']} | Trust={pol['trust_score']:+.2f} | Sospecha ToM={pol['suspicion_level']:.2f} | "
+                    f"Multiplicador precio={pol['price_multiplier']:.2f}x | Comercio={'PERMITIDO' if pol['allow_trade'] else 'BLOQUEADO'}"
+                )
+                print(f"  Evidencia: {pol['evidence_summary']}")
+                if st["artisan_market_products"]:
+                    print("  Oferta artesanal en mercado:", [f"{p['name']} ({p['id']} @ {p['current_price']} MP)" for p in st["artisan_market_products"]])
+
+        elif action == "/deed":
+            dp = args.split(maxsplit=1)
+            if len(dp) < 2:
+                print("Uso: /deed <help|scam|fair_trade> <descripción>")
+            else:
+                res = self.world_server.record_reputation_deed(
+                    npc_name=self.agent.name,
+                    player_name=self.player_name,
+                    deed_type=dp[0],
+                    description=dp[1],
+                )
+                pol = res.get("policy", {})
+                print(f"✔ {res.get('npc_reaction')}")
+                print(f"  Política actualizada: {pol.get('tier')} | Trust={pol.get('trust_score', 0):+.2f} | Multiplicador={pol.get('price_multiplier', 1):.2f}x")
+
+        elif action == "/trade":
+            tp = args.split()
+            if not tp:
+                print("Uso: /trade <commodity_id> [cantidad]")
+            else:
+                cid = tp[0]
+                qty = float(tp[1]) if len(tp) > 1 else 1.0
+                res = self.world_server.execute_player_trade(
+                    npc_name=self.agent.name,
+                    player_name=self.player_name,
+                    commodity_id=cid,
+                    quantity=qty,
+                    city_market=self.city_market,
+                )
+                if res.get("blocked_by_distrust"):
+                    print(f"⛔ BLOQUEADO ({res['policy']['tier']}): {res['npc_speech']}")
+                elif res.get("success"):
+                    print(f"✔ {res['npc_speech']} (Stock restante: {res['transaction']['remaining_stock']})")
+                else:
+                    print(f"✖ {res.get('reason') or res.get('error')}")
 
         else:
             print(f"Comando desconocido: '{action}'. Usa /help para ver todos los comandos v40.")

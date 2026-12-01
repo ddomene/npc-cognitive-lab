@@ -289,6 +289,15 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         rep = ScientificBenchmarkSuite.run_full_scientific_suite()
                         self._send_json_response(rep)
 
+                    elif path == "/api/reputation":
+                        npc_name = params.get("npc", ["Valia"])[0].strip()
+                        p_name = params.get("player", ["Aventurero"])[0].strip()
+                        rep_st = world_server.get_reputation_status(npc_name, player_name=p_name, city_market=city_market)
+                        if "error" in rep_st:
+                            self._send_json_response(rep_st, status=404)
+                        else:
+                            self._send_json_response(rep_st)
+
                     else:
                         self._send_json_response({"error": f"Endpoint desconocido: {path}"}, status=404)
 
@@ -362,6 +371,15 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         steps = int(data.get("steps", 1))
                         sim_res = world_server.advance_simulation(steps)
                         city_market.simulate_consumption_and_replenishment(elapsed_ticks=steps)
+                        artisan_batches = []
+                        for ag in list(world_server.active_agents.values()):
+                            artisan_batches.extend(
+                                EmergentEconomyEngine.execute_npc_autonomous_production(
+                                    ag, city_market, current_tick=world_server.chronos.tick
+                                )
+                            )
+                        if artisan_batches:
+                            sim_res["artisan_production"] = artisan_batches
                         self._send_json_response(sim_res)
 
                     elif path == "/api/sleep":
@@ -462,20 +480,19 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         category = data.get("category", "cocina").strip()
                         tick_val = int(data.get("tick", world_server.chronos.tick))
 
-                        ag = world_server.get_or_create_full_agent(npc_name)
-                        if ag and hasattr(ag.memory, "cortex"):
-                            res = KnowledgeIngestionEngine.ingest_book_or_document(
-                                cortex=ag.memory.cortex,
-                                book_title=title,
-                                author=author,
-                                raw_text=raw_text,
-                                category=category,
-                                current_tick=tick_val,
-                                llm_client=world_server.llm_client,
-                            )
-                            self._send_json_response({"success": True, "result": asdict(res)})
+                        res = world_server.ingest_treatise_and_update_offer(
+                            npc_name=npc_name,
+                            book_title=title,
+                            author=author,
+                            raw_text=raw_text,
+                            category=category,
+                            city_market=city_market,
+                            tick_override=tick_val,
+                        )
+                        if res.get("success"):
+                            self._send_json_response(res)
                         else:
-                            self._send_json_response({"error": f"NPC '{npc_name}' o Córtex no encontrado."}, status=404)
+                            self._send_json_response({"error": res.get("error", f"NPC '{npc_name}' o Córtex no encontrado.")}, status=404)
 
                     elif path == "/api/npc/inject_memory":
                         npc_name = data.get("npc_name", "Rosalía").strip()
@@ -509,6 +526,37 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                     elif path == "/api/persistence/export":
                         out_path = data.get("output_path")
                         res = world_server.export_state_json(output_path=out_path, city_market=city_market)
+                        self._send_json_response(res)
+
+                    elif path == "/api/reputation/deed":
+                        npc_name = data.get("npc_name", "Valia").strip()
+                        p_name = data.get("player_name", "Aventurero").strip()
+                        deed_type = data.get("deed_type", "help_aid").strip()
+                        desc = data.get("description", "Acción del jugador en Aethelgard").strip()
+                        silver = float(data.get("silver_amount", 0.0))
+                        res = world_server.record_reputation_deed(
+                            npc_name=npc_name,
+                            player_name=p_name,
+                            deed_type=deed_type,
+                            description=desc,
+                            silver_amount=silver,
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 404)
+
+                    elif path == "/api/trade/buy":
+                        npc_name = data.get("npc_name", "Valia").strip()
+                        p_name = data.get("player_name", "Aventurero").strip()
+                        comm_id = data.get("commodity_id", "harina").strip()
+                        qty = float(data.get("quantity", 1.0))
+                        funds = float(data.get("player_funds", 999.0))
+                        res = world_server.execute_player_trade(
+                            npc_name=npc_name,
+                            player_name=p_name,
+                            commodity_id=comm_id,
+                            quantity=qty,
+                            city_market=city_market,
+                            player_funds=funds,
+                        )
                         self._send_json_response(res)
 
                     else:

@@ -158,3 +158,44 @@ class EmergentEconomyEngine:
                 })
 
         return actions_taken
+
+    @staticmethod
+    def execute_npc_autonomous_production(agent, market, current_tick: int = 0) -> List[Dict[str, Any]]:
+        """
+        Producción artesanal autónoma: si el NPC posee habilidades en su SkillLibrary con productos
+        registrados en el mercado y el stock baja de 6 unidades, produce un nuevo lote orgánicamente.
+        """
+        produced: List[Dict[str, Any]] = []
+        cortex = getattr(agent.memory, "cortex", None)
+        if not cortex or not getattr(cortex, "skill_library", None) or market is None:
+            return produced
+
+        my_products = market.get_products_by_producer(agent.name)
+        for comm in my_products:
+            if comm.total_stock >= 6.0:
+                continue
+            skill = cortex.skill_library.skills.get(comm.source_skill_id) if comm.source_skill_id else None
+            batch_qty = 2.0
+            market.produce_artisan_batch(comm.id, quantity=batch_qty)
+            if skill:
+                skill.execute_procedural_task(executor_name=agent.name)
+            cortex.record_event(
+                event_text=(
+                    f"Producción artesanal autónoma (T-{current_tick}): elaboró {batch_qty:.0f} uds de "
+                    f"'{comm.name}' para reponer su oferta comercial (precio actual {comm.current_price:.2f} MP)."
+                ),
+                tick=current_tick,
+                importance=0.58,
+                valence=+0.25,
+                entities=[agent.name, comm.name, "oferta_comercial"],
+                provenance="direct_experience",
+            )
+            produced.append({
+                "npc": agent.name,
+                "commodity_id": comm.id,
+                "commodity_name": comm.name,
+                "batch_quantity": batch_qty,
+                "new_stock": comm.total_stock,
+                "current_price": comm.current_price,
+            })
+        return produced

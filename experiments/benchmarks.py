@@ -363,6 +363,233 @@ class ScientificBenchmarkSuite:
             "status": "PASS" if (elapsed_sec / max(1, ticks)) < 0.25 else "SLOW",
         }
 
+    # ------------------------------------------------------------------
+    # 7. FASE 3: GRATITUD LONGITUDINAL A SEMANAS VISTA (SUEÑO + PODA + SQLITE)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_gratitude_longitudinal_weeks_benchmark() -> Dict[str, Any]:
+        """
+        Prueba causal longitudinal (2 semanas simuladas = 1.344 ticks + 14 ciclos de sueño + recarga SQLite):
+        El jugador ayuda a Bruno en T-10, pasan 14 días con 28 sucesos triviales de ruido y 14 ciclos
+        de poda sináptica Dreaming, se guarda y restaura desde SQLite en un WorldServer nuevo:
+        el recuerdo de ayuda debe sobrevivir y aplicar -20% de descuento en < 1 ms (0 tokens).
+        """
+        import tempfile, pathlib
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        market = CityResourceMarket()
+        bruno = ws.get_or_create_full_agent("Bruno")
+        ws.chronos.tick = 10
+
+        # 1. El jugador ayuda a Bruno en T-10
+        deed = ws.record_reputation_deed(
+            npc_name="Bruno",
+            player_name="Aventurero",
+            deed_type="help_aid",
+            description="Pagó la deuda aduanera de harina para salvar la tahona",
+            silver_amount=40.0,
+        )
+
+        # 2. Simular 14 días (1.344 ticks) con ruido diario + 14 ciclos circadianos de sueño y poda
+        total_pruned = 0
+        for day in range(1, 15):
+            day_tick = 10 + day * 96
+            ws.chronos.tick = day_tick
+            # Inyectar ruido cotidiano de baja saliencia
+            bruno.memory.cortex.record_event(
+                event_text=f"Día {day}: barrió migas del mostrador y revisó el pestillo de la ventana.",
+                tick=day_tick - 12, importance=0.18, valence=0.0,
+            )
+            bruno.memory.cortex.record_event(
+                event_text=f"Día {day}: pasó una carreta vacía por la plaza rumbo a los campos.",
+                tick=day_tick - 6, importance=0.20, valence=0.0,
+            )
+            sl = bruno.sleep_cycle(current_tick=day_tick)
+            total_pruned += sl.get("pruned_count", 0)
+
+        # 3. Persistencia SQLite y recarga en un WorldServer completamente limpio
+        with tempfile.TemporaryDirectory() as td:
+            db_path = str(pathlib.Path(td) / "weeks_gratitude.db")
+            ws.save_state(db_path=db_path, city_market=market)
+
+            ws_reloaded = WorldServer(enable_local_llm=False)
+            mkt_reloaded = CityResourceMarket()
+            load_res = ws_reloaded.load_state(db_path=db_path, city_market=mkt_reloaded)
+
+        # 4. Dos semanas después, tras recargar de disco: consulta RRF + compra comercial
+        search = ws_reloaded.search_npc_memory("Bruno", "ayuda deuda aduanera harina tahona", top_k=3)
+        recalled_top3 = any("ayud" in r["content"].lower() or "gratitud" in r["content"].lower() for r in search.get("results", []))
+
+        rep_after = ws_reloaded.get_reputation_status("Bruno", player_name="Aventurero", city_market=mkt_reloaded)
+        pol = rep_after["policy"]
+        trade = ws_reloaded.execute_player_trade("Bruno", "Aventurero", "harina", quantity=1.0, city_market=mkt_reloaded)
+        discount_applied = bool(
+            trade.get("success")
+            and trade["transaction"]["price_multiplier"] == 0.80
+            and trade["transaction"]["unit_price"] < trade["transaction"]["base_unit_price"]
+        )
+
+        passed = (
+            bool(deed.get("success"))
+            and bool(load_res.get("success"))
+            and total_pruned >= 20
+            and recalled_top3
+            and pol["tier"] == "TRUSTED_BENEFACTOR"
+            and discount_applied
+        )
+        return {
+            "test": "LivingWorld_Gratitude_2Weeks_Persistence",
+            "ticks_elapsed": ws_reloaded.chronos.tick - 10,
+            "sleep_cycles_executed": 14,
+            "noise_memories_pruned": total_pruned,
+            "gratitude_recalled_top3_after_sqlite": recalled_top3,
+            "trust_score_after_2weeks": pol["trust_score"],
+            "policy_tier": pol["tier"],
+            "discount_applied": discount_applied,
+            "status": "PASS" if passed else "FAIL",
+        }
+
+    # ------------------------------------------------------------------
+    # 8. FASE 3: ESTAFA -> BLOQUEO + DIFUSIÓN GREMIAL DE DESCONFIANZA
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_fraud_distrust_and_guild_rumor_benchmark() -> Dict[str, Any]:
+        """
+        Prueba causal de estafa y reputación emergente en red de mercaderes:
+        1. El jugador estafa a Valia -> bloqueo comercial inmediato (0 tokens, BLACKLISTED_FRAUDSTER).
+        2. Valia coincide con Bruno en taberna -> SocialKnowledgeDiffusionEngine propaga alerta_estafa.
+        3. El jugador acude a Bruno (a quien nunca estafó) -> Bruno ya desconfía (+30% caución).
+        """
+        from core.resource_market import CityResourceMarket
+        from memory.social_diffusion import SocialKnowledgeDiffusionEngine
+
+        ws = WorldServer(enable_local_llm=False)
+        market = CityResourceMarket()
+        valia = ws.get_or_create_full_agent("Valia")
+        bruno = ws.get_or_create_full_agent("Bruno")
+
+        # 1. Estafa directa a Valia
+        ws.record_reputation_deed(
+            npc_name="Valia",
+            player_name="Aventurero",
+            deed_type="scam_fraud",
+            description="Intentó pagar barricas con monedas de plomo bañadas en plata",
+            silver_amount=25.0,
+        )
+        trade_valia = ws.execute_player_trade("Valia", "Aventurero", "cebada_malta", 1.0, city_market=market)
+        valia_blocked = bool(trade_valia.get("blocked_by_distrust"))
+
+        # 2. Difusión social gremial Valia -> Bruno en la taberna
+        diff_evs = SocialKnowledgeDiffusionEngine.diffuse_knowledge_in_location(
+            location_id="taberna_el_roble",
+            present_agents=[valia, bruno],
+            current_tick=ws.chronos.tick + 2,
+            diffusion_probability=1.0,
+        )
+        rumor_sent = any(e.knowledge_type == "REPUTATION_ALERT" and e.receiver_npc == "Bruno" for e in diff_evs)
+
+        # 3. Evaluación sobre Bruno (sin haberle estafado directamente)
+        rep_bruno = ws.get_reputation_status("Bruno", player_name="Aventurero", city_market=market)
+        b_pol = rep_bruno["policy"]
+        trade_bruno = ws.execute_player_trade("Bruno", "Aventurero", "harina", 1.0, city_market=market)
+        surcharge_applied = bool(
+            trade_bruno.get("success")
+            and trade_bruno["transaction"]["price_multiplier"] == 1.30
+            and trade_bruno["transaction"]["unit_price"] > trade_bruno["transaction"]["base_unit_price"]
+        )
+
+        passed = valia_blocked and rumor_sent and b_pol["tier"] in ("SUSPICIOUS", "BLACKLISTED_FRAUDSTER") and (surcharge_applied or bool(trade_bruno.get("blocked_by_distrust")))
+        return {
+            "test": "LivingWorld_Fraud_Distrust_And_Guild_Rumor",
+            "victim_trade_blocked_0tokens": valia_blocked,
+            "guild_rumor_propagated": rumor_sent,
+            "peer_merchant_tier": b_pol["tier"],
+            "peer_merchant_trust": b_pol["trust_score"],
+            "peer_merchant_suspicion_tom": b_pol["suspicion_level"],
+            "peer_surcharge_applied": surcharge_applied,
+            "status": "PASS" if passed else "FAIL",
+        }
+
+    # ------------------------------------------------------------------
+    # 9. FASE 3: LECTURA DE TRATADO TÉCNICO -> CAMBIO ORGÁNICO DE OFERTA COMERCIAL
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_treatise_to_market_offer_benchmark() -> Dict[str, Any]:
+        """
+        Prueba causal de aprendizaje documental -> catálogo de mercado vivo:
+        1. Tressa lee un tratado técnico culinario.
+        2. Compila ExecutableSkill Y añade orgánicamente el nuevo producto a CityResourceMarket.
+        3. FastDecisionGate anuncia la nueva especialidad al preguntarle "¿qué vendes hoy?" (0 tokens).
+        4. El jugador compra el producto recién creado, reduciendo stock y acreditando plata al artesano.
+        5. El producto artesanal dinámico sobrevive a guardar y recargar en SQLite.
+        """
+        import tempfile, pathlib
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        market = CityResourceMarket()
+        tressa = ws.get_or_create_full_agent("Tressa")
+        silver_before = tressa.sheet.inventory.silver_coins
+
+        treatise_text = (
+            "Receta: Estofado Especiado de Ciervo del Bosque.\n"
+            "Ingredientes: carne de ciervo, bayas de enebro, cebollas y vino de Sylvia.\n"
+            "Preparación: Sellar la carne en caldero de hierro, añadir bayas y vino, y cocer a fuego lento."
+        )
+        ing = ws.ingest_treatise_and_update_offer(
+            npc_name="Tressa",
+            book_title="Tratado Gastronómico de las Tierras Altas",
+            author="Maestro Gaston",
+            raw_text=treatise_text,
+            category="cocina",
+            city_market=market,
+        )
+        added = ing.get("market_products_added", [])
+        product_added = len(added) >= 1
+        new_comm_id = added[0]["id"] if product_added else ""
+
+        # FastDecisionGate debe reflejar la nueva especialidad a 0 tokens
+        gate = FastDecisionGate.evaluate_request(
+            npc_profile={**ws.npcs["Tressa"], "cortex": tressa.memory.cortex},
+            user_message="¿Qué vendes y qué especialidades ofreces hoy?",
+            location_context={"id": "taberna_el_roble", "name": "Taberna El Roble", "tick": 5, "player_name": "Aventurero"},
+            cortex=tressa.memory.cortex,
+            agent_obj=tressa,
+        )
+        advertised_in_gate = (
+            gate.verdict == "QUERY_COMMERCIAL_OFFER"
+            and gate.tokens_used == 0
+            and ("ciervo" in (gate.direct_speech or "").lower() or "estofado" in (gate.direct_speech or "").lower())
+        )
+
+        # Compra real del producto recién nacido en el mercado
+        trade = ws.execute_player_trade("Tressa", "Aventurero", new_comm_id, quantity=1.0, city_market=market) if product_added else {"success": False}
+        stock_decreased = bool(trade.get("success") and trade["transaction"]["remaining_stock"] == 3.0)
+        silver_credited = tressa.sheet.inventory.silver_coins > silver_before
+
+        # Sobrevive a SQLite save + reload
+        persisted_product = False
+        with tempfile.TemporaryDirectory() as td:
+            db_path = str(pathlib.Path(td) / "treatise_market.db")
+            ws.save_state(db_path=db_path, city_market=market)
+            ws2 = WorldServer(enable_local_llm=False)
+            mkt2 = CityResourceMarket()
+            ws2.load_state(db_path=db_path, city_market=mkt2)
+            comm2 = mkt2.get_commodity(new_comm_id) if new_comm_id else None
+            persisted_product = bool(comm2 and comm2.producer_npc == "Tressa" and comm2.total_stock == 3.0)
+
+        passed = product_added and advertised_in_gate and stock_decreased and silver_credited and persisted_product
+        return {
+            "test": "LivingWorld_Treatise_To_Organic_Market_Offer",
+            "new_commodity_id": new_comm_id,
+            "market_products_added": len(added),
+            "advertised_via_0token_gate": advertised_in_gate,
+            "purchase_executed_and_credited": stock_decreased and silver_credited,
+            "persisted_in_sqlite": persisted_product,
+            "status": "PASS" if passed else "FAIL",
+        }
+
     # --- Aliases compatibles hacia atrás ---
     @staticmethod
     def run_curriculum_recovery_benchmark(agent, test_cases: int = 5) -> Dict[str, Any]:
@@ -448,12 +675,15 @@ class ScientificBenchmarkSuite:
         ws_drift = WorldServer(enable_local_llm=False)
         b_drift = cls.run_personality_drift_test(ws_drift.get_or_create_full_agent("Bruno"), num_cycles=20)
         b_lod = cls.run_cog_lod_scalability_benchmark(ticks=24)
+        b_grat = cls.run_gratitude_longitudinal_weeks_benchmark()
+        b_fraud = cls.run_fraud_distrust_and_guild_rumor_benchmark()
+        b_treatise = cls.run_treatise_to_market_offer_benchmark()
 
-        benchmarks = [b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod]
+        benchmarks = [b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod, b_grat, b_fraud, b_treatise]
         passed = sum(1 for b in benchmarks if b.get("status") == "PASS")
 
         report = {
-            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phase 2)",
+            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–3)",
             "timestamp": time.time(),
             "benchmarks_passed": passed,
             "benchmarks_total": len(benchmarks),
@@ -465,6 +695,9 @@ class ScientificBenchmarkSuite:
                 "decision_gate_efficiency": b_gate,
                 "personality_drift_and_sleep": b_drift,
                 "cog_lod_205_scalability": b_lod,
+                "living_world_gratitude_2weeks": b_grat,
+                "living_world_fraud_guild_rumor": b_fraud,
+                "living_world_treatise_market_offer": b_treatise,
             },
         }
 

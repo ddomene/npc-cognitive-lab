@@ -206,7 +206,7 @@ def test_full_scientific_benchmarks_and_phase2_api_cli(tmp_path):
     log_file = str(tmp_path / "bench_trace.json")
     report = ScientificBenchmarkSuite.run_full_scientific_suite(log_path=log_file)
     assert report["all_passed"] is True, f"Falló algún benchmark: {report}"
-    assert report["benchmarks_passed"] == 6
+    assert report["benchmarks_passed"] == 9
 
     # Verificar CLI v40 nuevos comandos /search, /autonomy, /benchmark
     cli = AethelgardCLI(enable_local_llm=False, starter_npc="Valia")

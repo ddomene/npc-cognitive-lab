@@ -15,11 +15,12 @@ import time
 import re
 from memory.skill_library import ExecutableSkill
 from memory.cognitive_cortex import VanguardCognitiveCortex
+from core.reputation_commerce import SocialReputationEngine
 
 @dataclass
 class GatingDecision:
     """Veredicto determinista del Decision Gate."""
-    verdict: str                  # 'EXECUTE_PROCEDURAL_SKILL', 'REPLY_FACTUAL_MEMORY', 'BLOCK_ETHICAL_VIOLATION', 'ESCALATE_TO_SYSTEM2'
+    verdict: str                  # 'EXECUTE_PROCEDURAL_SKILL', 'REPLY_FACTUAL_MEMORY', 'QUERY_COMMERCIAL_OFFER', 'BLOCK_COMMERCIAL_DISTRUST', 'BLOCK_ETHICAL_VIOLATION', 'ESCALATE_TO_SYSTEM2'
     confidence: float             # 0.0 a 1.0
     latency_ms: float             # < 1.0 ms
     matched_skill: Optional[ExecutableSkill] = None
@@ -29,6 +30,8 @@ class GatingDecision:
     stage_direction: Optional[str] = None
     reasoning: str = ""
     tokens_used: int = 0          # Siempre 0 tokens en este gate
+    effective_price_silver: Optional[float] = None
+    trust_tier: Optional[str] = None
 
 
 class FastDecisionGate:
@@ -112,17 +115,82 @@ class FastDecisionGate:
                     reasoning=f"Respuesta fáctica directa extraída de BiTemporalMemoryStore para '{matched_fact.subject}'."
                 )
 
+        # 2.5. CONSULTA DE OFERTA COMERCIAL Y CATÁLOGO ORGÁNICO (0 tokens, refleja tratados aprendidos)
+        interlocutor_name = location_context.get("player_name") or (
+            getattr(cortex, "player_name", "Aventurero") if cortex else "Aventurero"
+        )
+        policy = SocialReputationEngine.evaluate_commercial_policy(agent_obj, cortex, interlocutor_name)
+
+        is_offer_query = any(q in msg_low for q in [
+            "que vendes", "qué vendes", "que ofreces", "qué ofreces",
+            "tienes a la venta", "catalogo", "catálogo", "oferta comercial",
+            "que preparas", "qué preparas", "especialidades", "cuanto cuesta", "cuánto cuesta"
+        ])
+        if is_offer_query and cortex and hasattr(cortex, "skill_library") and cortex.skill_library and cortex.skill_library.skills:
+            t_elapsed = (time.perf_counter() - t0) * 1000.0
+            if not policy.allow_trade:
+                return GatingDecision(
+                    verdict="BLOCK_COMMERCIAL_DISTRUST",
+                    confidence=0.98,
+                    latency_ms=round(t_elapsed, 3),
+                    direct_speech=(
+                        f"A ti no te vendo nada, {interlocutor_name}. Tras el engaño que me hiciste no me fío de tus monedas; "
+                        f"busca otro mostrador."
+                    ),
+                    stage_direction="(aparta los géneros del mostrador y te mira con recelo contenido)",
+                    reasoning=f"Bloqueo comercial determinista por reputación {policy.tier} (trust={policy.trust_score}).",
+                    trust_tier=policy.tier,
+                )
+            offers = []
+            for sk in cortex.skill_library.skills.values():
+                eff_p = round(max(1.0, sk.market_value_silver * policy.price_multiplier), 1)
+                origin = f" (aprendido de '{sk.source_origin}')" if sk.source_origin and "libro" in sk.source_origin.lower() or (sk.source_origin and "tratado" in sk.source_origin.lower()) else ""
+                offers.append(f"{sk.produced_item_name} a {eff_p:g} MP{origin}")
+            note_rel = ""
+            if policy.tier == "TRUSTED_BENEFACTOR":
+                note_rel = " Como muestra de gratitud por tu ayuda, te aplico un 20% de descuento."
+            elif policy.tier == "SUSPICIOUS":
+                note_rel = " Eso sí: por los avisos que corren, inspeccionaré cada moneda de plata antes de entregar nada (+30% de caución)."
+            speech = f"Hoy puedo ofrecerte: {'; '.join(offers[:5])}.{note_rel}"
+            return GatingDecision(
+                verdict="QUERY_COMMERCIAL_OFFER",
+                confidence=0.95,
+                latency_ms=round(t_elapsed, 3),
+                direct_speech=speech,
+                stage_direction="(señala con orgullo los productos y especialidades de su taller)",
+                reasoning=f"Catálogo dinámico consultado desde SkillLibrary + política {policy.tier} (0 tokens).",
+                trust_tier=policy.tier,
+            )
+
         # 3. COMPROBACIÓN DE HABILIDADES PROCEDIMENTALES EN LA BIBLIOTECA (Skill Library)
         # Solo dispara cuando el usuario pide elaborar, preparar o servir algo de forma explícita
         is_order_or_action = any(a in msg_low for a in [
             "ponme", "prepara", "prepárame", "hazme", "cocina", "quiero", "sírveme", "sirveme",
             "dame", "elabora", "destila", "forja", "hornea", "comer", "almuerzo", "cena",
-            "plato", "guiso", "estofado", "bocadillo", "elixir", "ungüento"
+            "plato", "guiso", "estofado", "bocadillo", "elixir", "ungüento", "comprar", "vende", "véndeme"
         ])
 
         if is_order_or_action and not is_factual_query and cortex and hasattr(cortex, "skill_library") and cortex.skill_library:
             skill = cortex.skill_library.find_skill_by_intent(msg_low)
             if skill:
+                # 3.0. Barrera causal de desconfianza por estafa previa (0 tokens)
+                if not policy.allow_trade:
+                    t_elapsed = (time.perf_counter() - t0) * 1000.0
+                    return GatingDecision(
+                        verdict="BLOCK_COMMERCIAL_DISTRUST",
+                        confidence=0.99,
+                        latency_ms=round(t_elapsed, 3),
+                        matched_skill=skill,
+                        preconditions_met=False,
+                        direct_speech=(
+                            f"Lo siento, {interlocutor_name}, pero no te serviré {skill.produced_item_name}. "
+                            f"Recuerdo perfectamente tu estafa y no pienso aceptar tus monedas."
+                        ),
+                        stage_direction="(cierra la caja de caudales con llave y cruza los brazos con firmeza)",
+                        reasoning=f"Pedido bloqueado por desconfianza comercial ({policy.tier}, trust={policy.trust_score}).",
+                        effective_price_silver=0.0,
+                        trust_tier=policy.tier,
+                    )
                 loc_name = (location_context.get("name", "") + " " + location_context.get("id", "")).lower()
                 workplace_id = (npc_profile.get("workplace_id", "") or "").lower()
                 at_workstation = (
@@ -173,26 +241,42 @@ class FastDecisionGate:
 
                 if can_run:
                     skill.execute_procedural_task(executor_name=npc_name)
+                    effective_price = round(max(1.0, skill.market_value_silver * policy.price_multiplier), 2)
                     if hasattr(cortex, "record_event"):
                         cortex.record_event(
-                            event_text=f"Ejecutó la habilidad '{skill.name}' a petición del cliente por {skill.market_value_silver:.0f} Monedas de Plata.",
+                            event_text=f"Ejecutó la habilidad '{skill.name}' a petición de {interlocutor_name} por {effective_price:g} Monedas de Plata (política {policy.tier}).",
                             tick=location_context.get("tick", 0),
                             importance=0.70,
-                            valence=+0.4
+                            valence=+0.4 if policy.trust_score >= 0 else -0.1
                         )
 
-                    stage = f"limpia con presteza sus útiles, reúne los materiales y ejecuta con destreza '{skill.name}'"
-                    speech = f"Marchando ese {skill.produced_item_name}. Elaborado siguiendo el método tradicional; son {skill.market_value_silver:.0f} Monedas de Plata."
+                    if policy.tier == "TRUSTED_BENEFACTOR":
+                        stage = f"sonríe con genuina gratitud al reconocerte y prepara con esmero '{skill.name}'"
+                        speech = (
+                            f"Marchando ese {skill.produced_item_name}, {interlocutor_name}. No olvido la ayuda que me prestaste: "
+                            f"te lo dejo con rebaja de gratitud en {effective_price:g} Monedas de Plata (en vez de {skill.market_value_silver:g} MP)."
+                        )
+                    elif policy.tier == "SUSPICIOUS":
+                        stage = f"prepara '{skill.name}' sin quitarte ojo y coloca la balanza de contraste sobre el mostrador"
+                        speech = (
+                            f"Aquí tienes tu {skill.produced_item_name}, pero antes de entregártelo comprobaré una a una tus monedas de plata "
+                            f"por los avisos que circulan. Son {effective_price:g} Monedas de Plata por adelantado."
+                        )
+                    else:
+                        stage = f"limpia con presteza sus útiles, reúne los materiales y ejecuta con destreza '{skill.name}'"
+                        speech = f"Marchando ese {skill.produced_item_name}. Elaborado siguiendo el método tradicional; son {effective_price:g} Monedas de Plata."
 
                     return GatingDecision(
                         verdict="EXECUTE_PROCEDURAL_SKILL",
                         confidence=0.96,
-                        latency_ms=round(t_elapsed, 2),
+                        latency_ms=round(t_elapsed, 3),
                         matched_skill=skill,
                         preconditions_met=True,
                         direct_speech=speech,
                         stage_direction=f"({stage})",
-                        reasoning=f"Habilidad procedimental '{skill.name}' ejecutada directamente por Sistema 1 sin costo de tokens."
+                        reasoning=f"Habilidad procedimental '{skill.name}' ejecutada por Sistema 1 (0 tokens, política {policy.tier}).",
+                        effective_price_silver=effective_price,
+                        trust_tier=policy.tier,
                     )
                 else:
                     stage = "comprueba sus útiles y el entorno antes de negar con la cabeza explicando qué falta"

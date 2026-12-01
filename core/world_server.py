@@ -12,6 +12,7 @@ Gestiona:
 """
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional
+import re
 import time
 from core.llm_client import LMBionicClient
 from core.conversational_arbiter import ConversationalArbiter
@@ -23,6 +24,8 @@ from core.cognitive_graphs import CognitiveGraphGenerator
 from core.chronos_weather import ChronosWeatherEngine
 from core.autonomous_simulation import AutonomousSimulationEngine
 from core.decision_gating import FastDecisionGate
+from core.reputation_commerce import SocialReputationEngine
+from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
 from memory.memory_tools import MemoryToolExecutor
@@ -313,7 +316,7 @@ class WorldServer:
             gate_eval = FastDecisionGate.evaluate_request(
                 npc_profile=primary_profile,
                 user_message=message,
-                location_context={**asdict(loc), "tick": self.chronos.tick},
+                location_context={**asdict(loc), "tick": self.chronos.tick, "player_name": player_name},
                 cortex=primary_cortex,
                 conversation_history=history,
                 agent_obj=ag_primary
@@ -377,6 +380,16 @@ class WorldServer:
                         bi_temporal_store=primary_cortex.bi_temporal,
                     )
                     primary_resp["tom_veracity"] = tom_check["verdict"]
+                    deed_hit = SocialReputationEngine.detect_deed_in_dialogue(message)
+                    if deed_hit:
+                        deed_res = SocialReputationEngine.record_player_deed(
+                            agent_obj=ag_primary,
+                            interlocutor_name=player_name,
+                            deed_type=deed_hit[0],
+                            description=deed_hit[1],
+                            current_tick=self.chronos.tick,
+                        )
+                        primary_resp["reputation_update"] = deed_res.get("policy")
 
         if secondary:
             time.sleep(0.12)  # Pausa breve para permitir que LM Studio libere el slot tras el primary_speaker
@@ -511,7 +524,7 @@ class WorldServer:
         w_gate = FastDecisionGate.evaluate_request(
             npc_profile=w_profile,
             user_message=message,
-            location_context={**asdict(loc), "tick": self.chronos.tick},
+            location_context={**asdict(loc), "tick": self.chronos.tick, "player_name": player_name},
             cortex=w_cortex,
             conversation_history=w_hist,
             agent_obj=ag_w
@@ -572,6 +585,15 @@ class WorldServer:
                     bi_temporal_store=w_cortex.bi_temporal,
                 )
                 tom_veracity = tom_check["verdict"]
+                deed_hit = SocialReputationEngine.detect_deed_in_dialogue(message)
+                if deed_hit:
+                    SocialReputationEngine.record_player_deed(
+                        agent_obj=ag_w,
+                        interlocutor_name=player_name,
+                        deed_type=deed_hit[0],
+                        description=deed_hit[1],
+                        current_tick=self.chronos.tick,
+                    )
 
         w_hist.append({"speaker": player_name, "text": message, "is_user": True})
         w_hist.append({"speaker": real_name, "text": resp["speech"], "stage_direction": resp["stage_direction"], "is_user": False})
@@ -969,6 +991,234 @@ class WorldServer:
                 }
                 for r in detailed
             ],
+        }
+
+    # =========================================================================
+    # FASE 3: MUNDO VIVO EN BUCLE CERRADO (REPUTACIÓN, COMERCIO Y TRATADOS)
+    # =========================================================================
+
+    def get_reputation_status(self, npc_name: str, player_name: str = "Aventurero",
+                              city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Consulta el estado real de confianza, política comercial y catálogo propio de un NPC."""
+        agent = self.get_or_create_full_agent(npc_name)
+        if not agent:
+            return {"error": f"NPC '{npc_name}' no encontrado."}
+        cortex = getattr(agent.memory, "cortex", None)
+        policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
+        artisan_products = []
+        if city_market is not None:
+            for c in city_market.get_products_by_producer(agent.name):
+                artisan_products.append(asdict(c))
+        skills_summary = []
+        if cortex and getattr(cortex, "skill_library", None):
+            for sk in cortex.skill_library.skills.values():
+                skills_summary.append({
+                    "skill_id": sk.skill_id,
+                    "name": sk.name,
+                    "produced_item_name": sk.produced_item_name,
+                    "base_price_silver": sk.market_value_silver,
+                    "effective_price_silver": round(max(1.0, sk.market_value_silver * policy.price_multiplier), 2) if policy.allow_trade else 0.0,
+                    "mastery_level": sk.mastery_level,
+                    "source_origin": sk.source_origin,
+                })
+        return {
+            "npc": agent.name,
+            "role": agent.role,
+            "tick": self.chronos.tick,
+            "silver_coins": round(float(agent.sheet.inventory.silver_coins), 2),
+            "policy": policy.to_dict(),
+            "artisan_market_products": artisan_products,
+            "skills_catalog": skills_summary,
+        }
+
+    def record_reputation_deed(self, npc_name: str, player_name: str, deed_type: str,
+                               description: str, silver_amount: float = 0.0) -> Dict[str, Any]:
+        """Registra un acto de ayuda, estafa o comercio justo sobre un NPC y actualiza su PAD."""
+        agent = self.get_or_create_full_agent(npc_name)
+        if not agent:
+            return {"success": False, "error": f"NPC '{npc_name}' no encontrado."}
+        res = SocialReputationEngine.record_player_deed(
+            agent_obj=agent,
+            interlocutor_name=player_name,
+            deed_type=deed_type,
+            description=description,
+            current_tick=self.chronos.tick,
+            silver_amount=silver_amount,
+        )
+        if agent.name in self.npcs:
+            self.npcs[agent.name]["pad"] = {
+                "pleasure": round(agent.sheet.emotions.current_pad.pleasure, 2),
+                "arousal": round(agent.sheet.emotions.current_pad.arousal, 2),
+                "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
+            }
+        return res
+
+    def ingest_treatise_and_update_offer(self, npc_name: str, book_title: str, author: str,
+                                         raw_text: str, category: str = "cocina",
+                                         city_market: Optional[Any] = None,
+                                         tick_override: Optional[int] = None) -> Dict[str, Any]:
+        """
+        Bucle cerrado de aprendizaje documental -> cambio orgánico de oferta comercial:
+        1. El NPC lee e ingiere el tratado en las 4 capas de KnowledgeIngestionEngine.
+        2. Cada ExecutableSkill adquirida registra automáticamente su producto artesanal
+           en CityResourceMarket (vinculado a producer_npc y origin_book).
+        3. Asienta un hecho bi-temporal 'oferta_comercial' y actualiza el scratchpad del NPC.
+        """
+        agent = self.get_or_create_full_agent(npc_name)
+        if not agent or not getattr(agent.memory, "cortex", None):
+            return {"success": False, "error": f"NPC '{npc_name}' o Córtex no encontrado."}
+
+        cortex = agent.memory.cortex
+        cur_tick = self.chronos.tick if tick_override is None else int(tick_override)
+        before_skills = set(cortex.skill_library.skills.keys()) if getattr(cortex, "skill_library", None) else set()
+
+        ing_res = KnowledgeIngestionEngine.ingest_book_or_document(
+            cortex=cortex,
+            book_title=book_title,
+            author=author,
+            raw_text=raw_text,
+            category=category,
+            current_tick=cur_tick,
+            llm_client=self.llm_client,
+        )
+
+        market_products_added: List[Dict[str, Any]] = []
+        if getattr(cortex, "skill_library", None):
+            for sid, sk in cortex.skill_library.skills.items():
+                is_new = sid not in before_skills or sk.name in ing_res.skills_acquired
+                if not is_new:
+                    continue
+                slug = re.sub(r"[^a-z0-9]+", "_", sk.produced_item_name.lower()).strip("_")[:36] or sid
+                comm_id = f"artesania_{slug}"
+                if city_market is not None:
+                    comm = city_market.register_artisan_product(
+                        comm_id=comm_id,
+                        name=sk.produced_item_name,
+                        base_price=sk.market_value_silver,
+                        initial_stock=4.0,
+                        producer_npc=agent.name,
+                        source_skill_id=sk.skill_id,
+                        category=category,
+                        origin_book=book_title,
+                    )
+                    market_products_added.append(asdict(comm))
+
+                # Registrar oferta comercial en memoria bi-temporal y protegida
+                cortex.bi_temporal.assert_fact(
+                    subject=agent.name,
+                    predicate="oferta_comercial",
+                    object_value=f"{sk.produced_item_name} ({sk.market_value_silver:.0f} MP, aprendido de '{book_title}')",
+                    tick=cur_tick,
+                    source_type="direct_observation",
+                    source_agent=agent.name,
+                    confidence=0.96,
+                    tags=["oferta_comercial", "comercio", category],
+                )
+                ev_item = cortex.record_event(
+                    event_text=(
+                        f"Nueva oferta comercial (T-{cur_tick}): tras estudiar '{book_title}', incorporé "
+                        f"'{sk.produced_item_name}' a mi catálogo artesanal a {sk.market_value_silver:.0f} MP."
+                    ),
+                    tick=cur_tick,
+                    importance=0.90,
+                    valence=+0.65,
+                    entities=[agent.name, sk.produced_item_name, book_title, "oferta_comercial"],
+                    provenance="direct_experience",
+                )
+                ev_item.metadata["protected_landmark"] = True
+
+        if market_products_added:
+            names_str = ", ".join(p["name"] for p in market_products_added[:3])
+            cortex.core_memory.append(
+                label="active_task",
+                content=f"- Oferta comercial ampliada (T-{cur_tick}): ofrecer {names_str} en mi puesto.",
+            )
+
+        return {
+            "success": True,
+            "result": asdict(ing_res),
+            "market_products_added": market_products_added,
+        }
+
+    def execute_player_trade(self, npc_name: str, player_name: str, commodity_id: str,
+                             quantity: float = 1.0, city_market: Optional[Any] = None,
+                             player_funds: float = 999.0) -> Dict[str, Any]:
+        """
+        Ejecuta una compra comercial directa con un NPC aplicando su política de reputación:
+        - BLACKLISTED_FRAUDSTER -> bloqueo inmediato (0 tokens, sin venta).
+        - SUSPICIOUS            -> +30% de recargo y aviso de verificación de monedas.
+        - TRUSTED_BENEFACTOR    -> -20% descuento de gratitud.
+        """
+        agent = self.get_or_create_full_agent(npc_name)
+        if not agent or not getattr(agent.memory, "cortex", None):
+            return {"success": False, "error": f"NPC '{npc_name}' no encontrado."}
+
+        cortex = agent.memory.cortex
+        policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
+
+        if not policy.allow_trade:
+            return {
+                "success": False,
+                "blocked_by_distrust": True,
+                "npc": agent.name,
+                "interlocutor": player_name,
+                "policy": policy.to_dict(),
+                "npc_speech": (
+                    f"No te venderé ni una sola pieza, {player_name}. Recuerdo bien cómo intentaste estafarme "
+                    f"y no me fío de tus monedas."
+                ),
+            }
+
+        if city_market is None:
+            return {"success": False, "error": "Mercado gremial no disponible."}
+
+        tx = city_market.execute_transaction(
+            buyer_name=player_name,
+            comm_id=commodity_id,
+            quantity=float(quantity),
+            buyer_funds=float(player_funds),
+            price_multiplier=policy.price_multiplier,
+        )
+        if not tx.get("success"):
+            return {**tx, "npc": agent.name, "policy": policy.to_dict()}
+
+        # Acreditar venta al NPC y registrar vivencia
+        agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + tx["total_cost"], 2)
+        cortex.record_event(
+            event_text=(
+                f"Venta comercial (T-{self.chronos.tick}): vendió {quantity:g}x '{tx['commodity_name']}' a "
+                f"{player_name} por {tx['total_cost']:.2f} MP (política {policy.tier}, mult={policy.price_multiplier:.2f})."
+            ),
+            tick=self.chronos.tick,
+            importance=0.68,
+            valence=+0.35 if policy.trust_score >= 0 else -0.05,
+            entities=[agent.name, player_name, tx["commodity_name"], "comercio"],
+            provenance="direct_experience",
+            source_agent=player_name,
+        )
+
+        if policy.tier == "TRUSTED_BENEFACTOR":
+            speech = (
+                f"Aquí tienes {quantity:g}x {tx['commodity_name']}, {player_name}. "
+                f"Con mi descuento de gratitud del 20% son solo {tx['total_cost']:.2f} MP (precio normal {tx['base_unit_price'] * quantity:.2f} MP)."
+            )
+        elif policy.tier == "SUSPICIOUS":
+            speech = (
+                f"Te entrego {quantity:g}x {tx['commodity_name']}, pero muerdo y peso cada moneda primero por los avisos que corren. "
+                f"Son {tx['total_cost']:.2f} MP con el recargo de caución (+30%)."
+            )
+        else:
+            speech = f"Trato hecho, {player_name}: {quantity:g}x {tx['commodity_name']} por {tx['total_cost']:.2f} Monedas de Plata."
+
+        return {
+            "success": True,
+            "blocked_by_distrust": False,
+            "npc": agent.name,
+            "interlocutor": player_name,
+            "transaction": tx,
+            "npc_silver_after": agent.sheet.inventory.silver_coins,
+            "policy": policy.to_dict(),
+            "npc_speech": speech,
         }
 
     def save_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
