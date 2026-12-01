@@ -95,7 +95,7 @@ class SocialReputationEngine:
                     continue
                 pred_low = f.predicate.lower()
                 val_low = f.object_value.lower()
-                src_factor = 0.72 if f.source_type == "social_transmission" else 1.0
+                src_factor = 0.40 if f.source_type == "social_transmission" else 1.0
                 if pred_low == "alerta_estafa" or "estafador" in val_low or "monedas_falsas" in val_low or "engaño" in val_low:
                     delta = -0.45 * src_factor
                     score += delta

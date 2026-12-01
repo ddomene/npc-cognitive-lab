@@ -499,7 +499,7 @@ class ScientificBenchmarkSuite:
             and trade_bruno["transaction"]["unit_price"] > trade_bruno["transaction"]["base_unit_price"]
         )
 
-        passed = valia_blocked and rumor_sent and b_pol["tier"] in ("SUSPICIOUS", "BLACKLISTED_FRAUDSTER") and (surcharge_applied or bool(trade_bruno.get("blocked_by_distrust")))
+        passed = valia_blocked and rumor_sent and b_pol["tier"] == "SUSPICIOUS" and surcharge_applied
         return {
             "test": "LivingWorld_Fraud_Distrust_And_Guild_Rumor",
             "victim_trade_blocked_0tokens": valia_blocked,

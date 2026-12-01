@@ -143,14 +143,14 @@ class SocialKnowledgeDiffusionEngine:
                                     source_entity=receiver_name,
                                     target_entity=rf.subject,
                                     relation_type="SUSPECTS",
-                                    weight=0.72,
-                                    sentiment=-0.55,
+                                    weight=0.35,
+                                    sentiment=-0.45,
                                     tick=current_tick,
                                     notes=f"Advertencia de estafa recibida de {sender_name}",
                                 )
                                 if hasattr(receiver_agent_obj, "sheet") and hasattr(receiver_agent_obj.sheet, "tom"):
                                     tm = receiver_agent_obj.sheet.tom.get_or_create_model(rf.subject)
-                                    tm.suspicion_level = round(min(1.0, tm.suspicion_level + 0.40), 3)
+                                    tm.suspicion_level = round(min(1.0, tm.suspicion_level + 0.25), 3)
                                     tm.inferred_role_intent = f"Reportado por estafa por {sender_name}"
                                 receiver.core_memory.append(
                                     label="human",

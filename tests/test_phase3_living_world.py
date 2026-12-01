@@ -98,10 +98,11 @@ def test_fraud_triggers_0token_block_and_guild_rumor_contagion(tmp_path):
     )
     assert any(e.knowledge_type == "REPUTATION_ALERT" and e.receiver_npc == "Bruno" for e in evs)
 
-    # 3. Bruno desconfía del jugador (+30% caución) y esa sospecha ToM sobrevive a SQLite
+    # 3. Bruno (colega avisado de oídas) queda en SUSPICIOUS (+30% caución) y la sospecha ToM sobrevive a SQLite
     rep_b = ws.get_reputation_status("Bruno", player_name="Aventurero", city_market=market)
-    assert rep_b["policy"]["tier"] in ("SUSPICIOUS", "BLACKLISTED_FRAUDSTER")
-    assert rep_b["policy"]["suspicion_level"] >= 0.45
+    assert rep_b["policy"]["tier"] == "SUSPICIOUS"
+    assert rep_b["policy"]["price_multiplier"] == 1.30
+    assert rep_b["policy"]["suspicion_level"] >= 0.30
 
     db_file = str(tmp_path / "phase3_fraud.db")
     ws.save_state(db_path=db_file, city_market=market)
@@ -110,8 +111,8 @@ def test_fraud_triggers_0token_block_and_guild_rumor_contagion(tmp_path):
     ws_reloaded.load_state(db_path=db_file, city_market=mkt_reloaded)
 
     rep_b_reloaded = ws_reloaded.get_reputation_status("Bruno", player_name="Aventurero", city_market=mkt_reloaded)
-    assert rep_b_reloaded["policy"]["suspicion_level"] >= 0.45
-    assert rep_b_reloaded["policy"]["tier"] in ("SUSPICIOUS", "BLACKLISTED_FRAUDSTER")
+    assert rep_b_reloaded["policy"]["suspicion_level"] >= 0.30
+    assert rep_b_reloaded["policy"]["tier"] == "SUSPICIOUS"
 
 
 def test_treatise_learning_creates_market_product_and_autonomous_production(tmp_path):
