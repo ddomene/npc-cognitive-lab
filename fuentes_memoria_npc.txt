@@ -1,6 +1,6 @@
 ================================================================================
 CUADERNO NPC: COMPENDIO GENERAL DE FUENTES, PAPERS Y ARQUITECTURAS COGNITIVAS
-Total de fuentes catalogadas: 45 | Fecha de recopilacion: 2026-12-01
+Total de fuentes catalogadas: 59 | Fecha de actualizacion: 2026-12-01
 Optimizacion para ingestion y analisis en Modelos de Lenguaje de Gran Escala (LLMs)
 ================================================================================
 
@@ -12,7 +12,7 @@ grafos de conocimiento relacionales, computacion en reposo (Dreaming), bibliotec
 habilidades procedimentales (Voyager) y aceleracion cognitiva (Cognitive Seeding).
 
 --------------------------------------------------------------------------------
-INDICE DE FUENTES (LISTADO COMPLETO 1 AL 45)
+INDICE DE FUENTES (LISTADO COMPLETO 1 AL 59)
 --------------------------------------------------------------------------------
 
 [01] Generative Agents: Interactive Simulacra of Human Behavior
@@ -284,3 +284,105 @@ INDICE DE FUENTES (LISTADO COMPLETO 1 AL 45)
      Identificador  : Archivo Gráfico: Captura de pantalla
      Enlace / Ruta  : Disponible en el cuaderno: /workspace/knowledge/Captura_de_pantalla_2026-11-29_184235.png
      Resumen Clave  : Evidencia visual y registros de prueba de interfaces y ejecución del simulador de NPCs en el laboratorio.
+
+--------------------------------------------------------------------------------
+AMPLIACION CIENTIFICA CONTRASTADA (FUENTES 46 AL 59 — AUTONOMIA, DESEOS,
+APRENDIZAJE EXPERIENCIAL, MEMORIA DE LARGO PLAZO Y BENCHMARKS SOTA)
+--------------------------------------------------------------------------------
+
+[46] Simulating Human-like Daily Activities with Desire-driven Autonomy (D2A)
+     Tipo / Formato : arXiv Paper / ICLR [cs.AI]
+     Autores        : Yiding Wang, Yuxuan Chen, Fangwei Zhong, Long Ma, Yizhou Wang (Peking Univ., HKU, BNU, BIGAI)
+     Identificador  : arXiv:2412.06435
+     Enlace / Ruta  : https://arxiv.org/abs/2412.06435
+     Resumen Clave  : Marco de autonomía impulsada por deseos (Value System + Desire-Driven Planner) basado en la Teoría de las Necesidades. Permite a agentes LLM proponer y seleccionar actividades diarias, ocio y metas de autorrealización nacidas de necesidades internas dinámicas sin guiones fijos.
+
+[47] Humanoid Agents: Platform for Simulating Human-like Generative Agents
+     Tipo / Formato : arXiv Paper [cs.CL / cs.AI]
+     Autores        : Zhilin Wang, Yu Ying Chiu, Yu Cheung Chiu (Univ. of Washington, NVIDIA)
+     Identificador  : arXiv:2310.05418
+     Enlace / Ruta  : https://arxiv.org/abs/2310.05418
+     Resumen Clave  : Extiende agentes generativos con procesos de Sistema 1: necesidades básicas fisiológicas/psicológicas (hambre, energía, ocio/diversión, salud), emociones y cercanía relacional que modifican dinámicamente planes diarios y diálogos.
+
+[48] Generative Agent-Based Modeling with Actions Grounded in Physical, Social, or Digital Space Using Concordia
+     Tipo / Formato : arXiv Paper [cs.MA / cs.AI]
+     Autores        : Alexander Sasha Vezhnevets et al. (Google DeepMind)
+     Identificador  : arXiv:2312.03664
+     Enlace / Ruta  : https://arxiv.org/abs/2312.03664
+     Resumen Clave  : Arquitectura modular de agentes basados en memoria asociativa + llamadas LLM acoplados a un Game Master que valida plausibilidad física y consecuencias causales de las acciones en mundos simulados.
+
+[49] AgentSociety: Large-Scale Simulation of LLM-Driven Generative Agents Advances Understanding of Human Behaviors and Society
+     Tipo / Formato : arXiv Paper [cs.SI / cs.MA / cs.AI]
+     Autores        : Jinghua Piao et al. (2025)
+     Identificador  : arXiv:2502.08691
+     Enlace / Ruta  : https://arxiv.org/abs/2502.08691
+     Resumen Clave  : Simulación social a gran escala con mentes artificiales dotadas de emociones, necesidades dinámicas, motivaciones sociales, movilidad espacial y consumo económico emergente.
+
+[50] CoALA: Cognitive Architectures for Language Agents
+     Tipo / Formato : arXiv Paper / TMLR [cs.AI]
+     Autores        : Theodore R. Sumers, Shunyu Yao, Karthik Narasimhan, Thomas L. Griffiths (Princeton University)
+     Identificador  : arXiv:2309.02427
+     Enlace / Ruta  : https://arxiv.org/abs/2309.02427
+     Resumen Clave  : Taxonomía formal canónica para agentes de lenguaje inspirada en ciencia cognitiva: memoria de trabajo + memoria a largo plazo (episódica, semántica, procedimental), acciones internas vs. externas y ciclo percepción-planificación-ejecución.
+
+[51] Lyfe Agents: Generative Agents for Low-Cost Real-Time Social Interactions
+     Tipo / Formato : arXiv Paper [cs.AI / cs.MA]
+     Identificador  : arXiv:2310.02172
+     Enlace / Ruta  : https://arxiv.org/abs/2310.02172
+     Resumen Clave  : Agentes generativos de bajo coste en tiempo real (LyfeGame) mediante arquitectura Option-Action, automonitorización asíncrona y mecanismo de memoria Summarize-and-Forget para diálogos multi-agente creíbles.
+
+[52] ExpeL: LLM Agents Are Experiential Learners
+     Tipo / Formato : arXiv Paper / AAAI [cs.AI / cs.LG]
+     Autores        : Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, Gao Huang
+     Identificador  : arXiv:2308.10144
+     Enlace / Ruta  : https://arxiv.org/abs/2308.10144
+     Resumen Clave  : Aprendizaje experiencial no paramétrico: el agente acumula trayectorias de éxito/fracaso en su labor, extrae reglas e insights reutilizables en lenguaje natural y los recupera en inferencia sin reentrenar pesos.
+
+[53] Reflexion: Language Agents with Verbal Reinforcement Learning
+     Tipo / Formato : arXiv Paper / NeurIPS [cs.AI]
+     Autores        : Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, Shunyu Yao (Princeton / Northeastern)
+     Identificador  : arXiv:2303.11366
+     Enlace / Ruta  : https://arxiv.org/abs/2303.11366
+     Resumen Clave  : Aprendizaje por refuerzo verbal: ante fallos en tareas o planes, el agente genera autorreflexiones episódicas que guían correcciones posteriores sin backpropagation.
+
+[54] A-MEM: Agentic Memory for LLM Agents
+     Tipo / Formato : arXiv Paper [cs.CL / cs.AI]
+     Autores        : Wujiang Xu et al. (2025)
+     Identificador  : arXiv:2502.12110
+     Enlace / Ruta  : https://arxiv.org/abs/2502.12110
+     Resumen Clave  : Memoria agéntica inspirada en el método Zettelkasten: indexación dinámica, enlaces semánticos automáticos y evolución retrospectiva de recuerdos antiguos al llegar nueva evidencia.
+
+[55] From RAG to Memory: Non-Parametric Continual Learning for Large Language Models (HippoRAG 2)
+     Tipo / Formato : arXiv Paper [cs.CL / cs.AI]
+     Autores        : Bernal Jiménez Gutiérrez et al. (2025)
+     Identificador  : arXiv:2502.14802
+     Enlace / Ruta  : https://arxiv.org/abs/2502.14802
+     Resumen Clave  : Marco de aprendizaje continuo inspirado en el hipocampo humano que combina grafos duales (pasajes + entidades) con Personalized PageRank (PPR) para recuperación asociativa multi-salto y coherencia fáctica.
+
+[56] Zep: A Temporal Knowledge Graph Architecture for Agent Memory
+     Tipo / Formato : arXiv Paper [cs.CL / cs.AI]
+     Autores        : Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais, Jack Ryan, Daniel Chalef (Zep AI, 2025)
+     Identificador  : arXiv:2501.13956
+     Enlace / Ruta  : https://arxiv.org/abs/2501.13956
+     Resumen Clave  : Artículo técnico formal de Graphiti/Zep: grafo de conocimiento bi-temporal jerárquico (episódico, semántico y de comunidades) con invalidación temporal y mejoras verificadas en DMR y LongMemEval.
+
+[57] Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory
+     Tipo / Formato : arXiv Paper [cs.CL / cs.AI]
+     Autores        : Prateek Chhikara et al. (2025)
+     Identificador  : arXiv:2504.19413
+     Enlace / Ruta  : https://arxiv.org/abs/2504.19413
+     Resumen Clave  : Formalización científica de operaciones de ciclo de vida de memoria (ADD, UPDATE, DELETE, NOOP) sobre almacén vectorial y grafo con reducción drástica de latencia p95 y consumo de tokens.
+
+[58] LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory
+     Tipo / Formato : arXiv Paper / ICLR [cs.CL]
+     Autores        : Di Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, Dong Yu (2024)
+     Identificador  : arXiv:2410.10813
+     Enlace / Ruta  : https://arxiv.org/abs/2410.10813
+     Resumen Clave  : Benchmark estándar de 500 preguntas multi-sesión que evalúa extracción, razonamiento temporal, actualización de conocimiento y abstención; demuestra caídas de ~30% en LLMs de contexto largo sin memoria estructurada.
+
+[59] LoCoMo: Evaluating Very Long-Term Conversational Memory of LLM Agents + Generative Agent Simulations of 1,000 People
+     Tipo / Formato : arXiv Papers [cs.CL / cs.HC]
+     Autores        : Adyasha Maharana et al. (Snap Research, 2024) & Joon Sung Park et al. (Stanford, 2024)
+     Identificador  : arXiv:2402.17753 & arXiv:2411.10109
+     Enlace / Ruta  : https://arxiv.org/abs/2402.17753 | https://arxiv.org/abs/2411.10109
+     Resumen Clave  : LoCoMo evalúa memoria conversacional extrema (~300 turnos / 35 sesiones); Park et al. (1,000 People) demuestra que anclar agentes en biografías ricas logra un 85% de la fiabilidad test-retest humana en encuestas sociales.
