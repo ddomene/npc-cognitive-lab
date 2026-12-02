@@ -1,0 +1,713 @@
+"""
+Tablas de despacho y manejadores puros de la API REST de NPC Cognitive Lab (v40 - Aethelgard).
+Desacopla el enrutamiento de `server.py` en 4 tablas explícitas:
+  - GET_UNLOCKED_ROUTES  (consultas I/O-bound de LLM y benchmarks independientes sin retener state_lock)
+  - GET_LOCKED_ROUTES    (lecturas del estado del mundo protegidas por state_lock)
+  - POST_UNLOCKED_ROUTES (chat con locking fino interno y operaciones de LLM local)
+  - POST_LOCKED_ROUTES   (mutaciones del mundo, memoria, economía, política, familia, salud y persistencia)
+
+Cada manejador devuelve:
+  - (payload_dict_or_list, status_code) para respuestas JSON, o
+  - ("__svg__", svg_string, status_code) para respuestas image/svg+xml.
+"""
+from dataclasses import asdict, dataclass
+from typing import Any, Callable, Dict, Optional, Tuple
+
+from core.emergent_economy import EmergentEconomyEngine
+from core.memory_profiler import MemoryEvolutionTracker, MemoryProfiler, PopulationMemoryAudit
+from core.spatial_topology import SpatialTopologyNetwork
+from core.visual_assets import generate_location_badge_svg, generate_npc_avatar_svg
+from experiments.benchmarks import ScientificBenchmarkSuite
+from memory.cognitive_seeding import CognitiveSeedingEngine
+
+
+@dataclass
+class APIContext:
+    """Contexto por petición inyectado desde `server.py` (respeta monkeypatches en tests)."""
+    world_server: Any
+    city_market: Any
+    multiplayer_engine: Any
+    resolve_safe_path: Callable[[Optional[str], Tuple[str, ...]], Optional[str]]
+    pre_llm_status: Optional[Dict[str, Any]] = None
+
+
+# =============================================================================
+# 1. GET UNLOCKED ROUTES (I/O LLM y benchmarks autónomos)
+# =============================================================================
+
+def _get_llm_status(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.llm_client.check_server_status(force_refresh=True), 200
+
+
+def _get_llm_models(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.llm_client.fetch_available_models(force_refresh=True), 200
+
+
+def _get_llm_router(ctx: APIContext, params: Dict[str, Any]):
+    ctx.world_server.llm_client.check_server_status(force_refresh=True)
+    return ctx.world_server.llm_client.get_router_status(), 200
+
+
+def _get_benchmarks_run(ctx: APIContext, params: Dict[str, Any]):
+    return ScientificBenchmarkSuite.run_full_scientific_suite(), 200
+
+
+def _get_benchmarks_ablation(ctx: APIContext, params: Dict[str, Any]):
+    from experiments.ablation_and_external_eval import ExternalEvalAndAblationSuite
+    ev20 = ExternalEvalAndAblationSuite.run_longmemeval_locomo_eval(seed=42)
+    abl = ExternalEvalAndAblationSuite.run_ablation_study(seeds=(42, 101, 2026))
+    return {"longmemeval_20q": ev20, "ablation_study": abl}, 200
+
+
+def _get_benchmarks_compare_baseline(ctx: APIContext, params: Dict[str, Any]):
+    from experiments.comparative_llm_eval import ComparativeArchitectureEvaluator
+    days_p = int(params.get("days", ["30"])[0])
+    horizons = (1, 7, 14, days_p) if days_p > 14 else (1, 7, days_p)
+    live_flag = params.get("live_llm", ["false"])[0].lower() in ("1", "true", "yes")
+    rep = ComparativeArchitectureEvaluator.run_multi_horizon_comparison(
+        horizons_days=horizons,
+        try_live_llm=live_flag,
+        llm_endpoint=ctx.world_server.llm_client.endpoint_url,
+    )
+    return rep, 200
+
+
+GET_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
+    "/api/llm/status": _get_llm_status,
+    "/api/llm/models": _get_llm_models,
+    "/api/llm/router": _get_llm_router,
+    "/api/benchmarks/run": _get_benchmarks_run,
+    "/api/benchmarks/ablation": _get_benchmarks_ablation,
+    "/api/benchmarks/compare_baseline": _get_benchmarks_compare_baseline,
+}
+
+
+# =============================================================================
+# 2. GET LOCKED ROUTES (Estado vivo del mundo y telemetría)
+# =============================================================================
+
+def _get_status(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    return {
+        "world_name": "Aethelgard (Mundo Vivo Orgánico a Gran Escala)",
+        "version": "v40 - Aethelgard Cognitive Lab",
+        "current_tick": ws.chronos.tick,
+        "chronos": ws.chronos.get_atmospheric_state(),
+        "total_locations": len(ws.locations),
+        "total_plots": len(ws.buildable_plots),
+        "total_npcs": len(ws.npcs),
+        "instantiated_agents": len(ws.active_agents),
+        "llm_engine": ctx.pre_llm_status,
+        "simulation_events_count": len(ws.simulation.autonomous_events_log),
+    }, 200
+
+
+def _get_simulation_status(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    return {
+        "chronos": ws.chronos.get_atmospheric_state(),
+        "total_events": len(ws.simulation.autonomous_events_log),
+        "events": ws.simulation.autonomous_events_log[-30:],
+        "is_running": getattr(ws.simulation, "is_running", False),
+    }, 200
+
+
+def _get_simulation_events(ctx: APIContext, params: Dict[str, Any]):
+    log = ctx.world_server.simulation.autonomous_events_log
+    return {"total": len(log), "events": log[-50:]}, 200
+
+
+def _get_world(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.get_world_map(), 200
+
+
+def _get_spatial_map(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.get_spatial_map(), 200
+
+
+def _get_spatial_transit(ctx: APIContext, params: Dict[str, Any]):
+    from_b = params.get("from", ["valle"])[0]
+    to_b = params.get("to", ["montana"])[0]
+    return SpatialTopologyNetwork.find_travel_route(from_b, to_b, ctx.world_server.chronos.biome_weathers), 200
+
+
+def _get_locations(ctx: APIContext, params: Dict[str, Any]):
+    return [asdict(loc) for loc in ctx.world_server.locations.values()], 200
+
+
+def _get_avatar(ctx: APIContext, params: Dict[str, Any]):
+    name = params.get("npc", ["Bruno"])[0].strip()
+    size = int(params.get("size", [64])[0])
+    npc = ctx.world_server.npcs.get(name, {"name": name, "role": "Habitante"})
+    return "__svg__", generate_npc_avatar_svg(npc, size=size), 200
+
+
+def _get_location_image(ctx: APIContext, params: Dict[str, Any]):
+    loc_id = params.get("id", ["plaza_valle"])[0].strip().lower()
+    size = int(params.get("size", [36])[0])
+    loc = ctx.world_server.locations.get(loc_id)
+    loc_dict = asdict(loc) if loc else {"id": loc_id, "name": loc_id}
+    return "__svg__", generate_location_badge_svg(loc_dict, size=size), 200
+
+
+def _get_location(ctx: APIContext, params: Dict[str, Any]):
+    loc_id = params.get("id", ["plaza_valle"])[0]
+    return ctx.world_server.get_location_details(loc_id), 200
+
+
+def _get_npcs(ctx: APIContext, params: Dict[str, Any]):
+    q = params.get("q", [""])[0].lower()
+    results = []
+    for name, npc in ctx.world_server.npcs.items():
+        summary = f"{name} {npc['role']} {npc['residence_id']} {npc['workplace_id']} {npc['hobby']}".lower()
+        if not q or q in summary:
+            results.append(npc)
+    return {"total": len(results), "npcs": results}, 200
+
+
+def _get_npc_brain(ctx: APIContext, params: Dict[str, Any]):
+    name = params.get("name", ["Bruno"])[0].strip()
+    brain_data = ctx.world_server.get_npc_full_brain(name, current_tick=ctx.world_server.chronos.tick)
+    if brain_data:
+        return brain_data, 200
+    return {"error": f"NPC '{name}' no encontrado."}, 404
+
+
+def _get_npc(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    name = params.get("name", ["Bruno"])[0].strip()
+    npc_data = ws.npcs.get(name)
+    if not npc_data:
+        return {"error": f"NPC '{name}' no encontrado."}, 404
+    agent_obj = ws.active_agents.get(name)
+    telem = asdict(MemoryProfiler.profile_agent(agent_obj, current_tick=ws.chronos.tick)) if agent_obj else None
+    return {"npc": npc_data, "telemetry": telem}, 200
+
+
+def _get_memory_profile(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    name = params.get("npc", ["Bruno"])[0].strip()
+    agent_obj = ws.get_or_create_full_agent(name) or next(iter(ws.active_agents.values()))
+    return asdict(MemoryProfiler.profile_agent(agent_obj, current_tick=ws.chronos.tick)), 200
+
+
+def _get_memory_audit(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    return PopulationMemoryAudit.audit_population(ws.active_agents, current_tick=ws.chronos.tick), 200
+
+
+def _get_memory_evolution(ctx: APIContext, params: Dict[str, Any]):
+    name = params.get("npc", ["Bruno"])[0].strip()
+    ctx.world_server.get_or_create_full_agent(name)
+    history = MemoryEvolutionTracker.get_history(name)
+    return {"npc": name, "snapshots": [asdict(s) for s in history]}, 200
+
+
+def _get_plots(ctx: APIContext, params: Dict[str, Any]):
+    return {"plots": [asdict(p) for p in ctx.world_server.buildable_plots.values()]}, 200
+
+
+def _get_memory_as_of(ctx: APIContext, params: Dict[str, Any]):
+    name = params.get("npc", ["Bruno"])[0].strip()
+    as_of_tick = int(params.get("tick", [0])[0])
+    ag = ctx.world_server.get_or_create_full_agent(name)
+    if ag and hasattr(ag.memory, "cortex"):
+        facts = ag.memory.cortex.bi_temporal.query_as_of(as_of_tick)
+        return {"npc": name, "as_of_tick": as_of_tick, "facts": [asdict(f) for f in facts]}, 200
+    return {"error": f"NPC '{name}' no encontrado."}, 404
+
+
+def _get_market(ctx: APIContext, params: Dict[str, Any]):
+    report = ctx.city_market.dump_market_report()
+    comms = [asdict(c) for c in ctx.city_market.commodities.values()]
+    return {"report": report, "commodities": comms}, 200
+
+
+def _get_bounties(ctx: APIContext, params: Dict[str, Any]):
+    bounties = ctx.multiplayer_engine.generate_emergent_bounties_and_contracts(
+        ctx.world_server.active_agents, ctx.city_market
+    )
+    return {"bounties": bounties}, 200
+
+
+def _get_seeding_presets(ctx: APIContext, params: Dict[str, Any]):
+    return {"presets": CognitiveSeedingEngine.get_available_presets_info()}, 200
+
+
+def _get_npc_skills(ctx: APIContext, params: Dict[str, Any]):
+    name = params.get("name", ["Bruno"])[0].strip()
+    ag = ctx.world_server.get_or_create_full_agent(name)
+    if ag and hasattr(ag.memory, "cortex") and hasattr(ag.memory.cortex, "skill_library"):
+        skills = [asdict(s) for s in ag.memory.cortex.skill_library.skills.values()]
+        return {"npc": name, "total_skills": len(skills), "skills": skills}, 200
+    return {"npc": name, "total_skills": 0, "skills": []}, 200
+
+
+def _get_persistence_export(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.export_state_json(city_market=ctx.city_market), 200
+
+
+def _get_autonomy_status(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.simulation.get_autonomy_telemetry(), 200
+
+
+def _get_reputation(ctx: APIContext, params: Dict[str, Any]):
+    npc_name = params.get("npc", ["Valia"])[0].strip()
+    p_name = params.get("player", ["Aventurero"])[0].strip()
+    rep_st = ctx.world_server.get_reputation_status(npc_name, player_name=p_name, city_market=ctx.city_market)
+    return rep_st, (404 if "error" in rep_st else 200)
+
+
+def _get_npc_diary(ctx: APIContext, params: Dict[str, Any]):
+    npc_name = params.get("name", ["Valia"])[0].strip()
+    win = int(params.get("window_ticks", ["96"])[0])
+    diary_st = ctx.world_server.get_npc_daily_diary(npc_name, window_ticks=win)
+    return diary_st, (404 if "error" in diary_st else 200)
+
+
+def _get_politics(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.get_political_status(city_market=ctx.city_market), 200
+
+
+def _get_social(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.get_social_overview(), 200
+
+
+def _get_family(ctx: APIContext, params: Dict[str, Any]):
+    npc_name = params.get("npc", ["Ronald"])[0].strip()
+    fam = ctx.world_server.get_npc_family_tree(npc_name)
+    return fam, (200 if "error" not in fam else 404)
+
+
+def _get_health_justice(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.get_health_justice_status(), 200
+
+
+GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
+    "/api/status": _get_status,
+    "/api/simulation/status": _get_simulation_status,
+    "/api/simulation/events": _get_simulation_events,
+    "/api/world": _get_world,
+    "/api/spatial/map": _get_spatial_map,
+    "/api/spatial/transit": _get_spatial_transit,
+    "/api/locations": _get_locations,
+    "/api/avatar": _get_avatar,
+    "/api/location/image": _get_location_image,
+    "/api/location": _get_location,
+    "/api/npcs": _get_npcs,
+    "/api/npc/brain": _get_npc_brain,
+    "/api/npc": _get_npc,
+    "/api/memory/profile": _get_memory_profile,
+    "/api/memory/audit": _get_memory_audit,
+    "/api/memory/evolution": _get_memory_evolution,
+    "/api/plots": _get_plots,
+    "/api/memory/as_of": _get_memory_as_of,
+    "/api/market": _get_market,
+    "/api/bounties": _get_bounties,
+    "/api/npc/seeding_presets": _get_seeding_presets,
+    "/api/npc/skills": _get_npc_skills,
+    "/api/persistence/export": _get_persistence_export,
+    "/api/autonomy/status": _get_autonomy_status,
+    "/api/reputation": _get_reputation,
+    "/api/npc/diary": _get_npc_diary,
+    "/api/politics": _get_politics,
+    "/api/social": _get_social,
+    "/api/family": _get_family,
+    "/api/health_justice": _get_health_justice,
+}
+
+
+# =============================================================================
+# 3. POST UNLOCKED ROUTES (Chat con lock fino interno + operaciones LLM local)
+# =============================================================================
+
+def _post_chat_say(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.broadcast_general_room_chat(
+        data.get("location_id", "plaza_valle"),
+        data.get("player_name", "Aventurero"),
+        data.get("message", "Hola"),
+    ), 200
+
+
+def _post_chat_whisper(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.whisper_direct_npc_chat(
+        data.get("npc_name", "Bruno").strip(),
+        data.get("player_name", "Aventurero"),
+        data.get("message", "Hola..."),
+    ), 200
+
+
+def _post_llm_config(ctx: APIContext, data: Dict[str, Any]):
+    llm = ctx.world_server.llm_client
+    endpoint = data.get("endpoint_url")
+    model = data.get("model_name")
+    fast_model = data.get("fast_model_name")
+    r_mode = data.get("routing_mode")
+    if endpoint:
+        llm.endpoint_url = endpoint.rstrip("/")
+    if model or fast_model is not None or r_mode:
+        llm.configure_router(primary_model=model, fast_model=fast_model, routing_mode=r_mode)
+    llm.enable_local_llm = True
+    return llm.check_server_status(force_refresh=True), 200
+
+
+def _post_llm_router(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.llm_client.configure_router(
+        primary_model=data.get("primary_model"),
+        fast_model=data.get("fast_model"),
+        routing_mode=data.get("routing_mode"),
+    ), 200
+
+
+def _post_llm_select(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.llm_client.select_model(data.get("model_id", "")), 200
+
+
+def _post_llm_benchmark(ctx: APIContext, data: Dict[str, Any]):
+    llm = ctx.world_server.llm_client
+    model_id = data.get("model_id")
+    prompt = data.get("prompt", "Un vecino te saluda cordialmente y te pide consejo sobre el día.")
+    if data.get("compare_dual"):
+        return llm.run_dual_model_benchmark(test_prompt=prompt), 200
+    return llm.run_model_benchmark_test(model_id=model_id, test_prompt=prompt), 200
+
+
+def _post_llm_query(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.llm_client.test_direct_query(
+        prompt=data.get("prompt", "Hola, ¿estás funcionando correctamente?"),
+        system_override=data.get("system_prompt"),
+        model_id=data.get("model_id"),
+    ), 200
+
+
+POST_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
+    "/api/chat/say": _post_chat_say,
+    "/api/chat/whisper": _post_chat_whisper,
+    "/api/llm/config": _post_llm_config,
+    "/api/llm/router": _post_llm_router,
+    "/api/llm/select": _post_llm_select,
+    "/api/llm/benchmark": _post_llm_benchmark,
+    "/api/llm/query": _post_llm_query,
+}
+
+
+# =============================================================================
+# 4. POST LOCKED ROUTES (Mutaciones de estado del mundo y persistencia)
+# =============================================================================
+
+def _post_entry(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.request_entry_permission(
+        data.get("location_id", "plaza_valle"),
+        data.get("player_name", "Aventurero"),
+        from_location_id=data.get("from_location_id") or data.get("current_location_id"),
+    ), 200
+
+
+def _post_build(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.contribute_to_buildable_plot(
+        data.get("plot_id"),
+        data.get("builder_name", "Aventurero"),
+        int(data.get("wood", 0)),
+        int(data.get("stone", 0)),
+        data.get("building_name", "Taller Comunal"),
+    ), 200
+
+
+def _post_tick(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    steps = int(data.get("steps", 1))
+    sim_res = ws.advance_simulation(steps)
+    cur_tick = ws.chronos.tick
+    mkt_climate = ws.step_market_with_climate_and_politics(ctx.city_market, elapsed_ticks=steps)
+    for _, ag in list(ws.active_agents.items()):
+        MemoryProfiler.profile_agent(ag, current_tick=cur_tick)
+    return {
+        "current_tick": cur_tick,
+        "time_str": ws.chronos.formatted_time,
+        "chronos": ws.chronos.get_atmospheric_state(),
+        "market_climate": mkt_climate,
+        "message": f"Avanzaron {steps} ticks en la simulación autónoma.",
+        "simulation": sim_res,
+    }, 200
+
+
+def _post_simulation_step(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    steps = int(data.get("steps", 1))
+    sim_res = ws.advance_simulation(steps)
+    sim_res["market_climate"] = ws.step_market_with_climate_and_politics(ctx.city_market, elapsed_ticks=steps)
+    artisan_batches = []
+    for ag in list(ws.active_agents.values()):
+        artisan_batches.extend(
+            EmergentEconomyEngine.execute_npc_autonomous_production(ag, ctx.city_market, current_tick=ws.chronos.tick)
+        )
+    if artisan_batches:
+        sim_res["artisan_production"] = artisan_batches
+    return sim_res, 200
+
+
+def _post_sleep(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    npc_name = data.get("npc_name", "Bruno").strip()
+    ag = ws.get_or_create_full_agent(npc_name)
+    if not ag:
+        return {"error": f"NPC '{npc_name}' no encontrado."}, 404
+    cur_tick = ws.chronos.tick
+    res = ag.sleep_cycle(current_tick=cur_tick, llm_client=ws.llm_client)
+    t = MemoryProfiler.profile_agent(ag, current_tick=cur_tick)
+    return {"success": True, "sleep_result": res, "telemetry": asdict(t)}, 200
+
+
+def _post_memory_search(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.search_npc_memory(
+        data.get("npc_name", "Valia").strip(),
+        data.get("query", "").strip(),
+        top_k=int(data.get("top_k", 5)),
+        modal_filter=data.get("modal_filter"),
+    ), 200
+
+
+def _post_core_rewrite(ctx: APIContext, data: Dict[str, Any]):
+    npc_name = data.get("npc_name", "Bruno").strip()
+    ag = ctx.world_server.get_or_create_full_agent(npc_name)
+    if ag and hasattr(ag.memory, "cortex"):
+        res = ag.memory.cortex.core_memory.rewrite(data.get("label", "persona"), data.get("new_value", ""))
+        return {"success": True, "result": res}, 200
+    return {"error": f"NPC '{npc_name}' o memoria no encontrada."}, 404
+
+
+def _post_core_append(ctx: APIContext, data: Dict[str, Any]):
+    npc_name = data.get("npc_name", "Bruno").strip()
+    ag = ctx.world_server.get_or_create_full_agent(npc_name)
+    if ag and hasattr(ag.memory, "cortex"):
+        res = ag.memory.cortex.core_memory.append(data.get("label", "human"), data.get("content", ""))
+        return {"success": True, "result": res}, 200
+    return {"error": f"NPC '{npc_name}' o memoria no encontrada."}, 404
+
+
+def _post_fact_assert(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    npc_name = data.get("npc_name", "Bruno").strip()
+    ag = ws.get_or_create_full_agent(npc_name)
+    if ag and hasattr(ag.memory, "cortex"):
+        f_res = ag.memory.cortex.bi_temporal.assert_fact(
+            subject=data.get("subject", ""),
+            predicate=data.get("predicate", ""),
+            object_value=data.get("object_value", ""),
+            tick=int(data.get("tick", ws.chronos.tick)),
+            source_type=data.get("source_type", "direct_observation"),
+            confidence=float(data.get("confidence", 0.95)),
+        )
+        return {"success": True, "fact": asdict(f_res)}, 200
+    return {"error": f"NPC '{npc_name}' o memoria no encontrada."}, 404
+
+
+def _post_read_book(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    npc_name = data.get("npc_name", "Tressa").strip()
+    res = ws.ingest_treatise_and_update_offer(
+        npc_name=npc_name,
+        book_title=data.get("book_title", "Compendio Culinario de Aethelgard").strip(),
+        author=data.get("author", "Maestro Gaston de Sylvia").strip(),
+        raw_text=data.get("raw_text", ""),
+        category=data.get("category", "cocina").strip(),
+        city_market=ctx.city_market,
+        tick_override=int(data.get("tick", ws.chronos.tick)),
+    )
+    if res.get("success"):
+        return res, 200
+    return {"error": res.get("error", f"NPC '{npc_name}' o Córtex no encontrado.")}, 404
+
+
+def _post_inject_memory(ctx: APIContext, data: Dict[str, Any]):
+    try:
+        res = ctx.world_server.inject_npc_cognitive_memory(
+            npc_name=data.get("npc_name", "Rosalía").strip(),
+            preset_id=data.get("preset_id"),
+            custom_data=data.get("custom_data"),
+        )
+        return res, 200
+    except Exception as ex:
+        return {"error": str(ex)}, 400
+
+
+def _post_social_diffuse(ctx: APIContext, data: Dict[str, Any]):
+    events = ctx.world_server.diffuse_social_knowledge(location_id=data.get("location_id"))
+    return {"success": True, "total_diffusions": len(events), "events": events}, 200
+
+
+def _post_persistence_save(ctx: APIContext, data: Dict[str, Any]):
+    try:
+        db_path = ctx.resolve_safe_path(data.get("db_path"), (".db", ".sqlite", ".sqlite3"))
+    except ValueError as ve:
+        return {"error": str(ve)}, 400
+    return ctx.world_server.save_state(db_path=db_path, city_market=ctx.city_market), 200
+
+
+def _post_persistence_load(ctx: APIContext, data: Dict[str, Any]):
+    try:
+        db_path = ctx.resolve_safe_path(data.get("db_path"), (".db", ".sqlite", ".sqlite3"))
+    except ValueError as ve:
+        return {"error": str(ve)}, 400
+    return ctx.world_server.load_state(db_path=db_path, city_market=ctx.city_market), 200
+
+
+def _post_persistence_export(ctx: APIContext, data: Dict[str, Any]):
+    try:
+        out_path = ctx.resolve_safe_path(data.get("output_path"), (".json",))
+    except ValueError as ve:
+        return {"error": str(ve)}, 400
+    return ctx.world_server.export_state_json(output_path=out_path, city_market=ctx.city_market), 200
+
+
+def _post_reputation_deed(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.record_reputation_deed(
+        npc_name=data.get("npc_name", "Valia").strip(),
+        player_name=data.get("player_name", "Aventurero").strip(),
+        deed_type=data.get("deed_type", "help_aid").strip(),
+        description=data.get("description", "Acción del jugador en Aethelgard").strip(),
+        silver_amount=float(data.get("silver_amount", 0.0)),
+    )
+    return res, (200 if res.get("success") else 404)
+
+
+def _post_trade_buy(ctx: APIContext, data: Dict[str, Any]):
+    return ctx.world_server.execute_player_trade(
+        npc_name=data.get("npc_name", "Valia").strip(),
+        player_name=data.get("player_name", "Aventurero").strip(),
+        commodity_id=data.get("commodity_id", "harina").strip(),
+        quantity=float(data.get("quantity", 1.0)),
+        city_market=ctx.city_market,
+        player_funds=float(data.get("player_funds", 999.0)),
+    ), 200
+
+
+def _post_politics_assembly(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_civic_assembly(
+        proposer_name=data.get("proposer_name"),
+        forced_type=data.get("motion_type"),
+        target_entity=data.get("target_entity"),
+        city_market=ctx.city_market,
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_agency_execute(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.execute_npc_agency_tool(
+        npc_name=data.get("npc_name", "Valia").strip(),
+        tool_name=data.get("tool_name", "TRADE_WITH_NPC").strip(),
+        params=data.get("params") or {},
+        city_market=ctx.city_market,
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_social_marry(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_marriage(data.get("name_a", ""), data.get("name_b", ""))
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_social_conceive(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_conception(
+        data.get("mother_name", ""),
+        data.get("father_name", ""),
+        allow_extramarital=bool(data.get("allow_extramarital", False)),
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_social_affair(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_extramarital_affair(data.get("name_a", ""), data.get("name_b", ""))
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_social_expose(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_expose_affair(
+        data.get("affair_id", ""),
+        data.get("discoverer_name", ""),
+        witness_name=data.get("witness_name"),
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_social_mentor(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_mentorship(data.get("mentor_name", ""), data.get("apprentice_name", ""))
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_social_demography(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.configure_demography(
+        mode=data.get("mode"),
+        mortality_enabled=data.get("mortality_enabled"),
+        max_population=data.get("max_population"),
+    )
+    return res, 200
+
+
+def _post_health_outbreak(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_health_ailment(
+        data.get("npc_name", "Valia"),
+        ailment_type=data.get("ailment_type", "fiebre_estacional"),
+        cause=data.get("cause", "brote estacional"),
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_health_treat(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.trigger_healer_treatment(
+        data.get("healer_name", "Elena"),
+        data.get("patient_name", "Valia"),
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_justice_report(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.report_crime_incident(
+        data.get("offender_name", "Malcor"),
+        data.get("victim_name", "Valia"),
+        data.get("crime_type", "fraude_comercial"),
+        data.get("location_id", "taberna_el_roble"),
+        data.get("description", "Denuncia vecinal registrada."),
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_justice_enforce(ctx: APIContext, data: Dict[str, Any]):
+    res = ctx.world_server.enforce_justice_incident(
+        data.get("guard_name", "Belisario"),
+        data.get("incident_id", ""),
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+POST_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
+    "/api/entry": _post_entry,
+    "/api/build": _post_build,
+    "/api/tick": _post_tick,
+    "/api/simulation/step": _post_simulation_step,
+    "/api/sleep": _post_sleep,
+    "/api/memory/search": _post_memory_search,
+    "/api/memory/core/rewrite": _post_core_rewrite,
+    "/api/memory/core/append": _post_core_append,
+    "/api/memory/fact/assert": _post_fact_assert,
+    "/api/npc/read_book": _post_read_book,
+    "/api/npc/inject_memory": _post_inject_memory,
+    "/api/social/diffuse": _post_social_diffuse,
+    "/api/persistence/save": _post_persistence_save,
+    "/api/persistence/load": _post_persistence_load,
+    "/api/persistence/export": _post_persistence_export,
+    "/api/reputation/deed": _post_reputation_deed,
+    "/api/trade/buy": _post_trade_buy,
+    "/api/politics/assembly": _post_politics_assembly,
+    "/api/agency/execute": _post_agency_execute,
+    "/api/social/marry": _post_social_marry,
+    "/api/social/conceive": _post_social_conceive,
+    "/api/social/affair": _post_social_affair,
+    "/api/social/expose": _post_social_expose,
+    "/api/social/mentor": _post_social_mentor,
+    "/api/social/demography": _post_social_demography,
+    "/api/health/outbreak": _post_health_outbreak,
+    "/api/health/treat": _post_health_treat,
+    "/api/justice/report": _post_justice_report,
+    "/api/justice/enforce": _post_justice_enforce,
+}

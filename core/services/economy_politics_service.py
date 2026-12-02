@@ -1,0 +1,414 @@
+"""
+Servicio de Reputación Comercial, Tratados->Mercado, Choques Climáticos, Gobernanza y Agencia
+(core/services/economy_politics_service.py — Fases 3 y 6).
+"""
+from dataclasses import asdict
+from typing import Any, Dict, List, Optional
+import re
+
+from core.agency_tools import TOOL_SCHEMAS
+from core.reputation_commerce import SocialReputationEngine
+from core.spatial_topology import SpatialTopologyNetwork
+from memory.knowledge_ingestion import KnowledgeIngestionEngine
+
+
+def get_reputation_status(ws, npc_name: str, player_name: str = "Aventurero",
+                          city_market: Optional[Any] = None) -> Dict[str, Any]:
+    """Consulta el estado real de confianza, política comercial y catálogo propio de un NPC."""
+    agent = ws.get_or_create_full_agent(npc_name)
+    if not agent:
+        return {"error": f"NPC '{npc_name}' no encontrado."}
+    cortex = getattr(agent.memory, "cortex", None)
+    policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
+    artisan_products = []
+    if city_market is not None:
+        for c in city_market.get_products_by_producer(agent.name):
+            artisan_products.append(asdict(c))
+    skills_summary = []
+    if cortex and getattr(cortex, "skill_library", None):
+        for sk in cortex.skill_library.skills.values():
+            skills_summary.append({
+                "skill_id": sk.skill_id,
+                "name": sk.name,
+                "produced_item_name": sk.produced_item_name,
+                "base_price_silver": sk.market_value_silver,
+                "effective_price_silver": round(max(1.0, sk.market_value_silver * policy.price_multiplier), 2) if policy.allow_trade else 0.0,
+                "mastery_level": sk.mastery_level,
+                "source_origin": sk.source_origin,
+            })
+    return {
+        "npc": agent.name,
+        "role": agent.role,
+        "tick": ws.chronos.tick,
+        "silver_coins": round(float(agent.sheet.inventory.silver_coins), 2),
+        "policy": policy.to_dict(),
+        "artisan_market_products": artisan_products,
+        "skills_catalog": skills_summary,
+    }
+
+def record_reputation_deed(ws, npc_name: str, player_name: str, deed_type: str,
+                           description: str, silver_amount: float = 0.0) -> Dict[str, Any]:
+    """Registra un acto de ayuda, estafa o comercio justo sobre un NPC y actualiza su PAD."""
+    agent = ws.get_or_create_full_agent(npc_name)
+    if not agent:
+        return {"success": False, "error": f"NPC '{npc_name}' no encontrado."}
+    res = SocialReputationEngine.record_player_deed(
+        agent_obj=agent,
+        interlocutor_name=player_name,
+        deed_type=deed_type,
+        description=description,
+        current_tick=ws.chronos.tick,
+        silver_amount=silver_amount,
+    )
+    if agent.name in ws.npcs:
+        ws.npcs[agent.name]["pad"] = {
+            "pleasure": round(agent.sheet.emotions.current_pad.pleasure, 2),
+            "arousal": round(agent.sheet.emotions.current_pad.arousal, 2),
+            "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
+        }
+    return res
+
+def ingest_treatise_and_update_offer(ws, npc_name: str, book_title: str, author: str,
+                                     raw_text: str, category: str = "cocina",
+                                     city_market: Optional[Any] = None,
+                                     tick_override: Optional[int] = None) -> Dict[str, Any]:
+    """
+    Bucle cerrado de aprendizaje documental -> cambio orgánico de oferta comercial:
+    1. El NPC lee e ingiere el tratado en las 4 capas de KnowledgeIngestionEngine.
+    2. Cada ExecutableSkill adquirida registra automáticamente su producto artesanal
+       en CityResourceMarket (vinculado a producer_npc y origin_book).
+    3. Asienta un hecho bi-temporal 'oferta_comercial' y actualiza el scratchpad del NPC.
+    """
+    agent = ws.get_or_create_full_agent(npc_name)
+    if not agent or not getattr(agent.memory, "cortex", None):
+        return {"success": False, "error": f"NPC '{npc_name}' o Córtex no encontrado."}
+
+    cortex = agent.memory.cortex
+    cur_tick = ws.chronos.tick if tick_override is None else int(tick_override)
+    before_skills = set(cortex.skill_library.skills.keys()) if getattr(cortex, "skill_library", None) else set()
+
+    ing_res = KnowledgeIngestionEngine.ingest_book_or_document(
+        cortex=cortex,
+        book_title=book_title,
+        author=author,
+        raw_text=raw_text,
+        category=category,
+        current_tick=cur_tick,
+        llm_client=ws.llm_client,
+    )
+
+    market_products_added: List[Dict[str, Any]] = []
+    if getattr(cortex, "skill_library", None):
+        for sid, sk in cortex.skill_library.skills.items():
+            is_new = sid not in before_skills or sk.name in ing_res.skills_acquired
+            if not is_new:
+                continue
+            slug = re.sub(r"[^a-z0-9]+", "_", sk.produced_item_name.lower()).strip("_")[:36] or sid
+            comm_id = f"artesania_{slug}"
+            if city_market is not None:
+                comm = city_market.register_artisan_product(
+                    comm_id=comm_id,
+                    name=sk.produced_item_name,
+                    base_price=sk.market_value_silver,
+                    initial_stock=4.0,
+                    producer_npc=agent.name,
+                    source_skill_id=sk.skill_id,
+                    category=category,
+                    origin_book=book_title,
+                )
+                market_products_added.append(asdict(comm))
+
+            # Registrar oferta comercial en memoria bi-temporal y protegida
+            cortex.bi_temporal.assert_fact(
+                subject=agent.name,
+                predicate="oferta_comercial",
+                object_value=f"{sk.produced_item_name} ({sk.market_value_silver:.0f} MP, aprendido de '{book_title}')",
+                tick=cur_tick,
+                source_type="direct_observation",
+                source_agent=agent.name,
+                confidence=0.96,
+                tags=["oferta_comercial", "comercio", category],
+            )
+            ev_item = cortex.record_event(
+                event_text=(
+                    f"Nueva oferta comercial (T-{cur_tick}): tras estudiar '{book_title}', incorporé "
+                    f"'{sk.produced_item_name}' a mi catálogo artesanal a {sk.market_value_silver:.0f} MP."
+                ),
+                tick=cur_tick,
+                importance=0.90,
+                valence=+0.65,
+                entities=[agent.name, sk.produced_item_name, book_title, "oferta_comercial"],
+                provenance="direct_experience",
+            )
+            ev_item.metadata["protected_landmark"] = True
+
+    if market_products_added:
+        names_str = ", ".join(p["name"] for p in market_products_added[:3])
+        cortex.core_memory.append(
+            label="active_task",
+            content=f"- Oferta comercial ampliada (T-{cur_tick}): ofrecer {names_str} en mi puesto.",
+        )
+
+    return {
+        "success": True,
+        "result": asdict(ing_res),
+        "market_products_added": market_products_added,
+    }
+
+def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
+                         quantity: float = 1.0, city_market: Optional[Any] = None,
+                         player_funds: float = 999.0) -> Dict[str, Any]:
+    """
+    Ejecuta una compra comercial directa con un NPC aplicando su política de reputación:
+    - BLACKLISTED_FRAUDSTER -> bloqueo inmediato (0 tokens, sin venta).
+    - SUSPICIOUS            -> +30% de recargo y aviso de verificación de monedas.
+    - TRUSTED_BENEFACTOR    -> -20% descuento de gratitud.
+    """
+    agent = ws.get_or_create_full_agent(npc_name)
+    if not agent or not getattr(agent.memory, "cortex", None):
+        return {"success": False, "error": f"NPC '{npc_name}' no encontrado."}
+
+    cortex = agent.memory.cortex
+    policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
+
+    if ws.governance.is_boycotted(player_name):
+        return {
+            "success": False,
+            "blocked_by_distrust": True,
+            "blocked_by_boycott": True,
+            "npc": agent.name,
+            "interlocutor": player_name,
+            "policy": policy.to_dict(),
+            "npc_speech": (
+                f"Lo siento, {player_name}, pero pesa sobre ti un embargo gremial oficial aprobado en Asamblea de Aethelgard. "
+                f"Ningún puesto del valle puede venderte hasta que se levante el boicot."
+            ),
+        }
+
+    if not policy.allow_trade:
+        return {
+            "success": False,
+            "blocked_by_distrust": True,
+            "blocked_by_boycott": False,
+            "npc": agent.name,
+            "interlocutor": player_name,
+            "policy": policy.to_dict(),
+            "npc_speech": (
+                f"No te venderé ni una sola pieza, {player_name}. Recuerdo bien cómo intentaste estafarme "
+                f"y no me fío de tus monedas."
+            ),
+        }
+
+    if city_market is None:
+        return {"success": False, "error": "Mercado gremial no disponible."}
+
+    tx = city_market.execute_transaction(
+        buyer_name=player_name,
+        comm_id=commodity_id,
+        quantity=float(quantity),
+        buyer_funds=float(player_funds),
+        price_multiplier=policy.price_multiplier,
+    )
+    if not tx.get("success"):
+        return {**tx, "npc": agent.name, "policy": policy.to_dict()}
+
+    # Recaudar tasa fiscal comunal (Fase 6) y acreditar monto neto al NPC
+    tax_paid = ws.governance.collect_tax(tx["total_cost"], reason="venta_jugador")
+    net_to_npc = round(max(0.0, tx["total_cost"] - tax_paid), 2)
+    agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + net_to_npc, 2)
+    cortex.record_event(
+        event_text=(
+            f"Venta comercial (T-{ws.chronos.tick}): vendió {quantity:g}x '{tx['commodity_name']}' a "
+            f"{player_name} por {tx['total_cost']:.2f} MP (neto {net_to_npc:.2f} MP, tasa {tax_paid:.2f} MP | política {policy.tier})."
+        ),
+        tick=ws.chronos.tick,
+        importance=0.68,
+        valence=+0.35 if policy.trust_score >= 0 else -0.05,
+        entities=[agent.name, player_name, tx["commodity_name"], "comercio"],
+        provenance="direct_experience",
+        source_agent=player_name,
+    )
+
+    if policy.tier == "TRUSTED_BENEFACTOR":
+        speech = (
+            f"Aquí tienes {quantity:g}x {tx['commodity_name']}, {player_name}. "
+            f"Con mi descuento de gratitud del 20% son solo {tx['total_cost']:.2f} MP (precio normal {tx['base_unit_price'] * quantity:.2f} MP)."
+        )
+    elif policy.tier == "SUSPICIOUS":
+        speech = (
+            f"Te entrego {quantity:g}x {tx['commodity_name']}, pero muerdo y peso cada moneda primero por los avisos que corren. "
+            f"Son {tx['total_cost']:.2f} MP con el recargo de caución (+30%)."
+        )
+    else:
+        speech = f"Trato hecho, {player_name}: {quantity:g}x {tx['commodity_name']} por {tx['total_cost']:.2f} Monedas de Plata."
+
+    return {
+        "success": True,
+        "blocked_by_distrust": False,
+        "blocked_by_boycott": False,
+        "npc": agent.name,
+        "interlocutor": player_name,
+        "transaction": tx,
+        "tax_paid": tax_paid,
+        "net_to_npc": net_to_npc,
+        "treasury_after": ws.governance.treasury_silver,
+        "npc_silver_after": agent.sheet.inventory.silver_coins,
+        "policy": policy.to_dict(),
+        "npc_speech": speech,
+    }
+
+
+def get_climate_disrupted_biomes(ws) -> List[str]:
+    """
+    Determina qué biomas proveedores de materias primas tienen cortada su ruta principal
+    hacia el Valle de Oakhaven por condiciones meteorológicas adversas.
+    """
+    weathers = ws.chronos.biome_weathers
+    supply_biomes = {"granja", "bosque", "cantera", "costa"}
+    if ws.city_market is not None:
+        for c in ws.city_market.commodities.values():
+            if getattr(c, "origin_biome", None):
+                supply_biomes.add(c.origin_biome)
+
+    disrupted: List[str] = []
+    for b_id in sorted(supply_biomes):
+        if b_id == "valle":
+            continue
+        route = SpatialTopologyNetwork.find_travel_route(b_id, "valle", weathers)
+        if not route.get("can_travel", True):
+            disrupted.append(b_id)
+            continue
+        # Si el paso directo principal hacia el valle está cerrado (obliga a rodeo largo), hay cuello de botella
+        direct_pass = SpatialTopologyNetwork.get_pass_between(b_id, "valle")
+        if direct_pass is not None:
+            is_open, _ = SpatialTopologyNetwork.check_pass_transit(
+                direct_pass, weathers.get(b_id, "despejado"), weathers.get("valle", "despejado")
+            )
+            if not is_open:
+                disrupted.append(b_id)
+        elif b_id == "costa":
+            p1 = SpatialTopologyNetwork.get_pass_between("costa", "lago")
+            p2 = SpatialTopologyNetwork.get_pass_between("lago", "valle")
+            ok1 = SpatialTopologyNetwork.check_pass_transit(p1, weathers.get("costa", "despejado"), weathers.get("lago", "despejado"))[0] if p1 else True
+            ok2 = SpatialTopologyNetwork.check_pass_transit(p2, weathers.get("lago", "despejado"), weathers.get("valle", "despejado"))[0] if p2 else True
+            if not (ok1 and ok2):
+                disrupted.append(b_id)
+    return disrupted
+
+def step_market_with_climate_and_politics(ws, city_market: Optional[Any] = None,
+                                          elapsed_ticks: int = 1) -> Dict[str, Any]:
+    """Avanza el mercado acoplando cortes climáticos de pasos, aranceles, subsidios y topes de precios."""
+    mkt = city_market or ws.city_market
+    if mkt is None:
+        return {"blocked_biomes": [], "disruptions": []}
+    blocked = ws.get_climate_disrupted_biomes()
+    mkt.simulate_consumption_and_replenishment(
+        elapsed_ticks=elapsed_ticks,
+        blocked_biomes=blocked,
+        tariff_rate=ws.governance.caravan_tariff_rate,
+        flour_subsidy=ws.governance.flour_subsidy_active,
+        price_cap_multiplier=ws.governance.price_cap_multiplier,
+    )
+    disruptions = list(getattr(mkt, "last_supply_disruptions", []))
+    if disruptions and hasattr(ws.simulation, "narrative_fields"):
+        ws.simulation.narrative_fields.spawn_dynamic_attractor(
+            attractor_id="attr_escasez_climatica",
+            title="Carestía por Cortes Climáticos en el Mercado",
+            description=f"Rutas de abastecimiento afectadas: {', '.join(disruptions[:3])}.",
+            location_id="plaza_valle",
+            location_name="Plaza Mayor del Valle",
+            thematic_tags=["comercio", "harina", "gremio", "solidaridad", "precios"],
+            valence_impact=-0.30,
+            intensity=0.84,
+            expires_at_tick=ws.chronos.tick + 96,
+        )
+    return {"blocked_biomes": blocked, "disruptions": disruptions}
+
+def get_political_status(ws, city_market: Optional[Any] = None) -> Dict[str, Any]:
+    """Devuelve estado completo de Gobernanza, Tesorería, Facciones, Leyes, Préstamos y Agencia (Fase 6)."""
+    mkt = city_market or ws.city_market
+    snap = ws.governance.get_policy_snapshot()
+    active_contracts: List[Dict[str, Any]] = []
+    seen_cids = set()
+    for ag in ws.active_agents.values():
+        inst = getattr(ag.sheet, "institutions", None)
+        if not inst:
+            continue
+        for c in inst.active_contracts:
+            if c.id not in seen_cids:
+                seen_cids.add(c.id)
+                active_contracts.append(asdict(c))
+
+    return {
+        "tick": ws.chronos.tick,
+        "time_str": ws.chronos.formatted_time,
+        "governance": snap,
+        "climate_disrupted_biomes": ws.get_climate_disrupted_biomes(),
+        "market_disruptions": list(getattr(mkt, "last_supply_disruptions", [])) if mkt else [],
+        "loans": [asdict(l) for l in ws.agency_toolbox.loans[-20:]],
+        "active_loans_count": sum(1 for l in ws.agency_toolbox.loans if l.status == "active"),
+        "bilateral_trades_count": len(ws.agency_toolbox.bilateral_trades_log),
+        "recent_bilateral_trades": ws.agency_toolbox.bilateral_trades_log[-10:],
+        "communal_builds_count": len(ws.agency_toolbox.communal_builds_log),
+        "recent_communal_builds": ws.agency_toolbox.communal_builds_log[-10:],
+        "contracts_count": len(active_contracts),
+        "recent_contracts": active_contracts[-10:],
+        "active_attractors": ws.simulation.narrative_fields.list_active_attractors(),
+        "tool_schemas": TOOL_SCHEMAS,
+    }
+
+def trigger_civic_assembly(ws, proposer_name: Optional[str] = None,
+                           forced_type: Optional[str] = None,
+                           target_entity: Optional[str] = None,
+                           city_market: Optional[Any] = None) -> Dict[str, Any]:
+    """Convoca una asamblea gremial y somete a votación racional entre los agentes hidratados."""
+    mkt = city_market or ws.city_market
+    # Garantizar quórum mínimo de 4 agentes representativos si hay pocos hidratados
+    if len(ws.active_agents) < 4:
+        for default_name in ("Valia", "Bruno", "Tressa", "Julian", "Belisario", "Elena"):
+            if default_name in ws.npcs:
+                ws.get_or_create_full_agent(default_name)
+            if len(ws.active_agents) >= 5:
+                break
+
+    proposer = ws.get_or_create_full_agent(proposer_name) if proposer_name else next(iter(ws.active_agents.values()), None)
+    if not proposer:
+        return {"success": False, "error": "No hay agentes disponibles para convocar la asamblea."}
+
+    motion = ws.governance.propose_contextual_motion(
+        proposer_agent=proposer,
+        world_server=ws,
+        city_market=mkt,
+        current_tick=ws.chronos.tick,
+        forced_type=forced_type,
+        target_entity=target_entity,
+    )
+    if not motion:
+        return {"success": False, "error": "No se pudo formular moción legislativa."}
+
+    voters = list(ws.active_agents.values())
+    res = ws.governance.conduct_assembly_vote(
+        motion=motion,
+        voter_agents=voters,
+        world_server=ws,
+        city_market=mkt,
+        current_tick=ws.chronos.tick,
+    )
+    return {"success": True, **res}
+
+def execute_npc_agency_tool(ws, npc_name: str, tool_name: str,
+                            params: Optional[Dict[str, Any]] = None,
+                            city_market: Optional[Any] = None) -> Dict[str, Any]:
+    """Ejecuta una herramienta formal de agencia (NPCAgencyToolbox) en nombre de un NPC."""
+    agent = ws.get_or_create_full_agent(npc_name)
+    if not agent:
+        return {"success": False, "error": f"NPC '{npc_name}' no encontrado."}
+    return ws.agency_toolbox.execute_action_tool(
+        tool_name=tool_name,
+        agent=agent,
+        params=params or {},
+        world_server=ws,
+        city_market=city_market or ws.city_market,
+        governance=ws.governance,
+        current_tick=ws.chronos.tick,
+    )
