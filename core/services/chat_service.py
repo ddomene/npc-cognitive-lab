@@ -81,6 +81,8 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
 
         primary_resp: Optional[Dict[str, Any]] = None
         primary_needs_llm = False
+        primary_resolved_by_gate = False
+        primary_gate_verdict: str = ""
         primary_profile: Dict[str, Any] = {}
         primary_ctx_loc: Dict[str, Any] = {}
         primary_briefing: str = ""
@@ -103,6 +105,8 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
                 agent_obj=ag_primary
             )
             if gate_eval.verdict != "ESCALATE_TO_SYSTEM2" and gate_eval.direct_speech:
+                primary_resolved_by_gate = True
+                primary_gate_verdict = gate_eval.verdict
                 primary_resp = {
                     "npc": primary["name"],
                     "role": primary["role"],
@@ -219,27 +223,25 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
             npc_responses.append(primary_resp)
 
         if secondary:
-            ag_sec = ws.get_or_create_full_agent(secondary["name"])
-            sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
-            secondary_profile = {**secondary, "cortex": sec_cortex, "psyche": ag_sec.sheet.psyche if ag_sec else None}
             secondary_ctx_loc = {**loc_snapshot, "tick": ws.chronos.tick, "atmosphere": ws.chronos.get_atmospheric_state(loc_region)}
-            if sec_cortex and hasattr(sec_cortex, "assemble_context_briefing"):
-                try:
-                    secondary_briefing = sec_cortex.assemble_context_briefing(
-                        query=message,
-                        current_tick=ws.chronos.tick,
-                        current_valence=secondary.get("pad", {}).get("pleasure", 0.0),
-                        token_budget=350,
-                    )
-                except Exception as exc:
-                    logger.warning("Error ensamblando briefing secundario para %s: %s", secondary["name"], exc)
+            if not primary_resolved_by_gate:
+                ag_sec = ws.get_or_create_full_agent(secondary["name"])
+                sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
+                secondary_profile = {**secondary, "cortex": sec_cortex, "psyche": ag_sec.sheet.psyche if ag_sec else None}
+                if sec_cortex and hasattr(sec_cortex, "assemble_context_briefing"):
+                    try:
+                        secondary_briefing = sec_cortex.assemble_context_briefing(
+                            query=message,
+                            current_tick=ws.chronos.tick,
+                            current_valence=secondary.get("pad", {}).get("pleasure", 0.0),
+                            token_budget=140,
+                        )
+                    except Exception as exc:
+                        logger.warning("Error ensamblando briefing secundario para %s: %s", secondary["name"], exc)
 
     # FASE 4 (SIN lock): Inferencia secundaria sin bloquear el servidor
     secondary_resp: Optional[Dict[str, Any]] = None
     if secondary:
-        if ws.llm_client.enable_local_llm and getattr(ws.llm_client, "_server_online", False):
-            time.sleep(0.05)  # Breve respiro sin lock para que LM Studio libere el slot
-
         def secondary_fallback():
             res = ConversationalArbiter.generate_contextual_response(
                 secondary, message, secondary_ctx_loc, player_name, is_primary=False, domain=domain,
@@ -253,18 +255,39 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
                 "turn_role": "secondary_speaker"
             }
 
-        secondary_resp = ws.llm_client.generate_npc_response(
-            npc_profile=secondary_profile,
-            user_message=message,
-            context_location=secondary_ctx_loc,
-            interlocutor_name=player_name,
-            interaction_mode="general_room_secondary",
-            conversation_history=history_snapshot,
-            fallback_handler=secondary_fallback,
-            precomputed_briefing=secondary_briefing,
-            defer_memory_ops=True,
-        )
-        secondary_resp["turn_role"] = "secondary_speaker"
+        if primary_resolved_by_gate:
+            # Preservar el presupuesto 0-token / <5 ms cuando FastDecisionGate ya resolvió al hablante primario
+            t_sec0 = time.perf_counter()
+            if primary_gate_verdict in ("BLOCK_ETHICAL_VIOLATION", "BLOCK_COMMERCIAL_DISTRUST"):
+                p_name = primary["name"] if primary else "la casa"
+                secondary_resp = {
+                    "npc": secondary["name"],
+                    "role": secondary["role"],
+                    "stage_direction": f"(cruza los brazos y respalda con mirada severa la decisión de {p_name})",
+                    "speech": f"Has oído bien a {p_name}, {player_name}. Aquí nos cuidamos entre vecinos.",
+                    "turn_role": "secondary_speaker",
+                }
+            else:
+                secondary_resp = secondary_fallback()
+            secondary_resp["engine_used"] = "decision_gate_secondary_bypass"
+            secondary_resp["tokens_used"] = 0
+            secondary_resp["latency_ms"] = round((time.perf_counter() - t_sec0) * 1000.0, 2)
+        else:
+            if ws.llm_client.enable_local_llm and getattr(ws.llm_client, "_server_online", False):
+                time.sleep(0.05)  # Breve respiro sin lock para que LM Studio libere el slot
+
+            secondary_resp = ws.llm_client.generate_npc_response(
+                npc_profile=secondary_profile,
+                user_message=message,
+                context_location=secondary_ctx_loc,
+                interlocutor_name=player_name,
+                interaction_mode="general_room_secondary",
+                conversation_history=history_snapshot,
+                fallback_handler=secondary_fallback,
+                precomputed_briefing=secondary_briefing,
+                defer_memory_ops=True,
+            )
+            secondary_resp["turn_role"] = "secondary_speaker"
 
     # FASE 5 (con lock): Persistir secundario y actualizar historial de sala
     with ws.state_lock:

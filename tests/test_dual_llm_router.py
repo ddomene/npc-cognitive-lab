@@ -183,3 +183,121 @@ def test_router_http_api_and_cli():
         httpd.shutdown()
         httpd.server_close()
         api_server.world_server.llm_client.enable_local_llm = prev_llm
+
+
+def test_secondary_bypass_when_primary_resolved_by_fast_decision_gate():
+    """Cuando FastDecisionGate resuelve al hablante primario, el secundario NO invoca al LLM (0 tokens)."""
+    from core.world_server import WorldServer
+
+    ws = WorldServer(enable_local_llm=False)
+    ws.record_reputation_deed(
+        "Valia", "Malcor", "scam_fraud",
+        "Malcor intentó estafar con monedas falsas de plomo",
+        silver_amount=20.0,
+    )
+    taberna = ws.locations["taberna_el_roble"]
+    for name in ("Valia", "Tressa"):
+        prev = ws.npcs[name].get("current_location")
+        if prev and prev != "taberna_el_roble" and prev in ws.locations and name in ws.locations[prev].occupants:
+            ws.locations[prev].occupants.remove(name)
+        ws.npcs[name]["current_location"] = "taberna_el_roble"
+        if name not in taberna.occupants:
+            taberna.occupants.append(name)
+
+    llm_calls = []
+    ws.llm_client.enable_local_llm = True
+    ws.llm_client._server_online = True
+    orig_gen = ws.llm_client.generate_npc_response
+
+    def spy_generate(*args, **kwargs):
+        llm_calls.append(kwargs.get("interaction_mode"))
+        return orig_gen(*args, **kwargs)
+
+    ws.llm_client.generate_npc_response = spy_generate
+    res = ws.broadcast_general_room_chat("taberna_el_roble", "Malcor", "Quiero comprarte dos jarras, ¿aceptas mis monedas?")
+    assert len(llm_calls) == 0, f"No debía invocar al LLM cuando el primario resolvió por FastDecisionGate: {llm_calls}"
+    resps = res["npc_responses"]
+    assert len(resps) >= 1
+    assert "decision_gate" in resps[0]["engine_used"]
+    assert resps[0]["tokens_used"] == 0
+    if len(resps) >= 2:
+        assert resps[1]["engine_used"] == "decision_gate_secondary_bypass"
+        assert resps[1]["tokens_used"] == 0
+
+
+def test_secondary_budget_80_tokens_and_reasoning_effort_none():
+    """Verifica que general_room_secondary acota max_tokens=80, sin <memory_ops> y con reasoning_effort='none'."""
+    captured_payloads = []
+
+    class CaptureHandler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            pass
+
+        def do_GET(self):
+            raw = json.dumps({"data": [{"id": "google/gemma-4-e2b"}, {"id": "lfm3-1.7b"}]}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8"))
+            captured_payloads.append(body)
+            resp = {
+                "choices": [{"message": {"content": '(asiente brevemente) "Cierto, el grano está escaso."'}}],
+                "usage": {"prompt_tokens": 90, "completion_tokens": 14},
+            }
+            raw = json.dumps(resp).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), CaptureHandler)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        client = LMBionicClient(endpoint_url=f"http://127.0.0.1:{port}/v1", enable_local_llm=True)
+        client.check_server_status(force_refresh=True)
+        npc_prof = {"name": "Tressa", "role": "Cocinera", "age": 31, "pad": {"pleasure": 0.3, "arousal": 0.3, "dominance": 0.3}}
+        loc = {"name": "Taberna El Roble", "space_type": "commercial"}
+
+        client.generate_npc_response(npc_prof, "¿Cómo va la harina?", loc, "Aventurero", interaction_mode="general_room_primary")
+        client.generate_npc_response(npc_prof, "¿Cómo va la harina?", loc, "Aventurero", interaction_mode="general_room_secondary")
+
+        assert len(captured_payloads) == 2
+        prim_pl, sec_pl = captured_payloads
+        assert prim_pl["max_tokens"] == 220
+        assert prim_pl["reasoning_effort"] == "none"
+        assert sec_pl["max_tokens"] == 80
+        assert sec_pl["reasoning_effort"] == "none"
+        sec_sys = sec_pl["messages"][0]["content"]
+        assert "<memory_ops>" not in sec_sys
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_stage_direction_parser_cleans_gemma_double_parens_and_lfm3_multiturn():
+    """Valida la limpieza de dobles paréntesis ((...)) de Gemma 4 y multi-párrafos en secundario LFM3."""
+    s1, t1 = LMBionicClient._parse_stage_direction_and_speech(
+        '((Valia frunce ligeramente el ceño, mirando el mostrador) "Me preocupa sobre todo la cosecha, Aventurero.")'
+    )
+    assert s1 == "Valia frunce ligeramente el ceño, mirando el mostrador"
+    assert t1 == "Me preocupa sobre todo la cosecha, Aventurero."
+
+    s2, t2 = LMBionicClient._parse_stage_direction_and_speech(
+        '((Valia se detiene en seco, pausa reflexiva) ") "La ley fiscal es un asunto complicado, Aventurero."'
+    )
+    assert s2 == "Valia se detiene en seco, pausa reflexiva"
+    assert t2 == "La ley fiscal es un asunto complicado, Aventurero."
+
+    s3, t3 = LMBionicClient._parse_stage_direction_and_speech(
+        '(Lyra señala la ventana) "El viento trae rumores del norte."\n\n((finge sorber su taza) "Y otro párrafo que sobra")',
+        single_turn=True,
+    )
+    assert s3 == "Lyra señala la ventana"
+    assert t3 == "El viento trae rumores del norte."
+

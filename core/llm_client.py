@@ -810,6 +810,19 @@ class LMBionicClient:
             if has_prior_interaction else ""
         )
 
+        is_secondary = interaction_mode in ("general_room_secondary", "secondary_speaker")
+        mem_ops_rule = (
+            ""
+            if is_secondary else
+            f"\n5. AUTO-EDICIÓN DE MEMORIA (opcional): Si aprendes un dato relevante sobre {interlocutor_name} o un hecho verificable, puedes añadir al final:\n"
+            "<memory_ops>[{\"tool\":\"core_memory_append\",\"label\":\"human\",\"content\":\"...\"},{\"tool\":\"assert_bitemporal_fact\",\"subject\":\"...\",\"predicate\":\"...\",\"object_value\":\"...\"}]</memory_ops>"
+        )
+        length_rule = (
+            "Responde en 1 ÚNICA frase breve (máximo 25 palabras) y detente al terminar; NO escribas múltiples párrafos."
+            if is_secondary else
+            "Responde en 1-2 frases naturales concluyendo siempre con puntuación final."
+        )
+
         sys_prompt = f"""Eres {name} ({age} años), {role} en Aethelgard.
 ESTADO PAD: Placer={p:+.2f}, Arousal={a:.2f}, Dominancia={d:+.2f} ({emotion_desc} | {dominance_desc}).
 Valores: {values} | Afición: {hobby} | Tono: {tone}.{inner_life_block}
@@ -818,15 +831,78 @@ ENTORNO: '{loc_name}' ({loc_type}) | Interlocutor: {interlocutor_name} | Clima/H
 
 DIRECTRICES DE INTERPRETACIÓN:
 1. Habla con espontaneidad propia de tu oficio ({role}); evita saludos robóticos y lore-dumping.
-2. Responde en 1-2 frases naturales (1 si eres secundario) concluyendo siempre con puntuación final.
-3. Empieza con una breve acotación escénica entre paréntesis en TERCERA PERSONA referida a {name}.
-4. Mantén límites morales firmes e inercia emocional coherente con tu estado PAD y memoria.{continuity_line}
-5. AUTO-EDICIÓN DE MEMORIA (opcional): Si aprendes un dato relevante sobre {interlocutor_name} o un hecho verificable, puedes añadir al final:
-<memory_ops>[{{"tool":"core_memory_append","label":"human","content":"..."}},{{"tool":"assert_bitemporal_fact","subject":"...","predicate":"...","object_value":"..."}}]</memory_ops>"""
+2. {length_rule}
+3. Empieza con una breve acotación escénica entre paréntesis simples `(...)` en TERCERA PERSONA referida a {name}.
+4. Mantén límites morales firmes e inercia emocional coherente con tu estado PAD y memoria.{continuity_line}{mem_ops_rule}"""
 
         if memory_briefing:
-            sys_prompt += f"\n\n[MEMORIA ACTIVA (Core Memory, Bi-Temporal & RRF)]:\n{memory_briefing}\n"
+            trimmed_briefing = memory_briefing[:600] if is_secondary else memory_briefing
+            sys_prompt += f"\n\n[MEMORIA ACTIVA (Core Memory, Bi-Temporal & RRF)]:\n{trimmed_briefing}\n"
         return sys_prompt
+
+    @staticmethod
+    def _parse_stage_direction_and_speech(raw_content: str, single_turn: bool = False) -> Tuple[str, str]:
+        """
+        Extrae limpiamente `(acotación escénica)` y el discurso del personaje, tolerando
+        artefactos reales de modelos open-weight ligeros:
+          - Dobles paréntesis exteriores `((acotación) "texto")` emitidos por Gemma 4.
+          - Comillas/paréntesis huérfanos entre la acotación y el diálogo `") "`.
+          - Múltiples párrafos/turnos encadenados en comentaristas secundarios (LFM3).
+        """
+        default_stage = "mantiene contacto visual y responde con naturalidad"
+        text = (raw_content or "").strip()
+        if not text:
+            return default_stage, ""
+
+        # En comentarista secundario, conservar solo el primer bloque/turno para evitar monólogos encadenados
+        if single_turn:
+            first_block = re.split(r"\n\s*\n+", text, maxsplit=1)[0].strip()
+            if first_block:
+                text = first_block
+
+        # Desenvolver paréntesis envolvente externo si cubre toda la respuesta: ((stage) "speech")
+        while text.startswith("((") and text.endswith(")"):
+            inner = text[1:-1].strip()
+            if inner.startswith("(") and ")" in inner:
+                text = inner
+            else:
+                break
+
+        stage_dir = default_stage
+        speech_text = text
+
+        if text.startswith("(") and ")" in text:
+            # Consumir paréntesis de apertura duplicados al inicio: `((Acotación)`
+            open_idx = 0
+            while open_idx < len(text) and text[open_idx] == "(":
+                open_idx += 1
+            end_paren = text.find(")", open_idx)
+            if end_paren != -1:
+                candidate_stage = text[open_idx:end_paren].strip(" ()\"'")
+                rest = text[end_paren + 1:].strip()
+                # Consumir posibles restos de cierre como `)` o `")` antes del discurso real
+                while rest.startswith((")", '")', '") ', ':"', ':" ')):
+                    if rest.startswith('")'):
+                        rest = rest[2:].strip()
+                    elif rest.startswith(")"):
+                        rest = rest[1:].strip()
+                    elif rest.startswith(':"'):
+                        rest = rest[2:].strip()
+                if candidate_stage:
+                    stage_dir = candidate_stage
+                speech_text = rest
+
+        # Limpiar comillas envolventes y paréntesis sueltos al cierre (`..." )` o `..."`)
+        speech_text = speech_text.strip()
+        while speech_text.endswith('")') or speech_text.endswith('")\"'):
+            speech_text = speech_text[:-1].strip()
+        if speech_text.endswith(")") and speech_text.count("(") < speech_text.count(")"):
+            speech_text = speech_text[:-1].strip()
+        speech_text = speech_text.strip(' :"\n\r\t')
+        if speech_text.endswith(")") and speech_text.count("(") < speech_text.count(")"):
+            speech_text = speech_text[:-1].strip(' :"\n\r\t')
+
+        return stage_dir, speech_text
 
     def generate_npc_response(self, npc_profile: Dict[str, Any],
                               user_message: str,
@@ -884,12 +960,20 @@ DIRECTRICES DE INTERPRETACIÓN:
             memory_briefing=memory_briefing
         )
 
+        is_secondary_mode = interaction_mode in ("general_room_secondary", "secondary_speaker")
+        if is_secondary_mode:
+            max_tok_budget = 80
+        elif route_tier == "fast":
+            max_tok_budget = 140
+        else:
+            max_tok_budget = 220
+
         payload = self._prepare_payload(
             model_id=chosen_model,
             sys_prompt=sys_prompt,
             user_message=f"{interlocutor_name} te dice: \"{user_message}\"",
             conversation_history=conversation_history,
-            max_tokens=200 if route_tier == "fast" else 512
+            max_tokens=max_tok_budget
         )
 
         t_start = time.perf_counter()
@@ -924,12 +1008,9 @@ DIRECTRICES DE INTERPRETACIÓN:
                         applied_ops = MemoryToolExecutor.execute_operations(cortex, mem_ops, current_tick=atmo_tick)
                 raw_content = clean_raw
 
-                stage_dir = "mantiene contacto visual y responde con naturalidad"
-                speech_text = raw_content
-                if raw_content.startswith("(") and ")" in raw_content:
-                    end_paren = raw_content.find(")")
-                    stage_dir = raw_content[1:end_paren].strip()
-                    speech_text = raw_content[end_paren + 1:].strip(' :\"\\n')
+                stage_dir, speech_text = self._parse_stage_direction_and_speech(
+                    raw_content, single_turn=is_secondary_mode
+                )
 
                 if not speech_text or len(speech_text.strip()) < 2:
                     if fallback_handler:

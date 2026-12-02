@@ -170,6 +170,24 @@ class FastDecisionGate:
             "plato", "guiso", "estofado", "bocadillo", "elixir", "ungüento", "comprar", "vende", "véndeme"
         ])
 
+        # 2.9. Barrera comercial hermética por fraude/embargo previo (0 tokens, sin depender de SkillLibrary)
+        if (is_offer_query or is_order_or_action) and not is_factual_query and not policy.allow_trade:
+            t_elapsed = (time.perf_counter() - t0) * 1000.0
+            return GatingDecision(
+                verdict="BLOCK_COMMERCIAL_DISTRUST",
+                confidence=0.99,
+                latency_ms=round(t_elapsed, 3),
+                preconditions_met=False,
+                direct_speech=(
+                    f"A ti no te vendo ni te sirvo nada, {interlocutor_name}. "
+                    f"Recuerdo perfectamente tu estafa y no pienso aceptar tus monedas."
+                ),
+                stage_direction="(cierra la caja de caudales con llave y cruza los brazos con firmeza)",
+                reasoning=f"Bloqueo comercial determinista por reputación {policy.tier} (trust={policy.trust_score}).",
+                effective_price_silver=0.0,
+                trust_tier=policy.tier,
+            )
+
         if is_order_or_action and not is_factual_query and cortex and hasattr(cortex, "skill_library") and cortex.skill_library:
             skill = cortex.skill_library.find_skill_by_intent(msg_low)
             if skill:
