@@ -133,6 +133,7 @@ class AethelgardCLI:
         print("  /market, /buy <recurso> <qty>, /trade <comm_id> [qty], /npc_economy, /bounties")
         print("  /reputation [NPC], /deed <help|scam|fair_trade> <descripcion>")
         print("  /diary [NPC], /lessons [NPC]")
+        print("  /politics, /laws, /treasury, /loans, /assembly [NPC] [tipo], /agency <tool> [params]")
         print("  /save [db_path], /load [db_path], /export [json_path]")
         print("  /scenario <1|2|3>, /autonomy, /benchmark, /ablation, /help, /exit")
         print("=" * 88)
@@ -258,8 +259,10 @@ class AethelgardCLI:
         elif action == "/tick":
             steps = int(args) if args.isdigit() else 1
             sim = self.world_server.advance_simulation(steps)
-            self.city_market.simulate_consumption_and_replenishment(elapsed_ticks=steps)
+            mkt_cl = self.world_server.step_market_with_climate_and_politics(self.city_market, elapsed_ticks=steps)
             print(f"✔ Avanzados {steps} tick(s) -> Tick {sim['current_tick']} ({sim['time_str']}) | Eventos: {sim['new_events_count']}")
+            if mkt_cl.get("disruptions"):
+                print(f"  ⚠️ Cortes climáticos en mercado: {', '.join(mkt_cl['disruptions'])}")
             for ev in sim.get("recent_events", [])[-5:]:
                 print(f"  {ev.get('message')}")
 
@@ -696,9 +699,75 @@ class AethelgardCLI:
                 if res.get("blocked_by_distrust"):
                     print(f"⛔ BLOQUEADO ({res['policy']['tier']}): {res['npc_speech']}")
                 elif res.get("success"):
-                    print(f"✔ {res['npc_speech']} (Stock restante: {res['transaction']['remaining_stock']})")
+                    print(f"✔ {res['npc_speech']} (Stock restante: {res['transaction']['remaining_stock']} | Tasa: {res.get('tax_paid', 0):.2f} MP)")
                 else:
                     print(f"✖ {res.get('reason') or res.get('error')}")
+
+        elif action in ("/politics", "/laws", "/treasury"):
+            st = self.world_server.get_political_status(city_market=self.city_market)
+            g = st["governance"]
+            print(f"\n=== Gobernanza, Facciones y Tesorería de Aethelgard (Tick {st['tick']} | {st['time_str']}) ===")
+            print(
+                f"  Tesorería Comunal: {g['treasury_silver']:.2f} MP | Impuesto Ventas: {int(g['sales_tax_rate']*100)}% | "
+                f"Arancel Caravanas: {int(g['caravan_tariff_rate']*100)}% | Tope Precios: {g['price_cap_multiplier']}x | "
+                f"Subsidio Harina: {'ACTIVO' if g['flour_subsidy_active'] else 'inactivo'}"
+            )
+            print("  Facciones (205 habitantes):", ", ".join(f"{f['icon']} {f['id']}={f['members_count']}" for f in g["factions"]))
+            if st["climate_disrupted_biomes"]:
+                print(f"  ⚠️ Biomas con rutas cortadas por temporal: {', '.join(st['climate_disrupted_biomes'])}")
+            if g["boycotted_entities"]:
+                print("  ⛔ Embargos Gremiales:", [b["entity"] for b in g["boycotted_entities"]])
+            print(f"  Comercios NPC↔NPC: {st['bilateral_trades_count']} | Préstamos activos: {st['active_loans_count']} | Obras NPC: {st['communal_builds_count']}")
+            if g["recent_motions"]:
+                print("  Leyes y Asambleas recientes:")
+                for m in g["recent_motions"][-5:]:
+                    print(f"    • [{m['status'].upper()} {m['yes_count']}-{m['no_count']}] {m['title']} (por {m['proposer_name']}): {m['enacted_summary']}")
+
+        elif action == "/loans":
+            st = self.world_server.get_political_status(city_market=self.city_market)
+            print(f"\n=== Préstamos Formales en Aethelgard ({len(st['loans'])}) ===")
+            if not st["loans"]:
+                print("  (No hay préstamos registrados todavía.)")
+            for ln in st["loans"][-10:]:
+                print(f"  • [{ln['status'].upper()}] {ln['borrower']} <- {ln['lender']}: {ln['principal']:.1f} MP (devolver {ln['repayment_due']:.1f} MP | vence T-{ln['due_tick']})")
+
+        elif action == "/assembly":
+            ap = args.split()
+            prop = ap[0] if len(ap) >= 1 else self.agent.name
+            mtype = ap[1].upper() if len(ap) >= 2 else None
+            target_e = ap[2] if len(ap) >= 3 else None
+            res = self.world_server.trigger_civic_assembly(
+                proposer_name=prop, forced_type=mtype, target_entity=target_e, city_market=self.city_market
+            )
+            if res.get("success"):
+                m = res["motion"]
+                print(f"\n🏛️ Asamblea Comunal: '{m['title']}' (proponente: {m['proposer_name']})")
+                print(f"  Resultado: {'APROBADA' if res['passed'] else 'RECHAZADA'} ({m['yes_count']} Sí / {m['no_count']} No / {m['abstain_count']} Abst.)")
+                print(f"  Efecto: {res['enacted_effect']}")
+                for v in m.get("votes", [])[:8]:
+                    print(f"    - {v['voter_name']} [{v['faction_id']}]: {v['vote']} ({v['score']:+.2f}) -> {v['rationale']}")
+            else:
+                print(f"✖ {res.get('error')}")
+
+        elif action == "/agency":
+            ap = args.split()
+            if not ap:
+                print("Uso: /agency <TRADE_WITH_NPC|PROPOSE_CONTRACT|REQUEST_LOAN|CONTRIBUTE_COMMUNAL_BUILD|PROPOSE_LAW> [arg1] [arg2]")
+            else:
+                tool = ap[0].upper()
+                params = {}
+                if tool == "TRADE_WITH_NPC":
+                    params = {"seller_name": ap[1] if len(ap) > 1 else "Bruno", "commodity_id": ap[2] if len(ap) > 2 else "harina", "quantity": 1.0}
+                elif tool == "PROPOSE_CONTRACT":
+                    params = {"counterparty_name": ap[1] if len(ap) > 1 else "Bruno", "terms": "Suministro gremial CLI", "compensation_silver": 12.0}
+                elif tool == "REQUEST_LOAN":
+                    params = {"amount_silver": float(ap[1]) if len(ap) > 1 else 15.0}
+                elif tool == "CONTRIBUTE_COMMUNAL_BUILD":
+                    params = {"silver_budget": 12.0}
+                elif tool == "PROPOSE_LAW":
+                    params = {"motion_type": ap[1].upper() if len(ap) > 1 else None}
+                res = self.world_server.execute_npc_agency_tool(self.agent.name, tool, params, city_market=self.city_market)
+                print(f"{'✔' if res.get('success') else '✖'} Agencia [{tool}] de {self.agent.name}: {res}")
 
         else:
             print(f"Comando desconocido: '{action}'. Usa /help para ver todos los comandos v40.")

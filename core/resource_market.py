@@ -22,6 +22,7 @@ class MarketCommodity:
     source_skill_id: Optional[str] = None
     category: str = "materia_prima"
     origin_book: Optional[str] = None
+    origin_biome: Optional[str] = None
 
     def update_price_from_scarcity(self):
         """Ajusta el precio dinámicamente según la escasez relativa."""
@@ -38,13 +39,14 @@ class CityResourceMarket:
     """Mercado central gremial de Aethelgard."""
     def __init__(self):
         self.commodities: Dict[str, MarketCommodity] = {
-            "trigo": MarketCommodity(id="trigo", name="Sacos de Trigo de Tierras Altas", base_price=8.0, current_price=8.0, total_stock=50.0, daily_consumption=12.0),
-            "harina": MarketCommodity(id="harina", name="Harina Blanca de Fuerza", base_price=15.0, current_price=15.0, total_stock=30.0, daily_consumption=10.0),
-            "madera_roble": MarketCommodity(id="madera_roble", name="Leña Seca de Roble de Sombraverde", base_price=10.0, current_price=10.0, total_stock=40.0, daily_consumption=8.0),
-            "herramientas_hierro": MarketCommodity(id="herramientas_hierro", name="Herramientas de Forja y Corte", base_price=45.0, current_price=45.0, total_stock=15.0, daily_consumption=2.0),
-            "cebada_malta": MarketCommodity(id="cebada_malta", name="Cebada Malteada y Lúpulo del Valle", base_price=12.0, current_price=12.0, total_stock=25.0, daily_consumption=6.0)
+            "trigo": MarketCommodity(id="trigo", name="Sacos de Trigo de Tierras Altas", base_price=8.0, current_price=8.0, total_stock=50.0, daily_consumption=12.0, origin_biome="granja"),
+            "harina": MarketCommodity(id="harina", name="Harina Blanca de Fuerza", base_price=15.0, current_price=15.0, total_stock=30.0, daily_consumption=10.0, origin_biome="granja"),
+            "madera_roble": MarketCommodity(id="madera_roble", name="Leña Seca de Roble de Sombraverde", base_price=10.0, current_price=10.0, total_stock=40.0, daily_consumption=8.0, origin_biome="bosque"),
+            "herramientas_hierro": MarketCommodity(id="herramientas_hierro", name="Herramientas de Forja y Corte", base_price=45.0, current_price=45.0, total_stock=15.0, daily_consumption=2.0, origin_biome="cantera"),
+            "cebada_malta": MarketCommodity(id="cebada_malta", name="Cebada Malteada y Lúpulo del Valle", base_price=12.0, current_price=12.0, total_stock=25.0, daily_consumption=6.0, origin_biome="costa")
         }
         self.price_history: List[Dict[str, Any]] = []
+        self.last_supply_disruptions: List[str] = []
 
     def get_commodity(self, comm_id: str) -> Optional[MarketCommodity]:
         return self.commodities.get(comm_id.lower())
@@ -98,16 +100,29 @@ class CityResourceMarket:
         low = npc_name.strip().lower()
         return [c for c in self.commodities.values() if (c.producer_npc or "").lower() == low]
 
-    def simulate_consumption_and_replenishment(self, elapsed_ticks: int = 1):
+    def simulate_consumption_and_replenishment(self, elapsed_ticks: int = 1,
+                                               blocked_biomes: Optional[Any] = None,
+                                               tariff_rate: float = 0.05,
+                                               flour_subsidy: bool = False,
+                                               price_cap_multiplier: Optional[float] = None):
         """
-        Simula el flujo diario realista (96 ticks = 1 día) con oferta elástica de caravanas:
-        - Cuando el stock es abundante, el consumo supera ligeramente a la reposición (genera ciclos de escasez).
-        - Cuando el stock cae por debajo de 1.5 días de consumo y el precio sube, las caravanas aumentan
-          la reposición evitando que las materias primas base queden en 0.0 permanente tras semanas/meses.
-        - Los productos artesanales creados por NPCs (producer_npc != None) dependen de la producción del propio NPC.
+        Simula el flujo diario realista (96 ticks = 1 día) con oferta elástica de caravanas,
+        acoplamiento territorial/climático (Fase 6) y políticas fiscales de gobernanza:
+        - Si el bioma de origen de una materia prima tiene su ruta a Oakhaven cortada por temporal,
+          las caravanas caen al 15% provocando escasez real y subida de precios.
+        - Los aranceles altos frenan suavemente el flujo de caravanas.
+        - El subsidio de emergencia de harina/trigo aporta suministro extra y descuenta un 20% el precio.
+        - El tope solidario limita max_price al multiplicador aprobado en asamblea.
         """
         day_fraction = max(0.0, float(elapsed_ticks)) / 96.0
+        blocked_set = set(blocked_biomes or ())
+        tariff_factor = max(0.65, 1.0 - max(0.0, float(tariff_rate) - 0.05) * 1.4)
+        disruptions: List[str] = []
+
         for comm in self.commodities.values():
+            if price_cap_multiplier is not None and not comm.producer_npc:
+                comm.max_price = max(comm.min_price * 2.0, round(comm.base_price * float(price_cap_multiplier), 2))
+
             consumed = comm.daily_consumption * day_fraction
             if comm.producer_npc:
                 # Productos artesanales: consumo moderado; reposición exclusiva vía producción autónoma del artesano
@@ -121,8 +136,22 @@ class CityResourceMarket:
                     replenished = (comm.daily_consumption * elastic_mult) * day_fraction
                 else:
                     replenished = (comm.daily_consumption * 0.82) * day_fraction
+
+                if comm.origin_biome and comm.origin_biome in blocked_set:
+                    replenished *= 0.15
+                    disruptions.append(f"{comm.id} (ruta desde '{comm.origin_biome}' cortada)")
+                else:
+                    replenished *= tariff_factor
+
+                if flour_subsidy and comm.id in ("harina", "trigo"):
+                    replenished += (comm.daily_consumption * 0.45) * day_fraction
+
             comm.total_stock = round(max(0.0, comm.total_stock - consumed + replenished), 3)
             comm.update_price_from_scarcity()
+            if flour_subsidy and comm.id in ("harina", "trigo"):
+                comm.current_price = round(max(comm.min_price, comm.current_price * 0.80), 2)
+
+        self.last_supply_disruptions = disruptions
 
     def execute_transaction(self, buyer_name: str, comm_id: str, quantity: float,
                             buyer_funds: float, price_multiplier: float = 1.0) -> Dict[str, Any]:

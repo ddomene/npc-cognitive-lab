@@ -1041,6 +1041,236 @@ class ScientificBenchmarkSuite:
             "status": "PASS" if passed else "FAIL",
         }
 
+    # =========================================================================
+    # 15. FASE 6A: ECONOMÍA TERRITORIAL (CLIMA -> MERCADO), COMERCIO NPC↔NPC,
+    #     CONTRATOS, PRÉSTAMOS CON MORA Y OBRAS COMUNALES AUTÓNOMAS
+    # =========================================================================
+    @staticmethod
+    def run_phase6_climate_market_bilateral_trade_and_loans_benchmark() -> Dict[str, Any]:
+        """
+        Verifica causalmente el acoplamiento economía-territorio-agencia (Fase 6A):
+        1. Tormenta en Granja corta el Camino Real del Grano -> caída de stock y subida real del precio de harina.
+        2. Atractor dinámico de carestía generado automáticamente; subsidio comunal reduce el precio.
+        3. Comercio bilateral NPC↔NPC cobra impuesto hacia Tesorería Comunal y crea relación TRADES_WITH.
+        4. Contrato bilateral cumplido genera favor; impago de préstamo genera agravio en MoralLedger y sospecha ToM.
+        5. NPC solvente patrocina de forma autónoma un solar edificable del mapa.
+        """
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        mkt = CityResourceMarket()
+        ws.city_market = mkt
+
+        valia = ws.get_or_create_full_agent("Valia")
+        bruno = ws.get_or_create_full_agent("Bruno")
+        tressa = ws.get_or_create_full_agent("Tressa")
+        valia.sheet.inventory.silver_coins = 85.0
+        bruno.sheet.inventory.silver_coins = 70.0
+        tressa.sheet.inventory.silver_coins = 6.0
+
+        # 1. Shock climático: despejado -> tormenta en granja durante 3 días (288 ticks)
+        ws.chronos.biome_weathers["valle"] = "despejado"
+        ws.chronos.biome_weathers["granja"] = "despejado"
+        harina_price_normal = mkt.get_commodity("harina").current_price
+        harina_stock_normal = mkt.get_commodity("harina").total_stock
+
+        ws.chronos.biome_weathers["granja"] = "tormenta"
+        disrupted_seen = False
+        for t in range(1, 289):
+            ws.chronos.tick = t
+            step_info = ws.step_market_with_climate_and_politics(mkt, elapsed_ticks=1)
+            if "granja" in step_info.get("blocked_biomes", []):
+                disrupted_seen = True
+
+        harina_price_storm = mkt.get_commodity("harina").current_price
+        harina_stock_storm = mkt.get_commodity("harina").total_stock
+        shortage_attractor_spawned = "attr_escasez_climatica" in ws.simulation.narrative_fields.attractors
+        climate_shock_ok = disrupted_seen and (harina_stock_storm < harina_stock_normal * 0.65) and (harina_price_storm > harina_price_normal * 1.25)
+
+        # Activar subsidio de harina vía asamblea y medir alivio del precio tras 48 ticks
+        sub_res = ws.trigger_civic_assembly(proposer_name="Valia", forced_type="EMERGENCY_SUBSIDY", city_market=mkt)
+        ws.chronos.biome_weathers["granja"] = "despejado"
+        for t in range(289, 337):
+            ws.chronos.tick = t
+            ws.step_market_with_climate_and_politics(mkt, elapsed_ticks=1)
+        harina_price_after_sub = mkt.get_commodity("harina").current_price
+        subsidy_relief_ok = bool(sub_res.get("passed")) and (harina_price_after_sub < harina_price_storm)
+
+        # 2. Comercio bilateral NPC <-> NPC con impuesto a Tesorería Comunal
+        treasury_before = ws.governance.treasury_silver
+        tx_res = ws.execute_npc_agency_tool(
+            "Valia", "TRADE_WITH_NPC",
+            {"seller_name": "Bruno", "commodity_id": "harina", "quantity": 1.0},
+            city_market=mkt,
+        )
+        tax_collected_ok = bool(tx_res.get("success") and tx_res.get("tax_paid", 0) > 0 and ws.governance.treasury_silver > treasury_before)
+        trades_with_rel = any(
+            r.relation_type == "TRADES_WITH" and r.target_entity == "bruno"
+            for r in valia.memory.cortex.relations
+        )
+
+        # 3. Contrato bilateral cumplido + préstamo con impago -> agravio MoralLedger + sospecha ToM
+        c_res = ws.execute_npc_agency_tool(
+            "Valia", "PROPOSE_CONTRACT",
+            {"counterparty_name": "Bruno", "terms": "Entrega de 6 hogazas calientes", "compensation_silver": 12.0, "duration_ticks": 10},
+            city_market=mkt,
+        )
+        loan_res = ws.execute_npc_agency_tool(
+            "Tressa", "REQUEST_LOAN",
+            {"lender_name": "Bruno", "amount_silver": 15.0, "duration_ticks": 10},
+            city_market=mkt,
+        )
+        # Tressa gasta casi toda su plata antes del vencimiento -> fuerza impago verificable
+        tressa.sheet.inventory.silver_coins = 2.0
+        ws.chronos.tick += 12
+        c_settled = ws.agency_toolbox.settle_due_contracts(ws.active_agents, mkt, ws.governance, ws.chronos.tick)
+        l_settled = ws.agency_toolbox.settle_due_loans(ws.active_agents, ws.governance, ws.chronos.tick)
+
+        contract_ok = bool(c_res.get("success")) and any(e["type"] == "contract_fulfilled" for e in c_settled)
+        loan_default_ok = (
+            bool(loan_res.get("success"))
+            and any(e["type"] == "loan_defaulted" for e in l_settled)
+            and bruno.sheet.institutions.moral_ledger.get_net_moral_balance("Tressa") < 0.0
+            and bruno.sheet.tom.mental_models.get("tressa") is not None
+            and bruno.sheet.tom.mental_models["tressa"].suspicion_level >= 0.35
+        )
+
+        # 4. Patrocinio autónomo de solar edificable
+        unbuilt_before = next((p for p in ws.buildable_plots.values() if not p.is_constructed), None)
+        wood_before = unbuilt_before.current_wood if unbuilt_before else 0
+        build_res = ws.execute_npc_agency_tool(
+            "Valia", "CONTRIBUTE_COMMUNAL_BUILD",
+            {"plot_id": unbuilt_before.id if unbuilt_before else None, "silver_budget": 12.0},
+            city_market=mkt,
+        )
+        communal_build_ok = bool(build_res.get("success") and unbuilt_before and unbuilt_before.current_wood > wood_before)
+
+        passed = (
+            climate_shock_ok
+            and shortage_attractor_spawned
+            and subsidy_relief_ok
+            and tax_collected_ok
+            and trades_with_rel
+            and contract_ok
+            and loan_default_ok
+            and communal_build_ok
+        )
+        return {
+            "test": "Phase6A_Climate_Market_Bilateral_Trade_Contracts_Loans_Build",
+            "harina_price_normal": harina_price_normal,
+            "harina_price_under_storm": harina_price_storm,
+            "harina_price_after_subsidy": harina_price_after_sub,
+            "climate_supply_shock_verified": climate_shock_ok,
+            "shortage_attractor_spawned": shortage_attractor_spawned,
+            "subsidy_relieved_price": subsidy_relief_ok,
+            "bilateral_trade_tax_collected": tax_collected_ok,
+            "trades_with_relation_created": trades_with_rel,
+            "bilateral_contract_fulfilled": contract_ok,
+            "loan_default_recorded_in_moral_ledger": loan_default_ok,
+            "communal_build_funded": communal_build_ok,
+            "status": "PASS" if passed else "FAIL",
+        }
+
+    # =========================================================================
+    # 16. FASE 6B: ASAMBLEA EMERGENTE, LEYES BI-TEMPORALES, BOICOT Y SQLITE
+    # =========================================================================
+    @staticmethod
+    def run_phase6_emergent_assembly_laws_boycott_and_sqlite_benchmark() -> Dict[str, Any]:
+        """
+        Verifica el bucle institucional completo de Gobernanza Emergente (Fase 6B):
+        1. Los 205 habitantes tienen facción asignada en las 4 facciones oficiales.
+        2. Asamblea vota rebaja fiscal -> modifica tasa real, registra historial bi-temporal as_of
+           y crea hecho ley_vigente + atractor narrativo dinámico en la Plaza Mayor.
+        3. Un estafador detectado dispara automáticamente moción contextual GUILD_BOYCOTT
+           que bloquea el comercio en toda Aethelgard (incluso con comerciantes no estafados).
+        4. Todo el estado político, embargos e historial sobreviven a persistencia SQLite.
+        """
+        import os
+        import tempfile
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        mkt = CityResourceMarket()
+        ws.city_market = mkt
+
+        # 1. Verificar facciones en los 205 NPCs
+        pop_factions = len(ws.governance.npc_factions)
+        distinct_factions = len(set(ws.governance.npc_factions.values()))
+        factions_ok = (pop_factions == len(ws.npcs) == 205) and (distinct_factions == 4)
+
+        # 2. Asamblea fiscal con mayoría de artesanos/eruditos de baja liquidez -> rebaja 8% -> 4%
+        for nm in ("Valia", "Bruno", "Tressa", "Marta", "Nessa"):
+            ag = ws.get_or_create_full_agent(nm)
+            ag.sheet.inventory.silver_coins = 18.0
+
+        ws.chronos.tick = 20
+        tax_before = ws.governance.sales_tax_rate
+        ws.chronos.tick = 50
+        res_tax = ws.trigger_civic_assembly(proposer_name="Valia", forced_type="LOWER_TAXES", city_market=mkt)
+        tax_after = ws.governance.sales_tax_rate
+        as_of_before = ws.governance.query_policy_as_of("sales_tax_rate", 20)
+        as_of_after = ws.governance.query_policy_as_of("sales_tax_rate", 50)
+        valia = ws.get_or_create_full_agent("Valia")
+        law_fact_stored = any(
+            f.predicate == "ley_vigente:lower_taxes"
+            for f in valia.memory.cortex.bi_temporal.query_current_facts()
+        )
+        dynamic_law_attractor = any(aid.startswith("attr_law_") for aid in ws.simulation.narrative_fields.attractors)
+        tax_law_ok = (
+            bool(res_tax.get("passed"))
+            and tax_after < tax_before
+            and as_of_before == tax_before
+            and as_of_after == tax_after
+            and law_fact_stored
+            and dynamic_law_attractor
+        )
+
+        # 3. Detección de estafador -> moción contextual automática GUILD_BOYCOTT -> bloqueo global
+        ws.chronos.tick = 90
+        ws.record_reputation_deed(
+            npc_name="Valia", player_name="EstafadorGremial", deed_type="scam_fraud",
+            description="Intentó pagar con monedas falsas de plomo en la posada",
+        )
+        ws.chronos.tick = 100
+        res_boycott = ws.trigger_civic_assembly(proposer_name="Valia", forced_type=None, city_market=mkt)
+        boycott_auto_detected = res_boycott.get("motion", {}).get("motion_type") == "GUILD_BOYCOTT"
+        boycott_passed = bool(res_boycott.get("passed")) and ws.governance.is_boycotted("EstafadorGremial")
+
+        # Kaelen NO fue estafado directamente, pero acata el embargo gremial oficial
+        tx_kaelen = ws.execute_player_trade("Kaelen", "EstafadorGremial", "herramientas_hierro", 1.0, city_market=mkt)
+        boycott_enforced = (not tx_kaelen.get("success")) and bool(tx_kaelen.get("blocked_by_boycott"))
+
+        # 4. Persistencia SQLite completa y recarga en instancia limpia
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = os.path.join(tmpdir, "phase6_governance.db")
+            ws.save_state(db_path=db_path, city_market=mkt)
+
+            ws2 = WorldServer(enable_local_llm=False)
+            mkt2 = CityResourceMarket()
+            load_r = ws2.load_state(db_path=db_path, city_market=mkt2)
+            persisted_ok = (
+                bool(load_r.get("success"))
+                and ws2.governance.sales_tax_rate == tax_after
+                and ws2.governance.query_policy_as_of("sales_tax_rate", 20) == tax_before
+                and ws2.governance.is_boycotted("EstafadorGremial")
+                and len(ws2.governance.motions_history) >= 2
+            )
+
+        passed = factions_ok and tax_law_ok and boycott_auto_detected and boycott_passed and boycott_enforced and persisted_ok
+        return {
+            "test": "Phase6B_Emergent_Assembly_BiTemporal_Laws_Boycott_SQLite",
+            "population_assigned_factions": pop_factions,
+            "distinct_factions": distinct_factions,
+            "tax_before_pct": int(round(tax_before * 100)),
+            "tax_after_pct": int(round(tax_after * 100)),
+            "bitemporal_policy_as_of_verified": (as_of_before == tax_before and as_of_after == tax_after),
+            "law_fact_and_attractor_created": (law_fact_stored and dynamic_law_attractor),
+            "boycott_auto_proposed_and_passed": (boycott_auto_detected and boycott_passed),
+            "boycott_enforced_on_trade": boycott_enforced,
+            "persisted_in_sqlite": persisted_ok,
+            "status": "PASS" if passed else "FAIL",
+        }
+
     # --- Aliases compatibles hacia atrás ---
     @staticmethod
     def run_curriculum_recovery_benchmark(agent, test_cases: int = 5) -> Dict[str, Any]:
@@ -1117,7 +1347,7 @@ class ScientificBenchmarkSuite:
     @classmethod
     def run_full_scientific_suite(cls, world_server: Optional[WorldServer] = None,
                                   log_path: Optional[str] = None) -> Dict[str, Any]:
-        """Ejecuta los 14 benchmarks científicos (Fases 1–5) en entornos aislados y registra trazas si se solicita."""
+        """Ejecuta los 16 benchmarks científicos (Fases 1–6) en entornos aislados y registra trazas si se solicita."""
         b_bitemp = cls.run_bitemporal_recall_benchmark()
         b_rrf = cls.run_hybrid_retrieval_benchmark()
         b_tom = cls.run_tom_contradiction_and_false_belief_benchmark()
@@ -1134,16 +1364,19 @@ class ScientificBenchmarkSuite:
         b_p4_dlg = cls.run_phase4_emergent_npc_dialogue_and_neural_embed_benchmark()
         b_p45_eval = cls.run_phase45_longmemeval_ablation_and_htn_benchmark()
         b_p5_long = cls.run_phase5_longitudinal_stability_and_economy_benchmark(days=10)
+        b_p6_econ = cls.run_phase6_climate_market_bilateral_trade_and_loans_benchmark()
+        b_p6_pol = cls.run_phase6_emergent_assembly_laws_boycott_and_sqlite_benchmark()
 
         benchmarks = [
             b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod,
             b_grat, b_fraud, b_treatise,
             b_p4_d2a, b_p4_study, b_p4_dlg, b_p45_eval, b_p5_long,
+            b_p6_econ, b_p6_pol,
         ]
         passed = sum(1 for b in benchmarks if b.get("status") == "PASS")
 
         report = {
-            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–5)",
+            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–6)",
             "timestamp": time.time(),
             "benchmarks_passed": passed,
             "benchmarks_total": len(benchmarks),
@@ -1163,6 +1396,8 @@ class ScientificBenchmarkSuite:
                 "phase4_emergent_npc_dialogue_and_neural_embed": b_p4_dlg,
                 "phase45_longmemeval_ablation_and_htn": b_p45_eval,
                 "phase5_longitudinal_stability_and_economy": b_p5_long,
+                "phase6_climate_market_bilateral_trade_and_loans": b_p6_econ,
+                "phase6_emergent_assembly_laws_boycott_and_sqlite": b_p6_pol,
             },
         }
 

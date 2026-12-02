@@ -861,7 +861,7 @@
     <button class="tab-btn" onclick="switchTab('economy-tab')">⚖️ Mercado & Solares Libres</button>
     <button class="tab-btn" onclick="switchTab('config-tab')">⚡ Modelos LM Bionic & Benchmarks</button>
     <button class="tab-btn" onclick="switchTab('tester-tab')">🧪 Consola en Vivo LM Bionic</button>
-    <button class="tab-btn" onclick="switchTab('lab-tab')" style="color:#34d399; font-weight:600;">🔬 Lab Fase 2 (GOAP, RRF & Benchmarks)</button>
+    <button class="tab-btn" onclick="switchTab('lab-tab')" style="color:#34d399; font-weight:600;">🔬 Lab Científico (GOAP, RRF, Política & Benchmarks)</button>
   </nav>
 
   <!-- Main Content Area -->
@@ -1916,10 +1916,52 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+        <!-- FILA 2.9: GOBERNANZA EMERGENTE, FACCIONES, TESORERÍA Y ECONOMÍA BILATERAL (FASE 6) -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">🏛️ Gobernanza Emergente, Facciones, Tesorería & Economía Bilateral (Fase 6)</div>
+            <span id="lab-p6-policy-badge" class="loc-tag" style="background:rgba(245,158,11,0.16); color:#fbbf24; border:1px solid rgba(245,158,11,0.35);">Tesorería: — MP | Tasa: 8%</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+              <select id="lab-p6-proposer-select" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.45rem 0.65rem; border-radius:var(--radius-sm); font-size:0.8rem;">
+                <option value="Valia">Valia (Gremio Artesanos)</option>
+                <option value="Bruno">Bruno (Gremio Artesanos)</option>
+                <option value="Julian">Julian (Cámara Mercantil)</option>
+                <option value="Belisario">Belisario (Guardia Comarcal)</option>
+                <option value="Elena">Elena (Círculo Erudito)</option>
+              </select>
+              <select id="lab-p6-motion-select" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.45rem 0.65rem; border-radius:var(--radius-sm); font-size:0.8rem;">
+                <option value="">Moción contextual automática</option>
+                <option value="LOWER_TAXES">Rebaja Fiscal (-4%)</option>
+                <option value="RAISE_TAXES">Subida Fiscal (+4%)</option>
+                <option value="EMERGENCY_SUBSIDY">Subsidio Harina/Trigo (-20%)</option>
+                <option value="SOLIDARITY_PRICE_CAP">Tope Solidario Precios (2.0x)</option>
+                <option value="COMMUNAL_BUILD_GRANT">Subvención Obra Comunal (35 MP)</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="refreshPhase6PoliticsPanel()">🔄 Actualizar Política</button>
+              <button class="btn btn-primary btn-sm" onclick="triggerLabCivicAssembly()">🏛️ Convocar Asamblea & Votar</button>
+              <button class="btn btn-secondary btn-sm" onclick="triggerLabAgencyTool('TRADE_WITH_NPC', 'Valia', {seller_name: 'Bruno', commodity_id: 'harina', quantity: 1})">🤝 Comercio Valia↔Bruno</button>
+              <button class="btn btn-gold btn-sm" onclick="triggerLabAgencyTool('CONTRIBUTE_COMMUNAL_BUILD', 'Valia', {silver_budget: 12})">🏗️ Patrocinar Solar</button>
+            </div>
+            <div id="lab-p6-factions-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:0.5rem; font-family:var(--font-mono); font-size:0.74rem;"></div>
+            <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:0.75rem;">
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#fbbf24; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">ACTAS DE ASAMBLEA, LEYES BI-TEMPORALES & EMBARGOS</div>
+                <div id="lab-p6-motions-list" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-size:0.76rem; color:#e2e8f0;">Pulsa "Actualizar Política" o "Convocar Asamblea & Votar" para observar las votaciones de los gremios.</div>
+              </div>
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#34d399; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">COMERCIO BILATERAL NPC↔NPC, PRÉSTAMOS, OBRAS & CORTES CLIMÁTICOS</div>
+                <div id="lab-p6-agency-list" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-size:0.75rem; color:#cbd5e1;">Cargando actividad económica bilateral...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (14 Evaluaciones Ground-Truth — Fases 1–5)</div>
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (16 Evaluaciones Ground-Truth — Fases 1–6)</div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
               <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
@@ -2703,6 +2745,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         refreshAutonomyPanel();
         if (typeof refreshLivingWorldRepPanel === 'function') refreshLivingWorldRepPanel();
         if (typeof refreshPhase4DiaryPanel === 'function') refreshPhase4DiaryPanel();
+        if (typeof refreshPhase6PoliticsPanel === 'function') refreshPhase6PoliticsPanel();
       }
     }
 
@@ -6397,7 +6440,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       const grid = document.getElementById('lab-bench-cards-grid');
       const badge = document.getElementById('lab-bench-summary-badge');
       if (btn) btn.disabled = true;
-      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 14 benchmarks científicos (Fases 1–5 + LongMemEval/Ablación/Estabilidad O(1))...</div>';
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 16 benchmarks científicos (Fases 1–6 + Gobernanza Emergente, Economía Territorial y Estabilidad O(1))...</div>';
 
       try {
         const res = await fetch('/api/benchmarks/run');
@@ -6520,6 +6563,22 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
             lines: [
               `Latencia: Día 1 = ${r.phase5_longitudinal_stability_and_economy?.day1_ms_per_tick} ms/t ➔ Día ${r.phase5_longitudinal_stability_and_economy?.days_simulated} = ${r.phase5_longitudinal_stability_and_economy?.last_day_ms_per_tick} ms/t | Activas: ${r.phase5_longitudinal_stability_and_economy?.valia_active_memories}`,
               `Stock vivo: ${r.phase5_longitudinal_stability_and_economy?.all_base_commodities_in_stock ? '✔' : '✖'} | Tier3 Plata: ${r.phase5_longitudinal_stability_and_economy?.tier3_julian_silver} MP | Gratitud -20%: ${r.phase5_longitudinal_stability_and_economy?.discount_applied_live_market ? '✔' : '✖'}`
+            ]
+          },
+          {
+            title: '🌾 Fase 6A: Clima➔Mercado, Comercio NPC↔NPC & Créditos',
+            status: r.phase6_climate_market_bilateral_trade_and_loans?.status,
+            lines: [
+              `Shock climático (Granja): precio harina ${r.phase6_climate_market_bilateral_trade_and_loans?.harina_price_normal} ➔ ${r.phase6_climate_market_bilateral_trade_and_loans?.harina_price_under_storm} MP | Subsidio: ${r.phase6_climate_market_bilateral_trade_and_loans?.harina_price_after_subsidy} MP`,
+              `Comercio NPC↔NPC + tasa: ${r.phase6_climate_market_bilateral_trade_and_loans?.bilateral_trade_tax_collected ? '✔' : '✖'} | Mora ToM: ${r.phase6_climate_market_bilateral_trade_and_loans?.loan_default_recorded_in_moral_ledger ? '✔' : '✖'} | Obra NPC: ${r.phase6_climate_market_bilateral_trade_and_loans?.communal_build_funded ? '✔' : '✖'}`
+            ]
+          },
+          {
+            title: '🏛️ Fase 6B: Asamblea, Leyes Bi-Temporales, Boicot & SQLite',
+            status: r.phase6_emergent_assembly_laws_boycott_and_sqlite?.status,
+            lines: [
+              `Facciones 205 NPCs: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.population_assigned_factions}/205 | Tasa tras voto: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.tax_before_pct}% ➔ ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.tax_after_pct}%`,
+              `Boicot bloquea estafador: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.boycott_enforced_on_trade ? '✔' : '✖'} | Persistencia SQLite: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.persisted_in_sqlite ? '✔' : '✖'}`
             ]
           }
         ];
@@ -6767,6 +6826,120 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
     async function stepAndRefreshPhase4(steps = 4) {
       await stepAndRefreshAutonomy(steps);
       await refreshPhase4DiaryPanel();
+      if (typeof refreshPhase6PoliticsPanel === 'function') await refreshPhase6PoliticsPanel();
+    }
+
+    // --- FASE 6: GOBERNANZA EMERGENTE, TESORERÍA, LEYES & ECONOMÍA BILATERAL ---
+    async function refreshPhase6PoliticsPanel() {
+      if (!isOnlineServer) return;
+      try {
+        const res = await fetch('/api/politics');
+        if (!res.ok) return;
+        const data = await res.json();
+        const g = data.governance || {};
+
+        const badge = document.getElementById('lab-p6-policy-badge');
+        if (badge) {
+          const taxPct = Math.round((g.sales_tax_rate || 0) * 100);
+          const subTag = g.flour_subsidy_active ? ' | Subsidio: ACTIVO' : '';
+          badge.textContent = `Tesorería: ${Number(g.treasury_silver || 0).toFixed(1)} MP | Tasa: ${taxPct}% | Tope: ${g.price_cap_multiplier || 3.5}x${subTag}`;
+        }
+
+        const fGrid = document.getElementById('lab-p6-factions-grid');
+        if (fGrid) {
+          const factions = g.factions || [];
+          fGrid.innerHTML = factions.map(f => `
+            <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:4px; padding:0.45rem 0.6rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="color:#fff; font-weight:700;">${f.icon || '🏛️'} ${escapeHtmlUI(f.id)}</span>
+                <strong style="color:#38bdf8;">${f.members_count || 0} NPCs</strong>
+              </div>
+              <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">${escapeHtmlUI(f.name || '')}</div>
+            </div>`).join('');
+        }
+
+        const mBox = document.getElementById('lab-p6-motions-list');
+        if (mBox) {
+          const motions = g.recent_motions || [];
+          const boycotts = g.boycotted_entities || [];
+          let html = '';
+          if (boycotts.length > 0) {
+            html += `<div style="padding:0.35rem 0.5rem; background:rgba(239,68,68,0.14); border-left:3px solid #ef4444; border-radius:3px; color:#fca5a5; font-size:0.74rem;">⛔ Embargos vigentes: ${boycotts.map(b => escapeHtmlUI(b.entity)).join(', ')}</div>`;
+          }
+          if (motions.length === 0) {
+            html += '<div style="color:var(--text-muted);">Aún no se han votado leyes en esta sesión. Pulsa "Convocar Asamblea & Votar".</div>';
+          } else {
+            html += motions.slice(-8).reverse().map(m => {
+              const ok = m.status === 'passed';
+              return `
+                <div style="padding:0.4rem 0.55rem; background:#0b1220; border-left:3px solid ${ok ? '#10b981' : '#f59e0b'}; border-radius:3px;">
+                  <div style="font-family:var(--font-mono); font-size:0.69rem; color:${ok ? '#34d399' : '#fbbf24'};">
+                    [${ok ? 'APROBADA' : 'RECHAZADA'} ${m.yes_count} Sí / ${m.no_count} No] • Proponente: ${escapeHtmlUI(m.proposer_name)} (T-${m.proposed_tick})
+                  </div>
+                  <div style="color:#fff; font-weight:600; margin-top:2px;">${escapeHtmlUI(m.title)}</div>
+                  <div style="color:#cbd5e1; font-size:0.72rem; margin-top:2px;">${escapeHtmlUI(m.enacted_summary || m.description || '')}</div>
+                </div>`;
+            }).join('');
+          }
+          mBox.innerHTML = html;
+        }
+
+        const aBox = document.getElementById('lab-p6-agency-list');
+        if (aBox) {
+          const lines = [];
+          const disrupted = data.climate_disrupted_biomes || [];
+          if (disrupted.length > 0) {
+            lines.push(`<div style="color:#fbbf24;">⚠️ Rutas climáticas cortadas: ${disrupted.map(escapeHtmlUI).join(', ')}</div>`);
+          } else {
+            lines.push('<div style="color:#34d399;">☀️ Todas las rutas de abastecimiento al Valle están abiertas.</div>');
+          }
+          lines.push(`<div style="font-family:var(--font-mono); color:#94a3b8;">Comercios NPC↔NPC: <strong style="color:#fff;">${data.bilateral_trades_count || 0}</strong> | Contratos: <strong style="color:#fff;">${data.contracts_count || 0}</strong> | Préstamos activos: <strong style="color:#fff;">${data.active_loans_count || 0}</strong> | Obras NPC: <strong style="color:#fff;">${data.communal_builds_count || 0}</strong></div>`);
+          (data.recent_bilateral_trades || []).slice(-4).reverse().forEach(t => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #38bdf8; border-radius:3px;">🤝 ${escapeHtmlUI(t.buyer)} ➔ ${escapeHtmlUI(t.seller)}: ${t.quantity}x ${escapeHtmlUI(t.commodity_name)} (${t.gross_cost} MP | tasa ${t.tax_paid} MP)</div>`);
+          });
+          (data.loans || []).slice(-3).reverse().forEach(l => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #c084fc; border-radius:3px;">🏦 [${escapeHtmlUI(l.status)}] ${escapeHtmlUI(l.borrower)} ⟵ ${escapeHtmlUI(l.lender)}: ${l.principal} MP (dev. ${l.repayment_due} MP)</div>`);
+          });
+          (data.recent_communal_builds || []).slice(-3).reverse().forEach(b => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #10b981; border-radius:3px;">🏗️ ${escapeHtmlUI(b.actor)} patrocinó '${escapeHtmlUI(b.plot_name)}' (-${b.silver_spent} MP)</div>`);
+          });
+          aBox.innerHTML = lines.join('');
+        }
+      } catch (e) {
+        console.warn('Error cargando panel política Fase 6:', e);
+      }
+    }
+
+    async function triggerLabCivicAssembly() {
+      if (!isOnlineServer) return;
+      const proposer = (document.getElementById('lab-p6-proposer-select') || {}).value || 'Valia';
+      const motionType = (document.getElementById('lab-p6-motion-select') || {}).value || null;
+      try {
+        const res = await fetch('/api/politics/assembly', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ proposer_name: proposer, motion_type: motionType })
+        });
+        await res.json();
+        await refreshPhase6PoliticsPanel();
+      } catch (e) {
+        console.warn('Error convocando asamblea:', e);
+      }
+    }
+
+    async function triggerLabAgencyTool(toolName, npcName, params) {
+      if (!isOnlineServer) return;
+      try {
+        const res = await fetch('/api/agency/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ npc_name: npcName, tool_name: toolName, params: params || {} })
+        });
+        await res.json();
+        await refreshPhase6PoliticsPanel();
+      } catch (e) {
+        console.warn('Error ejecutando herramienta de agencia:', e);
+      }
     }
 
   </script>

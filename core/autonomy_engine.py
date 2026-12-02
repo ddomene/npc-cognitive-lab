@@ -240,7 +240,7 @@ class UtilityGOAPPlanner:
             resonances = narrative_fields.evaluate_resonance(agent_obj)
             if resonances:
                 top_attr = resonances[0]
-                mapped_loc = ATTRACTOR_LOCATION_MAP.get(top_attr["attractor_id"], "plaza_valle")
+                mapped_loc = top_attr.get("location_id") or ATTRACTOR_LOCATION_MAP.get(top_attr["attractor_id"], "plaza_valle")
                 if mapped_loc in valid_location_ids:
                     attr_boost = 0.28 if autonomy_unlocked else 0.0
                     attr_score = (top_attr["resonance_score"] * 0.52) + (curiosity * 0.28) + (autonomy_drive * 0.14) + attr_boost

@@ -25,6 +25,8 @@ from core.chronos_weather import ChronosWeatherEngine
 from core.autonomous_simulation import AutonomousSimulationEngine
 from core.decision_gating import FastDecisionGate
 from core.experiential_learning import ExperientialLearningEngine
+from core.governance_engine import GovernanceEngine, FACTIONS_CATALOG
+from core.agency_tools import NPCAgencyToolbox, TOOL_SCHEMAS
 from core.reputation_commerce import SocialReputationEngine
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
@@ -48,6 +50,8 @@ class WorldServer:
         self.location_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
         self.whisper_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
         self.chronos = ChronosWeatherEngine()
+        self.governance = GovernanceEngine()
+        self.agency_toolbox = NPCAgencyToolbox()
         self.simulation = AutonomousSimulationEngine(self)
         self._initialize_world_state()
 
@@ -60,9 +64,12 @@ class WorldServer:
         for p in get_all_plots():
             self.buildable_plots[p.id] = p
 
-        # 3. Cargar el Censo Completo de los 50 NPCs con Clanes y Familias
+        # 3. Cargar el Censo Completo de los 205 NPCs con Clanes y Familias
         for n in get_all_npcs():
             self.npcs[n["name"]] = n
+
+        # 3b. Fase 6: Asignar facciones / gremios reales a los 205 habitantes
+        self.governance.register_population_factions(self.npcs, self.locations)
 
         # Sincronizar la ubicación inicial de cada NPC según el horario circadiano actual
         cur_hour = self.chronos.hour
@@ -841,6 +848,11 @@ class WorldServer:
             tags=[role.lower(), "oficio", clean_name.lower()]
         )
 
+        # Asignar facción/gremio oficial en SocialInstitutionsManager (Fase 6)
+        faction_id = self.governance.get_faction(clean_name, role, biome_id)
+        if faction_id not in sheet.institutions.factions:
+            sheet.institutions.factions.append(faction_id)
+
         # Crear agente cognitivo dual y registrarlo en el registro único
         new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role)
         self.active_agents[clean_name] = new_agent
@@ -931,6 +943,8 @@ class WorldServer:
         return {
             "name": agent.name,
             "family": npc_info.get("family", "Gremio Libre"),
+            "faction_id": self.governance.get_faction(agent.name, agent.role),
+            "faction_name": FACTIONS_CATALOG[self.governance.get_faction(agent.name, agent.role)]["name"],
             "role": agent.role,
             "age": agent.sheet.identity.age,
             "gender": agent.sheet.identity.gender,
@@ -1246,10 +1260,25 @@ class WorldServer:
         cortex = agent.memory.cortex
         policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
 
+        if self.governance.is_boycotted(player_name):
+            return {
+                "success": False,
+                "blocked_by_distrust": True,
+                "blocked_by_boycott": True,
+                "npc": agent.name,
+                "interlocutor": player_name,
+                "policy": policy.to_dict(),
+                "npc_speech": (
+                    f"Lo siento, {player_name}, pero pesa sobre ti un embargo gremial oficial aprobado en Asamblea de Aethelgard. "
+                    f"Ningún puesto del valle puede venderte hasta que se levante el boicot."
+                ),
+            }
+
         if not policy.allow_trade:
             return {
                 "success": False,
                 "blocked_by_distrust": True,
+                "blocked_by_boycott": False,
                 "npc": agent.name,
                 "interlocutor": player_name,
                 "policy": policy.to_dict(),
@@ -1272,12 +1301,14 @@ class WorldServer:
         if not tx.get("success"):
             return {**tx, "npc": agent.name, "policy": policy.to_dict()}
 
-        # Acreditar venta al NPC y registrar vivencia
-        agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + tx["total_cost"], 2)
+        # Recaudar tasa fiscal comunal (Fase 6) y acreditar monto neto al NPC
+        tax_paid = self.governance.collect_tax(tx["total_cost"], reason="venta_jugador")
+        net_to_npc = round(max(0.0, tx["total_cost"] - tax_paid), 2)
+        agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + net_to_npc, 2)
         cortex.record_event(
             event_text=(
                 f"Venta comercial (T-{self.chronos.tick}): vendió {quantity:g}x '{tx['commodity_name']}' a "
-                f"{player_name} por {tx['total_cost']:.2f} MP (política {policy.tier}, mult={policy.price_multiplier:.2f})."
+                f"{player_name} por {tx['total_cost']:.2f} MP (neto {net_to_npc:.2f} MP, tasa {tax_paid:.2f} MP | política {policy.tier})."
             ),
             tick=self.chronos.tick,
             importance=0.68,
@@ -1303,9 +1334,13 @@ class WorldServer:
         return {
             "success": True,
             "blocked_by_distrust": False,
+            "blocked_by_boycott": False,
             "npc": agent.name,
             "interlocutor": player_name,
             "transaction": tx,
+            "tax_paid": tax_paid,
+            "net_to_npc": net_to_npc,
+            "treasury_after": self.governance.treasury_silver,
             "npc_silver_after": agent.sheet.inventory.silver_coins,
             "policy": policy.to_dict(),
             "npc_speech": speech,
@@ -1345,6 +1380,165 @@ class WorldServer:
             "amem_links_total": amem_links,
             "books_read": books_read,
         }
+
+    # =========================================================================
+    # FASE 6: GOBERNANZA EMERGENTE, ECONOMÍA TERRITORIAL Y HERRAMIENTAS DE AGENCIA
+    # =========================================================================
+
+    def get_climate_disrupted_biomes(self) -> List[str]:
+        """
+        Determina qué biomas proveedores de materias primas tienen cortada su ruta principal
+        hacia el Valle de Oakhaven por condiciones meteorológicas adversas.
+        """
+        weathers = self.chronos.biome_weathers
+        supply_biomes = {"granja", "bosque", "cantera", "costa"}
+        if self.city_market is not None:
+            for c in self.city_market.commodities.values():
+                if getattr(c, "origin_biome", None):
+                    supply_biomes.add(c.origin_biome)
+
+        disrupted: List[str] = []
+        for b_id in sorted(supply_biomes):
+            if b_id == "valle":
+                continue
+            route = SpatialTopologyNetwork.find_travel_route(b_id, "valle", weathers)
+            if not route.get("can_travel", True):
+                disrupted.append(b_id)
+                continue
+            # Si el paso directo principal hacia el valle está cerrado (obliga a rodeo largo), hay cuello de botella
+            direct_pass = SpatialTopologyNetwork.get_pass_between(b_id, "valle")
+            if direct_pass is not None:
+                is_open, _ = SpatialTopologyNetwork.check_pass_transit(
+                    direct_pass, weathers.get(b_id, "despejado"), weathers.get("valle", "despejado")
+                )
+                if not is_open:
+                    disrupted.append(b_id)
+            elif b_id == "costa":
+                p1 = SpatialTopologyNetwork.get_pass_between("costa", "lago")
+                p2 = SpatialTopologyNetwork.get_pass_between("lago", "valle")
+                ok1 = SpatialTopologyNetwork.check_pass_transit(p1, weathers.get("costa", "despejado"), weathers.get("lago", "despejado"))[0] if p1 else True
+                ok2 = SpatialTopologyNetwork.check_pass_transit(p2, weathers.get("lago", "despejado"), weathers.get("valle", "despejado"))[0] if p2 else True
+                if not (ok1 and ok2):
+                    disrupted.append(b_id)
+        return disrupted
+
+    def step_market_with_climate_and_politics(self, city_market: Optional[Any] = None,
+                                              elapsed_ticks: int = 1) -> Dict[str, Any]:
+        """Avanza el mercado acoplando cortes climáticos de pasos, aranceles, subsidios y topes de precios."""
+        mkt = city_market or self.city_market
+        if mkt is None:
+            return {"blocked_biomes": [], "disruptions": []}
+        blocked = self.get_climate_disrupted_biomes()
+        mkt.simulate_consumption_and_replenishment(
+            elapsed_ticks=elapsed_ticks,
+            blocked_biomes=blocked,
+            tariff_rate=self.governance.caravan_tariff_rate,
+            flour_subsidy=self.governance.flour_subsidy_active,
+            price_cap_multiplier=self.governance.price_cap_multiplier,
+        )
+        disruptions = list(getattr(mkt, "last_supply_disruptions", []))
+        if disruptions and hasattr(self.simulation, "narrative_fields"):
+            self.simulation.narrative_fields.spawn_dynamic_attractor(
+                attractor_id="attr_escasez_climatica",
+                title="Carestía por Cortes Climáticos en el Mercado",
+                description=f"Rutas de abastecimiento afectadas: {', '.join(disruptions[:3])}.",
+                location_id="plaza_valle",
+                location_name="Plaza Mayor del Valle",
+                thematic_tags=["comercio", "harina", "gremio", "solidaridad", "precios"],
+                valence_impact=-0.30,
+                intensity=0.84,
+                expires_at_tick=self.chronos.tick + 96,
+            )
+        return {"blocked_biomes": blocked, "disruptions": disruptions}
+
+    def get_political_status(self, city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Devuelve estado completo de Gobernanza, Tesorería, Facciones, Leyes, Préstamos y Agencia (Fase 6)."""
+        mkt = city_market or self.city_market
+        snap = self.governance.get_policy_snapshot()
+        active_contracts: List[Dict[str, Any]] = []
+        seen_cids = set()
+        for ag in self.active_agents.values():
+            inst = getattr(ag.sheet, "institutions", None)
+            if not inst:
+                continue
+            for c in inst.active_contracts:
+                if c.id not in seen_cids:
+                    seen_cids.add(c.id)
+                    active_contracts.append(asdict(c))
+
+        return {
+            "tick": self.chronos.tick,
+            "time_str": self.chronos.formatted_time,
+            "governance": snap,
+            "climate_disrupted_biomes": self.get_climate_disrupted_biomes(),
+            "market_disruptions": list(getattr(mkt, "last_supply_disruptions", [])) if mkt else [],
+            "loans": [asdict(l) for l in self.agency_toolbox.loans[-20:]],
+            "active_loans_count": sum(1 for l in self.agency_toolbox.loans if l.status == "active"),
+            "bilateral_trades_count": len(self.agency_toolbox.bilateral_trades_log),
+            "recent_bilateral_trades": self.agency_toolbox.bilateral_trades_log[-10:],
+            "communal_builds_count": len(self.agency_toolbox.communal_builds_log),
+            "recent_communal_builds": self.agency_toolbox.communal_builds_log[-10:],
+            "contracts_count": len(active_contracts),
+            "recent_contracts": active_contracts[-10:],
+            "active_attractors": self.simulation.narrative_fields.list_active_attractors(),
+            "tool_schemas": TOOL_SCHEMAS,
+        }
+
+    def trigger_civic_assembly(self, proposer_name: Optional[str] = None,
+                               forced_type: Optional[str] = None,
+                               target_entity: Optional[str] = None,
+                               city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Convoca una asamblea gremial y somete a votación racional entre los agentes hidratados."""
+        mkt = city_market or self.city_market
+        # Garantizar quórum mínimo de 4 agentes representativos si hay pocos hidratados
+        if len(self.active_agents) < 4:
+            for default_name in ("Valia", "Bruno", "Tressa", "Julian", "Belisario", "Elena"):
+                if default_name in self.npcs:
+                    self.get_or_create_full_agent(default_name)
+                if len(self.active_agents) >= 5:
+                    break
+
+        proposer = self.get_or_create_full_agent(proposer_name) if proposer_name else next(iter(self.active_agents.values()), None)
+        if not proposer:
+            return {"success": False, "error": "No hay agentes disponibles para convocar la asamblea."}
+
+        motion = self.governance.propose_contextual_motion(
+            proposer_agent=proposer,
+            world_server=self,
+            city_market=mkt,
+            current_tick=self.chronos.tick,
+            forced_type=forced_type,
+            target_entity=target_entity,
+        )
+        if not motion:
+            return {"success": False, "error": "No se pudo formular moción legislativa."}
+
+        voters = list(self.active_agents.values())
+        res = self.governance.conduct_assembly_vote(
+            motion=motion,
+            voter_agents=voters,
+            world_server=self,
+            city_market=mkt,
+            current_tick=self.chronos.tick,
+        )
+        return {"success": True, **res}
+
+    def execute_npc_agency_tool(self, npc_name: str, tool_name: str,
+                                params: Optional[Dict[str, Any]] = None,
+                                city_market: Optional[Any] = None) -> Dict[str, Any]:
+        """Ejecuta una herramienta formal de agencia (NPCAgencyToolbox) en nombre de un NPC."""
+        agent = self.get_or_create_full_agent(npc_name)
+        if not agent:
+            return {"success": False, "error": f"NPC '{npc_name}' no encontrado."}
+        return self.agency_toolbox.execute_action_tool(
+            tool_name=tool_name,
+            agent=agent,
+            params=params or {},
+            world_server=self,
+            city_market=city_market or self.city_market,
+            governance=self.governance,
+            current_tick=self.chronos.tick,
+        )
 
     def save_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Persiste el estado completo del mundo y agentes en SQLite."""

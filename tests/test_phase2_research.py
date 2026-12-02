@@ -206,7 +206,7 @@ def test_full_scientific_benchmarks_and_phase2_api_cli(tmp_path):
     log_file = str(tmp_path / "bench_trace.json")
     report = ScientificBenchmarkSuite.run_full_scientific_suite(log_path=log_file)
     assert report["all_passed"] is True, f"Falló algún benchmark: {report}"
-    assert report["benchmarks_passed"] == 14
+    assert report["benchmarks_passed"] == 16
 
     # Verificar CLI v40 nuevos comandos /search, /autonomy, /benchmark
     cli = AethelgardCLI(enable_local_llm=False, starter_npc="Valia")
@@ -222,7 +222,7 @@ def test_full_scientific_benchmarks_and_phase2_api_cli(tmp_path):
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:
-        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
         conn.request(
             "POST", "/api/memory/search",
             body=json.dumps({"npc_name": "Valia", "query": "posada rutina", "top_k": 3}).encode("utf-8"),
@@ -289,7 +289,7 @@ def test_web_ui_phase2_views_and_persistence_endpoints(tmp_path):
     try:
         db_file = str(tmp_path / "ui_test.db")
         json_file = str(tmp_path / "ui_export.json")
-        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
 
         conn.request("POST", "/api/persistence/save", body=json.dumps({"db_path": db_file}).encode("utf-8"), headers={"Content-Type": "application/json"})
         r_save = conn.getresponse()

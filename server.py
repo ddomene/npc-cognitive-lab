@@ -314,6 +314,9 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         else:
                             self._send_json_response(diary_st)
 
+                    elif path == "/api/politics":
+                        self._send_json_response(world_server.get_political_status(city_market=city_market))
+
                     else:
                         self._send_json_response({"error": f"Endpoint desconocido: {path}"}, status=404)
 
@@ -372,13 +375,14 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         steps = int(data.get("steps", 1))
                         sim_res = world_server.advance_simulation(steps)
                         cur_tick = world_server.chronos.tick
-                        city_market.simulate_consumption_and_replenishment(elapsed_ticks=steps)
+                        mkt_climate = world_server.step_market_with_climate_and_politics(city_market, elapsed_ticks=steps)
                         for name, ag in list(world_server.active_agents.items()):
                             MemoryProfiler.profile_agent(ag, current_tick=cur_tick)
                         self._send_json_response({
                             "current_tick": cur_tick,
                             "time_str": world_server.chronos.formatted_time,
                             "chronos": world_server.chronos.get_atmospheric_state(),
+                            "market_climate": mkt_climate,
                             "message": f"Avanzaron {steps} ticks en la simulación autónoma.",
                             "simulation": sim_res
                         })
@@ -386,7 +390,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                     elif path == "/api/simulation/step":
                         steps = int(data.get("steps", 1))
                         sim_res = world_server.advance_simulation(steps)
-                        city_market.simulate_consumption_and_replenishment(elapsed_ticks=steps)
+                        mkt_climate = world_server.step_market_with_climate_and_politics(city_market, elapsed_ticks=steps)
+                        sim_res["market_climate"] = mkt_climate
                         artisan_batches = []
                         for ag in list(world_server.active_agents.values()):
                             artisan_batches.extend(
@@ -574,6 +579,30 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                             player_funds=funds,
                         )
                         self._send_json_response(res)
+
+                    elif path == "/api/politics/assembly":
+                        proposer = data.get("proposer_name")
+                        forced_type = data.get("motion_type")
+                        target_ent = data.get("target_entity")
+                        res = world_server.trigger_civic_assembly(
+                            proposer_name=proposer,
+                            forced_type=forced_type,
+                            target_entity=target_ent,
+                            city_market=city_market,
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/agency/execute":
+                        npc_name = data.get("npc_name", "Valia").strip()
+                        tool_name = data.get("tool_name", "TRADE_WITH_NPC").strip()
+                        tool_params = data.get("params") or {}
+                        res = world_server.execute_npc_agency_tool(
+                            npc_name=npc_name,
+                            tool_name=tool_name,
+                            params=tool_params,
+                            city_market=city_market,
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
 
                     else:
                         self._send_json_response({"error": f"Endpoint POST desconocido: {path}"}, status=404)

@@ -20,6 +20,7 @@ from memory.cognitive_cortex import CognitiveMemoryItem, EntityRelation
 from memory.core_memory import CoreMemoryBlock
 from memory.skill_library import ExecutableSkill, SkillStep
 from core.resource_market import MarketCommodity
+from core.social_institutions import SocialContract, MoralDebtEntry
 from core.theory_of_mind import MentalModelOfOther
 
 
@@ -201,6 +202,21 @@ class SQLiteStateStore:
                 "whisper_dialogue_history": world_server.whisper_dialogue_history,
                 "autonomous_events_log": world_server.simulation.autonomous_events_log[-150:],
             }
+            if hasattr(world_server, "governance"):
+                world_blobs["governance_state"] = world_server.governance.to_dict()
+            if hasattr(world_server, "agency_toolbox"):
+                world_blobs["agency_toolbox_state"] = world_server.agency_toolbox.to_dict()
+            # Persistir contratos bilaterales y libros morales de agentes hidratados (Fase 6)
+            inst_map = {}
+            for aname, ag in world_server.active_agents.items():
+                inst = getattr(ag.sheet, "institutions", None)
+                if inst:
+                    inst_map[aname] = {
+                        "factions": list(inst.factions),
+                        "active_contracts": [asdict(c) for c in inst.active_contracts],
+                        "moral_ledger": [asdict(e) for e in inst.moral_ledger.entries[-60:]],
+                    }
+            world_blobs["agent_institutions"] = inst_map
             if city_market is not None:
                 world_blobs["city_market"] = {
                     cid: asdict(c) for cid, c in city_market.commodities.items()
@@ -420,6 +436,8 @@ class SQLiteStateStore:
                         comm.source_skill_id = cdata.get("source_skill_id", comm.source_skill_id)
                         comm.category = cdata.get("category", comm.category)
                         comm.origin_book = cdata.get("origin_book", comm.origin_book)
+                        if "origin_biome" in cdata and cdata["origin_biome"] is not None:
+                            comm.origin_biome = cdata["origin_biome"]
                     else:
                         city_market.commodities[cid] = MarketCommodity(
                             id=cdata.get("id", cid),
@@ -434,7 +452,15 @@ class SQLiteStateStore:
                             source_skill_id=cdata.get("source_skill_id"),
                             category=cdata.get("category", "artesania"),
                             origin_book=cdata.get("origin_book"),
+                            origin_biome=cdata.get("origin_biome"),
                         )
+
+            # 5b. Restaurar gobernanza emergente y caja de herramientas de agencia (Fase 6)
+            if "governance_state" in ws_rows and hasattr(world_server, "governance"):
+                world_server.governance.load_dict(ws_rows["governance_state"])
+            if "agency_toolbox_state" in ws_rows and hasattr(world_server, "agency_toolbox"):
+                world_server.agency_toolbox.load_dict(ws_rows["agency_toolbox_state"])
+            saved_inst_map = ws_rows.get("agent_institutions", {})
 
             # 6. Restaurar agentes instanciados y sus córtex completos
             loaded_agents = 0
@@ -590,6 +616,14 @@ class SQLiteStateStore:
                 cortex.archival_documents.clear()
                 for drow in conn.execute("SELECT doc_id, doc_json FROM archival_documents WHERE agent_name = ?", (name,)):
                     cortex.archival_documents[drow["doc_id"]] = json.loads(drow["doc_json"])
+
+                # Restaurar instituciones sociales (facciones, contratos, libro moral — Fase 6)
+                if name in saved_inst_map and hasattr(agent.sheet, "institutions"):
+                    idata = saved_inst_map[name]
+                    inst = agent.sheet.institutions
+                    inst.factions = list(idata.get("factions", inst.factions))
+                    inst.active_contracts = [SocialContract(**c) for c in idata.get("active_contracts", [])]
+                    inst.moral_ledger.entries = [MoralDebtEntry(**e) for e in idata.get("moral_ledger", [])]
 
                 loaded_agents += 1
 

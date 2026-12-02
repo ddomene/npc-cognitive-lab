@@ -59,6 +59,8 @@ class AutonomousSimulationEngine:
         self._last_goal_action_tick: Dict[str, int] = {}
         self._last_htn_completed_tick: Dict[str, int] = {}
         self._last_market_buy_tick: Dict[str, int] = {}
+        self._last_civic_action_tick: int = -999
+        self._last_contract_tick: int = -999
         self._step_counter = 0
 
         # Motores de Fase 2–4 integrados en la simulación poblacional
@@ -191,6 +193,13 @@ class AutonomousSimulationEngine:
             new_events.extend(chat_events)
 
             self._process_homeostasis_and_rest(cur_tick, hour)
+
+            # Fase 6: Gobernanza emergente, expiración de atractores dinámicos y agencia socio-económica
+            self.narrative_fields.prune_expired_attractors(cur_tick)
+            if hasattr(self.world_server, "governance"):
+                self.world_server.governance.tick_policies(cur_tick)
+            civic_events = self._process_civic_and_economic_agency(cur_tick, time_str)
+            new_events.extend(civic_events)
 
         self.autonomous_events_log.extend(new_events)
         if len(self.autonomous_events_log) > 150:
@@ -734,6 +743,8 @@ class AutonomousSimulationEngine:
                     guild_tithe = max(0.0, (cur_mp - 95.0) * 0.04)
                     if cur_mp > 3.0:
                         agent.sheet.inventory.silver_coins = round(max(3.0, cur_mp - base_upkeep - guild_tithe), 2)
+                        if guild_tithe > 0.0 and hasattr(self.world_server, "governance"):
+                            self.world_server.governance.deposit_tithe(guild_tithe)
 
                     agent.sleep_cycle(current_tick=cur_tick, llm_client=getattr(self.world_server, "llm_client", None))
                     self._last_sleep_day[name] = current_day
@@ -742,3 +753,222 @@ class AutonomousSimulationEngine:
                         "arousal": round(agent.sheet.emotions.current_pad.arousal, 2),
                         "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
                     }
+
+    def _process_civic_and_economic_agency(self, cur_tick: int, time_str: str) -> List[Dict[str, Any]]:
+        """
+        Orquesta la vida socio-económica y política autónoma de Fase 6 (ligera y acotada):
+        1. Liquida contratos y préstamos vencidos (cumplimiento o mora con impacto en MoralLedger/ToM).
+        2. Cada 48 ticks (12h): comercio bilateral NPC↔NPC, solicitud de préstamos ante iliquidez
+           y patrocinio autónomo de solares edificables por agentes con excedente.
+        3. Cada 96 ticks (24h): firma periódica de un contrato bilateral de suministro.
+        4. Asambleas y votaciones emergentes ante crisis reales (estafador sin boicot o carestía)
+           o convocatoria gremial quincenal (cada 14 días = 1.344 ticks).
+        """
+        events: List[Dict[str, Any]] = []
+        active_agents = getattr(self.world_server, "active_agents", {})
+        if not active_agents:
+            return events
+
+        gov = getattr(self.world_server, "governance", None)
+        toolbox = getattr(self.world_server, "agency_toolbox", None)
+        city_market = getattr(self.world_server, "city_market", None)
+        if not gov or not toolbox:
+            return events
+
+        # 1. Liquidar contratos y préstamos que vencen en este tick
+        for ev in toolbox.settle_due_contracts(active_agents, city_market, gov, cur_tick):
+            events.append({
+                "type": ev["type"],
+                "tick": cur_tick,
+                "time_str": time_str,
+                "icon": "📜" if ev["type"] == "contract_fulfilled" else "⚠️",
+                "actor": ev.get("initiator", ""),
+                "message": (
+                    f"📜 [{time_str} | CONTRATO] {ev['initiator']} y {ev['counterparty']} "
+                    f"{'cumplieron' if ev['type'] == 'contract_fulfilled' else 'incumplieron'} su acuerdo ({ev['contract_id']})."
+                ),
+            })
+
+        for ev in toolbox.settle_due_loans(active_agents, gov, cur_tick):
+            events.append({
+                "type": ev["type"],
+                "tick": cur_tick,
+                "time_str": time_str,
+                "icon": "💰" if ev["type"] == "loan_repaid" else "🚨",
+                "actor": ev.get("borrower", ""),
+                "message": (
+                    f"💰 [{time_str} | PRÉSTAMO] {ev['borrower']} "
+                    f"{'saldó' if ev['type'] == 'loan_repaid' else 'impagó'} {ev['amount']:.2f} MP con {ev['lender']}."
+                ),
+            })
+
+        agents_list = list(active_agents.values())
+
+        # 2. Acciones económicas bilaterales y obras comunales (cada 48 ticks = 12h)
+        if len(agents_list) >= 2 and (cur_tick - self._last_civic_action_tick) >= 48:
+            self._last_civic_action_tick = cur_tick
+
+            # 2a. Comercio bilateral NPC <-> NPC (priorizando productos artesanales o harina/madera)
+            if city_market is not None:
+                solvent = [a for a in agents_list if a.sheet.inventory.silver_coins >= 16.0]
+                if len(solvent) >= 2:
+                    buyer = solvent[cur_tick % len(solvent)]
+                    artisan_comms = [
+                        c for c in city_market.commodities.values()
+                        if c.producer_npc and c.producer_npc != buyer.name and c.producer_npc in active_agents and c.total_stock >= 1.0
+                    ]
+                    if artisan_comms:
+                        c_pick = artisan_comms[0]
+                        seller = active_agents[c_pick.producer_npc]
+                        cid = c_pick.id
+                    else:
+                        others = [a for a in agents_list if a.name != buyer.name]
+                        seller = others[cur_tick % len(others)]
+                        cid = "harina" if city_market.get_commodity("harina") and city_market.get_commodity("harina").total_stock >= 1.0 else "trigo"
+
+                    tx_res = toolbox.trade_with_npc(buyer, seller, cid, 1.0, city_market, gov, cur_tick)
+                    if tx_res.get("success"):
+                        events.append({
+                            "type": "bilateral_trade",
+                            "tick": cur_tick,
+                            "time_str": time_str,
+                            "icon": "🤝",
+                            "actor": buyer.name,
+                            "interlocutor": seller.name,
+                            "commodity_id": cid,
+                            "gross_cost": tx_res["gross_cost"],
+                            "tax_paid": tx_res["tax_paid"],
+                            "message": (
+                                f"🤝 [{time_str} | COMERCIO NPC↔NPC] {buyer.name} compró 1x {tx_res['commodity_name']} "
+                                f"a {seller.name} por {tx_res['gross_cost']:.2f} MP (tasa fiscal: {tx_res['tax_paid']:.2f} MP)."
+                            ),
+                        })
+
+            # 2b. Solicitud autónoma de préstamo si algún agente cae por debajo de 12 MP
+            needy = [
+                a for a in agents_list
+                if a.sheet.inventory.silver_coins < 12.0
+                and not any(l.borrower == a.name and l.status == "active" for l in toolbox.loans)
+            ]
+            if needy:
+                borrower = needy[0]
+                rich_lenders = sorted(
+                    [a for a in agents_list if a.name != borrower.name and a.sheet.inventory.silver_coins >= 40.0],
+                    key=lambda x: x.sheet.inventory.silver_coins,
+                    reverse=True,
+                )
+                lender = rich_lenders[0] if rich_lenders else None
+                loan_res = toolbox.request_loan(borrower, 15.0, lender, gov, cur_tick, duration_ticks=192)
+                if loan_res.get("success"):
+                    ln = loan_res["loan"]
+                    events.append({
+                        "type": "loan_issued",
+                        "tick": cur_tick,
+                        "time_str": time_str,
+                        "icon": "🏦",
+                        "actor": borrower.name,
+                        "message": f"🏦 [{time_str} | PRÉSTAMO] {borrower.name} obtuvo {ln['principal']:.0f} MP de {ln['lender']} (vence T-{ln['due_tick']}).",
+                    })
+
+            # 2c. Patrocinio autónomo de solares edificables por NPCs con excedente (> 48 MP)
+            patrons = sorted(
+                [a for a in agents_list if a.sheet.inventory.silver_coins >= 48.0],
+                key=lambda x: x.sheet.inventory.silver_coins,
+                reverse=True,
+            )
+            if patrons:
+                b_res = toolbox.contribute_to_communal_build(patrons[0], self.world_server, cur_tick, silver_budget=12.0)
+                if b_res.get("success"):
+                    events.append({
+                        "type": "communal_build_contribution",
+                        "tick": cur_tick,
+                        "time_str": time_str,
+                        "icon": "🏗️",
+                        "actor": patrons[0].name,
+                        "plot_id": b_res["plot_id"],
+                        "completed": b_res["completed"],
+                        "message": (
+                            f"🏗️ [{time_str} | OBRA COMUNAL] {patrons[0].name} aportó madera y piedra (-12 MP) "
+                            f"al solar '{b_res['plot_name']}'{' [¡INAUGURADO!]' if b_res['completed'] else ''}."
+                        ),
+                    })
+
+        # 3. Contrato bilateral de suministro (cada 96 ticks = 1 día, máximo 3 activos)
+        if len(agents_list) >= 2 and (cur_tick - self._last_contract_tick) >= 96:
+            active_c = sum(
+                1 for a in agents_list for c in getattr(a.sheet.institutions, "active_contracts", []) if c.status == "active"
+            ) // 2
+            if active_c < 3:
+                solvent = [a for a in agents_list if a.sheet.inventory.silver_coins >= 18.0]
+                if len(solvent) >= 2:
+                    self._last_contract_tick = cur_tick
+                    init_ag = solvent[cur_tick % len(solvent)]
+                    cp_ag = solvent[(cur_tick + 1) % len(solvent)]
+                    c_res = toolbox.propose_contract(
+                        init_ag, cp_ag,
+                        terms=f"Entrega gremial de insumos entre {init_ag.role} y {cp_ag.role}",
+                        compensation_silver=10.0, current_tick=cur_tick, duration_ticks=96,
+                    )
+                    if c_res.get("success"):
+                        events.append({
+                            "type": "contract_signed",
+                            "tick": cur_tick,
+                            "time_str": time_str,
+                            "icon": "🖋️",
+                            "actor": init_ag.name,
+                            "interlocutor": cp_ag.name,
+                            "message": f"🖋️ [{time_str} | CONTRATO] {init_ag.name} y {cp_ag.name} firmaron suministro gremial por 10 MP.",
+                        })
+
+        # 4. Asambleas legislativas emergentes (ante crisis aguda cada >= 384 ticks, o quincenal cada 1.344 ticks)
+        if len(agents_list) >= 3:
+            since_last = cur_tick - gov.last_assembly_tick
+            crisis_proposer = None
+            crisis_trigger = False
+
+            if since_last >= 384:
+                # 4a. ¿Algún agente tiene constancia bi-temporal de un estafador aún no boicoteado?
+                for ag in agents_list:
+                    cx = getattr(ag.memory, "cortex", None)
+                    if cx:
+                        for f in cx.bi_temporal.query_current_facts():
+                            if f.predicate in ("alerta_estafa", "reputacion_estafa") and not gov.is_boycotted(f.subject):
+                                crisis_proposer = ag
+                                crisis_trigger = True
+                                break
+                    if crisis_trigger:
+                        break
+                # 4b. ¿Carestía severa de harina sin subsidio?
+                if not crisis_trigger and city_market is not None:
+                    harina = city_market.get_commodity("harina")
+                    if harina and harina.current_price >= harina.base_price * 1.45 and not gov.flour_subsidy_active:
+                        crisis_proposer = agents_list[cur_tick % len(agents_list)]
+                        crisis_trigger = True
+
+            regular_assembly = (cur_tick >= 1344 and since_last >= 1344)
+            if crisis_trigger or regular_assembly:
+                proposer = crisis_proposer or agents_list[(cur_tick // 96) % len(agents_list)]
+                motion = gov.propose_contextual_motion(proposer, self.world_server, city_market, cur_tick)
+                if motion:
+                    a_res = gov.conduct_assembly_vote(motion, agents_list, self.world_server, city_market, cur_tick)
+                    m_dict = a_res["motion"]
+                    events.append({
+                        "type": "civic_assembly",
+                        "tick": cur_tick,
+                        "time_str": time_str,
+                        "icon": "🏛️",
+                        "actor": proposer.name,
+                        "motion_id": m_dict["motion_id"],
+                        "motion_type": m_dict["motion_type"],
+                        "passed": a_res["passed"],
+                        "yes_count": m_dict["yes_count"],
+                        "no_count": m_dict["no_count"],
+                        "enacted_effect": a_res["enacted_effect"],
+                        "message": (
+                            f"🏛️ [{time_str} | ASAMBLEA] {proposer.name} propuso '{m_dict['title']}': "
+                            f"{'APROBADA' if a_res['passed'] else 'RECHAZADA'} ({m_dict['yes_count']} Sí / {m_dict['no_count']} No). "
+                            f"{a_res['enacted_effect']}"
+                        ),
+                    })
+
+        return events
