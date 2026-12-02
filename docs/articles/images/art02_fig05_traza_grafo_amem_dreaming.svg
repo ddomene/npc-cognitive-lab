@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 620" width="1260" height="620" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="620" rx="14" fill="url(#bgGrad)"/>
+  <rect x="1" y="1" width="1258" height="618" rx="13" fill="none" stroke="#1e293b" stroke-width="2"/>
+  <text x="34" y="42" fill="#f8fafc" font-size="21" font-weight="700">Figura 5 — Traza Real en Vivo sobre Valia: Grafo Relacional, Puentes A-MEM y Consolidación Nocturna (Dreaming)</text>
+  <text x="34" y="64" fill="#94a3b8" font-size="13">Estado real generado por MemoryToolExecutor + KnowledgeIngestionEngine (4 capas) + SleepTimeDreamingEngine (T-288) y Benchmark #5</text>
+  <line x1="34" y1="78" x2="1226" y2="78" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="34" y="96" width="716" height="486" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="54" y="122" fill="#f8fafc" font-size="14" font-weight="700">A. Grafo Semántico Real de Valia (8 Aristas) + Enlace Asociativo A-MEM</text>
+  <text x="54" y="140" fill="#94a3b8" font-size="11">Nodos construidos dinámicamente por interacción, lectura de tratado e historial episódico</text>
+  <line x1="182.6" y1="261.4" x2="116.0" y2="325.0" stroke="#22c55e" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+  <text x="121.3" y="287.2" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">ALLIED_WITH (+0,65) / PROMISED</text>
+  <line x1="228.3" y1="260.4" x2="303.2" y2="325.9" stroke="#f43f5e" stroke-width="2" marker-end="url(#arrowRose)"/>
+  <text x="291.8" y="287.2" fill="#f43f5e" font-size="9.5" font-weight="700" text-anchor="middle">SUSPECTS (−0,70)</text>
+  <line x1="460.0" y1="210.0" x2="559.0" y2="210.0" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <text x="509.5" y="200.0" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">FORGED (0,90)</text>
+  <line x1="460.0" y1="320.0" x2="587.0" y2="320.0" stroke="#a855f7" stroke-width="2" marker-end="url(#arrowViolet)"/>
+  <text x="523.5" y="310.0" fill="#a855f7" font-size="9.5" font-weight="700" text-anchor="middle">CONTAINS (0,95)</text>
+  <line x1="163.0" y1="445.0" x2="310.0" y2="445.0" stroke="#14b8a6" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+  <text x="236.5" y="434.0" fill="#14b8a6" font-size="9.5" font-weight="700" text-anchor="middle">PAIRS_WELL_WITH (0,95)</text>
+  <line x1="538.0" y1="445.0" x2="650.0" y2="445.0" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <text x="594.0" y="434.0" fill="#60a5fa" font-size="9.5" font-weight="700" text-anchor="middle">REQUIRES (0,90)</text>
+  <circle cx="205" cy="240" r="28" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/>
+  <text x="205" y="243" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">Valia</text>
+  <text x="205" y="281" fill="#94a3b8" font-size="9" text-anchor="middle">Agente</text>
+  <circle cx="95" cy="345" r="24" fill="#1e293b" stroke="#22c55e" stroke-width="2.2"/>
+  <text x="95" y="348" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">Rodrigo</text>
+  <text x="95" y="382" fill="#94a3b8" font-size="9" text-anchor="middle">Interlocutor</text>
+  <circle cx="325" cy="345" r="24" fill="#1e293b" stroke="#f43f5e" stroke-width="2.2"/>
+  <text x="325" y="348" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">Julian</text>
+  <text x="325" y="382" fill="#94a3b8" font-size="9" text-anchor="middle">Sospechoso</text>
+  <circle cx="435" cy="210" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+  <text x="435" y="213" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">Kaelen</text>
+  <text x="435" y="245" fill="#94a3b8" font-size="9" text-anchor="middle">Herrero</text>
+  <circle cx="585" cy="210" r="21" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
+  <text x="585" y="213" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">llave_bronce</text>
+  <text x="585" y="244" fill="#94a3b8" font-size="9" text-anchor="middle">Objeto</text>
+  <circle cx="435" cy="320" r="22" fill="#1e293b" stroke="#a855f7" stroke-width="2.2"/>
+  <text x="435" y="323" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">archivo</text>
+  <text x="435" y="355" fill="#94a3b8" font-size="9" text-anchor="middle">Lugar</text>
+  <circle cx="615" cy="320" r="23" fill="#1e293b" stroke="#a855f7" stroke-width="2.2"/>
+  <text x="615" y="323" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">cofre_antiguo</text>
+  <text x="615" y="356" fill="#94a3b8" font-size="9" text-anchor="middle">Objeto</text>
+  <circle cx="140" cy="445" r="20" fill="#1e293b" stroke="#14b8a6" stroke-width="2.2"/>
+  <text x="140" y="448" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">carne_ciervo</text>
+  <text x="140" y="478" fill="#94a3b8" font-size="9" text-anchor="middle">Tratado</text>
+  <circle cx="335" cy="445" r="20" fill="#1e293b" stroke="#14b8a6" stroke-width="2.2"/>
+  <text x="335" y="448" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">bayas_enebro</text>
+  <text x="335" y="478" fill="#94a3b8" font-size="9" text-anchor="middle">Tratado</text>
+  <circle cx="515" cy="445" r="20" fill="#1e293b" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="515" y="448" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">aceite_lámpara</text>
+  <text x="515" y="478" fill="#94a3b8" font-size="9" text-anchor="middle">Tratado</text>
+  <circle cx="675" cy="445" r="20" fill="#1e293b" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="675" y="448" fill="#f8fafc" font-size="10" font-weight="700" text-anchor="middle">grasa_bahía</text>
+  <text x="675" y="478" fill="#94a3b8" font-size="9" text-anchor="middle">Insumo</text>
+  <rect x="54" y="492" width="676" height="76" rx="9" fill="#1e1b4b" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="70" y="512" fill="#fbbf24" font-size="11.5" font-weight="700">Puente Asociativo Retrospectivo A-MEM (Zettelkasten) Detectado Automáticamente:</text>
+  <rect x="70" y="522" width="218" height="34" rx="6" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="179" y="537" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">mem_val_eve_0007 (T-30)</text>
+  <text x="179" y="550" fill="#cbd5e1" font-size="9" text-anchor="middle">Kaelen entregó llave bronce → archivo</text>
+  <rect x="494" y="522" width="222" height="34" rx="6" fill="#0f172a" stroke="#a855f7"/>
+  <text x="605" y="537" fill="#d8b4fe" font-size="10" font-weight="700" text-anchor="middle">mem_val_eve_0008 (T-150)</text>
+  <text x="605" y="550" fill="#cbd5e1" font-size="9" text-anchor="middle">Cofre antiguo sellado ↔ llave Kaelen</text>
+  <line x1="290" y1="539" x2="492" y2="539" stroke="#fbbf24" stroke-width="2" marker-start="url(#arrowAmber)" marker-end="url(#arrowAmber)"/>
+  <text x="391" y="533" fill="#fde68a" font-size="9.5" font-weight="700" text-anchor="middle">linked_memory_ids (+120 ticks)</text>
+  <text x="391" y="553" fill="#fbbf24" font-size="9" text-anchor="middle">tags: [archivo, bronce, kaelen]</text>
+  <rect x="770" y="96" width="456" height="486" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="790" y="122" fill="#f8fafc" font-size="14" font-weight="700">B. Consolidación Nocturna (SleepTimeDreamingEngine)</text>
+  <text x="790" y="140" fill="#94a3b8" font-size="11">Ejecución en T-288 sobre Valia + Benchmark #5 (Deriva y Reposo)</text>
+  <rect x="790" y="158" width="416" height="54" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="1.2"/>
+  <text x="804" y="178" fill="#f43f5e" font-size="11.5" font-weight="700">Fase 1 · Poda Ebbinghaus y Compactación</text>
+  <text x="804" y="197" fill="#e2e8f0" font-size="9.8">Purgados 8 distractores (&lt;0,30) · Retenidos 11 hitos · Techos: 110 ep / 14 ref / 120 arch</text>
+  <rect x="790" y="220" width="416" height="54" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.2"/>
+  <text x="804" y="240" fill="#a855f7" font-size="11.5" font-weight="700">Fase 2 · Síntesis Reflexiva Inductiva</text>
+  <text x="804" y="259" fill="#e2e8f0" font-size="9.8">Motor: grounded_thematic_dreaming · 1 reflexión integrada sobre Archivo, Llave y Julian</text>
+  <rect x="790" y="282" width="416" height="54" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="804" y="302" fill="#f59e0b" font-size="11.5" font-weight="700">Fase 3 · Actualización Core Memory (Letta)</text>
+  <text x="804" y="321" fill="#e2e8f0" font-size="9.8">Reescritura acotada de &lt;scratchpad&gt; y consolidación limpia de &lt;human&gt; sin bloat</text>
+  <rect x="790" y="344" width="416" height="54" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="804" y="364" fill="#22c55e" font-size="11.5" font-weight="700">Fase 3.5 · Ensayo Sináptico de Skills</text>
+  <text x="804" y="383" fill="#e2e8f0" font-size="9.8">Estofado de Ciervo al Enebro: maestría 0,30 → 0,35 (+0,05 estudio; sin inflación pasiva)</text>
+  <rect x="790" y="406" width="416" height="54" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="804" y="426" fill="#38bdf8" font-size="11.5" font-weight="700">Fase 4–5 · Conciliación &amp; Homeostasis</text>
+  <text x="804" y="445" fill="#e2e8f0" font-size="9.8">8 hechos vigentes · Energía → 1,00 · Sorpresa → 0,00 · PAD → 0,75·actual + 0,25·basal</text>
+  <rect x="790" y="476" width="416" height="92" rx="9" fill="#172554" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="804" y="497" fill="#7dd3fc" font-size="11.5" font-weight="700">Benchmark #5: Deriva Bajo Estrés (30 ciclos) y Recuperación</text>
+  <text x="804" y="519" fill="#cbd5e1" font-size="10">Deriva pre-sueño</text>
+  <rect x="912" y="509" width="210" height="12" rx="4" fill="#f43f5e"/>
+  <text x="1130" y="519" fill="#fb7185" font-size="10.5" font-weight="700">2.0180</text>
+  <text x="804" y="539" fill="#cbd5e1" font-size="10">Deriva post-sueño</text>
+  <rect x="912" y="529" width="188" height="12" rx="4" fill="#22c55e"/>
+  <text x="1108" y="539" fill="#4ade80" font-size="10.5" font-weight="700">1.8095 (−10,3 %)</text>
+  <text x="804" y="558" fill="#fde68a" font-size="10" font-weight="600">✓ Bloque &lt;persona&gt; inmutable preservado intacto (core_persona_preserved = True)</text>
+  <text x="34" y="604" fill="#64748b" font-size="10.5">Fuente: traza viva de Valia (memory/knowledge_ingestion.py, memory_tools.py, dreaming.py) y Benchmark #5 sobre Bruno (memory_benchmarks.py).</text>
+</svg>

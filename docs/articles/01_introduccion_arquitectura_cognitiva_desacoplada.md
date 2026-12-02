@@ -1,6 +1,6 @@
 # Artículo 01 — Arquitectura Cognitiva Desacoplada para Mundos Vivos a Gran Escala: Fundamentos, Diseño y Banco de Pruebas Experimental Aethelgard v40
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie de Artículos](README.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie de Artículos](README.md) · ▶️ [Artículo 02: Córtex 6-Modal, Bi-Temporal y RRF](02_cortex_6modal_bitemporal_core_memory_rrf.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (Artículo 01 de 06)  
 > **Versión de arquitectura auditada:** Aethelgard v40 (Fases 1–8 + Enrutador Dual LLM + Bloques de Optimización y Modularización 1–3)  
@@ -251,7 +251,7 @@ Los hitos clave de calidad de ingeniería verificados en el repositorio son:
 ## 6. Hoja de Ruta de la Serie de Artículos Científicos
 
 Este Artículo 01 establece el marco general. Los cinco artículos siguientes diseccionarán cada subsistema a nivel de algoritmo, estructura de datos, trazas reales y evaluación estadística:
-* **Artículo 02:** Córtex 6-Modal, Memoria Bi-Temporal, Core Memory (Letta), RRF 5-Canales (ONNX 384d + BM25 + Spreading Activation + A-MEM) y estudio de ablación multi-semilla.
+* **[Artículo 02](02_cortex_6modal_bitemporal_core_memory_rrf.md):** Córtex 6-Modal, Memoria Bi-Temporal, Core Memory (Letta), RRF 5-Canales (ONNX 384d + BM25 + Spreading Activation + A-MEM) y estudio de ablación multi-semilla. *(Publicado)*
 * **Artículo 03:** *Fast Decision Gating* en submilisegundos, arquitectura dual Sistema 1 / Sistema 2 y Enrutador Dual LLM (`Gemma 4 E2B` + `LFM3 1.7B`).
 * **Artículo 04:** Autonomía D2A + Utility GOAP + HTN + ExpeL/Reflexion, consolidación en reposo (*Dreaming*), ingesta documental en 4 capas y Cognitive LOD.
 * **Artículo 05:** Sociedad emergente: economía clima→mercado, gobernanza y asambleas, genealogía de 3 generaciones, demografía viva, secretos ToM de 2.º orden, salud y justicia.
