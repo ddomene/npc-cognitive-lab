@@ -258,10 +258,10 @@ def test_emergent_npc_dialogue_inner_life_prompt_api_cli_and_12_benchmarks():
         httpd.server_close()
         api_server.world_server.llm_client.enable_local_llm = prev_llm
 
-    # 5. Suite completa de 13 benchmarks científicos (Fases 1–4.5) al 100%
+    # 5. Suite completa de 14 benchmarks científicos (Fases 1–5) al 100%
     rep = ScientificBenchmarkSuite.run_full_scientific_suite()
     assert rep["all_passed"] is True, f"Benchmarks fallidos: {rep}"
-    assert rep["benchmarks_passed"] == 13 and rep["benchmarks_total"] == 13
+    assert rep["benchmarks_passed"] == 14 and rep["benchmarks_total"] == 14
 
 
 def test_phase45_psyche_htn_market_scarcity_longmemeval_and_ablation():

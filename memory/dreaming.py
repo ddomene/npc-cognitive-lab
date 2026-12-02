@@ -9,12 +9,28 @@ Inspirado en Letta (Sleep-Time Compute & Dreaming), MemGPT y SuperLocalMemory 4.
    estudiadas desde el último ciclo de sueño, evitando inflación pasiva infinita).
 5. Conciliación bi-temporal y restauración homeostática/afectiva.
 """
+import math
+import re
 from typing import Dict, List, Any, Optional, Set
 from memory.cognitive_cortex import VanguardCognitiveCortex
 
 
+_TICK_TAG_RE = re.compile(r"\(t-\d+\)|t-\d+|\[\w+\s+t-\d+\]", re.IGNORECASE)
+
+
 class SleepTimeDreamingEngine:
     """Motor de consolidación sináptica y reconfiguración mental autónoma durante el sueño."""
+
+    MAX_ACTIVE_EPISODIC = 110       # Techo fisiológico de EVENT/DIALOGUE no protegidos activos
+    MAX_ACTIVE_REFLECTIONS = 14     # Techo de reflexiones no protegidas activas
+    MAX_INACTIVE_ARCHIVE = 120      # Compactación de archivo inactivo para mantener RAM y SQLite O(1) en años
+
+    @classmethod
+    def _dedup_fingerprint(cls, content: str) -> str:
+        """Normaliza texto ignorando marcas temporales (T-XXXX) para detectar rutinas duplicadas entre días."""
+        clean = _TICK_TAG_RE.sub("", content.strip().lower())
+        clean = re.sub(r"\s+", " ", clean).strip()
+        return clean[:75]
 
     @classmethod
     def execute_sleep_dreaming_cycle(cls, cortex: VanguardCognitiveCortex,
@@ -36,33 +52,103 @@ class SleepTimeDreamingEngine:
                 "homeostasis_restored": True,
             }
 
-        # --- FASE 1: PODA DE EVENTOS MENORES Y DEDUPLICACIÓN ---
+        # --- FASE 1: PODA EBBINGHAUS, DEDUPLICACIÓN SIN TIMESTAMPS Y TECHO FISIOLÓGICO ---
         pruned_count = 0
         dedup_count = 0
         seen_texts: Set[str] = set()
 
-        for item in active_items:
-            if not item.is_active:
+        # Recorrer del más reciente al más antiguo para conservar la instancia más fresca de cada rutina duplicada
+        ordered_active = sorted(
+            (m for m in active_items if m.is_active),
+            key=lambda m: (m.tick, m.importance),
+            reverse=True,
+        )
+
+        unprotected_episodic = []
+        unprotected_reflections = []
+
+        for item in ordered_active:
+            # Hitos protegidos (gratitud, estafa, tratados, primera lección ExpeL) y BACKGROUND/FACT/SKILL sobreviven meses
+            if item.metadata.get("protected_landmark") or item.modality in ("BACKGROUND", "FACT", "SKILL"):
                 continue
-            # Los hitos emocionales/comerciales protegidos (gratitud, estafa, tratados) sobreviven a semanas de poda
-            if item.metadata.get("protected_landmark"):
-                continue
+
+            age_ticks = max(0, current_tick - item.tick)
+
+            # 1a. Ruido trivial inmediato (<0.30)
             if item.modality in ("EVENT", "DIALOGUE") and item.importance < 0.30:
                 item.is_active = False
                 pruned_count += 1
                 continue
 
-            norm_content = item.content.strip().lower()[:70]
-            if norm_content in seen_texts:
+            # 1b. Decaimiento Ebbinghaus longitudinal: rutinas antiguas (>2 días = 192 ticks) con importancia moderada (<0.68)
+            if item.modality in ("EVENT", "DIALOGUE") and age_ticks > 192 and item.importance < 0.68:
+                item.is_active = False
+                pruned_count += 1
+                continue
+
+            # 1c. Eventos rutinarios/moderados muy antiguos (>7 días = 672 ticks) salvo recuerdos biográficos salientes (>=0.75)
+            if item.modality in ("EVENT", "DIALOGUE") and age_ticks > 672 and item.importance < 0.75:
+                item.is_active = False
+                pruned_count += 1
+                continue
+
+            # 1d. Deduplicación normalizada ignorando (T-XXXX)
+            fp = cls._dedup_fingerprint(item.content)
+            if fp in seen_texts:
                 item.is_active = False
                 dedup_count += 1
-            else:
-                seen_texts.add(norm_content)
+                continue
+            seen_texts.add(fp)
+
+            if item.modality in ("EVENT", "DIALOGUE"):
+                unprotected_episodic.append(item)
+            elif item.modality == "REFLECTION":
+                unprotected_reflections.append(item)
+
+        # 1e. Techo fisiológico de memoria episódica activa (retiene los MAX_ACTIVE_EPISODIC de mayor fuerza Ebbinghaus)
+        if len(unprotected_episodic) > cls.MAX_ACTIVE_EPISODIC:
+            unprotected_episodic.sort(
+                key=lambda m: m.importance * math.exp(-max(0, current_tick - m.tick) / 288.0),
+                reverse=True,
+            )
+            for extra in unprotected_episodic[cls.MAX_ACTIVE_EPISODIC:]:
+                extra.is_active = False
+                pruned_count += 1
+
+        # 1f. Techo de reflexiones no protegidas (conserva las 14 más recientes/salientes)
+        if len(unprotected_reflections) > cls.MAX_ACTIVE_REFLECTIONS:
+            unprotected_reflections.sort(key=lambda m: (m.tick, m.importance), reverse=True)
+            for extra_r in unprotected_reflections[cls.MAX_ACTIVE_REFLECTIONS:]:
+                extra_r.is_active = False
+                pruned_count += 1
+
+        # 1g. Compactación de archivo inactivo antiguo (evita crecimiento infinito de RAM y SQLite tras meses/años)
+        inactive_evictable = [
+            m for m in cortex.items.values()
+            if (not m.is_active) and (not m.metadata.get("protected_landmark"))
+            and m.modality in ("EVENT", "DIALOGUE", "REFLECTION")
+        ]
+        if len(inactive_evictable) > cls.MAX_INACTIVE_ARCHIVE:
+            inactive_evictable.sort(key=lambda m: m.tick)
+            to_drop = inactive_evictable[:len(inactive_evictable) - cls.MAX_INACTIVE_ARCHIVE]
+            drop_ids = {m.id for m in to_drop}
+            for m_id in drop_ids:
+                cortex.items.pop(m_id, None)
+                if hasattr(cortex, "_bm25_tokens_cache"):
+                    cortex._bm25_tokens_cache.pop(m_id, None)
+            # Limpiar referencias A-MEM colgantes hacia ítems purgados
+            for m in cortex.items.values():
+                if m.is_active and m.metadata.get("linked_memory_ids"):
+                    m.metadata["linked_memory_ids"] = [
+                        lid for lid in m.metadata["linked_memory_ids"] if lid not in drop_ids
+                    ]
 
         # --- FASE 2: CLUSTERING Y SÍNTESIS REFLEXIVA INDUCTIVA (SISTEMA 2) ---
+        last_sleep_t = getattr(cortex, "_last_sleep_tick", -1)
         high_salience = [
             m for m in cortex.items.values()
             if m.is_active and m.importance >= 0.60 and m.modality in ("EVENT", "DIALOGUE")
+            and (last_sleep_t < 0 or m.tick > last_sleep_t)
         ]
         high_salience.sort(key=lambda m: (m.tick, m.importance), reverse=True)
 
@@ -75,7 +161,7 @@ class SleepTimeDreamingEngine:
 
             # Intentar síntesis reflexiva con el LLM local si está disponible
             llm_ref = None
-            if llm_client and hasattr(llm_client, "request_structured_json"):
+            if llm_client and getattr(llm_client, "enable_local_llm", False) and hasattr(llm_client, "request_structured_json"):
                 ev_lines = "\n".join(f"- [T-{m.tick} | val={m.emotional_valence:+.2f}] {m.content}" for m in top_batch)
                 prompt = (
                     f"Eres el proceso de consolidación nocturna (Dreaming) de {cortex.agent_name} ({cortex.role}).\n"
@@ -90,7 +176,6 @@ class SleepTimeDreamingEngine:
                 reflection_text = str(llm_ref["reflection"]).strip()
                 synthesis_engine = "llm_dreaming_synthesis"
             else:
-                # Síntesis grounded en entidades y sucesos concretos del lote
                 entity_freq: Dict[str, int] = {}
                 for m in top_batch:
                     for ent in m.associated_entities:
@@ -116,9 +201,12 @@ class SleepTimeDreamingEngine:
                 tick=current_tick,
                 inductive_basis=[m.id for m in top_batch],
                 valence=round(max(-0.8, min(0.8, avg_valence)), 2),
-                importance=0.90,
+                importance=0.88,
+                lazy_embed=(llm_ref is None),
             )
             synthesized_reflections.append(ref_item.content)
+
+        cortex._last_sleep_tick = current_tick
 
         # --- FASE 3: ACTUALIZACIÓN DE BLOQUES DE MEMORIA CENTRAL (LETTA STYLE) ---
         core_updated = False

@@ -45,7 +45,15 @@ class ExperientialLearningEngine:
 
         ctx_low = f"{activity} {context_details}".lower()
         val = +0.28 if outcome_success else -0.35
-        imp = 0.55 if outcome_success else 0.84
+        imp = 0.55 if outcome_success else 0.72
+
+        clean_dom = "".join(ch if ch.isalnum() else "_" for ch in domain.lower()).strip("_") or "general"
+        pred_key = f"leccion_experiencial:{clean_dom}"
+        prev_ref_map = getattr(cortex, "_last_reflexion_by_domain", {})
+        last_ref_tick, last_ref_text = prev_ref_map.get(clean_dom, (-9999, ""))
+
+        # Evitar explosión de eventos ONNX cuando un fallo recurrente (ej. temporal) se repite en ticks cercanos
+        is_repeat_failure = (not outcome_success) and ((current_tick - last_ref_tick) < 96)
 
         ev_text = (
             f"Práctica de {domain} (T-{current_tick}): {activity} — resultado={'éxito' if outcome_success else 'contratiempo'}. "
@@ -54,25 +62,45 @@ class ExperientialLearningEngine:
         ev_item = cortex.record_event(
             event_text=ev_text,
             tick=current_tick,
-            importance=imp,
+            importance=0.52 if is_repeat_failure else imp,
             valence=val,
             entities=[agent.name, domain, activity[:40]],
             provenance="direct_experience",
             metadata={"experience_domain": domain, "outcome_success": outcome_success},
+            lazy_embed=(outcome_success or is_repeat_failure),
         )
 
-        # Contar trayectorias acumuladas en este dominio
-        domain_successes = sum(
-            1 for m in cortex.items.values()
-            if m.is_active and m.metadata.get("experience_domain") == domain and m.metadata.get("outcome_success") is True
-        )
+        # Contador O(1) de trayectorias exitosas por dominio (evita escanear cortex.items en cada tick)
+        succ_map = getattr(cortex, "_exp_success_counts", None)
+        if succ_map is None:
+            succ_map = {}
+            cortex._exp_success_counts = succ_map
+        if domain not in succ_map:
+            succ_map[domain] = sum(
+                1 for m in cortex.items.values()
+                if m.is_active and m.metadata.get("experience_domain") == domain and m.metadata.get("outcome_success") is True
+            )
+        elif outcome_success:
+            succ_map[domain] += 1
+        domain_successes = succ_map[domain]
 
         lesson_text: Optional[str] = None
         lesson_type = "none"
 
-        # 1. REFLEXION ante fallo o contratiempo real
+        # 1. REFLEXION ante fallo o contratiempo real (con cooldown y deduplicación por dominio)
         if not outcome_success:
             lesson_type = "reflexion_failure"
+            if is_repeat_failure:
+                # Ya se destiló una lección reciente en este dominio: actualizar pulsión sin duplicar REFLECTION ni ONNX
+                if hasattr(agent, "drives"):
+                    agent.drives.inject_surprise(0.30)
+                return {
+                    "recorded": True,
+                    "event_id": ev_item.id,
+                    "lesson_type": "reflexion_cooldown_skipped",
+                    "lesson_extracted": None,
+                    "domain_successes": domain_successes,
+                }
             # Intentar extracción estructurada con LLM local si está online
             if llm_client and hasattr(llm_client, "request_structured_json"):
                 prompt = (
@@ -143,29 +171,41 @@ class ExperientialLearningEngine:
                     target_sk.mastery_level = min(1.0, round(target_sk.mastery_level + 0.04, 3))
 
         if lesson_text:
-            clean_dom = "".join(ch if ch.isalnum() else "_" for ch in domain.lower()).strip("_") or "general"
-            cortex.bi_temporal.assert_fact(
-                subject=agent.name,
-                predicate=f"leccion_experiencial:{clean_dom}",
-                object_value=lesson_text,
-                tick=current_tick,
-                source_type="deduction",
-                source_agent=agent.name,
-                confidence=0.92,
-                tags=["expel", "reflexion", domain],
-            )
-            ref = cortex.record_reflection(
-                insight=f"[{lesson_type.upper()} T-{current_tick}] {lesson_text}",
-                tick=current_tick,
-                inductive_basis=[ev_item.id],
-                valence=+0.35 if outcome_success else -0.10,
-                importance=0.86,
-            )
-            ref.metadata["protected_landmark"] = True
-            cortex.core_memory.rewrite(
-                label="scratchpad",
-                new_value=f"Lección práctica (T-{current_tick}): {lesson_text[:220]}",
-            )
+            # Si la misma lección ya está vigente en este dominio, no duplicar REFLECTION ni bloquear poda
+            is_duplicate_lesson = (lesson_text.strip().lower() == last_ref_text.strip().lower())
+            if hasattr(cortex, "_last_reflexion_by_domain") and not outcome_success:
+                cortex._last_reflexion_by_domain[clean_dom] = (current_tick, lesson_text)
+
+            if not is_duplicate_lesson:
+                cortex.bi_temporal.assert_fact(
+                    subject=agent.name,
+                    predicate=pred_key,
+                    object_value=lesson_text,
+                    tick=current_tick,
+                    source_type="deduction",
+                    source_agent=agent.name,
+                    confidence=0.92,
+                    tags=["expel", "reflexion", domain],
+                )
+                # Solo proteger la lección más reciente de cada dominio (desproteger versiones previas del mismo dominio)
+                for prev_m in cortex.items.values():
+                    if prev_m.is_active and prev_m.modality == "REFLECTION" and prev_m.metadata.get("expel_domain") == clean_dom:
+                        prev_m.metadata["protected_landmark"] = False
+
+                ref = cortex.record_reflection(
+                    insight=f"[{lesson_type.upper()} T-{current_tick}] {lesson_text}",
+                    tick=current_tick,
+                    inductive_basis=[ev_item.id],
+                    valence=+0.35 if outcome_success else -0.10,
+                    importance=0.86,
+                    lazy_embed=(llm_client is None),
+                )
+                ref.metadata["protected_landmark"] = True
+                ref.metadata["expel_domain"] = clean_dom
+                cortex.core_memory.rewrite(
+                    label="scratchpad",
+                    new_value=f"Lección práctica (T-{current_tick}): {lesson_text[:220]}",
+                )
 
         return {
             "recorded": True,

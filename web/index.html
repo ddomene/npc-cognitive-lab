@@ -1919,7 +1919,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (13 Evaluaciones Ground-Truth — Fases 1–4.5)</div>
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (14 Evaluaciones Ground-Truth — Fases 1–5)</div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
               <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
@@ -6397,7 +6397,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       const grid = document.getElementById('lab-bench-cards-grid');
       const badge = document.getElementById('lab-bench-summary-badge');
       if (btn) btn.disabled = true;
-      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 13 benchmarks científicos (Fases 1–4.5 + LongMemEval/Ablación) con ground truth...</div>';
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 14 benchmarks científicos (Fases 1–5 + LongMemEval/Ablación/Estabilidad O(1))...</div>';
 
       try {
         const res = await fetch('/api/benchmarks/run');
@@ -6512,6 +6512,14 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
             lines: [
               `LongMemEval 20Q: ${r.phase45_longmemeval_ablation_and_htn?.longmemeval_items} (${((r.phase45_longmemeval_ablation_and_htn?.longmemeval_accuracy || 0) * 100).toFixed(1)}%) | Ablación: ${r.phase45_longmemeval_ablation_and_htn?.ablation_full_composite} vs ${r.phase45_longmemeval_ablation_and_htn?.ablation_lexical_composite}`,
               `Psique única: ${r.phase45_longmemeval_ablation_and_htn?.unique_psyche_preserved ? '✔' : '✖'} | Libros afines: ${r.phase45_longmemeval_ablation_and_htn?.book_specialization_strict ? '✔' : '✖'} | HTN pasos: ${r.phase45_longmemeval_ablation_and_htn?.htn_steps_completed}`
+            ]
+          },
+          {
+            title: '⏳ Fase 5: Estabilidad O(1), Poda & Economía',
+            status: r.phase5_longitudinal_stability_and_economy?.status,
+            lines: [
+              `Latencia: Día 1 = ${r.phase5_longitudinal_stability_and_economy?.day1_ms_per_tick} ms/t ➔ Día ${r.phase5_longitudinal_stability_and_economy?.days_simulated} = ${r.phase5_longitudinal_stability_and_economy?.last_day_ms_per_tick} ms/t | Activas: ${r.phase5_longitudinal_stability_and_economy?.valia_active_memories}`,
+              `Stock vivo: ${r.phase5_longitudinal_stability_and_economy?.all_base_commodities_in_stock ? '✔' : '✖'} | Tier3 Plata: ${r.phase5_longitudinal_stability_and_economy?.tier3_julian_silver} MP | Gratitud -20%: ${r.phase5_longitudinal_stability_and_economy?.discount_applied_live_market ? '✔' : '✖'}`
             ]
           }
         ];

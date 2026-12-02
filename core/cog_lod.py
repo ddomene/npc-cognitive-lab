@@ -86,23 +86,24 @@ class CognitiveLODManager:
         agent.drives.energy = max(0.2, agent.drives.energy - 0.002 * elapsed_ticks)
         agent.drives.curiosity = min(0.9, agent.drives.curiosity + 0.003 * elapsed_ticks)
         
-        # Simular producción o ingresos en Monedas de Plata según oficio en Aethelgard
+        # Simular producción o ingresos realistas por tick (escala 96 ticks/día = ~6–14 MP/día brutos)
         role_low = agent.role.lower()
         if "panader" in role_low or "horner" in role_low:
-            agent.sheet.inventory.silver_coins += 1.5 * elapsed_ticks
-            summary = f"Horneó hogazas en la tahona (+{1.5 * elapsed_ticks:.1f} MP)"
+            rate = 0.10
+            summary = f"Horneó hogazas en la tahona (+{rate * elapsed_ticks:.2f} MP)"
         elif any(k in role_low for k in ("posader", "taberner", "cociner", "cervecer")):
-            agent.sheet.inventory.silver_coins += 1.2 * elapsed_ticks
-            summary = f"Atendió mesas y barricas en la posada (+{1.2 * elapsed_ticks:.1f} MP)"
+            rate = 0.09
+            summary = f"Atendió mesas y barricas en la posada (+{rate * elapsed_ticks:.2f} MP)"
         elif any(k in role_low for k in ("herrer", "canter", "carpinter", "albanil")):
-            agent.sheet.inventory.silver_coins += 1.4 * elapsed_ticks
-            summary = f"Completó encargos de taller y obra (+{1.4 * elapsed_ticks:.1f} MP)"
+            rate = 0.10
+            summary = f"Completó encargos de taller y obra (+{rate * elapsed_ticks:.2f} MP)"
         elif any(k in role_low for k in ("tasador", "banquer", "mercader")):
-            agent.sheet.inventory.silver_coins += 3.5 * elapsed_ticks
-            summary = f"Gestionó aranceles y transacciones portuarias (+{3.5 * elapsed_ticks:.1f} MP)"
+            rate = 0.14
+            summary = f"Gestionó aranceles y transacciones portuarias (+{rate * elapsed_ticks:.2f} MP)"
         else:
-            agent.sheet.inventory.silver_coins += 0.6 * elapsed_ticks
-            summary = f"Atendió labores cotidianas de {agent.role} (+{0.6 * elapsed_ticks:.1f} MP)"
+            rate = 0.06
+            summary = f"Atendió labores cotidianas de {agent.role} (+{rate * elapsed_ticks:.2f} MP)"
+        agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + rate * elapsed_ticks, 2)
 
         return {
             "simulated": True,

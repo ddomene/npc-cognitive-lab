@@ -950,6 +950,97 @@ class ScientificBenchmarkSuite:
             "status": "PASS" if passed else "FAIL",
         }
 
+    # ------------------------------------------------------------------
+    # 14. FASE 5: ESTABILIDAD LONGITUDINAL O(1), PODA EBBINGHAUS Y ECONOMÍA EQUILIBRADA
+    # ------------------------------------------------------------------
+    @staticmethod
+    def run_phase5_longitudinal_stability_and_economy_benchmark(days: int = 10) -> Dict[str, Any]:
+        """
+        Verifica estabilidad longitudinal multi-semana sin degradación O(N^2):
+        1. Latencia estable O(1) del Día 1 al Día N (BM25 pre-tokenizado cacheado).
+        2. Poda nocturna Ebbinghaus + techo fisiológico + cooldown de Reflexion (sin fuga de memorias).
+        3. Cooldown de planes HTN (sin bucle infinito diario).
+        4. Mercado con oferta elástica de caravanas (sin agotamiento permanente a 0.0) y plata acotada en Tier 1-3.
+        5. Gratitud del Día 1 recordada en Top-3 RRF y descuento -20% aplicado con stock vivo.
+        """
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        mkt = CityResourceMarket()
+        ws.city_market = mkt
+
+        valia = ws.get_or_create_full_agent("Valia")
+        bruno = ws.get_or_create_full_agent("Bruno")
+        julian = ws.get_or_create_full_agent("Julian")
+
+        ws.record_reputation_deed(
+            npc_name="Valia", player_name="Aventurero", deed_type="help_aid",
+            description="Ayudó a reparar el tejado de la posada tras la gran ventisca",
+            silver_amount=30.0,
+        )
+        ws.record_reputation_deed(
+            npc_name="Bruno", player_name="Malcor", deed_type="scam_fraud",
+            description="Intentó estafar con monedas de plomo bañadas en plata",
+            silver_amount=25.0,
+        )
+
+        day_ms: List[float] = []
+        for d in range(1, days + 1):
+            t0 = time.perf_counter()
+            for _ in range(96):
+                ws.advance_simulation(1)
+                mkt.simulate_consumption_and_replenishment(elapsed_ticks=1)
+            day_ms.append(round(((time.perf_counter() - t0) / 96.0) * 1000.0, 2))
+
+        valia_c = valia.memory.cortex
+        valia_active = sum(1 for m in valia_c.items.values() if m.is_active)
+        valia_refs = sum(1 for m in valia_c.items.values() if m.is_active and m.modality == "REFLECTION")
+        htn_plans = valia.sheet.planner.completed_goals_count
+
+        base_ids = ("trigo", "harina", "madera_roble", "herramientas_hierro", "cebada_malta")
+        all_base_in_stock = all(mkt.get_commodity(cid).total_stock > 0.0 for cid in base_ids)
+        julian_silver = round(julian.sheet.inventory.silver_coins, 2)
+        silver_bounded = julian_silver < 400.0
+
+        rrf = ws.search_npc_memory("Valia", "quién me ayudó a reparar el tejado tras la ventisca", top_k=3)
+        recalled_top3 = any("tejado" in r["content"].lower() or "ventisca" in r["content"].lower() for r in rrf.get("results", []))
+        trade = ws.execute_player_trade("Valia", "Aventurero", "cebada_malta", 1.0, city_market=mkt)
+        discount_ok = bool(trade.get("success") and trade["transaction"]["price_multiplier"] == 0.80)
+        malcor_trade = ws.execute_player_trade("Bruno", "Malcor", "harina", 1.0, city_market=mkt)
+        malcor_blocked = bool(malcor_trade.get("blocked_by_distrust"))
+
+        latency_o1_ok = day_ms[-1] <= max(day_ms[0] * 2.5, 45.0)
+        memory_bounded_ok = valia_active <= 165 and valia_refs <= 20
+        htn_cooldown_ok = htn_plans <= max(3, (days // 4) + 2)
+
+        passed = (
+            latency_o1_ok
+            and memory_bounded_ok
+            and htn_cooldown_ok
+            and all_base_in_stock
+            and silver_bounded
+            and recalled_top3
+            and discount_ok
+            and malcor_blocked
+        )
+        return {
+            "test": "Phase5_Longitudinal_O1_Stability_Pruning_And_Economy",
+            "days_simulated": days,
+            "ticks_simulated": days * 96,
+            "day1_ms_per_tick": day_ms[0],
+            "last_day_ms_per_tick": day_ms[-1],
+            "latency_o1_stable": latency_o1_ok,
+            "valia_active_memories": valia_active,
+            "valia_reflections": valia_refs,
+            "htn_plans_completed": htn_plans,
+            "all_base_commodities_in_stock": all_base_in_stock,
+            "tier3_julian_silver": julian_silver,
+            "gratitude_recalled_top3": recalled_top3,
+            "discount_applied_live_market": discount_ok,
+            "fraudster_still_blocked": malcor_blocked,
+            "status": "PASS" if passed else "FAIL",
+        }
+
     # --- Aliases compatibles hacia atrás ---
     @staticmethod
     def run_curriculum_recovery_benchmark(agent, test_cases: int = 5) -> Dict[str, Any]:
@@ -1026,7 +1117,7 @@ class ScientificBenchmarkSuite:
     @classmethod
     def run_full_scientific_suite(cls, world_server: Optional[WorldServer] = None,
                                   log_path: Optional[str] = None) -> Dict[str, Any]:
-        """Ejecuta los 13 benchmarks científicos (Fases 1–4.5) en entornos aislados y registra trazas si se solicita."""
+        """Ejecuta los 14 benchmarks científicos (Fases 1–5) en entornos aislados y registra trazas si se solicita."""
         b_bitemp = cls.run_bitemporal_recall_benchmark()
         b_rrf = cls.run_hybrid_retrieval_benchmark()
         b_tom = cls.run_tom_contradiction_and_false_belief_benchmark()
@@ -1042,16 +1133,17 @@ class ScientificBenchmarkSuite:
         b_p4_study = cls.run_phase4_self_directed_study_and_expel_benchmark()
         b_p4_dlg = cls.run_phase4_emergent_npc_dialogue_and_neural_embed_benchmark()
         b_p45_eval = cls.run_phase45_longmemeval_ablation_and_htn_benchmark()
+        b_p5_long = cls.run_phase5_longitudinal_stability_and_economy_benchmark(days=10)
 
         benchmarks = [
             b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod,
             b_grat, b_fraud, b_treatise,
-            b_p4_d2a, b_p4_study, b_p4_dlg, b_p45_eval,
+            b_p4_d2a, b_p4_study, b_p4_dlg, b_p45_eval, b_p5_long,
         ]
         passed = sum(1 for b in benchmarks if b.get("status") == "PASS")
 
         report = {
-            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–4.5)",
+            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–5)",
             "timestamp": time.time(),
             "benchmarks_passed": passed,
             "benchmarks_total": len(benchmarks),
@@ -1070,6 +1162,7 @@ class ScientificBenchmarkSuite:
                 "phase4_self_directed_study_and_expel": b_p4_study,
                 "phase4_emergent_npc_dialogue_and_neural_embed": b_p4_dlg,
                 "phase45_longmemeval_ablation_and_htn": b_p45_eval,
+                "phase5_longitudinal_stability_and_economy": b_p5_long,
             },
         }
 

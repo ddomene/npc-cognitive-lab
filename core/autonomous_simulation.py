@@ -57,6 +57,8 @@ class AutonomousSimulationEngine:
         self.last_interactions: Dict[Tuple[str, str], int] = {}
         self._last_sleep_day: Dict[str, int] = {}
         self._last_goal_action_tick: Dict[str, int] = {}
+        self._last_htn_completed_tick: Dict[str, int] = {}
+        self._last_market_buy_tick: Dict[str, int] = {}
         self._step_counter = 0
 
         # Motores de Fase 2–4 integrados en la simulación poblacional
@@ -121,11 +123,16 @@ class AutonomousSimulationEngine:
         agent_obj = self.world_server.active_agents.get(npc.get("name"))
         biome_weather = self.world_server.chronos.biome_weathers.get(region, weather_id)
 
-        # AutoCurriculum HTN vivo: si un agente hidratado tiene impulso de autorrealización o autonomía
-        # y no posee plan activo, sintetiza su plan jerárquico ejecutable en salas reales de Aethelgard.
+        # AutoCurriculum HTN vivo con cooldown longitudinal (5 días = 480 ticks tras completar un plan)
+        # para evitar bucles infinitos de regeneración del mismo plan cada día.
         if agent_obj is not None and getattr(agent_obj.sheet, "planner", None):
             cur_plan = agent_obj.sheet.planner.active_plan
-            if (cur_plan is None or cur_plan.status != "active") and (
+            cur_t = self.world_server.chronos.tick
+            last_htn_t = self._last_htn_completed_tick.get(agent_obj.name, -9999)
+            can_spawn_htn = (cur_plan is None) or (
+                cur_plan.status != "active" and (cur_t - last_htn_t) >= 480
+            )
+            if can_spawn_htn and (
                 agent_obj.autonomy_unlocked or getattr(agent_obj.drives, "self_actualization", 0.0) >= 0.68
             ):
                 longing = getattr(agent_obj.sheet.psyche, "existential_longing", "")
@@ -327,7 +334,14 @@ class AutonomousSimulationEngine:
                 skill_id=used_skill_id,
             )
             if outcome_ok:
-                agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + 2.5, 2)
+                wage = 3.2 if produced else 2.0
+                agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + wage, 2)
+                # Sumidero económico real: compra periódica de insumos del oficio en CityResourceMarket (cada ~48 ticks)
+                if city_market is not None and agent.sheet.inventory.silver_coins >= 14.0:
+                    last_buy = self._last_market_buy_tick.get(agent.name, -999)
+                    if (cur_tick - last_buy) >= 48:
+                        self._last_market_buy_tick[agent.name] = cur_tick
+                        EmergentEconomyEngine.execute_npc_market_decision(agent, city_market)
             self._last_goal_action_tick[agent.name] = cur_tick
             if exp_res.get("lesson_extracted"):
                 out_events.append({
@@ -349,6 +363,8 @@ class AutonomousSimulationEngine:
                 if next_act and next_act.target == loc.id:
                     step_done = planner.complete_current_action()
                     if step_done:
+                        if step_done["plan_completed"]:
+                            self._last_htn_completed_tick[agent.name] = cur_tick
                         cortex.record_event(
                             event_text=(
                                 f"Paso HTN completado (T-{cur_tick}): {step_done['action_description']} en {loc.name} "
@@ -360,6 +376,7 @@ class AutonomousSimulationEngine:
                             entities=[agent.name, loc.name, "plan_htn"],
                             provenance="direct_experience",
                             metadata={"goal": "EXECUTE_HTN_STEP", "plan_completed": step_done["plan_completed"]},
+                            lazy_embed=(not allow_llm),
                         )
                         agent.drives.satisfy_actualization(0.40)
                         agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.20, delta_arousal=+0.08, delta_dominance=+0.15)
@@ -417,6 +434,7 @@ class AutonomousSimulationEngine:
                 entities=[agent.name, loc.name, "aspiracion", "proposito"],
                 provenance="direct_experience",
                 metadata={"goal": "PURSUE_ASPIRATION", "aspiration": aspiration},
+                lazy_embed=(not allow_llm),
             )
             agent.drives.satisfy_actualization(0.55)
             agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.24, delta_arousal=+0.10, delta_dominance=+0.18)
@@ -436,6 +454,8 @@ class AutonomousSimulationEngine:
         elif goal == "SOCIALIZE_LEISURE":
             agent.drives.satisfy_sustenance(0.45)
             agent.drives.satisfy_social(0.18)
+            if agent.sheet.inventory.silver_coins > 6.0:
+                agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins - 1.0, 2)
             cortex.record_event(
                 event_text=f"Descanso y sustento (T-{cur_tick}): compartí un respiro y alimento en {loc.name}.",
                 tick=cur_tick,
@@ -707,6 +727,14 @@ class AutonomousSimulationEngine:
                 pad["pleasure"] = round(min(0.85, pad.get("pleasure", 0.3) + 0.02), 2)
 
                 if agent and self._last_sleep_day.get(name) != current_day:
+                    # Sumidero económico diario (manutención, sustento, alquiler de taller y diezmo gremial progresivo)
+                    cur_mp = float(agent.sheet.inventory.silver_coins)
+                    role_low = agent.role.lower()
+                    base_upkeep = 3.2 if any(k in role_low for k in ("posader", "panader", "tasador", "mercader", "cervecer", "herrer")) else 2.4
+                    guild_tithe = max(0.0, (cur_mp - 95.0) * 0.04)
+                    if cur_mp > 3.0:
+                        agent.sheet.inventory.silver_coins = round(max(3.0, cur_mp - base_upkeep - guild_tithe), 2)
+
                     agent.sleep_cycle(current_tick=cur_tick, llm_client=getattr(self.world_server, "llm_client", None))
                     self._last_sleep_day[name] = current_day
                     npc["pad"] = {

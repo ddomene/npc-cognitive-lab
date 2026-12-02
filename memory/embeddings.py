@@ -17,6 +17,7 @@ import os
 import re
 import time
 import unicodedata
+from functools import lru_cache
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
@@ -85,8 +86,9 @@ def stem_spanish_token(token: str) -> str:
     return token
 
 
-def tokenize_spanish(text: str, stem: bool = True) -> List[str]:
-    """Tokeniza texto en español filtrando stopwords y opcionalmente aplicando stemming."""
+@lru_cache(maxsize=8192)
+def tokenize_spanish_tuple(text: str, stem: bool = True) -> Tuple[str, ...]:
+    """Versión cacheada LRU de tokenización y stemming en español."""
     norm = normalize_spanish(text)
     raw_tokens = re.findall(r"[a-z0-9_]+", norm)
     out: List[str] = []
@@ -94,57 +96,75 @@ def tokenize_spanish(text: str, stem: bool = True) -> List[str]:
         if len(tok) <= 2 or tok in SPANISH_STOPWORDS:
             continue
         out.append(stem_spanish_token(tok) if stem else tok)
-    return out
+    return tuple(out)
+
+
+def tokenize_spanish(text: str, stem: bool = True) -> List[str]:
+    """Tokeniza texto en español filtrando stopwords y opcionalmente aplicando stemming."""
+    return list(tokenize_spanish_tuple(text, stem=stem))
 
 
 class BM25Scorer:
-    """Implementación exacta de Okapi BM25 sobre corpus de memorias en español."""
+    """Implementación exacta de Okapi BM25 sobre corpus de memorias en español con soporte pre-tokenizado."""
 
     def __init__(self, k1: float = 1.5, b: float = 0.75):
         self.k1 = k1
         self.b = b
 
-    def score_documents(self, query: str, doc_texts: List[str]) -> List[float]:
-        n_docs = len(doc_texts)
+    def score_pretokenized(self, query: str, tokenized_docs: List[Tuple[str, ...]]) -> List[float]:
+        """Puntúa documentos ya tokenizados sin re-ejecutar regex ni stemming (O(N) ligero)."""
+        n_docs = len(tokenized_docs)
         if n_docs == 0:
             return []
 
-        q_tokens = tokenize_spanish(query, stem=True)
+        q_tokens = tokenize_spanish_tuple(query, stem=True)
         if not q_tokens:
             return [0.0] * n_docs
 
-        tokenized_docs = [tokenize_spanish(t, stem=True) for t in doc_texts]
+        q_set = set(q_tokens)
         doc_lens = [len(d) for d in tokenized_docs]
         avg_dl = sum(doc_lens) / max(1, n_docs)
 
-        # Frecuencia documental (DF)
-        df: Dict[str, int] = {}
+        # Solo calcular DF para los términos presentes en la consulta (ahorro masivo en corpus grandes)
+        df: Dict[str, int] = {qt: 0 for qt in q_set}
         for d in tokenized_docs:
-            for term in set(d):
-                df[term] = df.get(term, 0) + 1
+            if not d:
+                continue
+            d_set = set(d)
+            for qt in q_set:
+                if qt in d_set:
+                    df[qt] += 1
+
+        idf_map = {
+            qt: math.log(((n_docs - df[qt] + 0.5) / (df[qt] + 0.5)) + 1.0)
+            for qt in q_set
+        }
 
         scores: List[float] = []
+        k1 = self.k1
+        b = self.b
+        inv_avg = 1.0 / max(1.0, avg_dl)
         for idx, d in enumerate(tokenized_docs):
             dl = doc_lens[idx]
             if dl == 0:
                 scores.append(0.0)
                 continue
-            tf_map: Dict[str, int] = {}
-            for tok in d:
-                tf_map[tok] = tf_map.get(tok, 0) + 1
-
             s = 0.0
             for qt in q_tokens:
-                tf = tf_map.get(qt, 0)
+                tf = d.count(qt)
                 if tf == 0:
                     continue
-                n_qi = df.get(qt, 0)
-                idf = math.log(((n_docs - n_qi + 0.5) / (n_qi + 0.5)) + 1.0)
-                denom = tf + self.k1 * (1.0 - self.b + self.b * (dl / max(1.0, avg_dl)))
-                s += idf * ((tf * (self.k1 + 1.0)) / max(1e-9, denom))
+                denom = tf + k1 * (1.0 - b + b * (dl * inv_avg))
+                s += idf_map[qt] * ((tf * (k1 + 1.0)) / max(1e-9, denom))
             scores.append(s)
 
         return scores
+
+    def score_documents(self, query: str, doc_texts: List[str]) -> List[float]:
+        if not doc_texts:
+            return []
+        tokenized_docs = [tokenize_spanish_tuple(t, stem=True) for t in doc_texts]
+        return self.score_pretokenized(query, tokenized_docs)
 
 
 class HybridEmbeddingEngine:

@@ -99,11 +99,29 @@ class CityResourceMarket:
         return [c for c in self.commodities.values() if (c.producer_npc or "").lower() == low]
 
     def simulate_consumption_and_replenishment(self, elapsed_ticks: int = 1):
-        """Simula el flujo diario: consumo vecinal y reposición de caravanas."""
+        """
+        Simula el flujo diario realista (96 ticks = 1 día) con oferta elástica de caravanas:
+        - Cuando el stock es abundante, el consumo supera ligeramente a la reposición (genera ciclos de escasez).
+        - Cuando el stock cae por debajo de 1.5 días de consumo y el precio sube, las caravanas aumentan
+          la reposición evitando que las materias primas base queden en 0.0 permanente tras semanas/meses.
+        - Los productos artesanales creados por NPCs (producer_npc != None) dependen de la producción del propio NPC.
+        """
+        day_fraction = max(0.0, float(elapsed_ticks)) / 96.0
         for comm in self.commodities.values():
-            consumed = comm.daily_consumption * (elapsed_ticks / 10.0)
-            replenished = (comm.daily_consumption * 0.8) * (elapsed_ticks / 10.0)
-            comm.total_stock = max(0.0, comm.total_stock - consumed + replenished)
+            consumed = comm.daily_consumption * day_fraction
+            if comm.producer_npc:
+                # Productos artesanales: consumo moderado; reposición exclusiva vía producción autónoma del artesano
+                replenished = 0.0
+                consumed *= 0.45
+            else:
+                target_buffer = comm.daily_consumption * 1.6
+                if comm.total_stock < target_buffer:
+                    price_ratio = comm.current_price / max(0.5, comm.base_price)
+                    elastic_mult = 1.05 + min(1.2, max(0.0, (price_ratio - 1.0) * 0.65))
+                    replenished = (comm.daily_consumption * elastic_mult) * day_fraction
+                else:
+                    replenished = (comm.daily_consumption * 0.82) * day_fraction
+            comm.total_stock = round(max(0.0, comm.total_stock - consumed + replenished), 3)
             comm.update_price_from_scarcity()
 
     def execute_transaction(self, buyer_name: str, comm_id: str, quantity: float,

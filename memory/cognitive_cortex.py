@@ -25,7 +25,8 @@ from memory.bi_temporal import BiTemporalMemoryStore, TemporalFact
 from memory.core_memory import CoreMemoryManager, CoreMemoryBlock
 from memory.skill_library import SkillLibrary, ExecutableSkill
 from memory.embeddings import (
-    BM25Scorer, HybridEmbeddingEngine, get_shared_embedding_engine, normalize_spanish
+    BM25Scorer, HybridEmbeddingEngine, get_shared_embedding_engine,
+    normalize_spanish, tokenize_spanish_tuple,
 )
 
 @dataclass
@@ -98,6 +99,10 @@ class VanguardCognitiveCortex:
         # 7. Motor de Embeddings Híbrido (Vector Coseno + Okapi BM25) y Constantes RRF
         self.embedding_engine: HybridEmbeddingEngine = get_shared_embedding_engine(enable_remote=False)
         self.bm25 = BM25Scorer(k1=1.5, b=0.75)
+        self._bm25_tokens_cache: Dict[str, Tuple[str, ...]] = {}
+        self._last_sleep_tick: int = -1
+        self._exp_success_counts: Dict[str, int] = {}
+        self._last_reflexion_by_domain: Dict[str, Tuple[int, str]] = {}
         self.decay_lambda = 0.0008
         self.rrf_k = 15
 
@@ -241,7 +246,8 @@ class VanguardCognitiveCortex:
     def record_event(self, event_text: str, tick: int, importance: float = 0.5,
                      valence: float = 0.0, entities: Optional[List[str]] = None,
                      provenance: str = "direct_experience", source_agent: str = "self",
-                     metadata: Optional[Dict[str, Any]] = None) -> CognitiveMemoryItem:
+                     metadata: Optional[Dict[str, Any]] = None,
+                     lazy_embed: bool = False) -> CognitiveMemoryItem:
         """Registra un evento episódico vivencial."""
         return self.record_memory(
             modality="EVENT",
@@ -254,6 +260,7 @@ class VanguardCognitiveCortex:
             source_agent=source_agent,
             entities=entities,
             metadata=metadata,
+            lazy_embed=lazy_embed,
         )
 
     def record_dialogue(self, interlocutor: str, message_spoken: str, my_reply: str,
@@ -277,7 +284,8 @@ class VanguardCognitiveCortex:
         )
 
     def record_reflection(self, insight: str, tick: int, inductive_basis: List[str],
-                          valence: float = 0.2, importance: float = 0.85) -> CognitiveMemoryItem:
+                          valence: float = 0.2, importance: float = 0.85,
+                          lazy_embed: bool = False) -> CognitiveMemoryItem:
         """Registra un insight meta-reflexivo inducido por el Sistema 2."""
         return self.record_memory(
             modality="REFLECTION",
@@ -289,7 +297,8 @@ class VanguardCognitiveCortex:
             provenance="deduction",
             source_agent="self",
             keywords=["reflexion", "meta_aprendizaje", "sistema2"],
-            metadata={"inductive_basis": inductive_basis}
+            metadata={"inductive_basis": inductive_basis},
+            lazy_embed=lazy_embed,
         )
 
     # --- GRAFO DE ENTIDADES Y RELACIONES ---
@@ -404,9 +413,20 @@ class VanguardCognitiveCortex:
                 for m, bv in zip(need_embed_items, batch_vecs):
                     m.embedding = bv.tolist()
 
-        # Canal 2: BM25 sobre el corpus de candidatos
-        doc_texts = [f"{m.content} {' '.join(m.associated_entities)} {' '.join(m.keywords)}" for m in candidates]
-        bm25_scores = self.bm25.score_documents(query, doc_texts) if use_bm25 else [0.0] * len(candidates)
+        # Canal 2: BM25 pre-tokenizado y cacheado por item.id (evita O(N^2) en horizontes de meses)
+        if use_bm25:
+            tok_docs: List[Tuple[str, ...]] = []
+            cache = self._bm25_tokens_cache
+            for m in candidates:
+                toks = cache.get(m.id)
+                if toks is None:
+                    raw_txt = f"{m.content} {' '.join(m.associated_entities)} {' '.join(m.keywords)}"
+                    toks = tokenize_spanish_tuple(raw_txt, stem=True)
+                    cache[m.id] = toks
+                tok_docs.append(toks)
+            bm25_scores = self.bm25.score_pretokenized(query, tok_docs)
+        else:
+            bm25_scores = [0.0] * len(candidates)
 
         # Canal 3: Spreading activation en el grafo de entidades
         entity_activation: Dict[str, float] = {}
