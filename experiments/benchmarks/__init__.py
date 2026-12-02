@@ -23,7 +23,7 @@ class ScientificBenchmarkSuite(
     @classmethod
     def run_full_scientific_suite(cls, world_server: Optional[WorldServer] = None,
                                   log_path: Optional[str] = None) -> Dict[str, Any]:
-        """Ejecuta los 16 benchmarks científicos (Fases 1–6) en entornos aislados y registra trazas si se solicita."""
+        """Ejecuta los 20 benchmarks científicos (Fases 1–8) en entornos aislados y registra trazas si se solicita."""
         b_bitemp = cls.run_bitemporal_recall_benchmark()
         b_rrf = cls.run_hybrid_retrieval_benchmark()
         b_tom = cls.run_tom_contradiction_and_false_belief_benchmark()

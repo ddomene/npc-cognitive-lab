@@ -7,9 +7,12 @@ Uso:
     python inspect_brain.py --json [NombreNPC]
     python inspect_brain.py --interactive
 """
-import sys
-import os
 import json
+import logging
+import os
+import sys
+
+logger = logging.getLogger(__name__)
 
 if sys.platform == 'win32':
     try:
@@ -18,8 +21,8 @@ if sys.platform == 'win32':
             sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         if hasattr(sys.stderr, 'reconfigure'):
             sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("No se pudo reconfigurar consola UTF-8 en Windows: %s", exc)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:

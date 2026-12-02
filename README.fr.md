@@ -1,0 +1,160 @@
+<div align="center">
+
+# 🧠 NPC Cognitive Lab — Aethelgard (v40)
+
+**Laboratoire Scientifique et Simulateur d'Architecture Cognitive Découplée pour PNJ Autonomes à Grande Échelle**
+
+🌐 **Langue :** [🇪🇸 Español](README.md) · [🇬🇧 English](README.en.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](README.de.md)
+
+[![Visites](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visites)](https://visitor-badge.laobi.icu)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
+[![Tests](https://img.shields.io/badge/Pytest-61%2F61%20PASS-22c55e)](tests/)
+[![Benchmarks](https://img.shields.io/badge/Benchmarks%20Scientifiques-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![LLM](https://img.shields.io/badge/LLM%20Local-Routeur%20Dual%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
+
+</div>
+
+---
+
+## 🎯 Présentation Générale
+
+**NPC Cognitive Lab (Aethelgard v40)** est une plateforme expérimentale *local-first* démontrant comment des personnages non-joueurs (PNJ) dotés d'une **mémoire cognitive découplée du LLM** maintiennent une cohérence biographique, sociale, économique et politique sur **plusieurs mois simulés (91+ jours)** en ne consommant que **~565 jetons par requête** (soit **98,9 % d'économie de jetons** par rapport à l'injection de l'historique complet), sans perte de mémoire et sur du matériel grand public.
+
+Le monde vivant d'**Aethelgard** réunit :
+* **205 PNJ organiques** avec identité fixe, psyché profonde (rêves, aspirations existentielles, peurs rationnelles, phobies irrationnelles), affect **PAD** (*Pleasure–Arousal–Dominance*), 9 pulsions homéostatiques **D2A** et rythmes circadiens diurnes/nocturnes.
+* **20 biomes**, **30 passages inter-biomes** sensibles aux microclimats en temps réel, **162 lieux** (publics, commerciaux et privés avec contrôle d'accès) et **100 parcelles constructibles**.
+* **Persistance SQLite complète + export JSON** (`data/aethelgard.db`) reproductible.
+* **Interface Web Interactive** dotée d'un Atlas Cartographique 2D panoramique, d'un *Brain Inspector* en temps réel (graphes épistémique/épisodique sur Canvas, éditeur Core Memory, faits bi-temporels, Cognitive Seeding), d'un Observatoire Circadien et du Laboratoire Scientifique Phases 2–8.
+
+---
+
+## 🏗️ Architecture Cognitive et Modules (Phases 1–8)
+
+### 1. Cortex de Mémoire Découplé (`memory/`)
+* **6 modalités structurées (`VanguardCognitiveCortex`) :** `EVENT`, `DIALOGUE`, `FACT`, `REFLECTION`, `SKILL`, `ARCHIVAL`.
+* **Mémoire Bi-Temporelle (`bi_temporal.py`) :** requêtes exactes à un instant donné (`as_of(tick)`) et invalidation non destructive lorsque l'état du monde évolue.
+* **Core Memory auto-éditable (`core_memory.py`, `memory_tools.py`) :** blocs persistants `<persona>`, `<human>`, `<active_task>`, `<scratchpad>` et `<skills>` mis à jour de façon autonome par l'agent via `<memory_ops>`.
+* **Recherche Hybride RRF à 5 Canaux (`embeddings.py`) :** *Reciprocal Rank Fusion* combinant :
+  1. Similarité vectorielle dense (**ONNX CPU 384d** `paraphrase-multilingual-MiniLM-L12-v2` via `fastembed`, avec repli automatique sur une projection dense NumPy 256d).
+  2. **Okapi BM25** avec normalisation et racinisation en cache (`@lru_cache`).
+  3. **Spreading Activation** multi-sauts sur le graphe d'entités et de relations.
+  4. Décroissance temporelle (*recency*) et congruence affective **PAD**, enrichies de liens associatifs rétrospectifs **A-MEM**.
+* **Fast Decision Gate (`core/decision_gating.py`) :** résout les requêtes factuelles, compétences procédurales et limites éthiques en **< 1 ms et 0 jeton**, n'escaladant vers le LLM que pour les échanges ouverts ou délibératifs.
+* **Ingestion Documentaire en 4 couches (`knowledge_ingestion.py`) & Consolidation Nocturne (`dreaming.py`) :** la lecture d'un traité extrait des triplets sémantiques, compile des compétences exécutables (`ExecutableSkill` style *Voyager*), archive le texte, enrichit l'offre réelle sur le marché et consolide la maîtrise durant le sommeil.
+
+### 2. Autonomie, Économie, Politique, Parenté et Ordre Civique (`core/`)
+* **Autonomie D2A + Utility GOAP + HTN + ExpeL/Reflexion (`autonomy_engine.py`, `planner.py`, `experiential_learning.py`) :** évaluation dynamique de 9 objectifs concurrents, distillation de leçons pratiques après succès/échecs et **Cognitive LOD (Tiers 1–3)** sur l'ensemble des 205 PNJ.
+* **Économie Territoriale et Gouvernance Émergente (`governance_engine.py`, `agency_tools.py`, `resource_market.py`) :** 4 factions politiques, coupures climatiques couplées à la pénurie et aux prix du marché, commerce bilatéral PNJ↔PNJ, contrats formels, prêts à échéance, financement autonome de chantiers communaux et assemblées législatives à vote rationnel (impôts, droits de douane, subventions, plafonds de prix et boycotts guildiens).
+* **Famille, Démographie, Liens Sociaux et Secrets (`kinship_engine.py`, `social_bonds_engine.py`, `secrets_and_drama_engine.py`) :** généalogie réelle sur 3 générations (parents, enfants, fratries, grands-parents, petits-enfants, oncles/tantes, neveux/nièces, cousins, belle-famille), contrôle anti-consanguinité, mariages/divorces bi-temporels, naissances dynamiques de nouveaux PNJ (modes `lab` et `realistic` avec mortalité/héritage optionnels), mentorat avec clonage réel de *skills*, liaisons extraconjugales pilotées par une **Théorie de l'Esprit du 2ᵉ ordre** (témoins, fuites sélectives, révélation) et festivals saisonniers.
+* **Santé et Justice Régionale (`health_justice_engine.py`) :** guérisseuses autonomes diagnostiquant et soignant les affections + gardes enquêtant sur les plaintes, percevant les amendes pour la trésorerie communale et appliquant des détentions temporaires.
+
+### 3. Routeur Dual de LLM Local (`core/llm_client.py`)
+* Compatible avec **LM Studio** (ou tout serveur local compatible OpenAI sur `http://localhost:1234/v1`).
+* Routage automatique selon le type de tâche :
+  * **Modèle Primaire** (ex. `google/gemma-4-e2b`) : dialogue principal, chuchotements ToM et délibération Système 2.
+  * **Modèle Rapide** (ex. `lfm3-1.7b`) : intervenants secondaires, dialogues spontanés PNJ↔PNJ, *dreaming*, réflexions ExpeL et extractions JSON structurées (~4× plus rapide sur CPU).
+* **Anti-thrashing natif :** interroge `/api/v0/models` pour détecter les modèles réellement chargés en RAM (`state == "loaded"`) et éviter les chargements/déchargements disque répétés. Repli transparent sur le moteur heuristique cognitif hors ligne.
+
+---
+
+## 📊 Résultats Empiriques Vérifiés
+
+### Évaluation Comparative Multi-Horizons à 91 Jours (`data/comparative_eval_report.json`)
+Comparaison reproductible sur 12 requêtes transversales (rappel épisodique long terme, alertes 0-jeton, compétences issues de traités, requêtes bi-temporelles `as_of`, lois d'assemblée, parenté, secrets ToM 2ᵉ ordre et santé/justice) :
+
+| Horizon | Cortex Découplé v40 (Réussite) | Jetons/Requête (v40) | Full-History 4K (Réussite) | Full-History 8K (Réussite) | Historique Brut (Jetons) | Économie de Jetons |
+|---|---:|---:|---:|---:|---:|---:|
+| **Jour 1** (`T-166`) | **12/12 (100 %)** | 513,8 | 8/12 (67 %) | 8/12 (67 %) | 1 180,3 | **56,5 %** |
+| **Jour 7** (`T-742`) | **12/12 (100 %)** | 542,9 | 3/12 (25 %) | 8/12 (67 %) | 4 448,5 | **87,8 %** |
+| **Jour 14** (`T-1414`) | **12/12 (100 %)** | 556,2 | 3/12 (25 %) | 6/12 (50 %) | 8 271,6 | **93,3 %** |
+| **Jour 30** (`T-2950`) | **12/12 (100 %)** | 563,5 | 4/12 (33 %) | 4/12 (33 %) | 17 044,9 | **96,7 %** |
+| **Jour 91** (`T-8806`) | **12/12 (100 %)** | **564,9** | 3/12 (25 %) | 3/12 (25 %) | 50 359,2 | **98,9 %** |
+
+### Performances et Qualité d'Ingénierie
+* **Simulation 205 PNJ (480 ticks = 5 jours) :** `1,14 ms/tick` en population de base et **`4,7–5,8 ms/tick`** avec agents hydratés + marché territorial + Phases 1–8 actives (~42 Mo RAM).
+* **Concurrence HTTP non bloquante :** les E/S réseau vers le LLM local s'exécutent hors du `state_lock` global, gardant les lectures web fluides pendant les générations longues.
+* **Vérification automatisée :** **61/61 tests `pytest` validés** et **20/20 benchmarks scientifiques PASS**.
+
+---
+
+## 📁 Structure Modulaire du Projet
+
+```text
+NPC/
+├── server.py                     # Serveur HTTP/REST (dispatch O(1) + verrouillage fin + sécurité chemins)
+├── main.py                       # Console CLI interactive (dispatch O(1) via core/cli_commands.py)
+├── inspect_brain.py              # Inspecteur CLI rapide de l'état cognitif par PNJ
+├── requirements.txt              # Dépendances reproductibles (Python 3.10+)
+├── core/
+│   ├── world_server.py           # Façade WorldServer (délègue vers core/services/)
+│   ├── api_routes.py             # Tables explicites de routes REST (36 GET + 36 POST)
+│   ├── cli_commands.py           # Table des commandes CLI (CLI_COMMAND_HANDLERS)
+│   ├── world_catalog.py          # Chargeur des 20 biomes, 162 lieux, 100 parcelles et 205 PNJ
+│   ├── data/
+│   │   └── world_catalog_npcs.json  # Catalogue JSON isolé des 205 PNJ organiques
+│   ├── services/                 # Services cohésifs extraits de WorldServer
+│   │   ├── chat_service.py
+│   │   ├── agent_brain_service.py
+│   │   └── economy_politics_service.py
+│   ├── autonomy_engine.py        # Utility GOAP + D2A + évitement phobique
+│   ├── autonomous_simulation.py  # Boucle de simulation CogLOD Tiers 1–3
+│   ├── llm_client.py             # Client LLM local + Routeur Dual (Gemma 4 + LFM3)
+│   ├── decision_gating.py        # Fast Decision Gate (<1 ms, 0 jeton)
+│   ├── governance_engine.py      # Factions, lois, taxes, assemblées et boycotts
+│   ├── kinship_engine.py         # Généalogie 3 générations, mariages et naissances
+│   ├── social_bonds_engine.py    # Affinité, romance, rivalité et mentorat Voyager
+│   ├── secrets_and_drama_engine.py  # Secrets, témoins et ToM du 2ᵉ ordre
+│   ├── health_justice_engine.py  # Guérisseuses, épidémies, gardes, amendes et détentions
+│   └── ...                       # Psyché, PAD, HTN, économie, persistance SQLite, etc.
+├── memory/                       # Cortex 6-modal, Bi-Temporel, Core Memory, RRF/ONNX, Dreaming
+├── experiments/
+│   ├── benchmarks/               # Paquet modulaire regroupant les 20 benchmarks scientifiques
+│   ├── ablation_and_external_eval.py  # LongMemEval/LoCoMo (20Q) + ablation multi-graines
+│   └── comparative_llm_eval.py   # Évaluateur comparatif multi-horizons (jusqu'à 91+ jours)
+├── web/                          # Frontend modulaire (zéro script/style inline)
+│   ├── index.html                # Balisage HTML pur
+│   ├── styles.css                # Feuille de styles
+│   ├── offline_data.js           # État global et catalogue hors ligne
+│   ├── avatars_svg.js            # Avatars SVG et vignettes procédurales
+│   ├── app.js                    # Simulation, carte, chat, recensement, console LLM et observatoire
+│   ├── brain_modal.js            # Brain Inspector, graphes Canvas et Cognitive Seeding
+│   ├── lab_ui.js                 # Laboratoire Scientifique Phases 2–8 et Routeur Dual
+│   └── cartography_engine.js     # Moteur d'Atlas Cartographique 2D panoramique
+└── tests/                        # 61 tests unitaires, d'intégration, de performance et de sécurité
+```
+
+---
+
+## 🚀 Installation et Démarrage Rapide
+
+### 1. Installer les dépendances
+```bash
+pip install -r requirements.txt
+```
+*(Nécessite Python 3.10+. `fastembed` est optionnel : s'il n'est pas installé, la recherche sémantique bascule automatiquement sur la projection dense NumPy 256d + BM25.)*
+
+### 2. Lancer le Serveur Web et le Laboratoire Interactif
+```bash
+python server.py 8000
+```
+Ouvrir dans le navigateur : **http://localhost:8000**
+
+> **Intégration optionnelle avec LM Studio :** démarrez le serveur local sur `http://localhost:1234/v1` et chargez un ou deux modèles (ex. `google/gemma-4-e2b` et `lfm3-1.7b`). Si les deux restent chargés ensemble, désactivez *Auto-Evict* / le chargement exclusif à la demande dans LM Studio pour profiter du routage dual sans rechargement disque.
+
+### 3. Console CLI Interactive et Inspecteur Cérébral
+```bash
+# Console interactive complète (--no-llm pour un mode 100 % hors ligne déterministe)
+python main.py --no-llm
+
+# Inspecter l'état cognitif complet d'un PNJ depuis le terminal
+python inspect_brain.py Valia
+```
+
+### 4. Exécuter les Tests et Benchmarks Scientifiques
+```bash
+# Exécuter l'ensemble des 61 tests (Phases 1–8, sécurité, concurrence, architecture et benchmarks)
+python -m pytest
+
+# Lancer directement les 20 benchmarks scientifiques
+python -m experiments.benchmarks
+```

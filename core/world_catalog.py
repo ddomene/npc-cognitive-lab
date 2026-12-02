@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Catálogo Maestro del Mundo Vivo de Aethelgard (v33).
+Catálogo Maestro del Mundo Vivo de Aethelgard (v40).
 Contiene:
 - 20 Biomas / Regiones completas.
-- 160 Salas / Ubicaciones detalladas con regímenes de acceso, acústica y capacidad.
-- Población Completa de EXACTAMENTE 200 NPCs Orgánicos con linajes, casas familiares,
-  centros de trabajo/estudio, estados afectivos PAD, valores y horarios (diurnos/nocturnos).
+- 162 Salas / Ubicaciones detalladas con regímenes de acceso, acústica y capacidad.
+- Población Completa de 205 NPCs Orgánicos (cargados desde core/data/world_catalog_npcs.json)
+  con linajes, casas familiares, centros de trabajo/estudio, estados afectivos PAD, valores y horarios.
 - 100 Solares Edificables distribuidos y balanceados en los biomas.
 """
 import json
