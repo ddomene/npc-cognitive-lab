@@ -2017,6 +2017,29 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+        <!-- FILA 2.99: ENRUTADOR DUAL DE MODELOS LLM (GEMMA 4 E2B + LFM3 1.7B) -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">⚡ Enrutador Dual LLM Local (Primario S2/Diálogo + Rápido JSON/Secundario)</div>
+            <span id="lab-router-badge" class="loc-tag" style="background:rgba(56,189,248,0.16); color:#38bdf8; border:1px solid rgba(56,189,248,0.35);">Modo: auto_dual</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <select id="lab-router-mode" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.42rem 0.6rem; border-radius:var(--radius-sm); font-size:0.78rem;">
+                <option value="auto_dual">Auto Dual (anti-thrashing)</option>
+                <option value="dual_forced">Dual Forzado (siempre repartir)</option>
+                <option value="single">Solo Primario</option>
+              </select>
+              <input id="lab-router-primary" type="text" placeholder="Primario (ej. google/gemma-4-e2b)" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.42rem 0.6rem; border-radius:var(--radius-sm); font-size:0.78rem; min-width:210px;">
+              <input id="lab-router-fast" type="text" placeholder="Rápido (ej. liquid/lfm3-1.7b)" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.42rem 0.6rem; border-radius:var(--radius-sm); font-size:0.78rem; min-width:210px;">
+              <button class="btn btn-secondary btn-sm" onclick="refreshDualLLMRouterUI()">🔄 Detectar Modelos</button>
+              <button class="btn btn-primary btn-sm" onclick="saveDualLLMRouterUI()">💾 Aplicar Enrutado</button>
+              <button class="btn btn-gold btn-sm" id="btn-dual-llm-bench" onclick="runDualLLMModelBenchUI()">🏎️ Benchmark Dual</button>
+            </div>
+            <div id="lab-router-status-box" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.65rem; font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1;">Pulsa "Detectar Modelos" para inspeccionar los modelos cargados en LM Studio y activar el reparto Gemma 4 E2B + LFM3 1.7B.</div>
+          </div>
+        </div>
+
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -2807,6 +2830,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         if (typeof refreshPhase6PoliticsPanel === 'function') refreshPhase6PoliticsPanel();
         if (typeof refreshPhase7SocialPanel === 'function') refreshPhase7SocialPanel();
         if (typeof refreshPhase8HealthJusticePanel === 'function') refreshPhase8HealthJusticePanel();
+        if (typeof refreshDualLLMRouterUI === 'function') refreshDualLLMRouterUI();
       }
     }
 
@@ -7218,6 +7242,76 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
         }
       } catch (e) {
         if (box) box.innerHTML = `<div style="color:#f87171;">Error: ${e}</div>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // --- ENRUTADOR DUAL LLM (GEMMA 4 E2B + LFM3 1.7B) ---
+    async function refreshDualLLMRouterUI() {
+      if (!isOnlineServer) return;
+      try {
+        const res = await fetch('/api/llm/router');
+        if (!res.ok) return;
+        const rt = await res.json();
+        const badge = document.getElementById('lab-router-badge');
+        if (badge) {
+          badge.textContent = `Modo: ${rt.routing_mode} | Dual: ${rt.dual_active ? 'ACTIVO' : '1 modelo'} | LM Studio: ${rt.server_online ? 'ONLINE' : 'OFFLINE'}`;
+          badge.style.color = rt.dual_active ? '#34d399' : '#38bdf8';
+        }
+        const mSel = document.getElementById('lab-router-mode');
+        if (mSel && rt.routing_mode) mSel.value = rt.routing_mode;
+        const pIn = document.getElementById('lab-router-primary');
+        if (pIn && !pIn.value) pIn.value = rt.primary_model || '';
+        const fIn = document.getElementById('lab-router-fast');
+        if (fIn && !fIn.value) fIn.value = rt.fast_model || '';
+        const box = document.getElementById('lab-router-status-box');
+        if (box) {
+          const st = rt.routing_stats || {};
+          const det = (rt.detected_chat_models || []).length ? rt.detected_chat_models.join(', ') : '(ninguno detectado todavía)';
+          box.innerHTML = `
+            <div>★ <strong>Primario (Diálogo/Whisper/S2/Dreaming):</strong> <span style="color:#fbbf24;">${escapeHtmlUI(rt.primary_model || 'N/A')}</span></div>
+            <div>⚡ <strong>Rápido (Secundario/NPC↔NPC/JSON/ExpeL/ToM):</strong> <span style="color:#34d399;">${escapeHtmlUI(rt.fast_model || 'Sin asignar')}</span></div>
+            <div style="color:#94a3b8; margin-top:3px;">Detectados en /v1/models: ${escapeHtmlUI(det)}</div>
+            <div style="color:#94a3b8; margin-top:2px;">Enrutados ➔ Primario: <strong>${st.primary_routed || 0}</strong> | Rápido: <strong>${st.fast_routed || 0}</strong> | Modo único: <strong>${st.single_fallback || 0}</strong></div>`;
+        }
+      } catch (e) {
+        console.warn('Error leyendo estado del enrutador LLM:', e);
+      }
+    }
+
+    async function saveDualLLMRouterUI() {
+      if (!isOnlineServer) return;
+      const mode = (document.getElementById('lab-router-mode') || {}).value || 'auto_dual';
+      const prim = (document.getElementById('lab-router-primary') || {}).value || null;
+      const fast = (document.getElementById('lab-router-fast') || {}).value ?? null;
+      await fetch('/api/llm/router', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ routing_mode: mode, primary_model: prim, fast_model: fast })
+      });
+      await refreshDualLLMRouterUI();
+    }
+
+    async function runDualLLMModelBenchUI() {
+      const btn = document.getElementById('btn-dual-llm-bench');
+      const box = document.getElementById('lab-router-status-box');
+      if (btn) btn.disabled = true;
+      if (box) box.innerHTML = '<div style="color:#fbbf24;">Ejecutando benchmark comparativo entre Primario y Rápido en LM Studio...</div>';
+      try {
+        const res = await fetch('/api/llm/benchmark', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ compare_dual: true })
+        });
+        const d = await res.json();
+        const p = d.primary_benchmark;
+        const f = d.fast_benchmark;
+        let html = '';
+        if (p) html += `<div>★ Primario (<strong>${escapeHtmlUI(p.model_tested)}</strong>): ${p.latency_ms} ms | ${p.tokens_per_sec} tok/s | engine=${escapeHtmlUI(p.engine_used)}</div>`;
+        if (f) html += `<div>⚡ Rápido (<strong>${escapeHtmlUI(f.model_tested)}</strong>): ${f.latency_ms} ms | ${f.tokens_per_sec} tok/s | engine=${escapeHtmlUI(f.engine_used)}</div>`;
+        else html += '<div style="color:#94a3b8;">Solo hay 1 modelo configurado/detectado; carga ambos en LM Studio para comparar.</div>';
+        if (box) box.innerHTML = html;
+      } catch (e) {
+        if (box) box.innerHTML = `<div style="color:#f87171;">Error en benchmark dual: ${e}</div>`;
       } finally {
         if (btn) btn.disabled = false;
       }

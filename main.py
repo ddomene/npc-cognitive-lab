@@ -113,7 +113,7 @@ class AethelgardCLI:
         print("  /world, /where, /goto <sala>, /npcs [filtro], /switch <NPC>")
         print("  /say <mensaje>, /whisper <NPC> <mensaje>, /talk_to <OtroNPC> <Tema>")
         print("  /weather (/clima, /time), /tick [N], /plots, /build <plot_id> <madera> <piedra> [nom]")
-        print("  /llm, /llm_model <model_id>")
+        print("  /llm, /llm_model <model_id>, /llm_router <auto_dual|dual_forced|single> [prim] [fast], /llm_bench_dual")
         print("-" * 88)
         print("Memoria Vanguardista v40, Seeding, Libros y Difusión:")
         print("  /brain [NPC], /memprof [NPC], /memaudit, /evolution [NPC]")
@@ -542,9 +542,15 @@ class AethelgardCLI:
 
         elif action == "/llm":
             st = self.world_server.llm_client.fetch_available_models(force_refresh=True)
-            print(f"LLM Local: online={st['server_online']} | endpoint={st['endpoint_url']} | modelo activo={st['active_model']}")
+            rt = self.world_server.llm_client.get_router_status()
+            print(
+                f"LLM Local: online={st['server_online']} | endpoint={st['endpoint_url']}\n"
+                f"  Enrutador Dual: modo={rt['routing_mode']} | dual_activo={rt['dual_active']} | "
+                f"Primario={rt['primary_model']} | Rápido={rt['fast_model'] or 'N/A'}\n"
+                f"  Estadísticas de enrutado: {rt['routing_stats']}"
+            )
             for m in st["models"]:
-                mark = "★" if m["is_active"] else " "
+                mark = "★" if m["id"] == rt["primary_model"] else ("⚡" if m["id"] == rt["fast_model"] else " ")
                 print(f"  {mark} {m['id']} ({m['size']})")
 
         elif action == "/llm_model":
@@ -552,6 +558,19 @@ class AethelgardCLI:
                 print("Uso: /llm_model <model_id>")
             else:
                 print(self.world_server.llm_client.select_model(args))
+
+        elif action == "/llm_router":
+            rp = args.split()
+            if not rp:
+                print(self.world_server.llm_client.get_router_status())
+            else:
+                mode = rp[0] if rp[0] in ("auto_dual", "dual_forced", "single") else None
+                prim = rp[1] if len(rp) >= 2 else None
+                fast = rp[2] if len(rp) >= 3 else None
+                print(self.world_server.llm_client.configure_router(primary_model=prim, fast_model=fast, routing_mode=mode))
+
+        elif action == "/llm_bench_dual":
+            print(self.world_server.llm_client.run_dual_model_benchmark())
 
         elif action == "/save":
             res = self.world_server.save_state(db_path=args or None, city_market=self.city_market)

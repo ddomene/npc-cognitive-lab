@@ -109,7 +109,7 @@ class ExperientialLearningEngine:
                     "Extrae en 1 sola frase concreta la lección práctica para evitarlo en el futuro en JSON:\n"
                     "{\"lesson\": \"regla práctica breve y accionable\"}"
                 )
-                llm_out = llm_client.request_structured_json(prompt, max_tokens=110)
+                llm_out = llm_client.request_structured_json(prompt, max_tokens=110, task_type="expel_reflection")
                 if isinstance(llm_out, dict) and llm_out.get("lesson"):
                     lesson_text = str(llm_out["lesson"]).strip()
 
@@ -138,7 +138,7 @@ class ExperientialLearningEngine:
                     f"Contexto reciente: {context_details}\n"
                     "Destila 1 insight práctico de maestría artesanal en JSON: {\"lesson\": \"...\"}"
                 )
-                llm_out = llm_client.request_structured_json(prompt, max_tokens=110)
+                llm_out = llm_client.request_structured_json(prompt, max_tokens=110, task_type="expel_reflection")
                 if isinstance(llm_out, dict) and llm_out.get("lesson"):
                     lesson_text = str(llm_out["lesson"]).strip()
 

@@ -50,7 +50,7 @@ class System2Deliberative:
                 "\"scratchpad_note\": \"nota breve de trabajo\", "
                 "\"belief_updates\": {\"agencia_propia\": 0.95}}"
             )
-            llm_data = llm_client.request_structured_json(prompt, max_tokens=280)
+            llm_data = llm_client.request_structured_json(prompt, max_tokens=280, task_type="system2_deep")
 
         if isinstance(llm_data, dict) and llm_data.get("reflection"):
             reflection_text = str(llm_data["reflection"]).strip()

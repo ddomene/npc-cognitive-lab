@@ -9,7 +9,7 @@ Proporciona:
 5. Resiliencia y Fallback Determinista: si LM Bionic no está en ejecución o supera el timeout,
    recurre de forma invisible al motor cognitivo heurístico.
 """
-from typing import Dict, Any, Optional, Callable, List
+from typing import Dict, Any, Optional, Callable, List, Tuple
 import http.client
 import json
 import re
@@ -26,27 +26,231 @@ class LMBionicClient:
     """
 
     DEFAULT_CATALOG = [
-        {"id": "google/gemma-4-e2b", "name": "Google Gemma 4 E2B", "size": "2B", "context_window": 8192, "recommended": True},
-        {"id": "google/gemma-4-e4b", "name": "Google Gemma 4 E4B", "size": "4B", "context_window": 8192, "recommended": True},
-        {"id": "gemma-4-e2b", "name": "Gemma 4 E2B (Alias)", "size": "2B", "context_window": 8192, "recommended": True},
-        {"id": "gemma-2-2b-it", "name": "Gemma 2 2B Instruct", "size": "2B", "context_window": 8192, "recommended": True},
-        {"id": "llama-3.2-3b-instruct", "name": "Llama 3.2 3B Instruct", "size": "3B", "context_window": 8192, "recommended": True},
-        {"id": "mistral-7b-instruct-v0.3", "name": "Mistral 7B Instruct v0.3", "size": "7B", "context_window": 8192, "recommended": False}
+        {"id": "google/gemma-4-e2b", "name": "Google Gemma 4 E2B (Primario S2/Diálogo)", "size": "2B", "tier": "primary", "context_window": 8192, "recommended": True},
+        {"id": "liquid/lfm3-1.7b", "name": "Liquid LFM3 1.7B (Rápido JSON/Secundario)", "size": "1.7B", "tier": "fast", "context_window": 8192, "recommended": True},
+        {"id": "lfm3-1.7b", "name": "LFM3 1.7B (Alias Rápido)", "size": "1.7B", "tier": "fast", "context_window": 8192, "recommended": True},
+        {"id": "google/gemma-4-e4b", "name": "Google Gemma 4 E4B", "size": "4B", "tier": "primary", "context_window": 8192, "recommended": True},
+        {"id": "gemma-4-e2b", "name": "Gemma 4 E2B (Alias)", "size": "2B", "tier": "primary", "context_window": 8192, "recommended": True},
+        {"id": "gemma-2-2b-it", "name": "Gemma 2 2B Instruct", "size": "2B", "tier": "primary", "context_window": 8192, "recommended": True},
+        {"id": "llama-3.2-3b-instruct", "name": "Llama 3.2 3B Instruct", "size": "3B", "tier": "primary", "context_window": 8192, "recommended": True},
+        {"id": "mistral-7b-instruct-v0.3", "name": "Mistral 7B Instruct v0.3", "size": "7B", "tier": "primary", "context_window": 8192, "recommended": False}
     ]
+
+    FAST_TASK_TYPES = {
+        "secondary_speaker",
+        "general_room_secondary",
+        "npc_dialogue",
+        "structured_json",
+        "expel_reflection",
+        "book_ingestion",
+        "tom_nli",
+        "background_summary",
+    }
+
+    PRIMARY_TASK_TYPES = {
+        "direct",
+        "direct_whisper",
+        "general_room_primary",
+        "primary_speaker",
+        "system2_deep",
+        "dreaming",
+        "benchmark_test",
+    }
 
     def __init__(self, endpoint_url: str = "http://localhost:1234/v1",
                  model_name: str = "google/gemma-4-e2b",
+                 fast_model_name: Optional[str] = None,
+                 routing_mode: str = "auto_dual",
                  timeout_sec: float = 105.0,
                  enable_local_llm: bool = True):
         self.endpoint_url = endpoint_url.rstrip("/")
-        self.model_name = model_name
+        self.model_name = model_name                 # Modelo Primario (diálogo principal, whisper, S2, Dreaming)
+        self.fast_model_name: Optional[str] = fast_model_name  # Modelo Rápido (ej. LFM3 1.7B para secundario/JSON/NPC-NPC)
+        self.routing_mode: str = routing_mode if routing_mode in ("auto_dual", "dual_forced", "single") else "auto_dual"
         self.timeout_sec = timeout_sec
         self.enable_local_llm = enable_local_llm
         self._server_online: Optional[bool] = None
         self._last_ping_time: float = 0.0
         self._detected_models: List[Dict[str, Any]] = []
+        self._detected_model_ids: List[str] = []
+        self._loaded_model_ids: List[str] = []
+        self._manual_primary_pinned: bool = False
+        self._manual_fast_pinned: bool = bool(fast_model_name)
+        self.routing_stats: Dict[str, int] = {
+            "primary_routed": 0,
+            "fast_routed": 0,
+            "single_fallback": 0,
+        }
         self.model_metrics: Dict[str, Dict[str, Any]] = {}
         self._init_model_metrics(model_name)
+        if fast_model_name:
+            self._init_model_metrics(fast_model_name)
+
+    def _http_json_request(self, method: str, subpath: str,
+                           payload: Optional[Dict[str, Any]] = None,
+                           timeout_sec: float = 10.0) -> Tuple[int, str]:
+        """
+        Ejecuta peticiones HTTP/HTTPS directas con `http.client` (evita interferencias de
+        proxies de sistema sobre `localhost`/`127.0.0.1` en Windows al hablar con LM Studio).
+        """
+        full_url = f"{self.endpoint_url}{subpath}"
+        parsed = urlparse(full_url)
+        host = parsed.hostname or "127.0.0.1"
+        if host == "localhost":
+            host = "127.0.0.1"
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        path = parsed.path or "/"
+        if parsed.query:
+            path = f"{path}?{parsed.query}"
+
+        conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
+        conn = conn_cls(host, port, timeout=timeout_sec)
+        try:
+            headers = {"User-Agent": "NPCCognitiveLab/40"}
+            body = None
+            if payload is not None:
+                body = json.dumps(payload).encode("utf-8")
+                headers["Content-Type"] = "application/json"
+            conn.request(method.upper(), path, body=body, headers=headers)
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8", errors="replace")
+            return resp.status, raw
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+    @staticmethod
+    def _classify_model_tier(model_id: str) -> str:
+        low = (model_id or "").lower()
+        if any(k in low for k in ("lfm", "liquid", "1.7b", "1.5b", "1.2b", "1b", "0.5b", "nano", "mini", "tiny")):
+            return "fast"
+        return "primary"
+
+    def _auto_bind_detected_models(self, detected_ids: List[str], loaded_ids: Optional[List[str]] = None):
+        """
+        Asocia automáticamente los modelos reales en LM Studio:
+        - Si se conoce qué modelos están en estado `loaded` en RAM (`/api/v0/models`), prioriza
+          los cargados en RAM para evitar *thrashing* (descarga/recarga desde disco).
+        - Gemma 4 E2B (u otro modelo primario) -> `self.model_name`
+        - LFM3 1.7B (u otro modelo rápido) -> `self.fast_model_name`
+        """
+        def _is_chat(m: str) -> bool:
+            low = m.lower()
+            return not any(k in low for k in ("embed", "minilm", "nomic", "phonon", "whisper", "tts"))
+
+        chat_ids = [m for m in detected_ids if _is_chat(m)]
+        loaded_chat = [m for m in (loaded_ids or []) if _is_chat(m)]
+        self._detected_model_ids = chat_ids
+        self._loaded_model_ids = loaded_chat
+        if not chat_ids:
+            return
+
+        # Pool prioritario: si hay modelos realmente cargados en RAM, usar solo esos para auto_dual
+        active_pool = loaded_chat if loaded_chat else chat_ids
+        primaries = [m for m in active_pool if self._classify_model_tier(m) == "primary"]
+        fasts = [m for m in active_pool if self._classify_model_tier(m) == "fast"]
+
+        if not self._manual_primary_pinned or self.model_name not in active_pool:
+            gemma4_e2b = next((m for m in primaries if "gemma-4-e2b" in m.lower() or "gemma4-e2b" in m.lower()), None)
+            gemma4 = next((m for m in primaries if "gemma-4" in m.lower() or "gemma4" in m.lower()), None)
+            any_gemma = next((m for m in primaries if "gemma" in m.lower()), None)
+            chosen_primary = gemma4_e2b or gemma4 or any_gemma or (primaries[0] if primaries else active_pool[0])
+            self.model_name = chosen_primary
+            self._init_model_metrics(self.model_name)
+
+        if not self._manual_fast_pinned or (self.fast_model_name and self.fast_model_name not in active_pool):
+            lfm_match = next((m for m in fasts if "lfm" in m.lower()), None)
+            chosen_fast = lfm_match or (fasts[0] if fasts else None)
+            if chosen_fast and chosen_fast != self.model_name:
+                self.fast_model_name = chosen_fast
+                self._init_model_metrics(self.fast_model_name)
+            elif len(active_pool) >= 2 and not self._manual_fast_pinned:
+                other = next((m for m in active_pool if m != self.model_name), None)
+                self.fast_model_name = other
+                if other:
+                    self._init_model_metrics(other)
+            elif not self._manual_fast_pinned:
+                # Si solo hay 1 modelo cargado en RAM, no activar segundo modelo para evitar thrashing
+                self.fast_model_name = None
+
+    def is_dual_routing_active(self) -> bool:
+        """Indica si el balanceo dual está activo (protege contra thrashing si solo hay 1 modelo cargado en RAM)."""
+        if self.routing_mode == "single" or not self.fast_model_name or self.fast_model_name == self.model_name:
+            return False
+        if self.routing_mode == "dual_forced":
+            return True
+        if self._loaded_model_ids:
+            return (self.model_name in self._loaded_model_ids) and (self.fast_model_name in self._loaded_model_ids)
+        if self._detected_model_ids:
+            return (self.model_name in self._detected_model_ids) and (self.fast_model_name in self._detected_model_ids)
+        return self._manual_fast_pinned
+
+    def resolve_model_for_task(self, task_type: str = "direct",
+                               explicit_model: Optional[str] = None) -> Tuple[str, str]:
+        """
+        Enruta cada tarea al modelo óptimo (Gemma 4 E2B vs. LFM3 1.7B):
+        - Tareas rápidas (secundario en sala, NPC↔NPC, ExpeL, JSON, ToM NLI, libros) -> `fast_model_name`
+        - Tareas primarias (jugador principal, susurro, Sistema 2, Dreaming) -> `model_name`
+        """
+        if explicit_model and explicit_model.strip():
+            m = explicit_model.strip()
+            self._init_model_metrics(m)
+            return m, "explicit"
+
+        t_key = (task_type or "direct").strip().lower()
+        dual_on = self.is_dual_routing_active()
+
+        if dual_on and t_key in self.FAST_TASK_TYPES and self.fast_model_name:
+            self.routing_stats["fast_routed"] += 1
+            self._init_model_metrics(self.fast_model_name)
+            return self.fast_model_name, "fast"
+
+        if dual_on:
+            self.routing_stats["primary_routed"] += 1
+        else:
+            self.routing_stats["single_fallback"] += 1
+        self._init_model_metrics(self.model_name)
+        return self.model_name, "primary"
+
+    def configure_router(self, primary_model: Optional[str] = None,
+                         fast_model: Optional[str] = None,
+                         routing_mode: Optional[str] = None) -> Dict[str, Any]:
+        """Configura manualmente el enrutador dual de modelos en caliente."""
+        if primary_model is not None and primary_model.strip():
+            self.model_name = primary_model.strip()
+            self._manual_primary_pinned = True
+            self._init_model_metrics(self.model_name)
+        if fast_model is not None:
+            clean_fast = fast_model.strip()
+            self.fast_model_name = clean_fast if clean_fast else None
+            self._manual_fast_pinned = bool(clean_fast)
+            if clean_fast:
+                self._init_model_metrics(clean_fast)
+        if routing_mode in ("auto_dual", "dual_forced", "single"):
+            self.routing_mode = routing_mode
+        return {"success": True, **self.get_router_status()}
+
+    def get_router_status(self) -> Dict[str, Any]:
+        """Devuelve el estado auditable del enrutador dual y las métricas independientes de cada modelo."""
+        return {
+            "endpoint_url": self.endpoint_url,
+            "server_online": bool(self._server_online),
+            "routing_mode": self.routing_mode,
+            "dual_active": self.is_dual_routing_active(),
+            "primary_model": self.model_name,
+            "fast_model": self.fast_model_name,
+            "detected_chat_models": list(self._detected_model_ids),
+            "loaded_chat_models": list(self._loaded_model_ids),
+            "routing_stats": dict(self.routing_stats),
+            "fast_task_types": sorted(self.FAST_TASK_TYPES),
+            "primary_task_types": sorted(self.PRIMARY_TASK_TYPES),
+            "model_metrics": {
+                k: v for k, v in self.model_metrics.items()
+                if k in {self.model_name, self.fast_model_name} or v.get("queries_total", 0) > 0
+            },
+        }
 
     def _init_model_metrics(self, model_id: str):
         if model_id not in self.model_metrics:
@@ -82,34 +286,65 @@ class LMBionicClient:
             self._server_online = False
             return {"online": False, "reason": "LLM local deshabilitado en configuración.", "endpoint": self.endpoint_url}
 
-        ping_url = f"{self.endpoint_url}/models"
         try:
-            req = urllib.request.Request(ping_url, headers={"User-Agent": "NPCCognitiveLab/1.0"})
-            with urllib.request.urlopen(req, timeout=4.0) as resp:
-                if resp.status == 200:
-                    self._server_online = True
-                    self._last_ping_time = now
-                    data = json.loads(resp.read().decode("utf-8"))
-                    raw_list = data.get("data", [])
-                    detected = []
-                    for m in raw_list:
-                        m_id = m.get("id", "")
-                        if m_id:
-                            detected.append({
-                                "id": m_id,
-                                "name": m_id.replace("-", " ").title(),
-                                "size": "Detectado",
-                                "context_window": m.get("max_model_len", 8192),
-                                "recommended": "gemma" in m_id.lower() or "3b" in m_id.lower() or "2b" in m_id.lower()
-                            })
-                    if detected:
-                        self._detected_models = detected
-                    return {
-                        "online": True,
-                        "endpoint": self.endpoint_url,
-                        "active_model": self.model_name,
-                        "models_count": len(self._detected_models)
-                    }
+            # 1. Intentar primero `/api/v0/models` (LM Studio nativo) para distinguir modelos `loaded` en RAM vs `not-loaded`
+            loaded_ids: List[str] = []
+            raw_list: List[Dict[str, Any]] = []
+            try:
+                parsed_ep = urlparse(self.endpoint_url)
+                base_root = f"{parsed_ep.scheme}://{parsed_ep.netloc}"
+                prev_ep = self.endpoint_url
+                try:
+                    self.endpoint_url = base_root
+                    v0_code, v0_body = self._http_json_request("GET", "/api/v0/models", payload=None, timeout_sec=3.0)
+                finally:
+                    self.endpoint_url = prev_ep
+                if v0_code == 200:
+                    v0_data = json.loads(v0_body)
+                    raw_list = v0_data.get("data", [])
+                    loaded_ids = [m.get("id", "") for m in raw_list if m.get("state") == "loaded" and m.get("id")]
+            except Exception:
+                pass
+
+            # 2. Fallback estándar OpenAI-compatible `/v1/models`
+            if not raw_list:
+                status_code, raw_body = self._http_json_request("GET", "/models", payload=None, timeout_sec=4.0)
+                if status_code == 200:
+                    raw_list = json.loads(raw_body).get("data", [])
+
+            if raw_list:
+                self._server_online = True
+                self._last_ping_time = now
+                detected = []
+                detected_ids = []
+                for m in raw_list:
+                    m_id = m.get("id", "")
+                    if m_id:
+                        detected_ids.append(m_id)
+                        tier = self._classify_model_tier(m_id)
+                        m_state = m.get("state", "available")
+                        detected.append({
+                            "id": m_id,
+                            "name": m_id.replace("-", " ").title(),
+                            "size": m.get("quantization") or "Detectado",
+                            "tier": tier,
+                            "state": m_state,
+                            "context_window": m.get("max_context_length") or m.get("max_model_len", 8192),
+                            "recommended": ("gemma" in m_id.lower() or "lfm" in m_id.lower() or "3b" in m_id.lower() or "2b" in m_id.lower())
+                        })
+                if detected:
+                    self._detected_models = detected
+                    self._auto_bind_detected_models(detected_ids, loaded_ids=loaded_ids)
+                return {
+                    "online": True,
+                    "endpoint": self.endpoint_url,
+                    "active_model": self.model_name,
+                    "fast_model": self.fast_model_name,
+                    "loaded_chat_models": list(self._loaded_model_ids),
+                    "routing_mode": self.routing_mode,
+                    "dual_active": self.is_dual_routing_active(),
+                    "models_count": len(self._detected_models)
+                }
         except Exception:
             pass
 
@@ -119,6 +354,9 @@ class LMBionicClient:
             "online": False,
             "endpoint": self.endpoint_url,
             "active_model": self.model_name,
+            "fast_model": self.fast_model_name,
+            "routing_mode": self.routing_mode,
+            "dual_active": self.is_dual_routing_active(),
             "models_count": len(self._detected_models),
             "reason": "Servidor LM Bionic offline o inalcanzable. Se utilizará el motor heurístico de respaldo."
         }
@@ -170,14 +408,32 @@ class LMBionicClient:
 
         old_model = self.model_name
         self.model_name = clean_id
+        self._manual_primary_pinned = True
         self._init_model_metrics(clean_id)
 
         return {
             "success": True,
             "previous_model": old_model,
             "active_model": self.model_name,
+            "fast_model": self.fast_model_name,
+            "routing_mode": self.routing_mode,
+            "dual_active": self.is_dual_routing_active(),
             "endpoint_url": self.endpoint_url,
-            "message": f"Modelo activo conmutado con éxito a '{self.model_name}'. Las siguientes interacciones de NPCs usarán este modelo."
+            "message": f"Modelo primario conmutado con éxito a '{self.model_name}'."
+        }
+
+    def run_dual_model_benchmark(self, test_prompt: str = "Un vecino te saluda cordialmente y te pide consejo sobre el día.") -> Dict[str, Any]:
+        """Compara empíricamente el modelo primario (p. ej. Gemma 4 E2B) vs. el modelo rápido (p. ej. LFM3 1.7B)."""
+        self.check_server_status(force_refresh=True)
+        res_primary = self.run_model_benchmark_test(model_id=self.model_name, test_prompt=test_prompt)
+        res_fast = None
+        if self.fast_model_name and self.fast_model_name != self.model_name:
+            res_fast = self.run_model_benchmark_test(model_id=self.fast_model_name, test_prompt=test_prompt)
+        return {
+            "success": True,
+            "router": self.get_router_status(),
+            "primary_benchmark": res_primary,
+            "fast_benchmark": res_fast,
         }
 
     def run_model_benchmark_test(self, model_id: Optional[str] = None,
@@ -197,19 +453,16 @@ class LMBionicClient:
         }
         dummy_loc = {"name": "Tahona de Bruno", "space_type": "commercial"}
 
-        prev_active = self.model_name
-        self.model_name = target_model
-
         start_time = time.perf_counter()
         resp = self.generate_npc_response(
             npc_profile=dummy_npc,
             user_message=test_prompt,
             context_location=dummy_loc,
             interlocutor_name="Evaluador",
-            interaction_mode="benchmark_test"
+            interaction_mode="benchmark_test",
+            explicit_model=target_model,
         )
         elapsed_sec = time.perf_counter() - start_time
-        self.model_name = prev_active
 
         latency_ms = round(elapsed_sec * 1000, 2)
         speech_text = resp.get("speech", "")
@@ -331,54 +584,46 @@ class LMBionicClient:
 
         t_start = time.perf_counter()
         try:
-            req_data = json.dumps(payload).encode("utf-8")
-            url = f"{self.endpoint_url}/chat/completions"
-            req = urllib.request.Request(
-                url,
-                data=req_data,
-                headers={"Content-Type": "application/json", "User-Agent": "NPCCognitiveLab/1.0"}
+            status_code, raw_body = self._http_json_request(
+                "POST", "/chat/completions", payload=payload, timeout_sec=self.timeout_sec * 1.5
             )
-            with urllib.request.urlopen(req, timeout=self.timeout_sec * 1.5) as resp:
-                if resp.status == 200:
-                    t_elapsed = time.perf_counter() - t_start
-                    latency_ms = round(t_elapsed * 1000, 2)
-                    data = json.loads(resp.read().decode("utf-8"))
-                    msg = data["choices"][0]["message"]
-                    answer = (msg.get("content") or "").strip()
-                    reasoning = (msg.get("reasoning_content") or "").strip()
-                    if not answer and reasoning:
-                        answer = f"[Razonamiento del modelo]: {reasoning}"
-                    tokens_est = max(1, len(answer) // 4)
-                    tok_sec = round(tokens_est / max(0.001, t_elapsed), 1)
-
-                    return {
-                        "online": True,
-                        "success": True,
-                        "model": target_m,
-                        "prompt": prompt,
-                        "response": answer,
-                        "latency_ms": latency_ms,
-                        "tokens_generated": tokens_est,
-                        "tokens_per_sec": tok_sec,
-                        "engine_used": f"lm_bionic ({target_m})",
-                        "status_message": "✔ Respuesta recibida exitosamente desde LM Bionic local."
-                    }
-        except urllib.error.HTTPError as e:
             t_elapsed = time.perf_counter() - t_start
-            err_body = ""
-            try:
-                err_body = e.read().decode("utf-8")
-            except Exception:
-                pass
+            latency_ms = round(t_elapsed * 1000, 2)
+            if status_code == 200:
+                data = json.loads(raw_body)
+                msg = data["choices"][0]["message"]
+                answer = (msg.get("content") or "").strip()
+                reasoning = (msg.get("reasoning_content") or "").strip()
+                if not answer and reasoning:
+                    answer = f"[Razonamiento del modelo]: {reasoning}"
+                usage = data.get("usage") or {}
+                tokens_est = int(usage.get("completion_tokens") or max(1, len(answer) // 4))
+                prompt_toks = int(usage.get("prompt_tokens") or max(1, len(prompt + sys_text) // 4))
+                tok_sec = round(tokens_est / max(0.001, t_elapsed), 1)
+
+                return {
+                    "online": True,
+                    "success": True,
+                    "model": target_m,
+                    "prompt": prompt,
+                    "response": answer,
+                    "reply": answer,
+                    "latency_ms": latency_ms,
+                    "prompt_tokens": prompt_toks,
+                    "tokens_generated": tokens_est,
+                    "tokens_per_sec": tok_sec,
+                    "engine_used": f"lm_bionic ({target_m})",
+                    "status_message": "✔ Respuesta recibida exitosamente desde LM Bionic local."
+                }
             return {
-                "online": True,  # El servidor está activo porque respondió HTTPError
+                "online": True,
                 "success": False,
                 "model": target_m,
                 "prompt": prompt,
-                "error": f"HTTP {e.code}: {e.reason} -> {err_body}",
-                "latency_ms": round(t_elapsed * 1000, 2),
+                "error": f"HTTP {status_code}: {raw_body[:300]}",
+                "latency_ms": latency_ms,
                 "engine_used": "http_error_diagnostic",
-                "status_message": f"⚠ LM Bionic respondió con HTTP {e.code} ({e.reason}): {err_body}"
+                "status_message": f"⚠ LM Bionic respondió con HTTP {status_code}: {raw_body[:200]}"
             }
         except Exception as e:
             t_elapsed = time.perf_counter() - t_start
@@ -394,20 +639,23 @@ class LMBionicClient:
             }
 
     def request_structured_json(self, prompt: str, system_prompt: Optional[str] = None,
-                                max_tokens: int = 350, timeout_sec: float = 12.0) -> Optional[Any]:
+                                max_tokens: int = 350, timeout_sec: float = 12.0,
+                                task_type: str = "structured_json") -> Optional[Any]:
         """
         Envía una consulta compacta al LLM local esperando una respuesta JSON estricta
-        para tareas cognitivas internas (Sistema 2, Dreaming, Knowledge Ingestion, ToM NLI).
-        Devuelve None de forma limpia si el servidor está offline o deshabilitado.
+        enrutando automáticamente al modelo rápido (ej. LFM3 1.7B) o primario (ej. Gemma 4 E2B)
+        según `task_type`. Devuelve None si el servidor está offline o deshabilitado.
         """
         if not self.enable_local_llm:
             return None
         if self._server_online is False and (time.time() - self._last_ping_time < 20.0):
             return None
 
+        chosen_model, _route_tier = self.resolve_model_for_task(task_type=task_type)
+        stats = self.model_metrics[chosen_model]
         sys_text = system_prompt or "Eres un módulo cognitivo interno. Devuelve EXCLUSIVAMENTE JSON válido sin texto adicional."
         payload = self._prepare_payload(
-            model_id=self.model_name,
+            model_id=chosen_model,
             sys_prompt=sys_text,
             user_message=prompt,
             conversation_history=None,
@@ -415,32 +663,32 @@ class LMBionicClient:
         )
         payload["temperature"] = 0.2
 
+        t_start = time.perf_counter()
         try:
-            parsed = urlparse(f"{self.endpoint_url}/chat/completions")
-            host = parsed.hostname or "127.0.0.1"
-            if host == "localhost":
-                host = "127.0.0.1"
-            port = parsed.port or (443 if parsed.scheme == "https" else 80)
-            path = parsed.path or "/v1/chat/completions"
-
-            conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
-            conn = conn_cls(host, port, timeout=timeout_sec)
-            conn.request(
-                "POST",
-                path,
-                body=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json", "User-Agent": "NPCCognitiveLab/40"},
+            status_code, raw_body = self._http_json_request(
+                "POST", "/chat/completions", payload=payload, timeout_sec=timeout_sec
             )
-            resp = conn.getresponse()
-            raw_body = resp.read().decode("utf-8", errors="replace")
-            conn.close()
-
-            if resp.status == 200:
+            t_elapsed = time.perf_counter() - t_start
+            if status_code == 200:
                 self._server_online = True
                 self._last_ping_time = time.time()
                 data = json.loads(raw_body)
                 content = (data["choices"][0]["message"].get("content") or "").strip()
-                # Extraer JSON limpio aunque venga envuelto en bloques ```json ... ```
+                usage = data.get("usage") or {}
+                tokens_est = int(usage.get("completion_tokens") or max(1, len(content) // 4))
+                latency_ms = round(t_elapsed * 1000.0, 2)
+                stats["queries_total"] += 1
+                stats["queries_success"] += 1
+                stats["last_latency_ms"] = latency_ms
+                stats["total_latency_ms"] += latency_ms
+                stats["avg_latency_ms"] = round(stats["total_latency_ms"] / stats["queries_total"], 2)
+                stats["min_latency_ms"] = min(stats["min_latency_ms"], latency_ms)
+                stats["max_latency_ms"] = max(stats["max_latency_ms"], latency_ms)
+                stats["total_tokens_generated"] += tokens_est
+                stats["last_tokens"] = tokens_est
+                stats["avg_tokens_per_sec"] = round(tokens_est / max(0.001, t_elapsed), 1)
+                stats["last_updated"] = time.time()
+
                 fenced = re.search(r"```(?:json)?\s*([\s\S]*?)```", content, re.IGNORECASE)
                 candidate = fenced.group(1).strip() if fenced else content
                 start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
@@ -448,6 +696,8 @@ class LMBionicClient:
                     candidate = candidate[start:]
                 return json.loads(candidate)
         except Exception:
+            stats["queries_total"] += 1
+            stats["queries_fallback"] += 1
             self._server_online = False
             self._last_ping_time = time.time()
         return None
@@ -570,13 +820,16 @@ DIRECTRICES DE INTERPRETACIÓN:
                               interlocutor_name: str = "Jugador",
                               interaction_mode: str = "direct",
                               conversation_history: Optional[List[Dict[str, Any]]] = None,
-                              fallback_handler: Optional[Callable[[], Dict[str, Any]]] = None) -> Dict[str, Any]:
+                              fallback_handler: Optional[Callable[[], Dict[str, Any]]] = None,
+                              explicit_model: Optional[str] = None) -> Dict[str, Any]:
         """
-        Envía la petición a LM Bionic con el modelo activo incluyendo el historial multi-turno.
-        Si falla o está offline, ejecuta transparentemente el fallback determinista.
+        Envía la petición a LM Bionic enrutando automáticamente entre modelo primario (Gemma 4 E2B)
+        y modelo rápido (LFM3 1.7B) según `interaction_mode`, incluyendo historial multi-turno.
         """
-        self._init_model_metrics(self.model_name)
-        stats = self.model_metrics[self.model_name]
+        chosen_model, route_tier = self.resolve_model_for_task(
+            task_type=interaction_mode, explicit_model=explicit_model
+        )
+        stats = self.model_metrics[chosen_model]
 
         has_prior = bool(conversation_history and len(conversation_history) > 0)
 
@@ -586,6 +839,8 @@ DIRECTRICES DE INTERPRETACIÓN:
             if fallback_handler:
                 fb = fallback_handler()
                 fb["engine_used"] = "heuristic_cognitive_engine"
+                fb["route_tier"] = route_tier
+                fb["routed_model"] = chosen_model
                 return fb
 
         memory_briefing = ""
@@ -600,7 +855,7 @@ DIRECTRICES DE INTERPRETACIÓN:
                     current_valence=p_val,
                     token_budget=350
                 )
-            except Exception as e:
+            except Exception:
                 pass
 
         sys_prompt = self.assemble_cognitive_system_prompt(
@@ -613,89 +868,85 @@ DIRECTRICES DE INTERPRETACIÓN:
         )
 
         payload = self._prepare_payload(
-            model_id=self.model_name,
+            model_id=chosen_model,
             sys_prompt=sys_prompt,
             user_message=f"{interlocutor_name} te dice: \"{user_message}\"",
             conversation_history=conversation_history,
-            max_tokens=700
+            max_tokens=200 if route_tier == "fast" else 512
         )
 
         t_start = time.perf_counter()
         try:
-            req_data = json.dumps(payload).encode("utf-8")
-            url = f"{self.endpoint_url}/chat/completions"
-            req = urllib.request.Request(
-                url,
-                data=req_data,
-                headers={"Content-Type": "application/json", "User-Agent": "NPCCognitiveLab/1.0"}
+            status_code, raw_body = self._http_json_request(
+                "POST", "/chat/completions", payload=payload, timeout_sec=self.timeout_sec
             )
-            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
-                if resp.status == 200:
-                    t_elapsed = time.perf_counter() - t_start
-                    latency_ms = round(t_elapsed * 1000, 2)
-                    data = json.loads(resp.read().decode("utf-8"))
-                    msg_obj = data["choices"][0]["message"]
-                    raw_content = (msg_obj.get("content") or "").strip()
-                    reasoning = (msg_obj.get("reasoning_content") or "").strip()
-                    finish_reason = data["choices"][0].get("finish_reason", "")
+            if status_code == 200:
+                t_elapsed = time.perf_counter() - t_start
+                latency_ms = round(t_elapsed * 1000, 2)
+                data = json.loads(raw_body)
+                msg_obj = data["choices"][0]["message"]
+                raw_content = (msg_obj.get("content") or "").strip()
 
-                    # Salvaguarda: Si el modelo agotó tokens en reasoning_content y content quedó vacío
-                    if not raw_content:
-                        # Si quedó vacío y tenemos fallback, activar fallback transparente para no mostrar comillas vacías
-                        if fallback_handler:
-                            fb = fallback_handler()
-                            fb["engine_used"] = f"lm_bionic_fallback ({self.model_name}: reasoning exhausted tokens)"
-                            return fb
-                        raw_content = f"Te escucho con atención, {interlocutor_name}."
+                if not raw_content:
+                    if fallback_handler:
+                        fb = fallback_handler()
+                        fb["engine_used"] = f"lm_bionic_fallback ({chosen_model}: reasoning exhausted tokens)"
+                        fb["route_tier"] = route_tier
+                        return fb
+                    raw_content = f"Te escucho con atención, {interlocutor_name}."
 
-                    # Extraer y ejecutar <memory_ops> emitidas por el propio LLM (Letta self-editing)
-                    clean_raw, mem_ops = MemoryToolExecutor.extract_memory_ops_from_text(raw_content)
-                    applied_ops = []
-                    if cortex and mem_ops:
-                        atmo_tick = context_location.get("atmosphere", {}).get("tick", context_location.get("tick", 0))
-                        applied_ops = MemoryToolExecutor.execute_operations(cortex, mem_ops, current_tick=atmo_tick)
-                    raw_content = clean_raw
+                # Extraer y ejecutar <memory_ops> emitidas por el propio LLM (Letta self-editing)
+                clean_raw, mem_ops = MemoryToolExecutor.extract_memory_ops_from_text(raw_content)
+                applied_ops = []
+                if cortex and mem_ops:
+                    atmo_tick = context_location.get("atmosphere", {}).get("tick", context_location.get("tick", 0))
+                    applied_ops = MemoryToolExecutor.execute_operations(cortex, mem_ops, current_tick=atmo_tick)
+                raw_content = clean_raw
 
-                    stage_dir = "mantiene contacto visual y responde con naturalidad"
-                    speech_text = raw_content
-                    if raw_content.startswith("(") and ")" in raw_content:
-                        end_paren = raw_content.find(")")
-                        stage_dir = raw_content[1:end_paren].strip()
-                        speech_text = raw_content[end_paren + 1:].strip(' :\"\\n')
+                stage_dir = "mantiene contacto visual y responde con naturalidad"
+                speech_text = raw_content
+                if raw_content.startswith("(") and ")" in raw_content:
+                    end_paren = raw_content.find(")")
+                    stage_dir = raw_content[1:end_paren].strip()
+                    speech_text = raw_content[end_paren + 1:].strip(' :\"\\n')
 
-                    if not speech_text or len(speech_text.strip()) < 2:
-                        if fallback_handler:
-                            fb = fallback_handler()
-                            fb["engine_used"] = f"lm_bionic_fallback ({self.model_name}: empty speech extracted)"
-                            return fb
-                        speech_text = f"Te escucho con atención, {interlocutor_name}."
+                if not speech_text or len(speech_text.strip()) < 2:
+                    if fallback_handler:
+                        fb = fallback_handler()
+                        fb["engine_used"] = f"lm_bionic_fallback ({chosen_model}: empty speech extracted)"
+                        fb["route_tier"] = route_tier
+                        return fb
+                    speech_text = f"Te escucho con atención, {interlocutor_name}."
 
-                    tokens_est = max(1, len(raw_content) // 4)
-                    tok_sec = round(tokens_est / max(0.001, t_elapsed), 1)
+                usage = data.get("usage") or {}
+                tokens_est = int(usage.get("completion_tokens") or max(1, len(raw_content) // 4))
+                tok_sec = round(tokens_est / max(0.001, t_elapsed), 1)
 
-                    stats["queries_total"] += 1
-                    stats["queries_success"] += 1
-                    stats["last_latency_ms"] = latency_ms
-                    stats["total_latency_ms"] += latency_ms
-                    stats["avg_latency_ms"] = round(stats["total_latency_ms"] / stats["queries_total"], 2)
-                    stats["min_latency_ms"] = min(stats["min_latency_ms"], latency_ms)
-                    stats["max_latency_ms"] = max(stats["max_latency_ms"], latency_ms)
-                    stats["total_tokens_generated"] += tokens_est
-                    stats["last_tokens"] = tokens_est
-                    stats["avg_tokens_per_sec"] = tok_sec
-                    stats["last_response_sample"] = f"({stage_dir}) \"{speech_text}\""
-                    stats["last_updated"] = time.time()
+                stats["queries_total"] += 1
+                stats["queries_success"] += 1
+                stats["last_latency_ms"] = latency_ms
+                stats["total_latency_ms"] += latency_ms
+                stats["avg_latency_ms"] = round(stats["total_latency_ms"] / stats["queries_total"], 2)
+                stats["min_latency_ms"] = min(stats["min_latency_ms"], latency_ms)
+                stats["max_latency_ms"] = max(stats["max_latency_ms"], latency_ms)
+                stats["total_tokens_generated"] += tokens_est
+                stats["last_tokens"] = tokens_est
+                stats["avg_tokens_per_sec"] = tok_sec
+                stats["last_response_sample"] = f"({stage_dir}) \"{speech_text}\""
+                stats["last_updated"] = time.time()
 
-                    return {
-                        "npc": npc_profile.get("name"),
-                        "role": npc_profile.get("role"),
-                        "stage_direction": stage_dir,
-                        "speech": speech_text,
-                        "engine_used": f"lm_bionic ({self.model_name})",
-                        "latency_ms": latency_ms,
-                        "tokens_per_sec": tok_sec,
-                        "memory_ops_applied": applied_ops
-                    }
+                return {
+                    "npc": npc_profile.get("name"),
+                    "role": npc_profile.get("role"),
+                    "stage_direction": stage_dir,
+                    "speech": speech_text,
+                    "engine_used": f"lm_bionic ({chosen_model} | {route_tier})",
+                    "routed_model": chosen_model,
+                    "route_tier": route_tier,
+                    "latency_ms": latency_ms,
+                    "tokens_per_sec": tok_sec,
+                    "memory_ops_applied": applied_ops
+                }
         except Exception:
             pass
 
@@ -706,6 +957,8 @@ DIRECTRICES DE INTERPRETACIÓN:
         if fallback_handler:
             fb = fallback_handler()
             fb["engine_used"] = "cognitive_heuristic_fallback"
+            fb["route_tier"] = route_tier
+            fb["routed_model"] = chosen_model
             fb["latency_ms"] = round(t_elapsed * 1000, 2)
             return fb
 
@@ -715,5 +968,7 @@ DIRECTRICES DE INTERPRETACIÓN:
             "stage_direction": "asiente con sobriedad",
             "speech": f"Te sigo escuchando, {interlocutor_name}. Dime qué más te inquieta.",
             "engine_used": "safe_default_fallback",
+            "route_tier": route_tier,
+            "routed_model": chosen_model,
             "latency_ms": round(t_elapsed * 1000, 2)
         }

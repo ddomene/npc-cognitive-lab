@@ -107,7 +107,7 @@ class KnowledgeIngestionEngine:
                 "{\"facts\": [{\"subject\": \"...\", \"predicate\": \"...\", \"object_value\": \"...\"}], "
                 "\"skills\": [{\"name\": \"...\", \"station\": \"...\", \"tools\": [], \"materials\": {}, \"steps\": []}]}"
             )
-            llm_extracted = llm_client.request_structured_json(prompt, max_tokens=500)
+            llm_extracted = llm_client.request_structured_json(prompt, max_tokens=500, task_type="book_ingestion")
 
         semantic_facts, graph_edges = cls._extract_semantic_triplets(
             raw_text=raw_text,

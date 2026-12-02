@@ -266,6 +266,10 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         models_data = world_server.llm_client.fetch_available_models(force_refresh=True)
                         self._send_json_response(models_data)
 
+                    elif path == "/api/llm/router":
+                        world_server.llm_client.check_server_status(force_refresh=True)
+                        self._send_json_response(world_server.llm_client.get_router_status())
+
                     elif path == "/api/npc/seeding_presets":
                         presets = CognitiveSeedingEngine.get_available_presets_info()
                         self._send_json_response({"presets": presets})
@@ -490,13 +494,25 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                     elif path == "/api/llm/config":
                         endpoint = data.get("endpoint_url")
                         model = data.get("model_name")
+                        fast_model = data.get("fast_model_name")
+                        r_mode = data.get("routing_mode")
                         if endpoint:
                             world_server.llm_client.endpoint_url = endpoint.rstrip("/")
-                        if model:
-                            world_server.llm_client.model_name = model
+                        if model or fast_model is not None or r_mode:
+                            world_server.llm_client.configure_router(
+                                primary_model=model, fast_model=fast_model, routing_mode=r_mode
+                            )
                         world_server.llm_client.enable_local_llm = True
                         st = world_server.llm_client.check_server_status(force_refresh=True)
                         self._send_json_response(st)
+
+                    elif path == "/api/llm/router":
+                        res = world_server.llm_client.configure_router(
+                            primary_model=data.get("primary_model"),
+                            fast_model=data.get("fast_model"),
+                            routing_mode=data.get("routing_mode"),
+                        )
+                        self._send_json_response(res)
 
                     elif path == "/api/llm/select":
                         model_id = data.get("model_id", "")
@@ -506,7 +522,10 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                     elif path == "/api/llm/benchmark":
                         model_id = data.get("model_id")
                         prompt = data.get("prompt", "Un vecino te saluda cordialmente y te pide consejo sobre el día.")
-                        res = world_server.llm_client.run_model_benchmark_test(model_id=model_id, test_prompt=prompt)
+                        if data.get("compare_dual"):
+                            res = world_server.llm_client.run_dual_model_benchmark(test_prompt=prompt)
+                        else:
+                            res = world_server.llm_client.run_model_benchmark_test(model_id=model_id, test_prompt=prompt)
                         self._send_json_response(res)
 
                     elif path == "/api/llm/query":

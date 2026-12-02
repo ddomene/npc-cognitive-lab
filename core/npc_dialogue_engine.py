@@ -158,7 +158,7 @@ class EmergentNPCDialogueEngine:
                 + name_b + "\",\"stage\":\"(acotación)\",\"text\":\"1 frase\"},{\"speaker\":\""
                 + name_a + "\",\"stage\":\"(acotación)\",\"text\":\"1 frase de cierre\"}]}"
             )
-            llm_res = llm_client.request_structured_json(prompt, max_tokens=280)
+            llm_res = llm_client.request_structured_json(prompt, max_tokens=280, task_type="npc_dialogue")
             if isinstance(llm_res, dict) and isinstance(llm_res.get("turns"), list) and len(llm_res["turns"]) >= 2:
                 turns = [
                     {
