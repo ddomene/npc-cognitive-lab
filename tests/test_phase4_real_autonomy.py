@@ -232,10 +232,17 @@ def test_emergent_npc_dialogue_inner_life_prompt_api_cli_and_12_benchmarks():
     assert cli.execute_command("/diary") is True
     assert cli.execute_command("/lessons") is True
 
-    # 4. Endpoint HTTP GET /api/npc/diary y verificación DOM Web UI Fase 4
+    # 4. Endpoint HTTP GET /api/npc/diary y verificación DOM Web UI Fase 4 (HTML + módulos JS)
+    import re
     html = pathlib.Path("web/index.html").read_text(encoding="utf-8")
+    js_bundle = "\n".join(
+        pathlib.Path("web", src).read_text(encoding="utf-8")
+        for src in re.findall(r'<script\s+src=["\']([^"\']+)["\']', html)
+        if not src.startswith(("http://", "https://"))
+    )
+    frontend_bundle = html + "\n" + js_bundle
     for token in ("/api/npc/diary", "lab-p4-diary-list", "lab-p4-lessons-list", "STUDY_SELF_DIRECTED", "PURSUE_HOBBY"):
-        assert token in html, f"Falta integración Fase 4 en web/index.html: {token}"
+        assert token in frontend_bundle, f"Falta integración Fase 4 en frontend web/: {token}"
 
     prev_llm = api_server.world_server.llm_client.enable_local_llm
     api_server.world_server.llm_client.enable_local_llm = False

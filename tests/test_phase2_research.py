@@ -257,8 +257,16 @@ def test_web_ui_phase2_views_and_persistence_endpoints(tmp_path):
     import re
 
     html = pathlib.Path("web/index.html").read_text(encoding="utf-8")
+    # Incluir todos los módulos JS locales referenciados por <script src="..."> en web/
+    script_srcs = re.findall(r'<script\s+src=["\']([^"\']+)["\']', html)
+    js_bundle = "\n".join(
+        pathlib.Path("web", src).read_text(encoding="utf-8")
+        for src in script_srcs
+        if not src.startswith(("http://", "https://"))
+    )
+    frontend_bundle = html + "\n" + js_bundle
 
-    # 1. Vistas y endpoints conectados en el frontend
+    # 1. Vistas y endpoints conectados en el frontend modular (HTML + JS)
     for required_token in (
         'id="lab-tab"',
         'id="bm-tab-rrfsearch"',
@@ -270,11 +278,11 @@ def test_web_ui_phase2_views_and_persistence_endpoints(tmp_path):
         "/api/persistence/load",
         "/api/persistence/export",
     ):
-        assert required_token in html, f"Falta integración UI: {required_token}"
+        assert required_token in frontend_bundle, f"Falta integración UI: {required_token}"
 
-    # 2. Todos los IDs lab-* y bm-rrf-* referenciados por JS existen en el DOM
+    # 2. Todos los IDs lab-* y bm-rrf-* referenciados por JS existen en el DOM de web/index.html
     all_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
-    ref_ids = set(re.findall(r"getElementById\(['\"]((?:lab-|bm-rrf-|btn-run-sci-bench)[^'\"]*)['\"]\)", html))
+    ref_ids = set(re.findall(r"getElementById\(['\"]((?:lab-|bm-rrf-|btn-run-sci-bench)[^'\"]*)['\"]\)", frontend_bundle))
     assert ref_ids, "Se esperaban referencias DOM para vistas Fase 2"
     missing = ref_ids - all_ids
     assert not missing, f"IDs referenciados en JS pero ausentes en HTML: {missing}"
