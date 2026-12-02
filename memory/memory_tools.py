@@ -10,9 +10,12 @@ cognitiva determinista cuando el LLM local está offline) actualice de forma aut
   - update_entity_relation(target_entity, relation_type, sentiment, weight, notes)
 """
 import json
+import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 from memory.cognitive_cortex import VanguardCognitiveCortex
+
+logger = logging.getLogger(__name__)
 
 
 MEMORY_OPS_PATTERN = re.compile(r"<memory_ops>\s*(\[[\s\S]*?\])\s*</memory_ops>", re.IGNORECASE)
@@ -47,8 +50,8 @@ class MemoryToolExecutor:
             if isinstance(ops, list):
                 valid_ops = [op for op in ops if isinstance(op, dict)]
                 return clean_text, valid_ops
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Bloque <memory_ops> malformado ignorado: %s", exc)
         return clean_text, []
 
     @classmethod

@@ -17,12 +17,18 @@ Uso:
 import sys
 import os
 import json
+import logging
+import tempfile
 import time
 import threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from dataclasses import asdict
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
+
 # Configurar codificación UTF-8 en Windows (evita caracteres corruptos en terminal CMD/PowerShell)
 if sys.platform == 'win32':
     try:
@@ -31,14 +37,53 @@ if sys.platform == 'win32':
             sys.stdout.reconfigure(encoding='utf-8', errors='replace')
         if hasattr(sys.stderr, 'reconfigure'):
             sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("No se pudo reconfigurar consola UTF-8 en Windows: %s", exc)
 
 
 # Añadir el directorio raíz al path para importar módulos de core/ y memory/
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.realpath(os.path.join(BASE_DIR, "data"))
+TEMP_DIR = os.path.realpath(tempfile.gettempdir())
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
+
+
+def _resolve_safe_persistence_path(raw_path: Optional[str],
+                                   allowed_extensions: Tuple[str, ...]) -> Optional[str]:
+    """
+    Valida y confina rutas recibidas por API HTTP (/api/persistence/*) para evitar path traversal
+    y escritura arbitraria fuera de `data/` (o del directorio temporal de sistema usado por tests).
+    """
+    if raw_path is None:
+        return None
+    cleaned = str(raw_path).strip()
+    if not cleaned:
+        return None
+
+    p = Path(cleaned)
+    if ".." in p.parts:
+        raise ValueError("Ruta rechazada: no se permiten segmentos de recorrido '..'.")
+
+    resolved = os.path.realpath(str(p)) if p.is_absolute() else os.path.realpath(os.path.join(DATA_DIR, cleaned))
+    ext = os.path.splitext(resolved)[1].lower()
+    if ext not in allowed_extensions:
+        raise ValueError(f"Extensión '{ext or '(vacía)'}' no permitida; permitidas: {', '.join(allowed_extensions)}.")
+
+    in_data = False
+    in_temp = False
+    try:
+        in_data = os.path.commonpath([resolved, DATA_DIR]) == DATA_DIR
+    except ValueError:
+        in_data = False
+    try:
+        in_temp = os.path.commonpath([resolved, TEMP_DIR]) == TEMP_DIR
+    except ValueError:
+        in_temp = False
+
+    if not (in_data or in_temp):
+        raise ValueError("Ruta rechazada: los archivos de persistencia HTTP deben residir dentro de 'data/'.")
+    return resolved
 
 from core.spatial_topology import SpatialTopologyNetwork
 from core.world_server import WorldServer
@@ -51,11 +96,10 @@ from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
 from experiments.benchmarks import ScientificBenchmarkSuite
 
-# Lock reentrante para proteger el estado compartido bajo ThreadingHTTPServer
-state_lock = threading.RLock()
-
 # Instancias compartidas del servidor de simulación (fuente única de verdad: world_server.active_agents)
 world_server = WorldServer(enable_local_llm=True)
+# Lock reentrante compartido con WorldServer para proteger el estado bajo ThreadingHTTPServer
+state_lock = world_server.state_lock
 city_market = CityResourceMarket()
 world_server.city_market = city_market
 multiplayer_engine = MultiplayerInfluenceEngine()
@@ -116,11 +160,61 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
         params = parse_qs(parsed.query)
 
         if path.startswith("/api/"):
+            # Endpoints I/O-bound o independientes del estado vivo: ejecutar SIN retener state_lock
+            try:
+                if path == "/api/llm/status":
+                    status = world_server.llm_client.check_server_status(force_refresh=True)
+                    self._send_json_response(status)
+                    return
+
+                elif path == "/api/llm/models":
+                    models_data = world_server.llm_client.fetch_available_models(force_refresh=True)
+                    self._send_json_response(models_data)
+                    return
+
+                elif path == "/api/llm/router":
+                    world_server.llm_client.check_server_status(force_refresh=True)
+                    self._send_json_response(world_server.llm_client.get_router_status())
+                    return
+
+                elif path == "/api/benchmarks/run":
+                    rep = ScientificBenchmarkSuite.run_full_scientific_suite()
+                    self._send_json_response(rep)
+                    return
+
+                elif path == "/api/benchmarks/ablation":
+                    from experiments.ablation_and_external_eval import ExternalEvalAndAblationSuite
+                    ev20 = ExternalEvalAndAblationSuite.run_longmemeval_locomo_eval(seed=42)
+                    abl = ExternalEvalAndAblationSuite.run_ablation_study(seeds=(42, 101, 2026))
+                    self._send_json_response({"longmemeval_20q": ev20, "ablation_study": abl})
+                    return
+
+                elif path == "/api/benchmarks/compare_baseline":
+                    from experiments.comparative_llm_eval import ComparativeArchitectureEvaluator
+                    days_p = int(params.get("days", ["30"])[0])
+                    horizons = (1, 7, 14, days_p) if days_p > 14 else (1, 7, days_p)
+                    live_flag = params.get("live_llm", ["false"])[0].lower() in ("1", "true", "yes")
+                    rep = ComparativeArchitectureEvaluator.run_multi_horizon_comparison(
+                        horizons_days=horizons,
+                        try_live_llm=live_flag,
+                        llm_endpoint=world_server.llm_client.endpoint_url,
+                    )
+                    self._send_json_response(rep)
+                    return
+            except Exception as e:
+                self._send_json_response({"error": str(e)}, status=500)
+                return
+
+            # Para /api/status, sondear caché de LLM fuera del lock antes de leer el estado del mundo
+            pre_llm_status = (
+                world_server.llm_client.check_server_status(force_refresh=False)
+                if path == "/api/status" else None
+            )
+
             with state_lock:
                 cur_tick = world_server.chronos.tick
                 try:
                     if path == "/api/status":
-                        llm_status = world_server.llm_client.check_server_status(force_refresh=False)
                         self._send_json_response({
                             "world_name": "Aethelgard (Mundo Vivo Orgánico a Gran Escala)",
                             "version": "v40 - Aethelgard Cognitive Lab",
@@ -130,7 +224,7 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                             "total_plots": len(world_server.buildable_plots),
                             "total_npcs": len(world_server.npcs),
                             "instantiated_agents": len(world_server.active_agents),
-                            "llm_engine": llm_status,
+                            "llm_engine": pre_llm_status,
                             "simulation_events_count": len(world_server.simulation.autonomous_events_log)
                         })
 
@@ -258,18 +352,6 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         bounties = multiplayer_engine.generate_emergent_bounties_and_contracts(world_server.active_agents, city_market)
                         self._send_json_response({"bounties": bounties})
 
-                    elif path == "/api/llm/status":
-                        status = world_server.llm_client.check_server_status(force_refresh=True)
-                        self._send_json_response(status)
-
-                    elif path == "/api/llm/models":
-                        models_data = world_server.llm_client.fetch_available_models(force_refresh=True)
-                        self._send_json_response(models_data)
-
-                    elif path == "/api/llm/router":
-                        world_server.llm_client.check_server_status(force_refresh=True)
-                        self._send_json_response(world_server.llm_client.get_router_status())
-
                     elif path == "/api/npc/seeding_presets":
                         presets = CognitiveSeedingEngine.get_available_presets_info()
                         self._send_json_response({"presets": presets})
@@ -289,16 +371,6 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
 
                     elif path == "/api/autonomy/status":
                         self._send_json_response(world_server.simulation.get_autonomy_telemetry())
-
-                    elif path == "/api/benchmarks/run":
-                        rep = ScientificBenchmarkSuite.run_full_scientific_suite()
-                        self._send_json_response(rep)
-
-                    elif path == "/api/benchmarks/ablation":
-                        from experiments.ablation_and_external_eval import ExternalEvalAndAblationSuite
-                        ev20 = ExternalEvalAndAblationSuite.run_longmemeval_locomo_eval(seed=42)
-                        abl = ExternalEvalAndAblationSuite.run_ablation_study(seeds=(42, 101, 2026))
-                        self._send_json_response({"longmemeval_20q": ev20, "ablation_study": abl})
 
                     elif path == "/api/reputation":
                         npc_name = params.get("npc", ["Valia"])[0].strip()
@@ -332,18 +404,6 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                     elif path == "/api/health_justice":
                         self._send_json_response(world_server.get_health_justice_status())
 
-                    elif path == "/api/benchmarks/compare_baseline":
-                        from experiments.comparative_llm_eval import ComparativeArchitectureEvaluator
-                        days_p = int(params.get("days", ["30"])[0])
-                        horizons = (1, 7, 14, days_p) if days_p > 14 else (1, 7, days_p)
-                        live_flag = params.get("live_llm", ["false"])[0].lower() in ("1", "true", "yes")
-                        rep = ComparativeArchitectureEvaluator.run_multi_horizon_comparison(
-                            horizons_days=horizons,
-                            try_live_llm=live_flag,
-                            llm_endpoint=world_server.llm_client.endpoint_url,
-                        )
-                        self._send_json_response(rep)
-
                     else:
                         self._send_json_response({"error": f"Endpoint desconocido: {path}"}, status=404)
 
@@ -366,6 +426,77 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             except json.JSONDecodeError:
                 data = {}
 
+            # Endpoints con E/S de red hacia LLM local: ejecutar fuera del state_lock global
+            # (broadcast_general_room_chat y whisper_direct_npc_chat usan locking fino interno)
+            try:
+                if path == "/api/chat/say":
+                    loc_id = data.get("location_id", "plaza_valle")
+                    p_name = data.get("player_name", "Aventurero")
+                    msg = data.get("message", "Hola")
+                    res = world_server.broadcast_general_room_chat(loc_id, p_name, msg)
+                    self._send_json_response(res)
+                    return
+
+                elif path == "/api/chat/whisper":
+                    npc_name = data.get("npc_name", "Bruno").strip()
+                    p_name = data.get("player_name", "Aventurero")
+                    msg = data.get("message", "Hola...")
+                    res = world_server.whisper_direct_npc_chat(npc_name, p_name, msg)
+                    self._send_json_response(res)
+                    return
+
+                elif path == "/api/llm/config":
+                    endpoint = data.get("endpoint_url")
+                    model = data.get("model_name")
+                    fast_model = data.get("fast_model_name")
+                    r_mode = data.get("routing_mode")
+                    if endpoint:
+                        world_server.llm_client.endpoint_url = endpoint.rstrip("/")
+                    if model or fast_model is not None or r_mode:
+                        world_server.llm_client.configure_router(
+                            primary_model=model, fast_model=fast_model, routing_mode=r_mode
+                        )
+                    world_server.llm_client.enable_local_llm = True
+                    st = world_server.llm_client.check_server_status(force_refresh=True)
+                    self._send_json_response(st)
+                    return
+
+                elif path == "/api/llm/router":
+                    res = world_server.llm_client.configure_router(
+                        primary_model=data.get("primary_model"),
+                        fast_model=data.get("fast_model"),
+                        routing_mode=data.get("routing_mode"),
+                    )
+                    self._send_json_response(res)
+                    return
+
+                elif path == "/api/llm/select":
+                    model_id = data.get("model_id", "")
+                    res = world_server.llm_client.select_model(model_id)
+                    self._send_json_response(res)
+                    return
+
+                elif path == "/api/llm/benchmark":
+                    model_id = data.get("model_id")
+                    prompt = data.get("prompt", "Un vecino te saluda cordialmente y te pide consejo sobre el día.")
+                    if data.get("compare_dual"):
+                        res = world_server.llm_client.run_dual_model_benchmark(test_prompt=prompt)
+                    else:
+                        res = world_server.llm_client.run_model_benchmark_test(model_id=model_id, test_prompt=prompt)
+                    self._send_json_response(res)
+                    return
+
+                elif path == "/api/llm/query":
+                    prompt = data.get("prompt", "Hola, ¿estás funcionando correctamente?")
+                    system_override = data.get("system_prompt")
+                    model_id = data.get("model_id")
+                    res = world_server.llm_client.test_direct_query(prompt=prompt, system_override=system_override, model_id=model_id)
+                    self._send_json_response(res)
+                    return
+            except Exception as e:
+                self._send_json_response({"error": str(e)}, status=500)
+                return
+
             with state_lock:
                 try:
                     if path == "/api/entry":
@@ -373,20 +504,6 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         from_id = data.get("from_location_id") or data.get("current_location_id")
                         p_name = data.get("player_name", "Aventurero")
                         res = world_server.request_entry_permission(loc_id, p_name, from_location_id=from_id)
-                        self._send_json_response(res)
-
-                    elif path == "/api/chat/say":
-                        loc_id = data.get("location_id", "plaza_valle")
-                        p_name = data.get("player_name", "Aventurero")
-                        msg = data.get("message", "Hola")
-                        res = world_server.broadcast_general_room_chat(loc_id, p_name, msg)
-                        self._send_json_response(res)
-
-                    elif path == "/api/chat/whisper":
-                        npc_name = data.get("npc_name", "Bruno").strip()
-                        p_name = data.get("player_name", "Aventurero")
-                        msg = data.get("message", "Hola...")
-                        res = world_server.whisper_direct_npc_chat(npc_name, p_name, msg)
                         self._send_json_response(res)
 
                     elif path == "/api/build":
@@ -491,50 +608,6 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         else:
                             self._send_json_response({"error": f"NPC '{npc_name}' o memoria no encontrada."}, status=404)
 
-                    elif path == "/api/llm/config":
-                        endpoint = data.get("endpoint_url")
-                        model = data.get("model_name")
-                        fast_model = data.get("fast_model_name")
-                        r_mode = data.get("routing_mode")
-                        if endpoint:
-                            world_server.llm_client.endpoint_url = endpoint.rstrip("/")
-                        if model or fast_model is not None or r_mode:
-                            world_server.llm_client.configure_router(
-                                primary_model=model, fast_model=fast_model, routing_mode=r_mode
-                            )
-                        world_server.llm_client.enable_local_llm = True
-                        st = world_server.llm_client.check_server_status(force_refresh=True)
-                        self._send_json_response(st)
-
-                    elif path == "/api/llm/router":
-                        res = world_server.llm_client.configure_router(
-                            primary_model=data.get("primary_model"),
-                            fast_model=data.get("fast_model"),
-                            routing_mode=data.get("routing_mode"),
-                        )
-                        self._send_json_response(res)
-
-                    elif path == "/api/llm/select":
-                        model_id = data.get("model_id", "")
-                        res = world_server.llm_client.select_model(model_id)
-                        self._send_json_response(res)
-
-                    elif path == "/api/llm/benchmark":
-                        model_id = data.get("model_id")
-                        prompt = data.get("prompt", "Un vecino te saluda cordialmente y te pide consejo sobre el día.")
-                        if data.get("compare_dual"):
-                            res = world_server.llm_client.run_dual_model_benchmark(test_prompt=prompt)
-                        else:
-                            res = world_server.llm_client.run_model_benchmark_test(model_id=model_id, test_prompt=prompt)
-                        self._send_json_response(res)
-
-                    elif path == "/api/llm/query":
-                        prompt = data.get("prompt", "Hola, ¿estás funcionando correctamente?")
-                        system_override = data.get("system_prompt")
-                        model_id = data.get("model_id")
-                        res = world_server.llm_client.test_direct_query(prompt=prompt, system_override=system_override, model_id=model_id)
-                        self._send_json_response(res)
-
                     elif path == "/api/npc/read_book":
                         npc_name = data.get("npc_name", "Tressa").strip()
                         title = data.get("book_title", "Compendio Culinario de Aethelgard").strip()
@@ -577,17 +650,29 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         self._send_json_response({"success": True, "total_diffusions": len(events), "events": events})
 
                     elif path == "/api/persistence/save":
-                        db_path = data.get("db_path")
+                        try:
+                            db_path = _resolve_safe_persistence_path(data.get("db_path"), (".db", ".sqlite", ".sqlite3"))
+                        except ValueError as ve:
+                            self._send_json_response({"error": str(ve)}, status=400)
+                            return
                         res = world_server.save_state(db_path=db_path, city_market=city_market)
                         self._send_json_response(res)
 
                     elif path == "/api/persistence/load":
-                        db_path = data.get("db_path")
+                        try:
+                            db_path = _resolve_safe_persistence_path(data.get("db_path"), (".db", ".sqlite", ".sqlite3"))
+                        except ValueError as ve:
+                            self._send_json_response({"error": str(ve)}, status=400)
+                            return
                         res = world_server.load_state(db_path=db_path, city_market=city_market)
                         self._send_json_response(res)
 
                     elif path == "/api/persistence/export":
-                        out_path = data.get("output_path")
+                        try:
+                            out_path = _resolve_safe_persistence_path(data.get("output_path"), (".json",))
+                        except ValueError as ve:
+                            self._send_json_response({"error": str(ve)}, status=400)
+                            return
                         res = world_server.export_state_json(output_path=out_path, city_market=city_market)
                         self._send_json_response(res)
 

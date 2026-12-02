@@ -200,7 +200,8 @@ class TheoryOfMindEngine:
                     f"Afirmación de {speaker_name}: \"{statement_text}\"\n"
                     "Responde SOLO JSON: {\"verdict\": \"contradiction\"|\"consistent\"|\"neutral\", \"reason\": \"breve\"}"
                 )
-                nli = llm_client.request_structured_json(nli_prompt, max_tokens=120, task_type="tom_nli")
+                from core.llm_client import call_structured_json
+                nli = call_structured_json(llm_client, nli_prompt, max_tokens=120, task_type="tom_nli")
                 if isinstance(nli, dict) and nli.get("verdict") == "contradiction":
                     contradiction_found = True
                     reason = str(nli.get("reason") or "Contradicción semántica detectada por NLI.").strip()

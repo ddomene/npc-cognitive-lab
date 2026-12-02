@@ -94,7 +94,8 @@ class KnowledgeIngestionEngine:
             source_agent=author,
             entities=[reader_name, author, book_title],
             keywords=[book_title.lower(), author.lower(), category.lower(), "libro", "tratado", "lectura"],
-            metadata={"book_id": doc_id, "category": category}
+            metadata={"book_id": doc_id, "category": category},
+            lazy_embed=True,
         )
 
         # 4. EXTRACCIÓN SEMÁNTICA (LLM estructurado si está online + heurística multi-dominio)
@@ -107,7 +108,8 @@ class KnowledgeIngestionEngine:
                 "{\"facts\": [{\"subject\": \"...\", \"predicate\": \"...\", \"object_value\": \"...\"}], "
                 "\"skills\": [{\"name\": \"...\", \"station\": \"...\", \"tools\": [], \"materials\": {}, \"steps\": []}]}"
             )
-            llm_extracted = llm_client.request_structured_json(prompt, max_tokens=500, task_type="book_ingestion")
+            from core.llm_client import call_structured_json
+            llm_extracted = call_structured_json(llm_client, prompt, max_tokens=500, task_type="book_ingestion")
 
         semantic_facts, graph_edges = cls._extract_semantic_triplets(
             raw_text=raw_text,
@@ -249,7 +251,8 @@ class KnowledgeIngestionEngine:
                 source_agent=author,
                 entities=[f['subject'], f['object_value']],
                 keywords=[f['subject'].lower(), f['object_value'].lower(), category.lower(), "propiedad", book_title.lower()],
-                metadata=f
+                metadata=f,
+                lazy_embed=True,
             )
 
         return facts, edges
@@ -457,7 +460,8 @@ class KnowledgeIngestionEngine:
                 source_agent=book_title,
                 entities=[cortex.agent_name, recipe_name],
                 keywords=[recipe_name.lower(), category.lower(), "habilidad", "receta"],
-                metadata={"skill_id": clean_id, "category": category}
+                metadata={"skill_id": clean_id, "category": category},
+                lazy_embed=True,
             )
 
         return acquired

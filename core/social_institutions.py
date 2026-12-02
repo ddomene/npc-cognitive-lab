@@ -34,9 +34,15 @@ class MoralDebtEntry:
 
 class MoralLedger:
     """Libro de deudas morales y lealtades personales."""
+    MAX_ENTRIES = 200
+
     def __init__(self, owner_name: str):
         self.owner_name = owner_name
         self.entries: List[MoralDebtEntry] = []
+
+    def _trim_entries(self):
+        if len(self.entries) > self.MAX_ENTRIES:
+            self.entries = self.entries[-self.MAX_ENTRIES:]
 
     def record_favor(self, agent_name: str, magnitude: float, reason: str):
         self.entries.append(MoralDebtEntry(
@@ -45,6 +51,7 @@ class MoralLedger:
             magnitude=min(1.0, magnitude),
             narrative_reason=reason
         ))
+        self._trim_entries()
 
     def record_grievance(self, agent_name: str, magnitude: float, reason: str):
         self.entries.append(MoralDebtEntry(
@@ -53,6 +60,7 @@ class MoralLedger:
             magnitude=min(1.0, magnitude),
             narrative_reason=reason
         ))
+        self._trim_entries()
 
     def get_net_moral_balance(self, agent_name: str) -> float:
         """Calcula el balance moral neto hacia otro agente (-1.0 a +1.0)."""
@@ -74,11 +82,19 @@ class MoralLedger:
 
 class SocialInstitutionsManager:
     """Gestor de contratos sociales, economía y facciones."""
+    MAX_ARCHIVED_CONTRACTS = 60
+
     def __init__(self, agent_name: str):
         self.agent_name = agent_name
         self.moral_ledger = MoralLedger(owner_name=agent_name)
         self.active_contracts: List[SocialContract] = []
         self.factions: List[str] = []
+
+    def _prune_closed_contracts(self):
+        closed = [c for c in self.active_contracts if c.status != "active"]
+        if len(closed) > self.MAX_ARCHIVED_CONTRACTS:
+            actives = [c for c in self.active_contracts if c.status == "active"]
+            self.active_contracts = actives + closed[-self.MAX_ARCHIVED_CONTRACTS:]
 
     def create_contract(self, counterparty: str, terms: str, compensation: str,
                         current_tick: int, duration_ticks: int = 20) -> SocialContract:
@@ -93,6 +109,7 @@ class SocialInstitutionsManager:
             created_tick=current_tick
         )
         self.active_contracts.append(contract)
+        self._prune_closed_contracts()
         return contract
 
     def fulfill_contract(self, contract_id: str) -> bool:

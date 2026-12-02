@@ -197,6 +197,8 @@ class AutoCurriculum:
             "reason": reason,
             "timestamp": time.time()
         })
+        if len(self.failure_history) > 100:
+            self.failure_history = self.failure_history[-100:]
 
         lesson = f"Intento fallido en '{failed_action.description}': {reason}. Se requiere paso previo de mitigación."
         agent_memory.add_memory(

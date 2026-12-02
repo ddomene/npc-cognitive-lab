@@ -45,6 +45,8 @@ class CognitiveMemoryGraph:
             keywords=kw
         )
         self.memories.append(mem)
+        if len(self.memories) > 250:
+            self.memories = self.memories[-250:]
 
         # Ingestar simultáneamente en el córtex cognitivo de vanguardia
         self.cortex.record_memory(

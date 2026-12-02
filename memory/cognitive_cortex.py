@@ -330,6 +330,10 @@ class VanguardCognitiveCortex:
             notes=notes
         )
         self.relations.append(new_rel)
+        if len(self.relations) > 250:
+            # Preservar relaciones de mayor peso/recencia para evitar crecimiento infinito en simulaciones largas
+            self.relations.sort(key=lambda r: (r.weight, r.established_tick), reverse=True)
+            self.relations = self.relations[:250]
         return new_rel
 
     def spreading_activation(self, seed_entities: List[str], max_hops: int = 2, decay: float = 0.6) -> Dict[str, float]:

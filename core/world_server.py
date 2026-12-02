@@ -12,8 +12,12 @@ Gestiona:
 """
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional
+import logging
 import re
+import threading
 import time
+
+logger = logging.getLogger(__name__)
 from core.llm_client import LMBionicClient
 from core.conversational_arbiter import ConversationalArbiter
 from core.world_catalog import (
@@ -40,6 +44,7 @@ from memory.embeddings import get_shared_embedding_engine
 
 class WorldServer:
     def __init__(self, enable_local_llm: bool = True, llm_endpoint: str = "http://localhost:1234/v1"):
+        self.state_lock = threading.RLock()
         self.locations: Dict[str, LocationSpace] = {}
         self.buildable_plots: Dict[str, BuildablePlot] = {}
         self.npcs: Dict[str, Dict[str, Any]] = {}
@@ -264,66 +269,117 @@ class WorldServer:
         Chat General de Sala gobernado por el Árbitro de Turnos e Iniciativa (ConversationalArbiter).
         Evita el 'efecto coro': selecciona al Hablante Principal por saliencia pragmática,
         un Comentarista Secundario si procede, y asigna micro-reacciones ambientales a los demás.
+        Desacopla la E/S de red hacia el LLM local fuera de `self.state_lock` para no bloquear
+        las lecturas concurrentes del servidor HTTP.
         """
-        loc = self.locations.get(location_id)
-        if not loc:
-            return {"error": f"Ubicación '{location_id}' no encontrada."}
-        self.simulation.set_player_focus_location(location_id)
+        # FASE 1 (con lock): Resolver sala, arbitraje, hidratación del hablante primario y briefing cognitivo
+        with self.state_lock:
+            loc = self.locations.get(location_id)
+            if not loc:
+                return {"error": f"Ubicación '{location_id}' no encontrada."}
+            self.simulation.set_player_focus_location(location_id)
 
-        present_npcs = [self.npcs[n] for n in loc.occupants if n in self.npcs]
-        if not present_npcs:
-            time_str = self.chronos.formatted_time
-            is_night = self.chronos.is_night
-            if is_night:
-                if "taberna" in loc.id or "comedor" in loc.id or loc.space_type == "commercial":
-                    echo_text = (
-                        f"Tus palabras resuenan en la penumbra silenciosa de {loc.name} [{time_str}]. "
-                        f"El establecimiento está completamente cerrado y a oscuras. Las mesas están desiertas, los bancos recogidos sobre los tablones "
-                        f"y el fogón apagado en cenizas frías. Nadie responde; todo el mundo se ha retirado a dormir a sus aposentos."
-                    )
+            present_npcs = [self.npcs[n] for n in loc.occupants if n in self.npcs]
+            if not present_npcs:
+                time_str = self.chronos.formatted_time
+                is_night = self.chronos.is_night
+                if is_night:
+                    if "taberna" in loc.id or "comedor" in loc.id or loc.space_type == "commercial":
+                        echo_text = (
+                            f"Tus palabras resuenan en la penumbra silenciosa de {loc.name} [{time_str}]. "
+                            f"El establecimiento está completamente cerrado y a oscuras. Las mesas están desiertas, los bancos recogidos sobre los tablones "
+                            f"y el fogón apagado en cenizas frías. Nadie responde; todo el mundo se ha retirado a dormir a sus aposentos."
+                        )
+                    else:
+                        echo_text = (
+                            f"Tus palabras resuenan en la penumbra de {loc.name} [{time_str}]. "
+                            f"No hay nadie en la estancia para responderte a estas horas de la noche; los habitantes duermen al abrigo de sus hogares."
+                        )
                 else:
                     echo_text = (
-                        f"Tus palabras resuenan en la penumbra de {loc.name} [{time_str}]. "
-                        f"No hay nadie en la estancia para responderte a estas horas de la noche; los habitantes duermen al abrigo de sus hogares."
+                        f"Tus palabras resuenan en el silencio de {loc.name} [{time_str}]. "
+                        f"No hay nadie presente en la estancia en este momento para responderte."
                     )
-            else:
-                echo_text = (
-                    f"Tus palabras resuenan en el silencio de {loc.name} [{time_str}]. "
-                    f"No hay nadie presente en la estancia en este momento para responderte."
+                return {
+                    "location_name": loc.name,
+                    "speaker": player_name,
+                    "mode": "general_room_chat",
+                    "message": message,
+                    "audience_size": 0,
+                    "empty_room": True,
+                    "empty_room_echo": echo_text,
+                    "primary_speaker": None,
+                    "secondary_speaker": None,
+                    "npc_responses": [],
+                    "ambient_reactions": []
+                }
+
+            loc_snapshot = asdict(loc)
+            loc_name = loc.name
+            loc_region = loc.region
+            audience_size = len(present_npcs)
+            history_snapshot = list(self.location_dialogue_history.get(location_id, []))
+            arbitration = ConversationalArbiter.arbitrate_turn_taking(
+                present_npcs, message, loc_snapshot, conversation_history=history_snapshot
+            )
+            primary = dict(arbitration["primary_speaker"]) if arbitration["primary_speaker"] else None
+            secondary = dict(arbitration["secondary_speaker"]) if arbitration["secondary_speaker"] else None
+            ambient = arbitration["ambient_actors"]
+            domain = arbitration["domain"]
+
+            primary_resp: Optional[Dict[str, Any]] = None
+            primary_needs_llm = False
+            primary_profile: Dict[str, Any] = {}
+            primary_ctx_loc: Dict[str, Any] = {}
+            primary_briefing: str = ""
+
+            if primary:
+                ag_primary = self.get_or_create_full_agent(primary["name"])
+                primary_cortex = getattr(ag_primary.memory, "cortex", None) if ag_primary else None
+                primary_profile = {**primary, "cortex": primary_cortex, "psyche": ag_primary.sheet.psyche if ag_primary else None}
+                atmo_snap = self.chronos.get_atmospheric_state(loc_region)
+                cur_tick = self.chronos.tick
+                primary_ctx_loc = {**loc_snapshot, "tick": cur_tick, "atmosphere": atmo_snap}
+
+                # Evaluación previa por Fast Decision Gate (Hindsight & GARP style: 0ms, 0 tokens)
+                gate_eval = FastDecisionGate.evaluate_request(
+                    npc_profile=primary_profile,
+                    user_message=message,
+                    location_context={**loc_snapshot, "tick": cur_tick, "player_name": player_name},
+                    cortex=primary_cortex,
+                    conversation_history=history_snapshot,
+                    agent_obj=ag_primary
                 )
-            return {
-                "location_name": loc.name,
-                "speaker": player_name,
-                "mode": "general_room_chat",
-                "message": message,
-                "audience_size": 0,
-                "empty_room": True,
-                "empty_room_echo": echo_text,
-                "primary_speaker": None,
-                "secondary_speaker": None,
-                "npc_responses": [],
-                "ambient_reactions": []
-            }
+                if gate_eval.verdict != "ESCALATE_TO_SYSTEM2" and gate_eval.direct_speech:
+                    primary_resp = {
+                        "npc": primary["name"],
+                        "role": primary["role"],
+                        "stage_direction": gate_eval.stage_direction or "(responde con presteza)",
+                        "speech": gate_eval.direct_speech,
+                        "engine_used": f"decision_gate ({gate_eval.verdict.lower()})",
+                        "latency_ms": gate_eval.latency_ms,
+                        "tokens_used": 0,
+                        "turn_role": "primary_speaker"
+                    }
+                else:
+                    primary_needs_llm = True
+                    if primary_cortex and hasattr(primary_cortex, "assemble_context_briefing"):
+                        try:
+                            primary_briefing = primary_cortex.assemble_context_briefing(
+                                query=message,
+                                current_tick=cur_tick,
+                                current_valence=primary.get("pad", {}).get("pleasure", 0.0),
+                                token_budget=350,
+                            )
+                        except Exception as exc:
+                            logger.warning("Error ensamblando briefing primario para %s: %s", primary["name"], exc)
 
-        history = self.location_dialogue_history.get(location_id, [])
-        arbitration = ConversationalArbiter.arbitrate_turn_taking(present_npcs, message, asdict(loc), conversation_history=history)
-        primary = arbitration["primary_speaker"]
-        secondary = arbitration["secondary_speaker"]
-        ambient = arbitration["ambient_actors"]
-        domain = arbitration["domain"]
-
-        npc_responses = []
-
-        if primary:
-            ag_primary = self.get_or_create_full_agent(primary["name"])
-            primary_cortex = getattr(ag_primary.memory, "cortex", None) if ag_primary else None
-            primary_profile = {**primary, "cortex": primary_cortex, "psyche": ag_primary.sheet.psyche if ag_primary else None}
-
+        # FASE 2 (SIN lock): Llamada de red a LM Studio / fallback para primary_speaker
+        if primary and primary_needs_llm:
             def primary_fallback():
-                ctx_l = {**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)}
                 res = ConversationalArbiter.generate_contextual_response(
-                    primary, message, ctx_l, player_name, is_primary=True, domain=domain, conversation_history=history,
-                    primary_name=primary["name"] if primary else None
+                    primary, message, primary_ctx_loc, player_name, is_primary=True, domain=domain,
+                    conversation_history=history_snapshot, primary_name=primary["name"]
                 )
                 return {
                     "npc": primary["name"],
@@ -333,96 +389,109 @@ class WorldServer:
                     "turn_role": "primary_speaker"
                 }
 
-            # Evaluación previa por Fast Decision Gate (Hindsight & GARP style: 0ms, 0 tokens)
-            gate_eval = FastDecisionGate.evaluate_request(
+            primary_resp = self.llm_client.generate_npc_response(
                 npc_profile=primary_profile,
                 user_message=message,
-                location_context={**asdict(loc), "tick": self.chronos.tick, "player_name": player_name},
-                cortex=primary_cortex,
-                conversation_history=history,
-                agent_obj=ag_primary
+                context_location=primary_ctx_loc,
+                interlocutor_name=player_name,
+                interaction_mode="general_room_primary",
+                conversation_history=history_snapshot,
+                fallback_handler=primary_fallback,
+                precomputed_briefing=primary_briefing,
+                defer_memory_ops=True,
             )
-            if gate_eval.verdict != "ESCALATE_TO_SYSTEM2" and gate_eval.direct_speech:
-                primary_resp = {
-                    "npc": primary["name"],
-                    "role": primary["role"],
-                    "stage_direction": gate_eval.stage_direction or "(responde con presteza)",
-                    "speech": gate_eval.direct_speech,
-                    "engine_used": f"decision_gate ({gate_eval.verdict.lower()})",
-                    "latency_ms": gate_eval.latency_ms,
-                    "tokens_used": 0,
-                    "turn_role": "primary_speaker"
-                }
-            else:
-                primary_resp = self.llm_client.generate_npc_response(
-                    npc_profile=primary_profile,
-                    user_message=message,
-                    context_location={**asdict(loc), "tick": self.chronos.tick, "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
-                    interlocutor_name=player_name,
-                    interaction_mode="general_room_primary",
-                    conversation_history=history,
-                    fallback_handler=primary_fallback
-                )
-                primary_resp["turn_role"] = "primary_speaker"
-            npc_responses.append(primary_resp)
+            primary_resp["turn_role"] = "primary_speaker"
 
-            # Sincronizar estado PAD si cambió durante la interacción
-            if ag_primary:
-                primary["pad"] = {
-                    "pleasure": round(ag_primary.sheet.emotions.current_pad.pleasure, 2),
-                    "arousal": round(ag_primary.sheet.emotions.current_pad.arousal, 2),
-                    "dominance": round(ag_primary.sheet.emotions.current_pad.dominance, 2),
-                }
+        npc_responses: List[Dict[str, Any]] = []
+        secondary_profile: Dict[str, Any] = {}
+        secondary_ctx_loc: Dict[str, Any] = {}
+        secondary_briefing: str = ""
 
-            # Ingestar en la memoria persistente de vanguardia del agente + auto-edición + evaluación ToM
-            if primary_cortex:
-                primary_cortex.record_dialogue(
-                    interlocutor=player_name,
-                    message_spoken=message,
-                    my_reply=primary_resp["speech"],
-                    tick=self.chronos.tick,
-                    valence=primary["pad"]["pleasure"],
-                    topic=domain
-                )
-                if not primary_resp.get("memory_ops_applied"):
-                    ops_res = MemoryToolExecutor.extract_and_apply_from_turn(
-                        cortex=primary_cortex,
-                        interlocutor_name=player_name,
-                        user_message=message,
-                        current_tick=self.chronos.tick,
+        # FASE 3 (con lock): Persistir estado del hablante primario y preparar secundario si aplica
+        with self.state_lock:
+            if primary and primary_resp is not None:
+                npc_primary_live = self.npcs.get(primary["name"], primary)
+                ag_primary = self.active_agents.get(primary["name"])
+                primary_cortex = getattr(ag_primary.memory, "cortex", None) if ag_primary else None
+                cur_tick = self.chronos.tick
+
+                pending_ops = primary_resp.pop("pending_memory_ops", None) or []
+                if primary_cortex and pending_ops:
+                    primary_resp["memory_ops_applied"] = MemoryToolExecutor.execute_operations(
+                        primary_cortex, pending_ops, current_tick=cur_tick
                     )
-                    if ops_res:
-                        primary_resp["memory_ops_applied"] = ops_res
+
                 if ag_primary:
-                    tom_check = ag_primary.sheet.tom.assess_statement_veracity(
-                        speaker_name=player_name,
-                        statement_text=message,
-                        epistemic_graph=ag_primary.sheet.knowledge,
-                        bi_temporal_store=primary_cortex.bi_temporal,
-                    )
-                    primary_resp["tom_veracity"] = tom_check["verdict"]
-                    deed_hit = SocialReputationEngine.detect_deed_in_dialogue(message)
-                    if deed_hit:
-                        deed_res = SocialReputationEngine.record_player_deed(
-                            agent_obj=ag_primary,
-                            interlocutor_name=player_name,
-                            deed_type=deed_hit[0],
-                            description=deed_hit[1],
-                            current_tick=self.chronos.tick,
-                        )
-                        primary_resp["reputation_update"] = deed_res.get("policy")
+                    npc_primary_live["pad"] = {
+                        "pleasure": round(ag_primary.sheet.emotions.current_pad.pleasure, 2),
+                        "arousal": round(ag_primary.sheet.emotions.current_pad.arousal, 2),
+                        "dominance": round(ag_primary.sheet.emotions.current_pad.dominance, 2),
+                    }
 
+                if primary_cortex:
+                    primary_cortex.record_dialogue(
+                        interlocutor=player_name,
+                        message_spoken=message,
+                        my_reply=primary_resp["speech"],
+                        tick=cur_tick,
+                        valence=npc_primary_live["pad"]["pleasure"],
+                        topic=domain
+                    )
+                    if not primary_resp.get("memory_ops_applied"):
+                        ops_res = MemoryToolExecutor.extract_and_apply_from_turn(
+                            cortex=primary_cortex,
+                            interlocutor_name=player_name,
+                            user_message=message,
+                            current_tick=cur_tick,
+                        )
+                        if ops_res:
+                            primary_resp["memory_ops_applied"] = ops_res
+                    if ag_primary:
+                        tom_check = ag_primary.sheet.tom.assess_statement_veracity(
+                            speaker_name=player_name,
+                            statement_text=message,
+                            epistemic_graph=ag_primary.sheet.knowledge,
+                            bi_temporal_store=primary_cortex.bi_temporal,
+                        )
+                        primary_resp["tom_veracity"] = tom_check["verdict"]
+                        deed_hit = SocialReputationEngine.detect_deed_in_dialogue(message)
+                        if deed_hit:
+                            deed_res = SocialReputationEngine.record_player_deed(
+                                agent_obj=ag_primary,
+                                interlocutor_name=player_name,
+                                deed_type=deed_hit[0],
+                                description=deed_hit[1],
+                                current_tick=cur_tick,
+                            )
+                            primary_resp["reputation_update"] = deed_res.get("policy")
+                npc_responses.append(primary_resp)
+
+            if secondary:
+                ag_sec = self.get_or_create_full_agent(secondary["name"])
+                sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
+                secondary_profile = {**secondary, "cortex": sec_cortex, "psyche": ag_sec.sheet.psyche if ag_sec else None}
+                secondary_ctx_loc = {**loc_snapshot, "tick": self.chronos.tick, "atmosphere": self.chronos.get_atmospheric_state(loc_region)}
+                if sec_cortex and hasattr(sec_cortex, "assemble_context_briefing"):
+                    try:
+                        secondary_briefing = sec_cortex.assemble_context_briefing(
+                            query=message,
+                            current_tick=self.chronos.tick,
+                            current_valence=secondary.get("pad", {}).get("pleasure", 0.0),
+                            token_budget=350,
+                        )
+                    except Exception as exc:
+                        logger.warning("Error ensamblando briefing secundario para %s: %s", secondary["name"], exc)
+
+        # FASE 4 (SIN lock): Inferencia secundaria sin bloquear el servidor
+        secondary_resp: Optional[Dict[str, Any]] = None
         if secondary:
-            time.sleep(0.12)  # Pausa breve para permitir que LM Studio libere el slot tras el primary_speaker
-            ag_sec = self.get_or_create_full_agent(secondary["name"])
-            sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
-            sec_profile = {**secondary, "cortex": sec_cortex, "psyche": ag_sec.sheet.psyche if ag_sec else None}
+            if self.llm_client.enable_local_llm and getattr(self.llm_client, "_server_online", False):
+                time.sleep(0.05)  # Breve respiro sin lock para que LM Studio libere el slot
 
             def secondary_fallback():
-                ctx_l = {**asdict(loc), "atmosphere": self.chronos.get_atmospheric_state(loc.region)}
                 res = ConversationalArbiter.generate_contextual_response(
-                    secondary, message, ctx_l, player_name, is_primary=False, domain=domain, conversation_history=history,
-                    primary_name=primary["name"] if primary else None
+                    secondary, message, secondary_ctx_loc, player_name, is_primary=False, domain=domain,
+                    conversation_history=history_snapshot, primary_name=primary["name"] if primary else None
                 )
                 return {
                     "npc": secondary["name"],
@@ -433,200 +502,253 @@ class WorldServer:
                 }
 
             secondary_resp = self.llm_client.generate_npc_response(
-                npc_profile=sec_profile,
+                npc_profile=secondary_profile,
                 user_message=message,
-                context_location={**asdict(loc), "tick": self.chronos.tick, "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                context_location=secondary_ctx_loc,
                 interlocutor_name=player_name,
                 interaction_mode="general_room_secondary",
-                conversation_history=history,
-                fallback_handler=secondary_fallback
+                conversation_history=history_snapshot,
+                fallback_handler=secondary_fallback,
+                precomputed_briefing=secondary_briefing,
+                defer_memory_ops=True,
             )
             secondary_resp["turn_role"] = "secondary_speaker"
-            npc_responses.append(secondary_resp)
 
-            if sec_cortex:
-                sec_cortex.record_dialogue(
-                    interlocutor=player_name,
-                    message_spoken=message,
-                    my_reply=secondary_resp["speech"],
-                    tick=self.chronos.tick,
-                    topic=domain
-                )
+        # FASE 5 (con lock): Persistir secundario y actualizar historial de sala
+        with self.state_lock:
+            if secondary and secondary_resp is not None:
+                ag_sec = self.active_agents.get(secondary["name"])
+                sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
+                pending_sec_ops = secondary_resp.pop("pending_memory_ops", None) or []
+                if sec_cortex and pending_sec_ops:
+                    secondary_resp["memory_ops_applied"] = MemoryToolExecutor.execute_operations(
+                        sec_cortex, pending_sec_ops, current_tick=self.chronos.tick
+                    )
+                if sec_cortex:
+                    sec_cortex.record_dialogue(
+                        interlocutor=player_name,
+                        message_spoken=message,
+                        my_reply=secondary_resp["speech"],
+                        tick=self.chronos.tick,
+                        topic=domain
+                    )
+                npc_responses.append(secondary_resp)
 
-        # Actualizar memoria de trabajo del diálogo en la sala
-        history.append({
-            "speaker": player_name,
-            "text": message,
-            "is_user": True,
-            "location": location_id,
-            "domain": domain
-        })
-        if primary:
+            history = list(self.location_dialogue_history.get(location_id, []))
             history.append({
-                "speaker": primary["name"],
-                "text": primary_resp["speech"],
-                "stage_direction": primary_resp["stage_direction"],
-                "is_user": False,
+                "speaker": player_name,
+                "text": message,
+                "is_user": True,
                 "location": location_id,
-                "domain": domain,
-                "is_primary": True
+                "domain": domain
             })
-        if secondary:
-            history.append({
-                "speaker": secondary["name"],
-                "text": secondary_resp["speech"],
-                "stage_direction": secondary_resp["stage_direction"],
-                "is_user": False,
-                "location": location_id,
-                "domain": domain,
-                "is_primary": False
-            })
+            if primary and primary_resp is not None:
+                history.append({
+                    "speaker": primary["name"],
+                    "text": primary_resp["speech"],
+                    "stage_direction": primary_resp["stage_direction"],
+                    "is_user": False,
+                    "location": location_id,
+                    "domain": domain,
+                    "is_primary": True
+                })
+            if secondary and secondary_resp is not None:
+                history.append({
+                    "speaker": secondary["name"],
+                    "text": secondary_resp["speech"],
+                    "stage_direction": secondary_resp["stage_direction"],
+                    "is_user": False,
+                    "location": location_id,
+                    "domain": domain,
+                    "is_primary": False
+                })
 
-        # Mantener últimos 10 turnos
-        if len(history) > 10:
-            history = history[-10:]
-        self.location_dialogue_history[location_id] = history
+            if len(history) > 10:
+                history = history[-10:]
+            self.location_dialogue_history[location_id] = history
+            hist_len = len(history)
 
         return {
-            "location_name": loc.name,
+            "location_name": loc_name,
             "speaker": player_name,
             "mode": "general_room_chat",
             "message": message,
             "domain": domain,
-            "audience_size": len(present_npcs),
+            "audience_size": audience_size,
             "primary_speaker": primary["name"] if primary else None,
             "secondary_speaker": secondary["name"] if secondary else None,
             "npc_responses": npc_responses,
             "ambient_reactions": ambient,
-            "dialogue_history_turns": len(history)
+            "dialogue_history_turns": hist_len
         }
 
     def whisper_direct_npc_chat(self, npc_name: str, player_name: str, message: str) -> Dict[str, Any]:
         """
         Chat Directo / Susurro con Inferencia Dual (LM Bionic Gemma + ToM + Fallback).
+        Ejecuta la llamada HTTP a LM Studio fuera de `self.state_lock` para no bloquear
+        peticiones de lectura concurrentes del servidor web.
         """
-        target_match = None
-        for n in self.npcs:
-            if n.lower() == npc_name.strip().lower():
-                target_match = n
-                break
-        real_name = target_match if target_match else npc_name.strip()
-        npc = self.npcs.get(real_name)
-        if not npc:
-            return {"error": f"NPC '{npc_name}' no encontrado."}
+        # FASE 1 (con lock): Resolver NPC, hidratar agente, evaluar FastDecisionGate y precomputar briefing
+        with self.state_lock:
+            target_match = None
+            target_low = npc_name.strip().lower()
+            for n in self.npcs:
+                if n.lower() == target_low:
+                    target_match = n
+                    break
+            real_name = target_match if target_match else npc_name.strip()
+            npc_live = self.npcs.get(real_name)
+            if not npc_live:
+                return {"error": f"NPC '{npc_name}' no encontrado."}
+            npc_snap = dict(npc_live)
 
-        loc = self.locations.get(npc["current_location"], LocationSpace("valle", "El Valle", "valle", "public"))
+            loc = self.locations.get(npc_snap["current_location"], LocationSpace("valle", "El Valle", "valle", "public"))
+            loc_snap = asdict(loc)
+            w_key = f"{player_name}_{real_name}"
+            w_hist_snap = list(self.whisper_dialogue_history.get(w_key, []))
 
-        w_key = f"{player_name}_{real_name}"
-        w_hist = self.whisper_dialogue_history.get(w_key, [])
+            ag_w = self.get_or_create_full_agent(real_name)
+            w_cortex = getattr(ag_w.memory, "cortex", None) if ag_w else None
+            w_profile = {**npc_snap, "cortex": w_cortex, "psyche": ag_w.sheet.psyche if ag_w else None}
+            cur_tick = self.chronos.tick
+            ctx_loc_snap = {**loc_snap, "tick": cur_tick, "atmosphere": self.chronos.get_atmospheric_state(loc.region)}
 
-        def fallback_direct_builder():
-            ctx_res = ConversationalArbiter.generate_contextual_response(
-                npc=npc,
+            w_gate = FastDecisionGate.evaluate_request(
+                npc_profile=w_profile,
                 user_message=message,
-                location=asdict(loc),
-                player_name=player_name,
-                is_primary=True,
-                domain="whisper_direct",
-                conversation_history=w_hist
+                location_context={**loc_snap, "tick": cur_tick, "player_name": player_name},
+                cortex=w_cortex,
+                conversation_history=w_hist_snap,
+                agent_obj=ag_w
             )
-            return {
-                "npc": npc["name"],
-                "role": npc["role"],
-                "stage_direction": ctx_res["stage_direction"],
-                "speech": ctx_res["speech"]
-            }
 
-        # Fast Decision Gate para el susurro directo (sobre el agente persistente en self.active_agents)
-        ag_w = self.get_or_create_full_agent(real_name)
-        w_cortex = getattr(ag_w.memory, "cortex", None) if ag_w else None
-        w_profile = {**npc, "cortex": w_cortex, "psyche": ag_w.sheet.psyche if ag_w else None}
+            resp: Optional[Dict[str, Any]] = None
+            needs_llm = False
+            w_briefing = ""
+            if w_gate.verdict != "ESCALATE_TO_SYSTEM2" and w_gate.direct_speech:
+                resp = {
+                    "npc": npc_snap["name"],
+                    "role": npc_snap["role"],
+                    "stage_direction": w_gate.stage_direction or "(responde en privado)",
+                    "speech": w_gate.direct_speech,
+                    "engine_used": f"decision_gate ({w_gate.verdict.lower()})",
+                    "latency_ms": w_gate.latency_ms,
+                    "tokens_used": 0
+                }
+            else:
+                needs_llm = True
+                if w_cortex and hasattr(w_cortex, "assemble_context_briefing"):
+                    try:
+                        w_briefing = w_cortex.assemble_context_briefing(
+                            query=message,
+                            current_tick=cur_tick,
+                            current_valence=npc_snap.get("pad", {}).get("pleasure", 0.0),
+                            token_budget=350,
+                        )
+                    except Exception as exc:
+                        logger.warning("Error ensamblando briefing de susurro para %s: %s", real_name, exc)
 
-        w_gate = FastDecisionGate.evaluate_request(
-            npc_profile=w_profile,
-            user_message=message,
-            location_context={**asdict(loc), "tick": self.chronos.tick, "player_name": player_name},
-            cortex=w_cortex,
-            conversation_history=w_hist,
-            agent_obj=ag_w
-        )
+        # FASE 2 (SIN lock): Inferencia LLM local / fallback heurístico
+        if needs_llm:
+            def fallback_direct_builder():
+                ctx_res = ConversationalArbiter.generate_contextual_response(
+                    npc=npc_snap,
+                    user_message=message,
+                    location=loc_snap,
+                    player_name=player_name,
+                    is_primary=True,
+                    domain="whisper_direct",
+                    conversation_history=w_hist_snap
+                )
+                return {
+                    "npc": npc_snap["name"],
+                    "role": npc_snap["role"],
+                    "stage_direction": ctx_res["stage_direction"],
+                    "speech": ctx_res["speech"]
+                }
 
-        if w_gate.verdict != "ESCALATE_TO_SYSTEM2" and w_gate.direct_speech:
-            resp = {
-                "npc": npc["name"],
-                "role": npc["role"],
-                "stage_direction": w_gate.stage_direction or "(responde en privado)",
-                "speech": w_gate.direct_speech,
-                "engine_used": f"decision_gate ({w_gate.verdict.lower()})",
-                "latency_ms": w_gate.latency_ms,
-                "tokens_used": 0
-            }
-        else:
             resp = self.llm_client.generate_npc_response(
                 npc_profile=w_profile,
                 user_message=message,
-                context_location={**asdict(loc), "tick": self.chronos.tick, "atmosphere": self.chronos.get_atmospheric_state(loc.region)},
+                context_location=ctx_loc_snap,
                 interlocutor_name=player_name,
                 interaction_mode="direct_whisper",
-                conversation_history=w_hist,
-                fallback_handler=fallback_direct_builder
+                conversation_history=w_hist_snap,
+                fallback_handler=fallback_direct_builder,
+                precomputed_briefing=w_briefing,
+                defer_memory_ops=True,
             )
 
-        if ag_w:
-            npc["pad"] = {
-                "pleasure": round(ag_w.sheet.emotions.current_pad.pleasure, 2),
-                "arousal": round(ag_w.sheet.emotions.current_pad.arousal, 2),
-                "dominance": round(ag_w.sheet.emotions.current_pad.dominance, 2),
-            }
+        assert resp is not None
 
-        # Registrar el susurro en el Córtex persistente + auto-edición autónoma + verificación ToM
-        tom_veracity = "neutral_claim"
-        applied_ops = resp.get("memory_ops_applied", [])
-        if w_cortex:
-            w_cortex.record_dialogue(
-                interlocutor=player_name,
-                message_spoken=message,
-                my_reply=resp["speech"],
-                tick=self.chronos.tick,
-                valence=npc["pad"]["pleasure"],
-                topic="whisper_direct"
-            )
-            if not applied_ops:
-                applied_ops = MemoryToolExecutor.extract_and_apply_from_turn(
-                    cortex=w_cortex,
-                    interlocutor_name=player_name,
-                    user_message=message,
-                    current_tick=self.chronos.tick,
-                )
+        # FASE 3 (con lock): Persistir PAD, diálogo, memory_ops, ToM, reputación e historial
+        with self.state_lock:
+            npc = self.npcs.get(real_name, npc_snap)
+            ag_w = self.active_agents.get(real_name)
+            w_cortex = getattr(ag_w.memory, "cortex", None) if ag_w else None
+            cur_tick = self.chronos.tick
+
             if ag_w:
-                tom_check = ag_w.sheet.tom.assess_statement_veracity(
-                    speaker_name=player_name,
-                    statement_text=message,
-                    epistemic_graph=ag_w.sheet.knowledge,
-                    bi_temporal_store=w_cortex.bi_temporal,
-                )
-                tom_veracity = tom_check["verdict"]
-                deed_hit = SocialReputationEngine.detect_deed_in_dialogue(message)
-                if deed_hit:
-                    SocialReputationEngine.record_player_deed(
-                        agent_obj=ag_w,
-                        interlocutor_name=player_name,
-                        deed_type=deed_hit[0],
-                        description=deed_hit[1],
-                        current_tick=self.chronos.tick,
-                    )
+                npc["pad"] = {
+                    "pleasure": round(ag_w.sheet.emotions.current_pad.pleasure, 2),
+                    "arousal": round(ag_w.sheet.emotions.current_pad.arousal, 2),
+                    "dominance": round(ag_w.sheet.emotions.current_pad.dominance, 2),
+                }
 
-        w_hist.append({"speaker": player_name, "text": message, "is_user": True})
-        w_hist.append({"speaker": real_name, "text": resp["speech"], "stage_direction": resp["stage_direction"], "is_user": False})
-        if len(w_hist) > 10:
-            w_hist = w_hist[-10:]
-        self.whisper_dialogue_history[w_key] = w_hist
+            tom_veracity = "neutral_claim"
+            pending_ops = resp.pop("pending_memory_ops", None) or []
+            applied_ops = list(resp.get("memory_ops_applied") or [])
+            if w_cortex:
+                if pending_ops:
+                    applied_ops.extend(
+                        MemoryToolExecutor.execute_operations(w_cortex, pending_ops, current_tick=cur_tick)
+                    )
+                w_cortex.record_dialogue(
+                    interlocutor=player_name,
+                    message_spoken=message,
+                    my_reply=resp["speech"],
+                    tick=cur_tick,
+                    valence=npc["pad"]["pleasure"],
+                    topic="whisper_direct"
+                )
+                if not applied_ops:
+                    applied_ops = MemoryToolExecutor.extract_and_apply_from_turn(
+                        cortex=w_cortex,
+                        interlocutor_name=player_name,
+                        user_message=message,
+                        current_tick=cur_tick,
+                    )
+                if ag_w:
+                    tom_check = ag_w.sheet.tom.assess_statement_veracity(
+                        speaker_name=player_name,
+                        statement_text=message,
+                        epistemic_graph=ag_w.sheet.knowledge,
+                        bi_temporal_store=w_cortex.bi_temporal,
+                    )
+                    tom_veracity = tom_check["verdict"]
+                    deed_hit = SocialReputationEngine.detect_deed_in_dialogue(message)
+                    if deed_hit:
+                        SocialReputationEngine.record_player_deed(
+                            agent_obj=ag_w,
+                            interlocutor_name=player_name,
+                            deed_type=deed_hit[0],
+                            description=deed_hit[1],
+                            current_tick=cur_tick,
+                        )
+
+            w_hist = list(self.whisper_dialogue_history.get(w_key, []))
+            w_hist.append({"speaker": player_name, "text": message, "is_user": True})
+            w_hist.append({"speaker": real_name, "text": resp["speech"], "stage_direction": resp["stage_direction"], "is_user": False})
+            if len(w_hist) > 10:
+                w_hist = w_hist[-10:]
+            self.whisper_dialogue_history[w_key] = w_hist
+            pad_out = dict(npc["pad"])
 
         return {
             "mode": "direct_whisper",
             "interlocutor": resp["npc"],
             "role": resp["role"],
-            "emotional_state": npc["pad"],
+            "emotional_state": pad_out,
             "stage_direction": resp["stage_direction"],
             "speech": resp["speech"],
             "engine_used": resp.get("engine_used", "hybrid_engine"),

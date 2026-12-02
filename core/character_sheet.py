@@ -87,13 +87,16 @@ class KnowledgeGraph:
         return node
 
     def record_book_read(self, title: str, author: str, topic: str, key_insights: List[str]):
-        self.books_read.append({
-            "title": title,
-            "author": author,
-            "topic": topic,
-            "insights_count": len(key_insights),
-            "date": time.strftime("%Y-%m-%d %H:%M")
-        })
+        if not any(b.get("title") == title for b in self.books_read):
+            self.books_read.append({
+                "title": title,
+                "author": author,
+                "topic": topic,
+                "insights_count": len(key_insights),
+                "date": time.strftime("%Y-%m-%d %H:%M")
+            })
+            if len(self.books_read) > 200:
+                self.books_read = self.books_read[-200:]
         for ins in key_insights:
             self.add_knowledge(
                 topic=topic,
@@ -138,6 +141,8 @@ class CharacterSheet:
     def change_role(self, new_role: str, reason: str):
         entry = RoleHistoryEntry(previous_role=self.current_role, new_role=new_role, reason=reason)
         self.role_history.append(entry)
+        if len(self.role_history) > 100:
+            self.role_history = self.role_history[-100:]
         self.current_role = new_role
 
     def add_skill(self, skill: ProceduralSkill):

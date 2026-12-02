@@ -12,12 +12,34 @@ Proporciona:
 from typing import Dict, Any, Optional, Callable, List, Tuple
 import http.client
 import json
+import logging
 import re
 import urllib.request
 import urllib.error
 from urllib.parse import urlparse
 import time
 from memory.memory_tools import MemoryToolExecutor
+
+logger = logging.getLogger(__name__)
+
+
+def call_structured_json(llm_client: Any, prompt: str, max_tokens: int = 280,
+                         task_type: str = "structured_json",
+                         system_prompt: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """
+    Invoca `llm_client.request_structured_json(...)` pasando `task_type` para el enrutador dual,
+    con degradación segura a la firma clásica `(prompt, max_tokens=...)` para mocks/clientes legados.
+    """
+    if not llm_client or not hasattr(llm_client, "request_structured_json"):
+        return None
+    try:
+        if system_prompt is not None:
+            return llm_client.request_structured_json(
+                prompt, system_prompt=system_prompt, max_tokens=max_tokens, task_type=task_type
+            )
+        return llm_client.request_structured_json(prompt, max_tokens=max_tokens, task_type=task_type)
+    except TypeError:
+        return llm_client.request_structured_json(prompt, max_tokens=max_tokens)
 
 class LMBionicClient:
     """
@@ -88,12 +110,15 @@ class LMBionicClient:
 
     def _http_json_request(self, method: str, subpath: str,
                            payload: Optional[Dict[str, Any]] = None,
-                           timeout_sec: float = 10.0) -> Tuple[int, str]:
+                           timeout_sec: float = 10.0,
+                           base_url_override: Optional[str] = None) -> Tuple[int, str]:
         """
         Ejecuta peticiones HTTP/HTTPS directas con `http.client` (evita interferencias de
         proxies de sistema sobre `localhost`/`127.0.0.1` en Windows al hablar con LM Studio).
+        Acepta `base_url_override` para consultas thread-safe sin mutar `self.endpoint_url`.
         """
-        full_url = f"{self.endpoint_url}{subpath}"
+        base_url = (base_url_override or self.endpoint_url).rstrip("/")
+        full_url = f"{base_url}{subpath}"
         parsed = urlparse(full_url)
         host = parsed.hostname or "127.0.0.1"
         if host == "localhost":
@@ -118,8 +143,8 @@ class LMBionicClient:
         finally:
             try:
                 conn.close()
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("Error cerrando conexión HTTP con LLM local: %s", exc)
 
     @staticmethod
     def _classify_model_tier(model_id: str) -> str:
@@ -293,18 +318,15 @@ class LMBionicClient:
             try:
                 parsed_ep = urlparse(self.endpoint_url)
                 base_root = f"{parsed_ep.scheme}://{parsed_ep.netloc}"
-                prev_ep = self.endpoint_url
-                try:
-                    self.endpoint_url = base_root
-                    v0_code, v0_body = self._http_json_request("GET", "/api/v0/models", payload=None, timeout_sec=3.0)
-                finally:
-                    self.endpoint_url = prev_ep
+                v0_code, v0_body = self._http_json_request(
+                    "GET", "/api/v0/models", payload=None, timeout_sec=3.0, base_url_override=base_root
+                )
                 if v0_code == 200:
                     v0_data = json.loads(v0_body)
                     raw_list = v0_data.get("data", [])
                     loaded_ids = [m.get("id", "") for m in raw_list if m.get("state") == "loaded" and m.get("id")]
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("Endpoint /api/v0/models no disponible, probando /v1/models: %s", exc)
 
             # 2. Fallback estándar OpenAI-compatible `/v1/models`
             if not raw_list:
@@ -345,8 +367,8 @@ class LMBionicClient:
                     "dual_active": self.is_dual_routing_active(),
                     "models_count": len(self._detected_models)
                 }
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Probe de estado LLM local falló (%s): %s", self.endpoint_url, exc)
 
         self._server_online = False
         self._last_ping_time = now
@@ -821,10 +843,13 @@ DIRECTRICES DE INTERPRETACIÓN:
                               interaction_mode: str = "direct",
                               conversation_history: Optional[List[Dict[str, Any]]] = None,
                               fallback_handler: Optional[Callable[[], Dict[str, Any]]] = None,
-                              explicit_model: Optional[str] = None) -> Dict[str, Any]:
+                              explicit_model: Optional[str] = None,
+                              precomputed_briefing: Optional[str] = None,
+                              defer_memory_ops: bool = False) -> Dict[str, Any]:
         """
         Envía la petición a LM Bionic enrutando automáticamente entre modelo primario (Gemma 4 E2B)
         y modelo rápido (LFM3 1.7B) según `interaction_mode`, incluyendo historial multi-turno.
+        Soporta `precomputed_briefing` y `defer_memory_ops` para ejecutar I/O de red fuera del `state_lock`.
         """
         chosen_model, route_tier = self.resolve_model_for_task(
             task_type=interaction_mode, explicit_model=explicit_model
@@ -843,9 +868,9 @@ DIRECTRICES DE INTERPRETACIÓN:
                 fb["routed_model"] = chosen_model
                 return fb
 
-        memory_briefing = ""
+        memory_briefing = precomputed_briefing or ""
         cortex = npc_profile.get("cortex")
-        if cortex and hasattr(cortex, "assemble_context_briefing"):
+        if precomputed_briefing is None and cortex and hasattr(cortex, "assemble_context_briefing"):
             try:
                 p_val = npc_profile.get("pad", {}).get("pleasure", 0.0)
                 atmo_tick = context_location.get("atmosphere", {}).get("tick", 0)
@@ -855,8 +880,8 @@ DIRECTRICES DE INTERPRETACIÓN:
                     current_valence=p_val,
                     token_budget=350
                 )
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Error ensamblando memory_briefing para %s: %s", npc_profile.get("name"), exc)
 
         sys_prompt = self.assemble_cognitive_system_prompt(
             npc_profile=npc_profile,
@@ -898,9 +923,13 @@ DIRECTRICES DE INTERPRETACIÓN:
                 # Extraer y ejecutar <memory_ops> emitidas por el propio LLM (Letta self-editing)
                 clean_raw, mem_ops = MemoryToolExecutor.extract_memory_ops_from_text(raw_content)
                 applied_ops = []
-                if cortex and mem_ops:
-                    atmo_tick = context_location.get("atmosphere", {}).get("tick", context_location.get("tick", 0))
-                    applied_ops = MemoryToolExecutor.execute_operations(cortex, mem_ops, current_tick=atmo_tick)
+                pending_ops = []
+                if mem_ops:
+                    if defer_memory_ops:
+                        pending_ops = mem_ops
+                    elif cortex:
+                        atmo_tick = context_location.get("atmosphere", {}).get("tick", context_location.get("tick", 0))
+                        applied_ops = MemoryToolExecutor.execute_operations(cortex, mem_ops, current_tick=atmo_tick)
                 raw_content = clean_raw
 
                 stage_dir = "mantiene contacto visual y responde con naturalidad"
@@ -945,10 +974,11 @@ DIRECTRICES DE INTERPRETACIÓN:
                     "route_tier": route_tier,
                     "latency_ms": latency_ms,
                     "tokens_per_sec": tok_sec,
-                    "memory_ops_applied": applied_ops
+                    "memory_ops_applied": applied_ops,
+                    "pending_memory_ops": pending_ops,
                 }
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Fallo en generate_npc_response (%s | %s), activando fallback heurístico: %s", chosen_model, route_tier, exc)
 
         t_elapsed = time.perf_counter() - t_start
         stats["queries_total"] += 1

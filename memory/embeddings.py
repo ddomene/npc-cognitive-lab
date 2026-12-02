@@ -12,6 +12,7 @@ de embeddings no está activo, y escala automáticamente a vectores neuronales c
 import hashlib
 import http.client
 import json
+import logging
 import math
 import os
 import re
@@ -22,6 +23,10 @@ from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
+_TOKEN_RE = re.compile(r"[a-z0-9_]+")
+MAX_EMBEDDING_CACHE_SIZE = 4096
 
 DEFAULT_MODEL_CACHE_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -64,14 +69,16 @@ for idx, grp in enumerate(SEMANTIC_SYNONYM_GROUPS):
         _CONCEPT_MAP.setdefault(term, []).append(tag)
 
 
+@lru_cache(maxsize=16384)
 def normalize_spanish(text: str) -> str:
-    """Elimina tildes/diacríticos y normaliza a minúsculas limpias."""
+    """Elimina tildes/diacríticos y normaliza a minúsculas limpias (cacheado LRU)."""
     nfkd = unicodedata.normalize("NFKD", text.lower())
     return "".join(ch for ch in nfkd if not unicodedata.combining(ch))
 
 
+@lru_cache(maxsize=16384)
 def stem_spanish_token(token: str) -> str:
-    """Stemmer morfológico ligero para español (plurales y sufijos verbales/nominales comunes)."""
+    """Stemmer morfológico ligero para español con caché LRU por token."""
     if len(token) <= 4:
         return token
     for suffix in (
@@ -90,7 +97,7 @@ def stem_spanish_token(token: str) -> str:
 def tokenize_spanish_tuple(text: str, stem: bool = True) -> Tuple[str, ...]:
     """Versión cacheada LRU de tokenización y stemming en español."""
     norm = normalize_spanish(text)
-    raw_tokens = re.findall(r"[a-z0-9_]+", norm)
+    raw_tokens = _TOKEN_RE.findall(norm)
     out: List[str] = []
     for tok in raw_tokens:
         if len(tok) <= 2 or tok in SPANISH_STOPWORDS:
@@ -223,8 +230,8 @@ class HybridEmbeddingEngine:
                 self.dim = 384
                 self.active_backend = "fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, 384d)"
                 return
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("fastembed no disponible, probando fallback local: %s", exc)
 
         try:
             from sentence_transformers import SentenceTransformer  # type: ignore
@@ -233,8 +240,8 @@ class HybridEmbeddingEngine:
             self.dim = 384
             self.active_backend = "sentence_transformers (paraphrase-multilingual-MiniLM-L12-v2, 384d)"
             return
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("sentence_transformers no disponible, usando proyección densa NumPy: %s", exc)
 
     def _request_remote_embedding(self, text: str) -> Optional[np.ndarray]:
         """Consulta /v1/embeddings en el servidor local con conexión directa sin bloqueo."""
@@ -274,8 +281,8 @@ class HybridEmbeddingEngine:
                     self.dim = int(arr.shape[0])
                     self.active_backend = f"remote_v1_embeddings ({self.embedding_model}, {self.dim}d)"
                     return arr
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Endpoint remoto de embeddings no alcanzable (%s): %s", self.endpoint_url, exc)
 
         self._remote_available = False
         self._last_probe_ts = now
@@ -309,8 +316,8 @@ class HybridEmbeddingEngine:
         """
         vec = np.zeros(self.dim, dtype=np.float32)
         norm_text = normalize_spanish(text)
-        raw_words = re.findall(r"[a-z0-9_]+", norm_text)
-        stemmed = tokenize_spanish(text, stem=True)
+        raw_words = _TOKEN_RE.findall(norm_text)
+        stemmed = tokenize_spanish_tuple(text, stem=True)
 
         features: List[Tuple[str, float]] = []
         for w in raw_words:
@@ -343,6 +350,14 @@ class HybridEmbeddingEngine:
             vec /= norm
         return vec
 
+    def _store_cache(self, cache_key: str, vec: np.ndarray):
+        """Almacena en caché LRU acotada para evitar crecimiento ilimitado de RAM en simulaciones largas."""
+        if len(self._cache) >= MAX_EMBEDDING_CACHE_SIZE:
+            evict_n = max(1, MAX_EMBEDDING_CACHE_SIZE // 8)
+            for old_k in list(self._cache.keys())[:evict_n]:
+                self._cache.pop(old_k, None)
+        self._cache[cache_key] = vec
+
     def embed(self, text: str) -> np.ndarray:
         """Genera (o recupera de caché) el vector L2-normalizado para el texto."""
         key = text.strip()
@@ -367,7 +382,7 @@ class HybridEmbeddingEngine:
             if not self._local_backend:
                 self.active_backend = "dense_spanish_ngram_256d"
 
-        self._cache[cache_key] = vec
+        self._store_cache(cache_key, vec)
         return vec
 
     def embed_batch(self, texts: List[str]) -> List[np.ndarray]:
@@ -403,9 +418,10 @@ class HybridEmbeddingEngine:
                             arr = arr / norm
                         self.dim = int(arr.shape[0])
                         self.active_backend = f"fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
-                        self._cache[f"{mode_tag}::{key}"] = arr
+                        self._store_cache(f"{mode_tag}::{key}", arr)
                         results[idx] = arr
-                except Exception:
+                except Exception as exc:
+                    logger.debug("Fallback de embed_batch a embed individual: %s", exc)
                     for idx, key in zip(missing_idx, missing_keys):
                         results[idx] = self.embed(key)
             else:

@@ -9,7 +9,7 @@ Orquesta los 205 NPCs de Aethelgard:
    y difusión social (SocialKnowledgeDiffusionEngine), sin plantillas rígidas repetitivas.
 4. Ejecuta consolidación sináptica nocturna/diurna (SleepTimeDreamingEngine) y economía gremial.
 """
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Dict, List, Any, Optional, Set, Tuple
 import random
 
 from core.autonomy_engine import UtilityGOAPPlanner
@@ -71,6 +71,18 @@ class AutonomousSimulationEngine:
         self.narrative_fields = NarrativeFieldManager()
         self.player_focus_location: str = "plaza_valle"
         self.last_decisions: Dict[str, Dict[str, Any]] = {}
+        self._valid_location_ids: Set[str] = set()
+        self._valid_locations_len: int = -1
+        self._unhydrated_decision_cache: Dict[str, Tuple[Tuple[Any, ...], Dict[str, Any]]] = {}
+
+    def _get_valid_location_ids(self) -> Set[str]:
+        """Devuelve el conjunto cacheado de IDs de salas válidas (solo se reconstruye si cambia el mapa)."""
+        locs = self.world_server.locations
+        cur_len = len(locs)
+        if cur_len != self._valid_locations_len:
+            self._valid_location_ids = set(locs.keys())
+            self._valid_locations_len = cur_len
+        return self._valid_location_ids
 
     def set_player_focus_location(self, location_id: str):
         if location_id in self.world_server.locations:
@@ -106,27 +118,82 @@ class AutonomousSimulationEngine:
 
     def _refresh_cog_lod_tiers(self):
         """Asigna Tiers CogLOD a los 205 NPCs según distancia topológica al foco del jugador."""
-        p_loc = self.world_server.locations.get(self.player_focus_location)
+        locs = self.world_server.locations
+        focus_loc_id = self.player_focus_location
+        p_loc = locs.get(focus_loc_id)
         p_biome = p_loc.region if p_loc else "valle"
+        adjacent_biomes = SpatialTopologyNetwork.get_adjacent_biomes(p_biome)
+        update_dist = self.lod_manager.update_agent_distance
 
         for name, npc in self.world_server.npcs.items():
             cur_loc_id = npc.get("current_location", "plaza_valle")
-            cur_loc = self.world_server.locations.get(cur_loc_id)
-            npc_biome = cur_loc.region if cur_loc else "valle"
-            dist = UtilityGOAPPlanner.compute_cog_lod_distance(cur_loc_id, npc_biome, self.player_focus_location, p_biome)
-            self.lod_manager.update_agent_distance(name, dist)
+            if cur_loc_id == focus_loc_id:
+                dist = 5.0
+            else:
+                cur_loc = locs.get(cur_loc_id)
+                npc_biome = cur_loc.region if cur_loc else "valle"
+                if npc_biome == p_biome:
+                    dist = 22.0
+                elif npc_biome in adjacent_biomes:
+                    dist = 65.0
+                else:
+                    dist = 180.0
+            update_dist(name, dist)
 
     def _determine_target_location(self, npc: Dict[str, Any], hour: int, weather_id: str) -> str:
         """Determina el destino óptimo usando UtilityGOAPPlanner (compatible con inicialización)."""
+        npc_name = npc["name"]
         work_id = npc.get("workplace_id", "plaza_valle")
+        res_id = npc.get("residence_id", "plaza_valle")
         work_loc = self.world_server.locations.get(work_id)
         region = work_loc.region if work_loc else "valle"
         b_node = SpatialTopologyNetwork.BIOMES.get(region)
-        refuge_id = b_node.refuge_location_id if b_node else npc.get("residence_id", "plaza_valle")
-        leisure_id = self.LEISURE_SPOTS.get(region, npc.get("residence_id", "plaza_valle"))
+        refuge_id = b_node.refuge_location_id if b_node else res_id
+        leisure_id = self.LEISURE_SPOTS.get(region, res_id)
 
-        agent_obj = self.world_server.active_agents.get(npc.get("name"))
+        agent_obj = self.world_server.active_agents.get(npc_name)
         biome_weather = self.world_server.chronos.biome_weathers.get(region, weather_id)
+        valid_locs = self._get_valid_location_ids()
+
+        # Memoización sin pérdida para NPCs no hidratados: agrupa horas con idéntico régimen circadiano
+        cache_key: Optional[Tuple[Any, ...]] = None
+        if agent_obj is None:
+            pad = npc.get("pad") or {}
+            shift = npc.get("shift_type", "diurnal")
+            if shift == "nocturnal":
+                sched_regime = (
+                    6 <= hour < 14,
+                    hour >= 17 or hour < 6,
+                    14 <= hour < 17,
+                    15 <= hour < 18,
+                    (13 <= hour < 15 or 19 <= hour < 22),
+                    (12 <= hour <= 14 or 19 <= hour <= 21),
+                    17 <= hour <= 20,
+                )
+            else:
+                sched_regime = (
+                    hour >= 22 or hour < 6,
+                    (7 <= hour < 13) or (15 <= hour < 18),
+                    (13 <= hour < 15) or (19 <= hour < 22),
+                    17 <= hour < 20,
+                    (12 <= hour <= 14 or 19 <= hour <= 21),
+                    17 <= hour <= 20,
+                )
+            cache_key = (
+                sched_regime,
+                biome_weather,
+                len(valid_locs),
+                res_id,
+                work_id,
+                shift,
+                pad.get("pleasure", 0.2) < 0.10,
+                pad.get("arousal", 0.3) < 0.25,
+            )
+            cached = self._unhydrated_decision_cache.get(npc_name)
+            if cached is not None and cached[0] == cache_key:
+                dec_dict = cached[1]
+                self.last_decisions[npc_name] = dec_dict
+                return dec_dict["target_location_id"]
 
         # AutoCurriculum HTN vivo con cooldown longitudinal (5 días = 480 ticks tras completar un plan)
         # para evitar bucles infinitos de regeneración del mismo plan cada día.
@@ -155,18 +222,21 @@ class AutonomousSimulationEngine:
             biome_weather_id=biome_weather,
             leisure_spot_id=leisure_id,
             refuge_spot_id=refuge_id,
-            valid_location_ids=set(self.world_server.locations.keys()),
+            valid_location_ids=valid_locs,
             agent_obj=agent_obj,
             narrative_fields=self.narrative_fields if agent_obj is not None else None,
         )
-        self.last_decisions[npc["name"]] = {
-            "npc": npc["name"],
+        dec_dict = {
+            "npc": npc_name,
             "selected_goal": decision.selected_goal,
             "target_location_id": decision.target_location_id,
             "utility_score": decision.utility_score,
             "rationale": decision.rationale,
             "metadata": decision.metadata,
         }
+        self.last_decisions[npc_name] = dec_dict
+        if cache_key is not None:
+            self._unhydrated_decision_cache[npc_name] = (cache_key, dec_dict)
         return decision.target_location_id
 
     def step(self, steps: int = 1) -> Dict[str, Any]:
@@ -216,6 +286,9 @@ class AutonomousSimulationEngine:
         self.autonomous_events_log.extend(new_events)
         if len(self.autonomous_events_log) > 150:
             self.autonomous_events_log = self.autonomous_events_log[-150:]
+        if len(self.last_interactions) > 2000:
+            cutoff_t = self.world_server.chronos.tick - 192
+            self.last_interactions = {k: v for k, v in self.last_interactions.items() if v >= cutoff_t}
 
         return {
             "ticks_advanced": steps,
@@ -277,7 +350,7 @@ class AutonomousSimulationEngine:
                     hobby=npc.get("hobby", ""),
                     dreams_text=dreams_txt,
                     already_read_titles=read_titles,
-                    valid_location_ids=set(self.world_server.locations.keys()),
+                    valid_location_ids=self._get_valid_location_ids(),
                 )
             if book is not None and loc.id == book.location_id:
                 ing = self.world_server.ingest_treatise_and_update_offer(
@@ -397,7 +470,7 @@ class AutonomousSimulationEngine:
                             entities=[agent.name, loc.name, "plan_htn"],
                             provenance="direct_experience",
                             metadata={"goal": "EXECUTE_HTN_STEP", "plan_completed": step_done["plan_completed"]},
-                            lazy_embed=(not allow_llm),
+                            lazy_embed=True,
                         )
                         agent.drives.satisfy_actualization(0.40)
                         agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.20, delta_arousal=+0.08, delta_dominance=+0.15)
@@ -425,6 +498,7 @@ class AutonomousSimulationEngine:
                 entities=[agent.name, hobby_name, loc.name, "aficion"],
                 provenance="direct_experience",
                 metadata={"goal": "PURSUE_HOBBY", "hobby": hobby_name},
+                lazy_embed=True,
             )
             agent.drives.satisfy_recreation(0.58)
             agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.22, delta_arousal=+0.05, delta_dominance=+0.08)
@@ -455,7 +529,7 @@ class AutonomousSimulationEngine:
                 entities=[agent.name, loc.name, "aspiracion", "proposito"],
                 provenance="direct_experience",
                 metadata={"goal": "PURSUE_ASPIRATION", "aspiration": aspiration},
-                lazy_embed=(not allow_llm),
+                lazy_embed=True,
             )
             agent.drives.satisfy_actualization(0.55)
             agent.sheet.emotions.apply_emotional_event(delta_pleasure=+0.24, delta_arousal=+0.10, delta_dominance=+0.18)
@@ -485,6 +559,7 @@ class AutonomousSimulationEngine:
                 entities=[agent.name, loc.name, "sustento"],
                 provenance="direct_experience",
                 metadata={"goal": "SOCIALIZE_LEISURE"},
+                lazy_embed=True,
             )
             self._last_goal_action_tick[agent.name] = cur_tick
 
@@ -497,6 +572,7 @@ class AutonomousSimulationEngine:
                 entities=[agent.name, loc.name, "refugio"],
                 provenance="direct_experience",
                 metadata={"goal": "SEEK_SHELTER"},
+                lazy_embed=True,
             )
             self._last_goal_action_tick[agent.name] = cur_tick
 
@@ -611,6 +687,7 @@ class AutonomousSimulationEngine:
                                 entities=[name, old_loc.name, new_loc.name, goal_tag],
                                 provenance="direct_experience",
                                 metadata={"goal": goal_tag, "from_loc": old_loc.id, "to_loc": new_loc.id},
+                                lazy_embed=True,
                             )
                         events.extend(self._execute_goal_consequences(npc, agent_obj, dec, new_loc, cur_tick, time_str, just_arrived=True))
             elif agent_obj is not None:
@@ -745,6 +822,7 @@ class AutonomousSimulationEngine:
                     entities=[self_name, other_name, loc_name],
                     provenance="social_transmission",
                     source_agent=other_name,
+                    lazy_embed=True,
                 )
                 agent.drives.satisfy_social(0.15)
 

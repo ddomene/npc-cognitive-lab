@@ -107,4 +107,6 @@ class RumorEpidemicEngine:
             "content": mutated_text
         }
         self.spread_history.append(log_entry)
+        if len(self.spread_history) > 300:
+            self.spread_history = self.spread_history[-300:]
         return log_entry

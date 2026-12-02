@@ -6,8 +6,12 @@ Sintetiza reflexiones inductivas reales desde las memorias recuperadas por RRF 5
 - Si está offline, construye una síntesis composicional grounded en los contenidos y entidades
   reales recuperados de la memoria del agente (sin plantillas fijas).
 """
+import logging
 from typing import Dict, Any, Optional, List
+from core.llm_client import call_structured_json
 from memory.memory_graph import CognitiveMemoryGraph
+
+logger = logging.getLogger(__name__)
 
 
 class System2Deliberative:
@@ -50,7 +54,7 @@ class System2Deliberative:
                 "\"scratchpad_note\": \"nota breve de trabajo\", "
                 "\"belief_updates\": {\"agencia_propia\": 0.95}}"
             )
-            llm_data = llm_client.request_structured_json(prompt, max_tokens=280, task_type="system2_deep")
+            llm_data = call_structured_json(llm_client, prompt, max_tokens=280, task_type="system2_deep")
 
         if isinstance(llm_data, dict) and llm_data.get("reflection"):
             reflection_text = str(llm_data["reflection"]).strip()
@@ -112,8 +116,8 @@ class System2Deliberative:
         for bk, bv in belief_updates.items():
             try:
                 self.memory.beliefs[str(bk)] = max(0.0, min(1.0, float(bv)))
-            except (TypeError, ValueError):
-                pass
+            except (TypeError, ValueError) as exc:
+                logger.debug("Valor de creencia no numérico ignorado (%s=%r): %s", bk, bv, exc)
 
         if cortex:
             cortex.core_memory.rewrite("active_task", new_objective)

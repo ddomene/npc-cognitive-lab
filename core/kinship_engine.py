@@ -125,6 +125,11 @@ class KinshipEngine:
             status="active",
         )
         self.marriages.append(rec)
+        if len(self.marriages) > 400:
+            actives = [m for m in self.marriages if m.status == "active"]
+            archived = [m for m in self.marriages if m.status != "active"]
+            if len(archived) > 300:
+                self.marriages = actives + archived[-300:]
         return rec
 
     def initialize_from_catalog(self, npcs: Dict[str, Dict[str, Any]], locations: Dict[str, Any]):
@@ -576,6 +581,11 @@ class KinshipEngine:
             status="active",
         )
         self.pregnancies.append(preg)
+        if len(self.pregnancies) > 220:
+            actives = [p for p in self.pregnancies if p.status == "active"]
+            delivered = [p for p in self.pregnancies if p.status != "active"]
+            if len(delivered) > 200:
+                self.pregnancies = actives + delivered[-200:]
         return {"success": True, "pregnancy": asdict(preg)}
 
     def _pick_unique_baby_name(self, gender: str, existing_names: Set[str]) -> str:

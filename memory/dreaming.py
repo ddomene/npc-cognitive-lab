@@ -170,7 +170,8 @@ class SleepTimeDreamingEngine:
                     "{\"reflection\": \"1-2 frases concretas que integren los sucesos\", "
                     "\"human_summary\": \"impresión breve sobre el interlocutor si aplica o cadena vacía\"}"
                 )
-                llm_ref = llm_client.request_structured_json(prompt, max_tokens=220, task_type="dreaming")
+                from core.llm_client import call_structured_json
+                llm_ref = call_structured_json(llm_client, prompt, max_tokens=220, task_type="dreaming")
 
             if isinstance(llm_ref, dict) and llm_ref.get("reflection"):
                 reflection_text = str(llm_ref["reflection"]).strip()

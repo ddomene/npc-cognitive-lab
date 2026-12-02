@@ -137,6 +137,7 @@ class SocialKnowledgeDiffusionEngine:
                                 provenance="social_transmission",
                                 source_agent=sender_name,
                                 entities=[receiver_name, sender_name, rf.subject, "reputacion"],
+                                lazy_embed=True,
                             )
                             if is_fraud_alert:
                                 receiver.add_entity_relation(
@@ -201,7 +202,8 @@ class SocialKnowledgeDiffusionEngine:
                                     valence=+0.5,
                                     provenance="social_transmission",
                                     source_agent=sender_name,
-                                    entities=[receiver_name, sender_name, skill.name]
+                                    entities=[receiver_name, sender_name, skill.name],
+                                    lazy_embed=True,
                                 )
                                 # Actualizar grafo de entidades
                                 receiver.add_entity_relation(
@@ -252,7 +254,8 @@ class SocialKnowledgeDiffusionEngine:
                                 valence=0.1,
                                 provenance="social_transmission",
                                 source_agent=sender_name,
-                                entities=[receiver_name, sender_name, fact_to_share.subject]
+                                entities=[receiver_name, sender_name, fact_to_share.subject],
+                                lazy_embed=True,
                             )
                             ev = SocialDiffusionEvent(
                                 sender_npc=sender_name,

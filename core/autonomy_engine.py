@@ -53,34 +53,67 @@ class UtilityDecision:
 class UtilityGOAPPlanner:
     """Evalúa utilidades competitivas nacidas de deseos intrínsecos, psique y experiencia."""
 
-    @staticmethod
-    def resolve_hobby_location(hobby: str, valid_location_ids: Set[str],
+    _hobby_loc_cache: Dict[Tuple[str, str, str, int], str] = {}
+    _aspiration_loc_cache: Dict[Tuple[str, str, str, int], str] = {}
+    _MAX_LOC_CACHE: int = 4096
+
+    @classmethod
+    def resolve_hobby_location(cls, hobby: str, valid_location_ids: Set[str],
                                leisure_spot_id: str, residence_id: str) -> str:
+        cache_key = (hobby or "", leisure_spot_id, residence_id, len(valid_location_ids))
+        cached = cls._hobby_loc_cache.get(cache_key)
+        if cached is not None and cached in valid_location_ids:
+            return cached
+
         h_low = (hobby or "").lower()
+        resolved = leisure_spot_id if leisure_spot_id in valid_location_ids else residence_id
         for kw_group, candidates in HOBBY_SPOT_KEYWORDS:
             if any(k in h_low for k in kw_group):
                 for loc_id in candidates:
                     if loc_id in valid_location_ids:
-                        return loc_id
-        return leisure_spot_id if leisure_spot_id in valid_location_ids else residence_id
+                        resolved = loc_id
+                        break
+                else:
+                    continue
+                break
 
-    @staticmethod
-    def resolve_aspiration_location(dreams_text: str, workplace_id: str,
+        if len(cls._hobby_loc_cache) >= cls._MAX_LOC_CACHE:
+            cls._hobby_loc_cache.clear()
+        cls._hobby_loc_cache[cache_key] = resolved
+        return resolved
+
+    @classmethod
+    def resolve_aspiration_location(cls, dreams_text: str, workplace_id: str,
                                     valid_location_ids: Set[str], leisure_spot_id: str) -> str:
+        cache_key = (dreams_text or "", workplace_id, leisure_spot_id, len(valid_location_ids))
+        cached = cls._aspiration_loc_cache.get(cache_key)
+        if cached is not None and cached in valid_location_ids:
+            return cached
+
         d_low = (dreams_text or "").lower()
+        resolved: Optional[str] = None
         if any(k in d_low for k in ("libertad", "explorar", "horizonte", "viaj", "mundo", "mar", "isla")):
             for c in ("embarcadero_puerto", "plaza_mercaderes", "mirador_del_aguila", "plaza_valle"):
                 if c in valid_location_ids:
-                    return c
-        if any(k in d_low for k in ("saber", "estudi", "erudit", "tratado", "conocimiento", "misterio", "puerta", "runa")):
+                    resolved = c
+                    break
+        if resolved is None and any(k in d_low for k in ("saber", "estudi", "erudit", "tratado", "conocimiento", "misterio", "puerta", "runa")):
             for c in ("academia_gramatica", "observatorio_astral_bosque", "mina_socavon_norte"):
                 if c in valid_location_ids:
-                    return c
-        if any(k in d_low for k in ("comunidad", "respet", "gremio", "alianza", "lider", "justicia")):
+                    resolved = c
+                    break
+        if resolved is None and any(k in d_low for k in ("comunidad", "respet", "gremio", "alianza", "lider", "justicia")):
             for c in ("plaza_valle", "taberna_el_roble"):
                 if c in valid_location_ids:
-                    return c
-        return workplace_id if workplace_id in valid_location_ids else leisure_spot_id
+                    resolved = c
+                    break
+        if resolved is None:
+            resolved = workplace_id if workplace_id in valid_location_ids else leisure_spot_id
+
+        if len(cls._aspiration_loc_cache) >= cls._MAX_LOC_CACHE:
+            cls._aspiration_loc_cache.clear()
+        cls._aspiration_loc_cache[cache_key] = resolved
+        return resolved
 
     @staticmethod
     def compute_phobia_penalty(agent_obj: Optional[Any], target_location_id: str,
@@ -312,16 +345,23 @@ class UtilityGOAPPlanner:
         targets["STUDY_SELF_DIRECTED"] = study_target
         rationales["STUDY_SELF_DIRECTED"] = study_reason
 
-        # Aplicar aversión causal por fobias/miedos irracionales a cada destino candidato
-        for goal_key in list(scores.keys()):
-            if goal_key in ("REST_AT_HOME", "SEEK_SHELTER"):
-                continue
-            pen, pen_reason = cls.compute_phobia_penalty(agent_obj, targets[goal_key], biome_weather_id)
-            if pen > 0:
-                scores[goal_key] = round(max(0.01, scores[goal_key] - pen), 3)
-                rationales[goal_key] += f" | -{pen:.2f} {pen_reason}"
+        # Aplicar aversión causal por fobias/miedos irracionales solo si el agente hidratado declara fobias
+        has_phobias = bool(
+            agent_obj is not None
+            and hasattr(agent_obj, "sheet")
+            and hasattr(agent_obj.sheet, "psyche")
+            and getattr(agent_obj.sheet.psyche, "irrational_phobias", None)
+        )
+        if has_phobias:
+            for goal_key in scores:
+                if goal_key in ("REST_AT_HOME", "SEEK_SHELTER"):
+                    continue
+                pen, pen_reason = cls.compute_phobia_penalty(agent_obj, targets[goal_key], biome_weather_id)
+                if pen > 0:
+                    scores[goal_key] = round(max(0.01, scores[goal_key] - pen), 3)
+                    rationales[goal_key] += f" | -{pen:.2f} {pen_reason}"
 
-        best_goal = max(scores.keys(), key=lambda g: scores[g])
+        best_goal = max(scores, key=scores.__getitem__)
         return UtilityDecision(
             npc_name=name,
             selected_goal=best_goal,

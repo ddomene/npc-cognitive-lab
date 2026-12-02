@@ -141,7 +141,28 @@ class SocialBondsEngine:
         bd.last_interaction_tick = tick
         bd.interactions_count += 1
         bd.stage = force_stage or self._compute_stage(bd, is_spouse=is_spouse, close_blood=close_blood)
+        if len(self.bonds) > 2500:
+            self.prune_stale_stranger_bonds(current_tick=tick, max_bonds=2500)
         return bd
+
+    def prune_stale_stranger_bonds(self, current_tick: int, max_bonds: int = 2500) -> int:
+        """Purga vínculos superficiales antiguos ('stranger'/'acquaintance' neutros) para acotar crecimiento O(N^2)."""
+        if len(self.bonds) <= max_bonds:
+            return 0
+        prunable = [
+            (bd.last_interaction_tick, bd.familiarity, k)
+            for k, bd in self.bonds.items()
+            if bd.stage in ("stranger", "acquaintance")
+            and abs(bd.affinity) < 0.20
+            and bd.romantic == 0.0
+            and bd.interactions_count <= 2
+            and (current_tick - bd.last_interaction_tick) >= 288
+        ]
+        prunable.sort()
+        to_remove = min(len(prunable), max(1, len(self.bonds) - int(max_bonds * 0.85)))
+        for _, _, key in prunable[:to_remove]:
+            self.bonds.pop(key, None)
+        return to_remove
 
     def get_bonds_for_npc(self, npc_name: str, limit: int = 12) -> List[Dict[str, Any]]:
         out: List[Dict[str, Any]] = []
@@ -185,6 +206,11 @@ class SocialBondsEngine:
             started_tick=tick,
         )
         self.mentorships.append(rec)
+        if len(self.mentorships) > 250:
+            actives = [m for m in self.mentorships if m.active]
+            inactives = [m for m in self.mentorships if not m.active]
+            if len(inactives) > 200:
+                self.mentorships = actives + inactives[-200:]
         self.record_social_interaction(
             mentor_agent.name, apprentice_agent.name,
             delta_affinity=+0.22, delta_trust=+0.25, delta_respect=+0.35,
