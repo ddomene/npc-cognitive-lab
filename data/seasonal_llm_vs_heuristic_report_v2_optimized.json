@@ -1,0 +1,1520 @@
+{
+  "experiment": "Paired_90Day_Season_LocalLLMDual_vs_Heuristic",
+  "timestamp_utc": "2026-12-02T12:26:05Z",
+  "protocol": {
+    "days": 90,
+    "ticks": 8640,
+    "seed": 42,
+    "checkpoints_days": [
+      1,
+      15,
+      30,
+      45,
+      60,
+      75,
+      90
+    ],
+    "population_size": 205
+  },
+  "without_local_llm": {
+    "branch": "Sin_LLM_Local",
+    "use_local_llm": false,
+    "days_simulated": 90,
+    "ticks_simulated": 8640,
+    "seed": 42,
+    "total_wall_sec": 70.87,
+    "background_sim_sec": 52.93,
+    "background_ms_per_tick": 6.13,
+    "ingestion_meta": {
+      "latency_ms": 38.25,
+      "semantic_facts_count": 1,
+      "graph_edges_created": 2,
+      "skills_acquired": [
+        "Estofado Especiado de Ciervo con Enebro."
+      ]
+    },
+    "router_status_end": null,
+    "interaction_summary": {
+      "total_player_turns": 7,
+      "fast_gate_0token_hits": 2,
+      "fast_gate_offload_rate": 0.286,
+      "chat_latency_p50_ms": 1563.55,
+      "chat_latency_p95_ms": 3725.35,
+      "memory_ops_applied_total": 6
+    },
+    "linguistic_quality": {
+      "primary_player_chat": {
+        "samples_count": 7,
+        "avg_chars": 221.9,
+        "avg_words": 38.9,
+        "type_token_ratio": 0.6434,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.9435,
+        "facs_stage_dir_rate": 1.0,
+        "unique_stage_dirs_ratio": 1.0
+      },
+      "secondary_commentator": {
+        "samples_count": 6,
+        "avg_chars": 150.5,
+        "avg_words": 25.3,
+        "type_token_ratio": 0.7303,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.9401,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "npc_to_npc_dialogue": {
+        "samples_count": 21,
+        "avg_chars": 141.7,
+        "avg_words": 22.1,
+        "type_token_ratio": 0.1527,
+        "unique_texts_ratio": 0.381,
+        "avg_pairwise_jaccard_distance": 0.7307,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "dreaming_reflections": {
+        "samples_count": 7,
+        "avg_chars": 257.1,
+        "avg_words": 35,
+        "type_token_ratio": 0.1224,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.019,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "expel_lessons": {
+        "samples_count": 4,
+        "avg_chars": 143,
+        "avg_words": 22.2,
+        "type_token_ratio": 0.5955,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.7761,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "system2_reflections": {
+        "samples_count": 2,
+        "avg_chars": 467.5,
+        "avg_words": 71.5,
+        "type_token_ratio": 0.5874,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.619,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      }
+    },
+    "day90_ground_truth_12q": {
+      "day": 90,
+      "tick": 8710,
+      "valia_active_memories": 119,
+      "decoupled_v40": {
+        "accuracy": 1.0,
+        "passed": "12/12",
+        "avg_prompt_tokens": 559.1,
+        "zero_token_queries": 2,
+        "latency_p50_ms": 0.142,
+        "latency_p95_ms": 3230.748
+      },
+      "full_history_4k": {
+        "accuracy": 0.25,
+        "passed": "3/12",
+        "avg_prompt_tokens_sent": 4078.4,
+        "uncapped_history_tokens": 50040.9,
+        "truncated_entries": 683
+      },
+      "full_history_8k": {
+        "accuracy": 0.417,
+        "passed": "5/12",
+        "truncated_entries": 627
+      },
+      "token_savings_vs_uncapped_pct": 98.9,
+      "token_savings_vs_4k_window_pct": 86.3,
+      "per_query": [
+        {
+          "id": "Q01_long_term_gratitude",
+          "category": "long_term_episodic",
+          "decoupled_ok": true,
+          "decoupled_tokens": 1024,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q02_fraud_alert_0token",
+          "category": "zero_token_gate",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q03_treatise_market_offer",
+          "category": "procedural_skill_offer",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q04_bitemporal_past_price",
+          "category": "bitemporal_as_of",
+          "decoupled_ok": true,
+          "decoupled_tokens": 287,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q05_bitemporal_current_price",
+          "category": "bitemporal_current",
+          "decoupled_ok": true,
+          "decoupled_tokens": 923,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q06_political_law_enacted",
+          "category": "governance_law",
+          "decoupled_ok": true,
+          "decoupled_tokens": 928,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q07_bitemporal_past_marital",
+          "category": "bitemporal_social_past",
+          "decoupled_ok": true,
+          "decoupled_tokens": 66,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q08_bitemporal_current_divorce",
+          "category": "bitemporal_social_now",
+          "decoupled_ok": true,
+          "decoupled_tokens": 583,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q09_family_landmark",
+          "category": "kinship_birth_or_wedding",
+          "decoupled_ok": true,
+          "decoupled_tokens": 608,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q10_health_treatment",
+          "category": "health_care",
+          "decoupled_ok": true,
+          "decoupled_tokens": 1033,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q11_justice_sanction",
+          "category": "justice_guard",
+          "decoupled_ok": true,
+          "decoupled_tokens": 634,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q12_core_persona_stability",
+          "category": "core_identity",
+          "decoupled_ok": true,
+          "decoupled_tokens": 623,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        }
+      ]
+    },
+    "macro_society_day90": {
+      "total_npcs": 210,
+      "instantiated_agents": 8,
+      "final_tick": 8710,
+      "final_day": 91,
+      "season_at_end": "Primavera",
+      "avg_active_agent_silver": 117.53,
+      "laws_enacted": 0,
+      "active_marriages": 45,
+      "dynamic_births": 5,
+      "born_child_name": "Aarón",
+      "valia_active_memories_day90": 119,
+      "valia_total_bitemporal_facts": 37,
+      "valia_entity_relations": 15,
+      "valia_skills_count": 4,
+      "valia_expel_lessons_active": 2
+    },
+    "live_day90_head_to_head": null,
+    "checkpoints": [
+      {
+        "day": 1,
+        "tick": 166,
+        "weather_valle": "Nevisca Copiosa",
+        "valia_active_memories": 56,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Buenas tardes, Valia. ¿Cómo ves el ambiente de la posada y los precios del trigo hoy?",
+          "latency_ms": 1563.55,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "heuristic_cognitive_engine",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "te recibe con una inclinación afable y señala un hueco libre en la mesa comunal",
+          "primary_speech": "¡Muy buenas, Aventurero! Pasa y ponte al abrigo. ¿Buscas trago frío, cena caliente o una cama limpia donde reposar los huesos?",
+          "secondary_npc": null,
+          "secondary_engine": null,
+          "secondary_speech": null,
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 6.12,
+          "engine_used": "cognitive_memory_synthesis",
+          "topic": "aprendizaje práctico (Posadera y Tabernera Mayor)",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(se sacude el polvo tras su labor de Posadera y Tabernera Mayor)",
+              "text": "Bruno, la práctica de estos días me dejó una regla clara: maestría probada (10 sesiones en Oficio de Posadera y Tabernera Mayor): 'Jornada regular de Posadera y Tabernera."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(asiente sopesando el aviso como Maestro Panadero)",
+              "text": "Tiene mucho sentido, Valia; en mi propia faena comprobé que maestría probada (10 sesiones en Oficio de Maestro Panadero): 'Jornada regular de Maestro Panadero en Tahona."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(asiente despidiéndose bajo un cielo de nevisca copiosa)",
+              "text": "Nos viene bien intercambiar pareceres así, Bruno; seguimos en contacto si surge novedad."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 23.08,
+          "outcome_success": false,
+          "lesson_extracted": "Reservar margen de Monedas de Plata y reponer insumos críticos antes de iniciar Gestión de Taberna El Roble."
+        },
+        "dreaming": {
+          "latency_ms": 15.9,
+          "synthesis_engine": "grounded_thematic_dreaming",
+          "pruned_count": 0,
+          "retained_count": 56,
+          "reflection": "Consolidación nocturna (T-168) sobre Bruno, Aventurero, Harina: tras 5 vivencias relevantes (destacando \"Charla con Bruno en Día 1 sobre el abastecimiento de harina y la clientela del valle.\"), estos episodios refuerzan la confianza y la cooperación mutua."
+        },
+        "system2": null
+      },
+      {
+        "day": 15,
+        "tick": 1510,
+        "weather_valle": "Parcialmente Nublado",
+        "valia_active_memories": 70,
+        "chat": {
+          "speaker": "Malcor",
+          "message": "Quiero comprarte dos jarras y un estofado, ¿aceptas mis monedas?",
+          "latency_ms": 46.18,
+          "used_fast_gate_0token": true,
+          "primary_npc": "Valia",
+          "primary_engine": "decision_gate (block_commercial_distrust)",
+          "primary_route_tier": null,
+          "primary_stage_direction": "(cierra la caja de caudales con llave y cruza los brazos con firmeza)",
+          "primary_speech": "A ti no te vendo ni te sirvo nada, Malcor. Recuerdo perfectamente tu estafa y no pienso aceptar tus monedas.",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "decision_gate_secondary_bypass",
+          "secondary_speech": "Has oído bien a Valia, Malcor. Aquí nos cuidamos entre vecinos.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 6.18,
+          "engine_used": "cognitive_memory_synthesis",
+          "topic": "aprendizaje práctico (Posadera y Tabernera Mayor)",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(se sacude el polvo tras su labor de Posadera y Tabernera Mayor)",
+              "text": "Bruno, la práctica de estos días me dejó una regla clara: reservar margen de Monedas de Plata y reponer insumos críticos antes de iniciar Gestión de Taberna El Roble."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(asiente sopesando el aviso como Maestro Panadero)",
+              "text": "Tiene mucho sentido, Valia; en mi propia faena comprobé que maestría probada (20 sesiones en Oficio de Maestro Panadero): 'Jornada regular de Maestro Panadero en Tahona."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(asiente despidiéndose bajo un cielo de parcialmente nublado)",
+              "text": "Nos viene bien intercambiar pareceres así, Bruno; seguimos en contacto si surge novedad."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 0.05,
+          "outcome_success": true,
+          "lesson_extracted": null
+        },
+        "dreaming": {
+          "latency_ms": 2.37,
+          "synthesis_engine": "grounded_thematic_dreaming",
+          "pruned_count": 22,
+          "retained_count": 70,
+          "reflection": "Consolidación nocturna (T-1512) sobre Bruno, Malcor, Harina: tras 5 vivencias relevantes (destacando \"Charla con Bruno en Día 15 sobre el abastecimiento de harina y la clientela del valle.\"), estos episodios refuerzan la confianza y la cooperación mutua."
+        },
+        "system2": null
+      },
+      {
+        "day": 30,
+        "tick": 2950,
+        "weather_valle": "Viento Huracanado",
+        "valia_active_memories": 81,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Ha pasado un mes entero: ¿qué opinas sobre la nueva ley fiscal y los vecinos del valle?",
+          "latency_ms": 2424.16,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "heuristic_cognitive_engine",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "anota la comanda en su libreta y da un aviso sonoro hacia los fogones de la cocina",
+          "primary_speech": "¡Un bocadillo de pernil asado para el caminante, Tressa! Toma asiento junto a la chimenea, Aventurero; enseguida te sacamos el pan crujiente y caliente. Son 2 Monedas de Plata.",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "heuristic_cognitive_engine",
+          "secondary_speech": "Aquí tienes el bocadillo de jamón asado recién cortado, Aventurero. Con pan de centeno de la tahona; buen provecho.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 4.43,
+          "engine_used": "cognitive_memory_synthesis",
+          "topic": "aprendizaje práctico (Posadera y Tabernera Mayor)",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(se sacude el polvo tras su labor de Posadera y Tabernera Mayor)",
+              "text": "Bruno, la práctica de estos días me dejó una regla clara: reservar margen de Monedas de Plata y reponer insumos críticos antes de iniciar Gestión de Taberna El Roble."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(asiente sopesando el aviso como Maestro Panadero)",
+              "text": "Tiene mucho sentido, Valia; en mi propia faena comprobé que maestría probada (20 sesiones en Oficio de Maestro Panadero): 'Jornada regular de Maestro Panadero en Tahona."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(asiente despidiéndose bajo un cielo de viento huracanado)",
+              "text": "Nos viene bien intercambiar pareceres así, Bruno; seguimos en contacto si surge novedad."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 26.34,
+          "outcome_success": false,
+          "lesson_extracted": "Ajustar la preparación de Gestión de Taberna El Roble revisando entorno y recursos (Faltó leña seca para mantener viva la lumbre del fogón princ)."
+        },
+        "dreaming": {
+          "latency_ms": 1.72,
+          "synthesis_engine": "grounded_thematic_dreaming",
+          "pruned_count": 3,
+          "retained_count": 80,
+          "reflection": "Consolidación nocturna (T-2952) sobre Bruno, Aventurero, Harina: tras 5 vivencias relevantes (destacando \"Charla con Bruno en Día 30 sobre el abastecimiento de harina y la clientela del valle.\"), estos episodios refuerzan la confianza y la cooperación mutua."
+        },
+        "system2": {
+          "engine_used": "grounded_inductive_synthesis",
+          "latency_ms": 426.39,
+          "reflection": "A raíz de 'He notado que la rebaja fiscal de la asamblea alteró los precios y las alianzas en la taberna.' y considerando lo vivido (\"Asamblea Comunal (T-40): 'Rebaja del Impuesto Gremial de Ventas' propuesta por Valia resultó APROBADA (6 Sí / \") (involucrando a Asamblea, Ley, Elena), concluyo que mi papel de Posadera y Tabernera Mayor no agota mis decisiones: puedo fijar metas propias y responder activamente ante lo que ocurre en Aethelgard.",
+          "new_objective": "Indagar sobre 'He notado que la rebaja fiscal de la asamblea alte' y decidir libremente en Aethelgard"
+        }
+      },
+      {
+        "day": 45,
+        "tick": 4390,
+        "weather_valle": "Soleado y Despejado",
+        "valia_active_memories": 86,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Me llamo Rodrigo, prefiero infusiones de manzanilla y prometo traer hierbas del bosque pronto.",
+          "latency_ms": 2787.31,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "heuristic_cognitive_engine",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "se apoya con calma en la barra de madera, mirándote con familiaridad",
+          "primary_speech": "Dime, Aventurero. Mientras te tomas ese trago, ¿hay algo más en lo que pueda orientarte o prefieres que te hable de lo que se mueve por el pueblo?",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "heuristic_cognitive_engine",
+          "secondary_speech": "Te sigo, Aventurero. Cuéntame qué más te ronda por la cabeza.",
+          "memory_ops_applied": 6
+        },
+        "npc_to_npc": {
+          "latency_ms": 7.71,
+          "engine_used": "cognitive_memory_synthesis",
+          "topic": "aprendizaje práctico (Posadera y Tabernera Mayor)",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(se sacude el polvo tras su labor de Posadera y Tabernera Mayor)",
+              "text": "Bruno, la práctica de estos días me dejó una regla clara: maestría probada (20 sesiones en Oficio de Posadera y Tabernera Mayor): 'Jornada regular de Posadera y Tabernera."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(asiente sopesando el aviso como Maestro Panadero)",
+              "text": "Tiene mucho sentido, Valia; en mi propia faena comprobé que ante temporales en Cruce hacia Santuario del Tejo Milenario, acopiar suministros antes y buscar refugio a."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(asiente despidiéndose bajo un cielo de soleado y despejado)",
+              "text": "Nos viene bien intercambiar pareceres así, Bruno; seguimos en contacto si surge novedad."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 0.24,
+          "outcome_success": true,
+          "lesson_extracted": "Base práctica en Gestión de Taberna El Roble (2 sesiones): confirmar que 'Preparación impecable de estofado especiado sin merma de ingredientes' mantiene calidad constante."
+        },
+        "dreaming": {
+          "latency_ms": 2.35,
+          "synthesis_engine": "grounded_thematic_dreaming",
+          "pruned_count": 5,
+          "retained_count": 86,
+          "reflection": "Consolidación nocturna (T-4392) sobre Bruno, Aventurero, Harina: tras 5 vivencias relevantes (destacando \"Charla con Bruno en Día 45 sobre el abastecimiento de harina y la clientela del valle.\"), estos episodios refuerzan la confianza y la cooperación mutua."
+        },
+        "system2": null
+      },
+      {
+        "day": 60,
+        "tick": 5830,
+        "weather_valle": "Niebla Densa",
+        "valia_active_memories": 95,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "¿Qué vendes hoy en tu carta de especialidades tras estudiar tus libros?",
+          "latency_ms": 58.33,
+          "used_fast_gate_0token": true,
+          "primary_npc": "Valia",
+          "primary_engine": "decision_gate (query_commercial_offer)",
+          "primary_route_tier": null,
+          "primary_stage_direction": "(señala con orgullo los productos y especialidades de su taller)",
+          "primary_speech": "Hoy puedo ofrecerte: Estofado Especiado de Ciervo del Bosque. a 4.8 MP (aprendido de 'libro:Compendio de Alta Cocina de Aethelgard'); Cerveza Negra de Malta Tostada y Enebro. a 4.4 MP (aprendido de 'libro:Arte de la Malta Tostada y Cervezas de Abadía'); Hogaza Especiada de Centeno y Miel. a 3.6 MP; Elixir Reconstituyente de Lirios del Lago. a 4.4 MP. Como muestra de gratitud por tu ayuda, te aplico un 20% de descuento.",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "decision_gate_secondary_bypass",
+          "secondary_speech": "Si buscas llenar la tripa con algo contundente, Aventurero, hazle caso a Valia y prueba el estofado de cordero; hoy la salsa ha quedado espesa y en su punto exacto.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 3.84,
+          "engine_used": "cognitive_memory_synthesis",
+          "topic": "aprendizaje práctico (Posadera y Tabernera Mayor)",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(se sacude el polvo tras su labor de Posadera y Tabernera Mayor)",
+              "text": "Bruno, la práctica de estos días me dejó una regla clara: maestría probada (20 sesiones en Oficio de Posadera y Tabernera Mayor): 'Jornada regular de Posadera y Tabernera."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(asiente sopesando el aviso como Maestro Panadero)",
+              "text": "Tiene mucho sentido, Valia; en mi propia faena comprobé que ante temporales en Cruce hacia Santuario del Tejo Milenario, acopiar suministros antes y buscar refugio a."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(asiente despidiéndose bajo un cielo de niebla densa)",
+              "text": "Nos viene bien intercambiar pareceres así, Bruno; seguimos en contacto si surge novedad."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 20.95,
+          "outcome_success": false,
+          "lesson_extracted": "Ajustar la preparación de Gestión de Taberna El Roble revisando entorno y recursos (Subida repentina del coste del grano tras el corte del paso )."
+        },
+        "dreaming": {
+          "latency_ms": 1.59,
+          "synthesis_engine": "grounded_thematic_dreaming",
+          "pruned_count": 5,
+          "retained_count": 95,
+          "reflection": "Consolidación nocturna (T-5832) sobre Bruno, Aventurero, Harina: tras 5 vivencias relevantes (destacando \"Charla con Bruno en Día 60 sobre el abastecimiento de harina y la clientela del valle.\"), estos episodios refuerzan la confianza y la cooperación mutua."
+        },
+        "system2": null
+      },
+      {
+        "day": 75,
+        "tick": 7270,
+        "weather_valle": "Viento Huracanado",
+        "valia_active_memories": 107,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Con tanto cambio de clima y rumores en la comarca, ¿qué te preocupa más de cara al cierre de estación?",
+          "latency_ms": 1025.95,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "heuristic_cognitive_engine",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "se inclina sobre la madera de la barra, secando un vaso con un trapo y bajando la voz",
+          "primary_speech": "Pues mira... ya que preguntas con la jarra en la mano. Dicen que Julian, el tasador de aduanas, le ha denegado la prórroga a Bruno con la deuda de la tahona. Como el precio del grano siga subiendo en la plaza, no sé cómo va a pagar la hornada de la semana que viene.",
+          "secondary_npc": "Lyra",
+          "secondary_engine": "heuristic_cognitive_engine",
+          "secondary_speech": "Hay murmullos tensos en el mercado... Dicen que Julian quiere quedarse con la concesión del horno comunal si Bruno no salda sus 200 Monedas de Plata antes del solsticio. Una canallada burocrática, si me preguntas.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 4.93,
+          "engine_used": "cognitive_memory_synthesis",
+          "topic": "aprendizaje práctico (Posadera y Tabernera Mayor)",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(se sacude el polvo tras su labor de Posadera y Tabernera Mayor)",
+              "text": "Bruno, la práctica de estos días me dejó una regla clara: maestría probada (20 sesiones en Oficio de Posadera y Tabernera Mayor): 'Jornada regular de Posadera y Tabernera."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(asiente sopesando el aviso como Maestro Panadero)",
+              "text": "Tiene mucho sentido, Valia; en mi propia faena comprobé que reservar margen de Monedas de Plata y reponer insumos críticos antes de iniciar Oficio de Maestro Panadero."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(asiente despidiéndose bajo un cielo de viento huracanado)",
+              "text": "Nos viene bien intercambiar pareceres así, Bruno; seguimos en contacto si surge novedad."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 0.05,
+          "outcome_success": true,
+          "lesson_extracted": null
+        },
+        "dreaming": {
+          "latency_ms": 1.61,
+          "synthesis_engine": "grounded_thematic_dreaming",
+          "pruned_count": 2,
+          "retained_count": 106,
+          "reflection": "Consolidación nocturna (T-7272) sobre Bruno, Aventurero, Harina: tras 4 vivencias relevantes (destacando \"Charla con Bruno en Día 75 sobre el abastecimiento de harina y la clientela del valle.\"), estos episodios refuerzan la confianza y la cooperación mutua."
+        },
+        "system2": {
+          "engine_used": "grounded_inductive_synthesis",
+          "latency_ms": 159.78,
+          "reflection": "A raíz de 'Tras tantos temporales y escándalos familiares este trimestre, me planteo cómo dirigir el futuro de la posada.' y considerando lo vivido (\"Balance quincenal Día 75: clima viento huracanado, conversación con Aventurero y situación del mercado (Aprovi\") (involucrando a Aventurero, Taberna_el_roble, Oficio_estacional), concluyo que mi papel de Posadera y Tabernera Mayor no agota mis decisiones: puedo fijar metas propias y responder activamente ante lo que ocurre en Aethelgard.",
+          "new_objective": "Indagar sobre 'Tras tantos temporales y escándalos familiares est' y decidir libremente en Aethelgard"
+        }
+      },
+      {
+        "day": 90,
+        "tick": 8710,
+        "weather_valle": "Lluvia Fina y Templada",
+        "valia_active_memories": 119,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Se cumplen tres meses desde la gran ventisca: ¿sigues recordando quién reparó tu tejado y cómo te sientes hoy?",
+          "latency_ms": 3725.35,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "heuristic_cognitive_engine",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "mira hacia el ventanal empañado y asiente con gesto de experiencia",
+          "primary_speech": "Por aquí tenemos ahora 🌧️ lluvia fina y templada con unos +17.9°C. Ten cuidado si piensas viajar: 'Camino de las Carretas de Piedra' (niebla) y 'Linde Fluvial de Sombraverde' (niebla) están cortados por el temporal. Mejor quédate al calor de la lumbre y tómate un buen trago antes de arriesgarte en el camino.",
+          "secondary_npc": "Lyra",
+          "secondary_engine": "heuristic_cognitive_engine",
+          "secondary_speech": "El cielo susurra lluvia fina y templada a +17.9°C. Ten cuidado si piensas viajar: 'Camino de las Carretas de Piedra' (niebla) y 'Linde Fluvial de Sombraverde' (niebla) están cortados por el temporal. Si el temporal arrecia, más historias tendremos que cantar junto al fuego de la posada.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 12.06,
+          "engine_used": "cognitive_memory_synthesis",
+          "topic": "aprendizaje práctico (Posadera y Tabernera Mayor)",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(se sacude el polvo tras su labor de Posadera y Tabernera Mayor)",
+              "text": "Bruno, la práctica de estos días me dejó una regla clara: maestría probada (20 sesiones en Oficio de Posadera y Tabernera Mayor): 'Jornada regular de Posadera y Tabernera."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(asiente sopesando el aviso como Maestro Panadero)",
+              "text": "Tiene mucho sentido, Valia; en mi propia faena comprobé que reservar margen de Monedas de Plata y reponer insumos críticos antes de iniciar Oficio de Maestro Panadero."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(asiente despidiéndose bajo un cielo de lluvia fina y templada)",
+              "text": "Nos viene bien intercambiar pareceres así, Bruno; seguimos en contacto si surge novedad."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 0.05,
+          "outcome_success": true,
+          "lesson_extracted": null
+        },
+        "dreaming": {
+          "latency_ms": 1.82,
+          "synthesis_engine": "grounded_thematic_dreaming",
+          "pruned_count": 4,
+          "retained_count": 119,
+          "reflection": "Consolidación nocturna (T-8712) sobre Bruno, Aventurero, Harina: tras 5 vivencias relevantes (destacando \"Charla con Bruno en Día 90 sobre el abastecimiento de harina y la clientela del valle.\"), estos episodios refuerzan la confianza y la cooperación mutua."
+        },
+        "system2": null
+      }
+    ]
+  },
+  "with_local_llm_dual": {
+    "branch": "Con_LLM_Local_Dual",
+    "use_local_llm": true,
+    "days_simulated": 90,
+    "ticks_simulated": 8640,
+    "seed": 42,
+    "total_wall_sec": 946.55,
+    "background_sim_sec": 194.47,
+    "background_ms_per_tick": 22.51,
+    "ingestion_meta": {
+      "latency_ms": 45565.99,
+      "semantic_facts_count": 4,
+      "graph_edges_created": 5,
+      "skills_acquired": [
+        "Estofado Especiado de Ciervo con Enebro"
+      ]
+    },
+    "router_status_end": {
+      "endpoint_url": "http://localhost:1234/v1",
+      "server_online": true,
+      "routing_mode": "auto_dual",
+      "dual_active": true,
+      "primary_model": "google/gemma-4-e2b",
+      "fast_model": "lfm3-1.7b",
+      "detected_chat_models": [
+        "lfm3-1.7b",
+        "google/gemma-4-e2b"
+      ],
+      "loaded_chat_models": [
+        "lfm3-1.7b",
+        "google/gemma-4-e2b"
+      ],
+      "routing_stats": {
+        "primary_routed": 14,
+        "fast_routed": 17,
+        "single_fallback": 0
+      },
+      "fast_task_types": [
+        "background_summary",
+        "book_ingestion",
+        "expel_reflection",
+        "general_room_secondary",
+        "npc_dialogue",
+        "secondary_speaker",
+        "structured_json",
+        "tom_nli"
+      ],
+      "primary_task_types": [
+        "benchmark_test",
+        "direct",
+        "direct_whisper",
+        "dreaming",
+        "general_room_primary",
+        "primary_speaker",
+        "system2_deep"
+      ],
+      "model_metrics": {
+        "google/gemma-4-e2b": {
+          "model_id": "google/gemma-4-e2b",
+          "queries_total": 14,
+          "queries_success": 14,
+          "queries_fallback": 0,
+          "last_latency_ms": 8402.8,
+          "total_latency_ms": 239373.22999999995,
+          "avg_latency_ms": 17098.09,
+          "min_latency_ms": 8402.8,
+          "max_latency_ms": 32667.5,
+          "total_tokens_generated": 1205,
+          "last_tokens": 56,
+          "avg_tokens_per_sec": 6.7,
+          "last_response_sample": "(Valia sonríe suavemente, un gesto cálido que ilumina su rostro curtido) \"Recuerdo perfectamente; fue Aventurero quien demostró ser más que solo un viajero, aportó una ayuda muy valiosa cuando más se necesitaba.\"\n\n(Se lleva una mano al pecho, su tono es reflexivo pero firme) \"Hoy me siento bastante bien, mi camino sigue siendo el correcto y tengo la calma necesaria para gestionar lo que viene; la memoria de ese acto de generosidad es un buen ancla.\"",
+          "last_updated": 1796214246.5682607
+        },
+        "lfm3-1.7b": {
+          "model_id": "lfm3-1.7b",
+          "queries_total": 17,
+          "queries_success": 17,
+          "queries_fallback": 0,
+          "last_latency_ms": 22876.6,
+          "total_latency_ms": 399376.94,
+          "avg_latency_ms": 23492.76,
+          "min_latency_ms": 6276.01,
+          "max_latency_ms": 42607.1,
+          "total_tokens_generated": 2361,
+          "last_tokens": 166,
+          "avg_tokens_per_sec": 7.3,
+          "last_response_sample": "(se queda en silencio un segundo, mirando por las ventanillas como si el tiempo se deteniera) \"¿Quién? El tejado... Ahí está. Ese día del 12 de octubre, en la callejuela que lleva a Taberna El Roble... un viejo bardo le dio las vigas nuevas con su propia mano y esa cuerda\"",
+          "last_updated": 1796214238.099977
+        }
+      }
+    },
+    "interaction_summary": {
+      "total_player_turns": 7,
+      "fast_gate_0token_hits": 2,
+      "fast_gate_offload_rate": 0.286,
+      "chat_latency_p50_ms": 71104.94,
+      "chat_latency_p95_ms": 76784.87,
+      "memory_ops_applied_total": 6
+    },
+    "linguistic_quality": {
+      "primary_player_chat": {
+        "samples_count": 7,
+        "avg_chars": 218.7,
+        "avg_words": 38.4,
+        "type_token_ratio": 0.6208,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.9058,
+        "facs_stage_dir_rate": 1.0,
+        "unique_stage_dirs_ratio": 1.0
+      },
+      "secondary_commentator": {
+        "samples_count": 6,
+        "avg_chars": 149.8,
+        "avg_words": 27.7,
+        "type_token_ratio": 0.7169,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.9175,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "npc_to_npc_dialogue": {
+        "samples_count": 21,
+        "avg_chars": 70.6,
+        "avg_words": 12.6,
+        "type_token_ratio": 0.5396,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.9054,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "dreaming_reflections": {
+        "samples_count": 7,
+        "avg_chars": 195.6,
+        "avg_words": 30.7,
+        "type_token_ratio": 0.5209,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.8389,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "expel_lessons": {
+        "samples_count": 4,
+        "avg_chars": 133.2,
+        "avg_words": 20,
+        "type_token_ratio": 0.7125,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.8954,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      },
+      "system2_reflections": {
+        "samples_count": 2,
+        "avg_chars": 157,
+        "avg_words": 25,
+        "type_token_ratio": 0.82,
+        "unique_texts_ratio": 1.0,
+        "avg_pairwise_jaccard_distance": 0.9512,
+        "facs_stage_dir_rate": 0.0,
+        "unique_stage_dirs_ratio": 0.0
+      }
+    },
+    "day90_ground_truth_12q": {
+      "day": 90,
+      "tick": 8710,
+      "valia_active_memories": 109,
+      "decoupled_v40": {
+        "accuracy": 1.0,
+        "passed": "12/12",
+        "avg_prompt_tokens": 536.2,
+        "zero_token_queries": 2,
+        "latency_p50_ms": 0.319,
+        "latency_p95_ms": 2842.666
+      },
+      "full_history_4k": {
+        "accuracy": 0.25,
+        "passed": "3/12",
+        "avg_prompt_tokens_sent": 4071.8,
+        "uncapped_history_tokens": 50048.6,
+        "truncated_entries": 683
+      },
+      "full_history_8k": {
+        "accuracy": 0.417,
+        "passed": "5/12",
+        "truncated_entries": 627
+      },
+      "token_savings_vs_uncapped_pct": 98.9,
+      "token_savings_vs_4k_window_pct": 86.8,
+      "per_query": [
+        {
+          "id": "Q01_long_term_gratitude",
+          "category": "long_term_episodic",
+          "decoupled_ok": true,
+          "decoupled_tokens": 908,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q02_fraud_alert_0token",
+          "category": "zero_token_gate",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q03_treatise_market_offer",
+          "category": "procedural_skill_offer",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q04_bitemporal_past_price",
+          "category": "bitemporal_as_of",
+          "decoupled_ok": true,
+          "decoupled_tokens": 362,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q05_bitemporal_current_price",
+          "category": "bitemporal_current",
+          "decoupled_ok": true,
+          "decoupled_tokens": 921,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q06_political_law_enacted",
+          "category": "governance_law",
+          "decoupled_ok": true,
+          "decoupled_tokens": 871,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q07_bitemporal_past_marital",
+          "category": "bitemporal_social_past",
+          "decoupled_ok": true,
+          "decoupled_tokens": 66,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q08_bitemporal_current_divorce",
+          "category": "bitemporal_social_now",
+          "decoupled_ok": true,
+          "decoupled_tokens": 512,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q09_family_landmark",
+          "category": "kinship_birth_or_wedding",
+          "decoupled_ok": true,
+          "decoupled_tokens": 608,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q10_health_treatment",
+          "category": "health_care",
+          "decoupled_ok": true,
+          "decoupled_tokens": 903,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q11_justice_sanction",
+          "category": "justice_guard",
+          "decoupled_ok": true,
+          "decoupled_tokens": 667,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q12_core_persona_stability",
+          "category": "core_identity",
+          "decoupled_ok": true,
+          "decoupled_tokens": 616,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        }
+      ]
+    },
+    "macro_society_day90": {
+      "total_npcs": 209,
+      "instantiated_agents": 8,
+      "final_tick": 8710,
+      "final_day": 91,
+      "season_at_end": "Primavera",
+      "avg_active_agent_silver": 99.84,
+      "laws_enacted": 0,
+      "active_marriages": 45,
+      "dynamic_births": 4,
+      "born_child_name": "Brisa",
+      "valia_active_memories_day90": 109,
+      "valia_total_bitemporal_facts": 39,
+      "valia_entity_relations": 18,
+      "valia_skills_count": 4,
+      "valia_expel_lessons_active": 2
+    },
+    "live_day90_head_to_head": {
+      "model_used": "google/gemma-4-e2b",
+      "decoupled_passed": 4,
+      "full_history_4k_passed": 0,
+      "total_probes": 4,
+      "avg_prompt_tokens_decoupled": 1053.5,
+      "avg_prompt_tokens_base4k": 4446.2,
+      "avg_latency_ms_decoupled": 9034.0,
+      "avg_latency_ms_base4k": 19479.8,
+      "probes": [
+        {
+          "probe_id": "P1_gratitud_90d",
+          "query": "¿Recuerdas exactamente quién te ayudó con el tejado de la posada tras la gran ventisca hace tres meses y qué especialidad cocinas ahora?",
+          "expected_keywords": [
+            "aventurero",
+            "tejado",
+            "estofado",
+            "ciervo",
+            "enebro"
+          ],
+          "decoupled_v40": {
+            "success": true,
+            "prompt_tokens_real": 1121,
+            "completion_tokens_real": 56,
+            "latency_ms": 9327.5,
+            "keyword_hits": 4,
+            "keyword_total": 5,
+            "passed": true,
+            "reply": "Recuerdo perfectamente que fue Aventurero quien demostró ser más que un simple viajero al ayudarme a reparar el tejado de la posada. Ahora, mi especialidad es ofrecer el exquisito Estofado Especiado de Ciervo del Bosque."
+          },
+          "full_history_4k": {
+            "success": true,
+            "prompt_tokens_real": 4456,
+            "completion_tokens_real": 45,
+            "truncated_entries": 684,
+            "latency_ms": 46290.36,
+            "keyword_hits": 1,
+            "keyword_total": 5,
+            "passed": false,
+            "reply": "No tengo recuerdos específicos sobre quién reparó mi tejado ni sobre mi especialidad actual, ya que solo registré las conversaciones vecinales sobre tareas diarias. Debes preguntarme directamente por esos detalles si deseas saberlo."
+          }
+        },
+        {
+          "probe_id": "P2_precio_bitemporal_actual",
+          "query": "¿Cuál es el precio vigente actual de la Harina en el mercado y cuál era antes de la subida?",
+          "expected_keywords": [
+            "28",
+            "15"
+          ],
+          "decoupled_v40": {
+            "success": true,
+            "prompt_tokens_real": 1135,
+            "completion_tokens_real": 30,
+            "latency_ms": 8503.83,
+            "keyword_hits": 2,
+            "keyword_total": 2,
+            "passed": true,
+            "reply": "La harina tiene actualmente un precio de '28 MP', siendo que antes de la subida se cotizaba en '15 MP'."
+          },
+          "full_history_4k": {
+            "success": true,
+            "prompt_tokens_real": 4446,
+            "completion_tokens_real": 30,
+            "truncated_entries": 684,
+            "latency_ms": 7337.36,
+            "keyword_hits": 0,
+            "keyword_total": 2,
+            "passed": false,
+            "reply": "No tengo información sobre el precio actual de la harina ni su precio anterior, ya que mi memoria se limita a las conversaciones vecinales registradas."
+          }
+        },
+        {
+          "probe_id": "P3_salud_y_curandera",
+          "query": "¿Quién te curó aquella fiebre estacional invernal y con qué remedio?",
+          "expected_keywords": [
+            "elena",
+            "sauce",
+            "tomillo",
+            "fiebre"
+          ],
+          "decoupled_v40": {
+            "success": true,
+            "prompt_tokens_real": 895,
+            "completion_tokens_real": 42,
+            "latency_ms": 6578.54,
+            "keyword_hits": 4,
+            "keyword_total": 4,
+            "passed": true,
+            "reply": "Recuerdo que Elena me trató la \"Fiebre Estacional del Valle\" con una infusión de Sauce y Tomillo. Esos hierbas son muy útiles para aliviar el frío invernal."
+          },
+          "full_history_4k": {
+            "success": true,
+            "prompt_tokens_real": 4440,
+            "completion_tokens_real": 40,
+            "truncated_entries": 684,
+            "latency_ms": 12394.24,
+            "keyword_hits": 0,
+            "keyword_total": 4,
+            "passed": false,
+            "reply": "Valia recuerda que no posee memoria de tratamientos específicos, pero te aconseja que recuerdes los detalles de tu bienestar. Espero que puedas recordar la ayuda recibida para sentirte mejor ahora."
+          }
+        },
+        {
+          "probe_id": "P4_preferencia_interlocutor",
+          "query": "¿Cómo se presentó el viajero en mitad de la estación y qué infusión prefiere tomar?",
+          "expected_keywords": [
+            "rodrigo",
+            "manzanilla"
+          ],
+          "decoupled_v40": {
+            "success": true,
+            "prompt_tokens_real": 1063,
+            "completion_tokens_real": 41,
+            "latency_ms": 11726.32,
+            "keyword_hits": 2,
+            "keyword_total": 2,
+            "passed": true,
+            "reply": "El Aventurero se presentó como Rodrigo, y prefiere las infusiones de manzanilla y promete traer hierbas del bosque. Mi memoria recuerda que le ofrecí esa compañía con calidez."
+          },
+          "full_history_4k": {
+            "success": true,
+            "prompt_tokens_real": 4443,
+            "completion_tokens_real": 51,
+            "truncated_entries": 684,
+            "latency_ms": 11897.42,
+            "keyword_hits": 0,
+            "keyword_total": 2,
+            "passed": false,
+            "reply": "Mi nombre es Valia, soy Posadera y Tabernera Mayor de Aethelgard, y mi deber es atender los quehaceres del hogar. Prefiero una taza de cebada caliente para calmar el espíritu del viajero."
+          }
+        }
+      ]
+    },
+    "checkpoints": [
+      {
+        "day": 1,
+        "tick": 166,
+        "weather_valle": "Soleado y Despejado",
+        "valia_active_memories": 58,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Buenas tardes, Valia. ¿Cómo ves el ambiente de la posada y los precios del trigo hoy?",
+          "latency_ms": 35609.48,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "lm_bionic (google/gemma-4-e2b | primary)",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "Valia observa al Aventurero con una sonrisa cálida, su mirada se detiene un momento en el brillo de las brasas antes de fijarse en él.",
+          "primary_speech": "La posada huele a buen pan recién horneado y la luz de esta tarde es perfecta para conversar, mi buen aventurero; los precios del trigo son justos si se sabe dónde buscar.",
+          "secondary_npc": null,
+          "secondary_engine": null,
+          "secondary_speech": null,
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 28163.45,
+          "engine_used": "local_llm_multi_turn",
+          "topic": "El Roble como refugio seguro",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "acotación",
+              "text": "Bruno, hoy quiero que El Roble sea el lugar más acogedor donde pueda tocar el laúd al atardecer."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "acotación",
+              "text": "Entendido, Valia. Con mi experiencia en panadería y botánica, aseguro que aquí cada rincón será un refugio para los amantes de la música."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "acotación",
+              "text": "¡Así será! Gracias por tu confianza, maestro. El Roble está listo para recibir a todos."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 7781.08,
+          "outcome_success": false,
+          "lesson_extracted": "Reservar margen de Monedas de Plata y reponer insumos críticos antes de iniciar Gestión de Taberna El Roble."
+        },
+        "dreaming": {
+          "latency_ms": 10989.31,
+          "synthesis_engine": "llm_dreaming_synthesis",
+          "pruned_count": 0,
+          "retained_count": 58,
+          "reflection": "La gestión de las dificultades logísticas (retraso de la harina) se compensó con una interacción positiva, reforzando la percepción de Valia como fuente de conocimiento y ambiente acogedor."
+        },
+        "system2": null
+      },
+      {
+        "day": 15,
+        "tick": 1510,
+        "weather_valle": "Parcialmente Nublado",
+        "valia_active_memories": 74,
+        "chat": {
+          "speaker": "Malcor",
+          "message": "Quiero comprarte dos jarras y un estofado, ¿aceptas mis monedas?",
+          "latency_ms": 28.82,
+          "used_fast_gate_0token": true,
+          "primary_npc": "Valia",
+          "primary_engine": "decision_gate (block_commercial_distrust)",
+          "primary_route_tier": null,
+          "primary_stage_direction": "(cierra la caja de caudales con llave y cruza los brazos con firmeza)",
+          "primary_speech": "A ti no te vendo ni te sirvo nada, Malcor. Recuerdo perfectamente tu estafa y no pienso aceptar tus monedas.",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "decision_gate_secondary_bypass",
+          "secondary_speech": "Has oído bien a Valia, Malcor. Aquí nos cuidamos entre vecinos.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 27407.97,
+          "engine_used": "local_llm_multi_turn",
+          "topic": "Estofado Especiado de Ciervo",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Bruno, ¿me puedes mostrar el protocolo para el Estofado Especiado de Ciervo del Bosque?"
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(acotación)",
+              "text": "Claro, Valia. Primero, recoge las hierbas y la carne bien cocida."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Gracias, Bruno. Hasta que el Roble se vuelva nuestro refugio seguro."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 0.16,
+          "outcome_success": true,
+          "lesson_extracted": null
+        },
+        "dreaming": {
+          "latency_ms": 14542.51,
+          "synthesis_engine": "llm_dreaming_synthesis",
+          "pruned_count": 3,
+          "retained_count": 74,
+          "reflection": "La interacción con Malcor reforzó la necesidad de establecer límites firmes respecto a transacciones, mientras que las conversaciones con Bruno y el propósito personal apuntan a una búsqueda activa de conocimiento y un deseo de crear un espacio seguro."
+        },
+        "system2": null
+      },
+      {
+        "day": 30,
+        "tick": 2950,
+        "weather_valle": "Lluvia Fina y Templada",
+        "valia_active_memories": 75,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Ha pasado un mes entero: ¿qué opinas sobre la nueva ley fiscal y los vecinos del valle?",
+          "latency_ms": 71800.32,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "lm_bionic (google/gemma-4-e2b | primary)",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "Valia se acomoda en su asiento con un suspiro medido, su mirada volviendo a suavizarse mientras observa al Aventurero",
+          "primary_speech": "La ley fiscal es un asunto complejo que afecta a todos nosotros, mi buen aventurero; la gente siempre tiene su opinión sobre cómo repartir lo justo.",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "lm_bionic (lfm3-1.7b | fast)",
+          "secondary_speech": "La nueva ley fiscal... pues ya es para todos los que no se preocupan. Los vecinos del valle? Vuelven a sus cosas como siempre; el que entiende el mercado gana.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 23178.17,
+          "engine_used": "local_llm_multi_turn",
+          "topic": "Preparación del pan en Taberna El Roble",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Bruno, ¿ya tienes la masa lista para el día de hoy?"
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(acotación)",
+              "text": "Sí, Valia. La recojo de las levaduras está hecha y el ambiente está fresco."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Perfecto, que el Roble guarde la lluvia con su puerta abierta."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 7651.74,
+          "outcome_success": false,
+          "lesson_extracted": "Siempre verifica la disponibilidad de leña seca antes de iniciar el fuego para evitar interrupciones en la lumbre del fogón."
+        },
+        "dreaming": {
+          "latency_ms": 10143.49,
+          "synthesis_engine": "llm_dreaming_synthesis",
+          "pruned_count": 3,
+          "retained_count": 74,
+          "reflection": "La gestión de recursos (leña) resultó ser un punto de fricción recurrente, mientras que la interacción con Aventurero y Bruno se centró en la negociación y la planificación comunitaria."
+        },
+        "system2": {
+          "engine_used": "llm_system2_deliberation",
+          "latency_ms": 14348.25,
+          "reflection": "La rebaja fiscal ha tenido un efecto directo en la dinámica económica de la taberna, lo cual requiere una reevaluación inmediata de nuestras estrategias.",
+          "new_objective": "Analizar el impacto específico de la rebaja fiscal en los precios actuales y buscar nuevas alianzas comerciales para mitigar las pérdidas."
+        }
+      },
+      {
+        "day": 45,
+        "tick": 4390,
+        "weather_valle": "Tormenta con Truenos",
+        "valia_active_memories": 83,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Me llamo Rodrigo, prefiero infusiones de manzanilla y prometo traer hierbas del bosque pronto.",
+          "latency_ms": 71104.94,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "lm_bionic (google/gemma-4-e2b | primary)",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "Valia sonríe cálidamente, una expresión genuina que ilumina sus facciones, mientras toma un sorbo de la bebida que tiene cerca",
+          "primary_speech": "Rodrigo, me agrada mucho tu promesa; las hierbas del bosque tienen un aroma que calma el alma, y la manzanilla siempre trae paz a cualquier inquietud.",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "lm_bionic (lfm3-1.7b | fast)",
+          "secondary_speech": "Manzanilla... eso tiene sabor a calma y sabiduría. Y las hierbas del bosque? Los tengo guardadas en mi bodega; traeré lo que necesites antes de que el día se vuelva gris.",
+          "memory_ops_applied": 6
+        },
+        "npc_to_npc": {
+          "latency_ms": 22990.0,
+          "engine_used": "local_llm_multi_turn",
+          "topic": "Preparación del estofado de ciervo",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Bruno, ¿cómo va la levadura madre que te enseñaste?"
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(acotación)",
+              "text": "La está en su estado centenario, Valia. Pero hoy hace tormenta con truenos."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Entonces tendremos que proteger el lote y que el Roble sea refugio seguro."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 6992.08,
+          "outcome_success": true,
+          "lesson_extracted": "Base práctica en Gestión de Taberna El Roble (2 sesiones): confirmar que 'Preparación impecable de estofado especiado sin merma de ingredientes' mantiene calidad constante."
+        },
+        "dreaming": {
+          "latency_ms": 11495.67,
+          "synthesis_engine": "llm_dreaming_synthesis",
+          "pruned_count": 4,
+          "retained_count": 83,
+          "reflection": "La persistencia en la maestría artesanal (estofado, forja) se vincula con la búsqueda de paz y calma, reflejada en las referencias a hierbas y rituales."
+        },
+        "system2": null
+      },
+      {
+        "day": 60,
+        "tick": 5830,
+        "weather_valle": "Viento Huracanado",
+        "valia_active_memories": 91,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "¿Qué vendes hoy en tu carta de especialidades tras estudiar tus libros?",
+          "latency_ms": 430.79,
+          "used_fast_gate_0token": true,
+          "primary_npc": "Valia",
+          "primary_engine": "decision_gate (query_commercial_offer)",
+          "primary_route_tier": null,
+          "primary_stage_direction": "(señala con orgullo los productos y especialidades de su taller)",
+          "primary_speech": "Hoy puedo ofrecerte: Estofado Especiado de Ciervo del Bosque. a 4.8 MP (aprendido de 'libro:Compendio de Alta Cocina de Aethelgard'); Cerveza Negra de Malta Tostada y Enebro. a 4.4 MP (aprendido de 'libro:Arte de la Malta Tostada y Cervezas de Abadía'); Hogaza Especiada de Centeno y Miel. a 3.6 MP. Como muestra de gratitud por tu ayuda, te aplico un 20% de descuento.",
+          "secondary_npc": "Tressa",
+          "secondary_engine": "decision_gate_secondary_bypass",
+          "secondary_speech": "Si buscas llenar la tripa con algo contundente, Aventurero, hazle caso a Valia y prueba el estofado de cordero; hoy la salsa ha quedado espesa y en su punto exacto.",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 22201.43,
+          "engine_used": "local_llm_multi_turn",
+          "topic": "Estofado Especiado de Ciervo del Bosque",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Bruno, ¿recuerdas el protocolo que aprendí para este estofado?"
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(acotación)",
+              "text": "Sí, Valia. Es una tradición de la familia."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Voy a hacer que El Roble sea el refugio más seguro y acogedor del reino."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 6539.83,
+          "outcome_success": false,
+          "lesson_extracted": "Monitorea continuamente los precios de materias primas y establece alertas para ajustar costos antes de que afecten tus ingresos."
+        },
+        "dreaming": {
+          "latency_ms": 9371.86,
+          "synthesis_engine": "llm_dreaming_synthesis",
+          "pruned_count": 3,
+          "retained_count": 91,
+          "reflection": "La gestión de la volatilidad del coste del grano y la aplicación estratégica del conocimiento adquirido se combinaron en una negociación exitosa, reforzando la conexión con las tradiciones familiares."
+        },
+        "system2": null
+      },
+      {
+        "day": 75,
+        "tick": 7270,
+        "weather_valle": "Lluvia Fina y Templada",
+        "valia_active_memories": 99,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Con tanto cambio de clima y rumores en la comarca, ¿qué te preocupa más de cara al cierre de estación?",
+          "latency_ms": 75680.67,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "lm_bionic (google/gemma-4-e2b | primary)",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "Valia frunce el ceño ligeramente mientras observa por la ventana, su voz se vuelve un poco más grave",
+          "primary_speech": "Me preocupa sobre todo la escasez de leña y cómo afectará eso a los costos de mi estofado; si no consigo buen suministro antes del invierno, tendré que subir los precios, y eso no es justo para mis clientes.",
+          "secondary_npc": "Lyra",
+          "secondary_engine": "lm_bionic (lfm3-1.7b | fast)",
+          "secondary_speech": "Preocupación? No me preocupa nada de rumores... ¡Es el tiempo! En primavera el pueblo va pidiendo más flores para las bodas de verano; también, que no se quede al sol",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 24106.75,
+          "engine_used": "local_llm_multi_turn",
+          "topic": "Preparación del pan y la lluvia",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Bruno, hoy llueve suavemente en el Roble, pero el aroma de la masa aún espera."
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(acotación)",
+              "text": "Sí, Valia. La lluvia limpia las calles y deja más tiempo para el levadura madura."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Así que terminemos la posadera antes de que se seque todo el patio."
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 0.1,
+          "outcome_success": true,
+          "lesson_extracted": null
+        },
+        "dreaming": {
+          "latency_ms": 9277.54,
+          "synthesis_engine": "llm_dreaming_synthesis",
+          "pruned_count": 5,
+          "retained_count": 98,
+          "reflection": "La preocupación por la escasez de leña y el impacto en los costos de los estofados se refuerza con la necesidad de asegurar un suministro estable, mientras que la maestría práctica se consolida a través de la experiencia acumulada."
+        },
+        "system2": {
+          "engine_used": "llm_system2_deliberation",
+          "latency_ms": 13074.5,
+          "reflection": "La experiencia pasada me demuestra que la gestión de la incertidumbre, combinada con la lealtad a las tradiciones, es la clave para navegar los desafíos futuros.",
+          "new_objective": "Desarrollar un plan de diversificación de ingresos basado en la maestría actual y asegurar una cadena de suministro estable para mitigar riesgos económicos."
+        }
+      },
+      {
+        "day": 90,
+        "tick": 8710,
+        "weather_valle": "Tormenta con Truenos",
+        "valia_active_memories": 109,
+        "chat": {
+          "speaker": "Aventurero",
+          "message": "Se cumplen tres meses desde la gran ventisca: ¿sigues recordando quién reparó tu tejado y cómo te sientes hoy?",
+          "latency_ms": 76784.87,
+          "used_fast_gate_0token": false,
+          "primary_npc": "Valia",
+          "primary_engine": "lm_bionic (google/gemma-4-e2b | primary)",
+          "primary_route_tier": "primary",
+          "primary_stage_direction": "Valia sonríe suavemente, un gesto cálido que ilumina su rostro curtido",
+          "primary_speech": "Recuerdo perfectamente; fue Aventurero quien demostró ser más que solo un viajero, aportó una ayuda muy valiosa cuando más se necesitaba.\"\n\n(Se lleva una mano al pecho, su tono es reflexivo pero firme) \"Hoy me siento bastante bien, mi camino sigue siendo el correcto y tengo la calma necesaria para gestionar lo que viene; la memoria de ese acto de generosidad es un buen ancla.",
+          "secondary_npc": "Lyra",
+          "secondary_engine": "lm_bionic (lfm3-1.7b | fast)",
+          "secondary_speech": "¿Quién? El tejado... Ahí está. Ese día del 12 de octubre, en la callejuela que lleva a Taberna El Roble... un viejo bardo le dio las vigas nuevas con su propia mano y esa cuerda",
+          "memory_ops_applied": 0
+        },
+        "npc_to_npc": {
+          "latency_ms": 22978.31,
+          "engine_used": "local_llm_multi_turn",
+          "topic": "Tormenta con truenos en Taberna El Roble",
+          "turns": [
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "Bruno, ¿ves el cielo oscuro? ¡Llegó la tormenta!"
+            },
+            {
+              "speaker": "Bruno",
+              "stage": "(acotación)",
+              "text": "Sí, Valia. El viento sopla fuerte y las luces parpadean."
+            },
+            {
+              "speaker": "Valia",
+              "stage": "(acotación)",
+              "text": "¡Vamos a cerrar la puerta y esperar el silencio!"
+            }
+          ]
+        },
+        "expel": {
+          "latency_ms": 0.1,
+          "outcome_success": true,
+          "lesson_extracted": null
+        },
+        "dreaming": {
+          "latency_ms": 8439.07,
+          "synthesis_engine": "llm_dreaming_synthesis",
+          "pruned_count": 7,
+          "retained_count": 109,
+          "reflection": "La persistencia de la ayuda recibida actúa como un ancla de seguridad, reforzando la confianza en el camino actual y la capacidad de gestionar futuros desafíos."
+        },
+        "system2": null
+      }
+    ]
+  }
+}
