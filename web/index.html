@@ -1991,10 +1991,36 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+        <!-- FILA 2.98: SALUD/BOTICARIA, GUARDIA/JUSTICIA & COMPARATIVA CIENTÍFICA VS FULL-HISTORY (FASE 8) -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">🌿 Salud/Boticaria, 🛡️ Guardia Comarcal & ⚖️ Comparativa vs. Full-History Baseline (Fase 8)</div>
+            <span id="lab-p8-hj-badge" class="loc-tag" style="background:rgba(16,185,129,0.16); color:#34d399; border:1px solid rgba(16,185,129,0.35);">Enfermos: 0 | Denuncias: 0</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-secondary btn-sm" onclick="refreshPhase8HealthJusticePanel()">🔄 Actualizar Salud & Justicia</button>
+              <button class="btn btn-secondary btn-sm" onclick="triggerLabHealerDemo()">🌿 Simular Brote ➔ Curación Elena</button>
+              <button class="btn btn-secondary btn-sm" onclick="triggerLabGuardDemo()">🛡️ Simular Denuncia ➔ Sanción Belisario</button>
+              <button class="btn btn-primary btn-sm" id="btn-run-comparative-eval" onclick="runComparativeBaselineUI()">⚖️ Comparar Córtex v40 vs. Full-History (30d)</button>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:0.75rem;">
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#34d399; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">ESTADO SANITARIO & REGISTRO DE LA GUARDIA</div>
+                <div id="lab-p8-hj-box" style="max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-size:0.75rem; color:#cbd5e1;">Pulsa "Actualizar Salud & Justicia" para ver curaciones, multas e incidentes.</div>
+              </div>
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#38bdf8; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">COMPARATIVA MULTI-HORIZONTE: CÓRTEX DESACOPLADO vs. FULL-HISTORY</div>
+                <div id="lab-p8-compare-box" style="max-height:190px; overflow-y:auto; font-family:var(--font-mono); font-size:0.73rem; color:#e2e8f0;">Pulsa "Comparar Córtex v40 vs. Full-History (30d)" para medir ahorro real de tokens, truncamiento FIFO y exactitud sobre 12 consultas ground-truth.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (18 Evaluaciones Ground-Truth — Fases 1–7)</div>
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (20 Evaluaciones Ground-Truth — Fases 1–8)</div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
               <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
@@ -2780,6 +2806,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         if (typeof refreshPhase4DiaryPanel === 'function') refreshPhase4DiaryPanel();
         if (typeof refreshPhase6PoliticsPanel === 'function') refreshPhase6PoliticsPanel();
         if (typeof refreshPhase7SocialPanel === 'function') refreshPhase7SocialPanel();
+        if (typeof refreshPhase8HealthJusticePanel === 'function') refreshPhase8HealthJusticePanel();
       }
     }
 
@@ -6474,7 +6501,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       const grid = document.getElementById('lab-bench-cards-grid');
       const badge = document.getElementById('lab-bench-summary-badge');
       if (btn) btn.disabled = true;
-      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 18 benchmarks científicos (Fases 1–7 + Genealogía, Matrimonios, Nacimientos, Secretos ToM y Gobernanza)...</div>';
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 20 benchmarks científicos completos (Fases 1–8: Memoria, Autonomía, Política, Familia, Salud/Justicia y Comparativa Full-History)...</div>';
 
       try {
         const res = await fetch('/api/benchmarks/run');
@@ -6629,6 +6656,22 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
             lines: [
               `Falsa creencia ToM previa: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.false_belief_before_exposure ? '✔' : '✖'} | Testigo ➔ Divorcio bi-temporal: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.bitemporal_divorce_verified ? '✔' : '✖'}`,
               `Sesgo familiar/rivalidad en voto: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.political_social_bias_verified ? '✔' : '✖'} | Mortalidad/Herencia: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.optional_inheritance_verified ? '✔' : '✖'}`
+            ]
+          },
+          {
+            title: '🌿 Fase 8A: Salud/Boticaria, Guardia/Justicia & SQLite',
+            status: r.phase8_health_healer_and_justice_guard_loop?.status,
+            lines: [
+              `Brote ➔ Curación Elena: ${r.phase8_health_healer_and_justice_guard_loop?.healer_cured_patient ? '✔' : '✖'} | Guardia multa ➔ Tesorería: ${r.phase8_health_healer_and_justice_guard_loop?.guard_fined_to_treasury ? '✔' : '✖'}`,
+              `Antecedente bi-temporal: ${r.phase8_health_healer_and_justice_guard_loop?.criminal_record_bitemporal ? '✔' : '✖'} | Persistencia SQLite: ${r.phase8_health_healer_and_justice_guard_loop?.persisted_in_sqlite ? '✔' : '✖'}`
+            ]
+          },
+          {
+            title: '⚖️ Fase 8B: Córtex Desacoplado v40 vs. Full-History Baseline',
+            status: r.phase8_decoupled_vs_full_history_baseline?.status,
+            lines: [
+              `Exactitud Día 30: Desacoplado ${r.phase8_decoupled_vs_full_history_baseline?.decoupled_passed} (${((r.phase8_decoupled_vs_full_history_baseline?.decoupled_accuracy || 0)*100).toFixed(1)}%) vs Full-History 4K ${r.phase8_decoupled_vs_full_history_baseline?.baseline_4k_passed}`,
+              `Tokens/turno: ${r.phase8_decoupled_vs_full_history_baseline?.decoupled_avg_tokens} vs ${r.phase8_decoupled_vs_full_history_baseline?.baseline_uncapped_tokens} (Ahorro: ${r.phase8_decoupled_vs_full_history_baseline?.token_savings_pct}%)`
             ]
           }
         ];
@@ -7088,6 +7131,95 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
         await refreshPhase7SocialPanel();
       } catch (e) {
         console.warn('Error cambiando modo demográfico:', e);
+      }
+    }
+
+    // --- FASE 8: SALUD/BOTICARIA, GUARDIA/JUSTICIA Y COMPARATIVA FULL-HISTORY ---
+    async function refreshPhase8HealthJusticePanel() {
+      if (!isOnlineServer) return;
+      try {
+        const res = await fetch('/api/health_justice');
+        if (!res.ok) return;
+        const d = await res.json();
+        const badge = document.getElementById('lab-p8-hj-badge');
+        if (badge) {
+          badge.textContent = `Enfermos: ${d.active_ailments_count || 0} | Curaciones: ${d.total_treatments || 0} | Multas: ${Number(d.total_fines_collected || 0).toFixed(1)} MP`;
+        }
+        const box = document.getElementById('lab-p8-hj-box');
+        if (box) {
+          const lines = [];
+          lines.push(`<div style="font-family:var(--font-mono); color:#94a3b8;">Curanderas: <strong style="color:#34d399;">${d.healers_count || 0}</strong> | Guardias: <strong style="color:#38bdf8;">${d.guards_count || 0}</strong> | Abiertas: <strong style="color:#fbbf24;">${d.open_incidents_count || 0}</strong> | Resueltas: <strong style="color:#fff;">${d.resolved_incidents_count || 0}</strong></div>`);
+          (d.active_ailments || []).forEach(a => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #f59e0b; border-radius:3px;">🤒 ${escapeHtmlUI(a.npc_name)} sufre ${escapeHtmlUI(a.ailment_type)}</div>`);
+          });
+          (d.recent_treatments || []).slice(-3).reverse().forEach(t => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #10b981; border-radius:3px;">🌿 ${escapeHtmlUI(t.healer)} curó a ${escapeHtmlUI(t.patient)} (${escapeHtmlUI(t.remedy)})</div>`);
+          });
+          (d.recent_incidents || []).slice(-4).reverse().forEach(i => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid ${i.status === 'resolved' ? '#38bdf8' : '#ef4444'}; border-radius:3px;">🛡️ [${escapeHtmlUI(i.status)}] ${escapeHtmlUI(i.crime_type)}: ${escapeHtmlUI(i.offender)} (multa ${i.fine_collected} MP)</div>`);
+          });
+          box.innerHTML = lines.join('');
+        }
+      } catch (e) {
+        console.warn('Error cargando panel Fase 8:', e);
+      }
+    }
+
+    async function triggerLabHealerDemo() {
+      if (!isOnlineServer) return;
+      await fetch('/api/health/outbreak', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ npc_name: 'Valia', ailment_type: 'fiebre_estacional', cause: 'temporal en la plaza' })
+      });
+      await fetch('/api/health/treat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ healer_name: 'Elena', patient_name: 'Valia' })
+      });
+      await refreshPhase8HealthJusticePanel();
+    }
+
+    async function triggerLabGuardDemo() {
+      if (!isOnlineServer) return;
+      const r = await fetch('/api/justice/report', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ offender_name: 'Malcor', victim_name: 'Valia', crime_type: 'fraude_comercial', location_id: 'taberna_el_roble', description: 'Intento de pago con monedas falsas' })
+      });
+      const d = await r.json();
+      if (d.incident && d.incident.incident_id) {
+        await fetch('/api/justice/enforce', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ guard_name: 'Belisario', incident_id: d.incident.incident_id })
+        });
+      }
+      await refreshPhase8HealthJusticePanel();
+      if (typeof refreshPhase6PoliticsPanel === 'function') await refreshPhase6PoliticsPanel();
+    }
+
+    async function runComparativeBaselineUI() {
+      const btn = document.getElementById('btn-run-comparative-eval');
+      const box = document.getElementById('lab-p8-compare-box');
+      if (btn) btn.disabled = true;
+      if (box) box.innerHTML = '<div style="color:#94a3b8;">Ejecutando comparativa longitudinal 30 días (Córtex Desacoplado v40 vs. Full-History 4K/8K)...</div>';
+      try {
+        const res = await fetch('/api/benchmarks/compare_baseline?days=30');
+        const rep = await res.json();
+        if (box) {
+          const rows = (rep.horizons || []).map(h => {
+            const dv = h.decoupled_v40 || {};
+            const b4 = h.full_history_4k || {};
+            const b8 = h.full_history_8k || {};
+            return `<div style="padding:0.25rem 0.4rem; background:#0b1220; border-left:2px solid #38bdf8; border-radius:3px; margin-bottom:4px;">
+              <strong>Día ${h.day}</strong>: Desacoplado <strong style="color:#34d399;">${dv.passed} (${(dv.accuracy*100).toFixed(0)}%)</strong> · ${dv.avg_prompt_tokens} tok (p95 ${dv.latency_p95_ms}ms) |
+              Base 4K <strong style="color:#fbbf24;">${b4.passed}</strong> (trunc=${b4.truncated_entries}, bruto=${b4.uncapped_history_tokens} tok) | Base 8K ${b8.passed} |
+              <strong style="color:#c084fc;">Ahorro ${h.token_savings_vs_uncapped_pct}%</strong>
+            </div>`;
+          }).join('');
+          box.innerHTML = `<div style="margin-bottom:4px; color:${rep.status === 'PASS' ? '#34d399' : '#f87171'}; font-weight:700;">Veredicto: ${rep.status}</div>` + rows;
+        }
+      } catch (e) {
+        if (box) box.innerHTML = `<div style="color:#f87171;">Error: ${e}</div>`;
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 

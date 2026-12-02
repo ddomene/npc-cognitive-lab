@@ -1486,6 +1486,128 @@ class ScientificBenchmarkSuite:
             "status": "PASS" if passed else "FAIL",
         }
 
+    # =========================================================================
+    # 19. FASE 8A: SALUD/BOTICARIA, GUARDIA COMARCAL/JUSTICIA Y SQLITE
+    # =========================================================================
+    @staticmethod
+    def run_phase8_health_healer_and_justice_guard_loop_benchmark() -> Dict[str, Any]:
+        """
+        Verifica el bucle causal completo de Curanderas/Boticarias y Guardia Comarcal (Fase 8A):
+        1. Brote de fiebre estacional -> drenaje energético + hecho bi-temporal `estado_salud: enfermo`.
+        2. Boticaria (`Elena`) cura al paciente (`Valia`) -> recuperación, favor en MoralLedger,
+           actualización bi-temporal (`sano`) y mejora de afinidad en SocialBondsEngine.
+        3. Denuncia de fraude/hurto -> Guardia (`Belisario`) investiga, cobra multa real hacia
+           `governance.treasury_silver`, impone detención temporal si es insolvente y registra `antecedente_penal`.
+        4. Todo el historial de curaciones, multas e incidentes sobrevive a SQLite.
+        """
+        import os
+        import tempfile
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        mkt = CityResourceMarket()
+        ws.city_market = mkt
+
+        valia = ws.get_or_create_full_agent("Valia")
+        elena = ws.get_or_create_full_agent("Elena")
+        belisario = ws.get_or_create_full_agent("Belisario")
+        hal = ws.get_or_create_full_agent("Hal")
+        valia.sheet.inventory.silver_coins = 40.0
+        hal.sheet.inventory.silver_coins = 5.0  # Insolvente -> forzará detención temporal tras multa parcial
+
+        # 1. Enfermedad + Curación por boticaria Elena
+        ws.chronos.tick = 15
+        inf_r = ws.trigger_health_ailment("Valia", "fiebre_estacional", cause="ventisca invernal")
+        was_sick = bool(inf_r.get("success")) and ws.health_justice.is_sick("Valia")
+
+        ws.chronos.tick = 25
+        tr_r = ws.trigger_healer_treatment("Elena", "Valia")
+        cured_ok = (
+            bool(tr_r.get("success"))
+            and (not ws.health_justice.is_sick("Valia"))
+            and any(f.predicate == "estado_salud" and "sano" in f.object_value for f in valia.memory.cortex.bi_temporal.query_current_facts())
+            and valia.sheet.institutions.moral_ledger.get_net_moral_balance("Elena") > 0.0
+        )
+
+        # 2. Denuncia + Guardia Belisario cobra multa a Tesorería + detención temporal por insolvencia
+        ws.chronos.tick = 35
+        treasury_before = ws.governance.treasury_silver
+        inc_r = ws.report_crime_incident("Hal", "Valia", "hurto_desesperado", "taberna_el_roble", "Sustracción de hogazas por escasez")
+        inc_id = inc_r["incident"]["incident_id"]
+        enf_r = ws.enforce_justice_incident("Belisario", inc_id)
+
+        guard_ok = (
+            bool(enf_r.get("success"))
+            and enf_r["fine_collected"] > 0.0
+            and ws.governance.treasury_silver > treasury_before
+            and ws.health_justice.is_detained("Hal", current_tick=40)
+        )
+        record_ok = any(
+            f.predicate == "antecedente_penal"
+            for f in belisario.memory.cortex.bi_temporal.query_current_facts()
+        )
+
+        # 3. Persistencia SQLite completa
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = os.path.join(tmpdir, "phase8_hj.db")
+            ws.save_state(db_path=db_path, city_market=mkt)
+            ws2 = WorldServer(enable_local_llm=False)
+            mkt2 = CityResourceMarket()
+            lr = ws2.load_state(db_path=db_path, city_market=mkt2)
+            persisted_ok = (
+                bool(lr.get("success"))
+                and len(ws2.health_justice.treatments_log) >= 1
+                and ws2.health_justice.total_fines_collected > 0.0
+                and ws2.health_justice.is_detained("Hal", current_tick=40)
+            )
+
+        passed = was_sick and cured_ok and guard_ok and record_ok and persisted_ok
+        return {
+            "test": "Phase8A_Health_Healer_And_Justice_Guard_SQLite",
+            "patient_infected": was_sick,
+            "healer_cured_patient": cured_ok,
+            "guard_fined_to_treasury": guard_ok,
+            "fine_collected": enf_r.get("fine_collected", 0.0),
+            "criminal_record_bitemporal": record_ok,
+            "persisted_in_sqlite": persisted_ok,
+            "status": "PASS" if passed else "FAIL",
+        }
+
+    # =========================================================================
+    # 20. FASE 8B: COMPARATIVA CIENTÍFICA CÓRTEX DESACOPLADO v40 vs.
+    #     BASELINE FULL-HISTORY PROMPT STUFFING (4K / 8K)
+    # =========================================================================
+    @staticmethod
+    def run_phase8_decoupled_vs_full_history_baseline_benchmark(horizons_days: tuple = (1, 7, 14)) -> Dict[str, Any]:
+        """
+        Contrasta sobre exactamente la misma historia longitudinal de Aethelgard:
+        - `DecoupledCortex_v40` (Gate 0-tokens + Core Memory + RRF 5-canales + Bi-Temporal `as_of`)
+        - `FullHistoryStuffing_Baseline` (volcado bruto en prompt con truncamiento FIFO 4K/8K)
+        Verifica ahorro real de tokens (>80%), exactitud >= 90% y superioridad clara frente al baseline.
+        """
+        from experiments.comparative_llm_eval import ComparativeArchitectureEvaluator
+
+        rep = ComparativeArchitectureEvaluator.run_multi_horizon_comparison(
+            horizons_days=horizons_days,
+            baseline_window_tokens=4096,
+            try_live_llm=False,
+        )
+        fin = rep["summary_final_horizon"]
+        return {
+            "test": "Phase8B_DecoupledCortex_v40_vs_FullHistory_Baseline",
+            "final_horizon_day": fin["day"],
+            "decoupled_passed": fin["decoupled_v40"]["passed"],
+            "decoupled_accuracy": fin["decoupled_v40"]["accuracy"],
+            "decoupled_avg_tokens": fin["decoupled_v40"]["avg_prompt_tokens"],
+            "decoupled_latency_p95_ms": fin["decoupled_v40"]["latency_p95_ms"],
+            "baseline_4k_passed": fin["full_history_4k"]["passed"],
+            "baseline_4k_accuracy": fin["full_history_4k"]["accuracy"],
+            "baseline_uncapped_tokens": fin["full_history_4k"]["uncapped_history_tokens"],
+            "baseline_4k_truncated_entries": fin["full_history_4k"]["truncated_entries"],
+            "token_savings_pct": fin["token_savings_vs_uncapped_pct"],
+            "status": rep["status"],
+        }
+
     # --- Aliases compatibles hacia atrás ---
     @staticmethod
     def run_curriculum_recovery_benchmark(agent, test_cases: int = 5) -> Dict[str, Any]:
@@ -1583,17 +1705,19 @@ class ScientificBenchmarkSuite:
         b_p6_pol = cls.run_phase6_emergent_assembly_laws_boycott_and_sqlite_benchmark()
         b_p7_kin = cls.run_phase7_kinship_marriage_birth_mentorship_and_sqlite_benchmark()
         b_p7_soc = cls.run_phase7_extramarital_tom_false_belief_exposure_and_nepotism_benchmark()
+        b_p8_hj = cls.run_phase8_health_healer_and_justice_guard_loop_benchmark()
+        b_p8_cmp = cls.run_phase8_decoupled_vs_full_history_baseline_benchmark(horizons_days=(1, 10))
 
         benchmarks = [
             b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod,
             b_grat, b_fraud, b_treatise,
             b_p4_d2a, b_p4_study, b_p4_dlg, b_p45_eval, b_p5_long,
-            b_p6_econ, b_p6_pol, b_p7_kin, b_p7_soc,
+            b_p6_econ, b_p6_pol, b_p7_kin, b_p7_soc, b_p8_hj, b_p8_cmp,
         ]
         passed = sum(1 for b in benchmarks if b.get("status") == "PASS")
 
         report = {
-            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–7)",
+            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–8 Final)",
             "timestamp": time.time(),
             "benchmarks_passed": passed,
             "benchmarks_total": len(benchmarks),
@@ -1617,6 +1741,8 @@ class ScientificBenchmarkSuite:
                 "phase6_emergent_assembly_laws_boycott_and_sqlite": b_p6_pol,
                 "phase7_kinship_marriage_birth_mentorship_and_sqlite": b_p7_kin,
                 "phase7_extramarital_tom_false_belief_exposure_and_nepotism": b_p7_soc,
+                "phase8_health_healer_and_justice_guard_loop": b_p8_hj,
+                "phase8_decoupled_vs_full_history_baseline": b_p8_cmp,
             },
         }
 

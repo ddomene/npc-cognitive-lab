@@ -136,6 +136,7 @@ class AethelgardCLI:
         print("  /politics, /laws, /treasury, /loans, /assembly [NPC] [tipo], /agency <tool> [params]")
         print("  /family [NPC], /bonds [NPC], /marry <A> <B>, /conceive <Madre> <Padre>")
         print("  /affair <A> <B>, /secrets, /mentor <Mentor> <Aprendiz>, /demography [lab|realistic] [mortality_on|off]")
+        print("  /health, /treat <Curandera> <Paciente>, /crime <Infractor> <tipo>, /justice, /compare_baseline [dias]")
         print("  /save [db_path], /load [db_path], /export [json_path]")
         print("  /scenario <1|2|3>, /autonomy, /benchmark, /ablation, /help, /exit")
         print("=" * 88)
@@ -843,6 +844,51 @@ class AethelgardCLI:
                 mort = False
             res = self.world_server.configure_demography(mode=mode, mortality_enabled=mort)
             print(f"⚙ Configuración demográfica: {res['config']}")
+
+        elif action in ("/health", "/justice"):
+            hj = self.world_server.get_health_justice_status()
+            print(f"\n=== Salud y Justicia Comarcal (Tick {hj['tick']} | {hj['time_str']}) ===")
+            print(
+                f"  Curanderas: {hj['healers_count']} | Enfermos activos: {hj['active_ailments_count']} | Curaciones totales: {hj['total_treatments']}"
+            )
+            print(
+                f"  Guardias: {hj['guards_count']} | Denuncias abiertas: {hj['open_incidents_count']} | Resueltas: {hj['resolved_incidents_count']} | "
+                f"Multas a tesorería: {hj['total_fines_collected']:.2f} MP | Detenidos: {hj['detained_now']}"
+            )
+            for a in hj["active_ailments"]:
+                print(f"    🤒 {a['npc_name']}: {a['ailment_type']} (desde T-{a['started_tick']})")
+            for inc in hj["recent_incidents"][-5:]:
+                print(f"    🛡️ [{inc['status'].upper()}] {inc['incident_id']} {inc['crime_type']}: {inc['offender']} -> {inc['victim']} (multa={inc['fine_collected']} MP)")
+
+        elif action == "/treat":
+            tp = args.split()
+            h_name = tp[0] if len(tp) >= 1 else "Elena"
+            p_name = tp[1] if len(tp) >= 2 else self.agent.name
+            res = self.world_server.trigger_healer_treatment(h_name, p_name)
+            print(f"{'🌿' if res.get('success') else '✖'} {res}")
+
+        elif action == "/crime":
+            cp = args.split(maxsplit=2)
+            off = cp[0] if len(cp) >= 1 else "Malcor"
+            ct = cp[1] if len(cp) >= 2 else "hurto_desesperado"
+            desc = cp[2] if len(cp) >= 3 else "Denuncia vecinal registrada desde CLI."
+            res = self.world_server.report_crime_incident(off, self.agent.name, ct, self.player_location, desc)
+            print(f"🚨 {res}")
+
+        elif action == "/compare_baseline":
+            from experiments.comparative_llm_eval import ComparativeArchitectureEvaluator
+            max_d = int(args) if args.isdigit() else 30
+            horizons = (1, 7, 14, max_d) if max_d > 14 else (1, 7, max_d)
+            rep = ComparativeArchitectureEvaluator.run_multi_horizon_comparison(horizons_days=horizons, try_live_llm=False)
+            print(f"\n=== Comparativa Científica: Córtex Desacoplado v40 vs. Full-History Stuffing [{rep['status']}] ===")
+            for h in rep["horizons"]:
+                d = h["decoupled_v40"]
+                b4 = h["full_history_4k"]
+                print(
+                    f"  Día {h['day']:>2}: Desacoplado={d['passed']} ({d['accuracy']*100:.1f}%, {d['avg_prompt_tokens']} tok, p95={d['latency_p95_ms']}ms) | "
+                    f"Full-History 4K={b4['passed']} ({b4['accuracy']*100:.1f}%, {b4['avg_prompt_tokens_sent']}/{b4['uncapped_history_tokens']} tok, trunc={b4['truncated_entries']}) | "
+                    f"Ahorro={h['token_savings_vs_uncapped_pct']}%"
+                )
 
         else:
             print(f"Comando desconocido: '{action}'. Usa /help para ver todos los comandos v40.")

@@ -216,6 +216,8 @@ class SQLiteStateStore:
                 world_blobs["social_bonds_state"] = world_server.social_bonds.to_dict()
             if hasattr(world_server, "secrets_drama"):
                 world_blobs["secrets_drama_state"] = world_server.secrets_drama.to_dict()
+            if hasattr(world_server, "health_justice"):
+                world_blobs["health_justice_state"] = world_server.health_justice.to_dict()
             # Persistir contratos bilaterales y libros morales de agentes hidratados (Fase 6)
             inst_map = {}
             for aname, ag in world_server.active_agents.items():
@@ -421,6 +423,8 @@ class SQLiteStateStore:
                 world_server.social_bonds.load_dict(ws_rows["social_bonds_state"])
             if "secrets_drama_state" in ws_rows and hasattr(world_server, "secrets_drama"):
                 world_server.secrets_drama.load_dict(ws_rows["secrets_drama_state"])
+            if "health_justice_state" in ws_rows and hasattr(world_server, "health_justice"):
+                world_server.health_justice.load_dict(ws_rows["health_justice_state"], world_server=world_server)
 
             # 3. Restaurar ubicaciones de los NPCs (base + nacidos) y reconstruir loc.occupants limpio
             if "npc_runtime" in ws_rows:

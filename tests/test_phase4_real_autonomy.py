@@ -261,7 +261,7 @@ def test_emergent_npc_dialogue_inner_life_prompt_api_cli_and_12_benchmarks():
     # 5. Suite completa de 14 benchmarks científicos (Fases 1–5) al 100%
     rep = ScientificBenchmarkSuite.run_full_scientific_suite()
     assert rep["all_passed"] is True, f"Benchmarks fallidos: {rep}"
-    assert rep["benchmarks_passed"] == 18 and rep["benchmarks_total"] == 18
+    assert rep["benchmarks_passed"] == 20 and rep["benchmarks_total"] == 20
 
 
 def test_phase45_psyche_htn_market_scarcity_longmemeval_and_ablation():

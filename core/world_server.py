@@ -30,6 +30,7 @@ from core.agency_tools import NPCAgencyToolbox, TOOL_SCHEMAS
 from core.kinship_engine import KinshipEngine, DemographyConfig
 from core.social_bonds_engine import SocialBondsEngine
 from core.secrets_and_drama_engine import SecretsAndDramaEngine
+from core.health_justice_engine import HealthAndJusticeEngine
 from core.reputation_commerce import SocialReputationEngine
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
@@ -58,6 +59,7 @@ class WorldServer:
         self.kinship = KinshipEngine(DemographyConfig(mode="lab", mortality_enabled=False, max_population=260))
         self.social_bonds = SocialBondsEngine()
         self.secrets_drama = SecretsAndDramaEngine()
+        self.health_justice = HealthAndJusticeEngine()
         self.simulation = AutonomousSimulationEngine(self)
         self._initialize_world_state()
 
@@ -1632,6 +1634,39 @@ class WorldServer:
         if not m_ag or not a_ag:
             return {"success": False, "reason": "Mentor o aprendiz no encontrado."}
         return self.social_bonds.establish_mentorship(m_ag, a_ag, self.chronos.tick, kinship=self.kinship)
+
+    # =========================================================================
+    # FASE 8: SALUD / BOTICARIA Y JUSTICIA / GUARDIA COMARCAL
+    # =========================================================================
+
+    def get_health_justice_status(self) -> Dict[str, Any]:
+        return {
+            "tick": self.chronos.tick,
+            "time_str": self.chronos.formatted_time,
+            "healers_count": len(self.health_justice.get_healers(self.npcs)),
+            "guards_count": len(self.health_justice.get_guards(self.npcs)),
+            **self.health_justice.get_snapshot(current_tick=self.chronos.tick),
+        }
+
+    def trigger_health_ailment(self, npc_name: str, ailment_type: str = "fiebre_estacional",
+                               cause: str = "brote estacional") -> Dict[str, Any]:
+        clean = self._resolve_npc_name(npc_name)
+        return self.health_justice.infect_npc(clean, ailment_type, self, self.chronos.tick, cause=cause)
+
+    def trigger_healer_treatment(self, healer_name: str, patient_name: str) -> Dict[str, Any]:
+        ch = self._resolve_npc_name(healer_name)
+        cp = self._resolve_npc_name(patient_name)
+        return self.health_justice.treat_patient(ch, cp, self, self.chronos.tick)
+
+    def report_crime_incident(self, offender_name: str, victim_name: str, crime_type: str,
+                              location_id: str, description: str) -> Dict[str, Any]:
+        co = self._resolve_npc_name(offender_name)
+        cv = self._resolve_npc_name(victim_name)
+        return self.health_justice.report_crime(co, cv, crime_type, location_id, description, self, self.chronos.tick)
+
+    def enforce_justice_incident(self, guard_name: str, incident_id: str) -> Dict[str, Any]:
+        cg = self._resolve_npc_name(guard_name)
+        return self.health_justice.investigate_and_enforce(cg, incident_id, self, self.chronos.tick)
 
     def save_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Persiste el estado completo del mundo y agentes en SQLite."""

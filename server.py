@@ -325,6 +325,21 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                         fam = world_server.get_npc_family_tree(npc_name)
                         self._send_json_response(fam, status=200 if "error" not in fam else 404)
 
+                    elif path == "/api/health_justice":
+                        self._send_json_response(world_server.get_health_justice_status())
+
+                    elif path == "/api/benchmarks/compare_baseline":
+                        from experiments.comparative_llm_eval import ComparativeArchitectureEvaluator
+                        days_p = int(params.get("days", ["30"])[0])
+                        horizons = (1, 7, 14, days_p) if days_p > 14 else (1, 7, days_p)
+                        live_flag = params.get("live_llm", ["false"])[0].lower() in ("1", "true", "yes")
+                        rep = ComparativeArchitectureEvaluator.run_multi_horizon_comparison(
+                            horizons_days=horizons,
+                            try_live_llm=live_flag,
+                            llm_endpoint=world_server.llm_client.endpoint_url,
+                        )
+                        self._send_json_response(rep)
+
                     else:
                         self._send_json_response({"error": f"Endpoint desconocido: {path}"}, status=404)
 
@@ -647,6 +662,38 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                             max_population=data.get("max_population"),
                         )
                         self._send_json_response(res)
+
+                    elif path == "/api/health/outbreak":
+                        res = world_server.trigger_health_ailment(
+                            data.get("npc_name", "Valia"),
+                            ailment_type=data.get("ailment_type", "fiebre_estacional"),
+                            cause=data.get("cause", "brote estacional"),
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/health/treat":
+                        res = world_server.trigger_healer_treatment(
+                            data.get("healer_name", "Elena"),
+                            data.get("patient_name", "Valia"),
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/justice/report":
+                        res = world_server.report_crime_incident(
+                            data.get("offender_name", "Malcor"),
+                            data.get("victim_name", "Valia"),
+                            data.get("crime_type", "fraude_comercial"),
+                            data.get("location_id", "taberna_el_roble"),
+                            data.get("description", "Denuncia vecinal registrada."),
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/justice/enforce":
+                        res = world_server.enforce_justice_incident(
+                            data.get("guard_name", "Belisario"),
+                            data.get("incident_id", ""),
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
 
                     else:
                         self._send_json_response({"error": f"Endpoint POST desconocido: {path}"}, status=404)

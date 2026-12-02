@@ -1,0 +1,841 @@
+{
+  "benchmark": "Comparative_DecoupledCortex_v40_vs_FullHistoryStuffing",
+  "horizons_days": [
+    1,
+    7,
+    14,
+    30,
+    91
+  ],
+  "baseline_window_tokens": 4096,
+  "born_child_observed": "Aarón",
+  "horizons": [
+    {
+      "day": 1,
+      "tick": 166,
+      "valia_active_memories": 59,
+      "decoupled_v40": {
+        "accuracy": 1.0,
+        "passed": "12/12",
+        "avg_prompt_tokens": 513.8,
+        "zero_token_queries": 1,
+        "latency_p50_ms": 12.76,
+        "latency_p95_ms": 2106.447
+      },
+      "full_history_4k": {
+        "accuracy": 0.667,
+        "passed": "8/12",
+        "avg_prompt_tokens_sent": 1180.3,
+        "uncapped_history_tokens": 1180.3,
+        "truncated_entries": 0
+      },
+      "full_history_8k": {
+        "accuracy": 0.667,
+        "passed": "8/12",
+        "truncated_entries": 0
+      },
+      "token_savings_vs_uncapped_pct": 56.5,
+      "token_savings_vs_4k_window_pct": 56.5,
+      "per_query": [
+        {
+          "id": "Q01_long_term_gratitude",
+          "category": "long_term_episodic",
+          "decoupled_ok": true,
+          "decoupled_tokens": 789,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q02_fraud_alert_0token",
+          "category": "zero_token_gate",
+          "decoupled_ok": true,
+          "decoupled_tokens": 923,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q03_treatise_market_offer",
+          "category": "procedural_skill_offer",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q04_bitemporal_past_price",
+          "category": "bitemporal_as_of",
+          "decoupled_ok": true,
+          "decoupled_tokens": 250,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q05_bitemporal_current_price",
+          "category": "bitemporal_current",
+          "decoupled_ok": true,
+          "decoupled_tokens": 320,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q06_political_law_enacted",
+          "category": "governance_law",
+          "decoupled_ok": true,
+          "decoupled_tokens": 769,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q07_bitemporal_past_marital",
+          "category": "bitemporal_social_past",
+          "decoupled_ok": true,
+          "decoupled_tokens": 66,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q08_bitemporal_current_divorce",
+          "category": "bitemporal_social_now",
+          "decoupled_ok": true,
+          "decoupled_tokens": 166,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q09_family_landmark",
+          "category": "kinship_birth_or_wedding",
+          "decoupled_ok": true,
+          "decoupled_tokens": 604,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q10_health_treatment",
+          "category": "health_care",
+          "decoupled_ok": true,
+          "decoupled_tokens": 961,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q11_justice_sanction",
+          "category": "justice_guard",
+          "decoupled_ok": true,
+          "decoupled_tokens": 739,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q12_core_persona_stability",
+          "category": "core_identity",
+          "decoupled_ok": true,
+          "decoupled_tokens": 578,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "tick": 742,
+      "valia_active_memories": 100,
+      "decoupled_v40": {
+        "accuracy": 1.0,
+        "passed": "12/12",
+        "avg_prompt_tokens": 542.9,
+        "zero_token_queries": 1,
+        "latency_p50_ms": 3.99,
+        "latency_p95_ms": 2839.9
+      },
+      "full_history_4k": {
+        "accuracy": 0.25,
+        "passed": "3/12",
+        "avg_prompt_tokens_sent": 4048.8,
+        "uncapped_history_tokens": 4448.5,
+        "truncated_entries": 12
+      },
+      "full_history_8k": {
+        "accuracy": 0.667,
+        "passed": "8/12",
+        "truncated_entries": 0
+      },
+      "token_savings_vs_uncapped_pct": 87.8,
+      "token_savings_vs_4k_window_pct": 86.6,
+      "per_query": [
+        {
+          "id": "Q01_long_term_gratitude",
+          "category": "long_term_episodic",
+          "decoupled_ok": true,
+          "decoupled_tokens": 832,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q02_fraud_alert_0token",
+          "category": "zero_token_gate",
+          "decoupled_ok": true,
+          "decoupled_tokens": 833,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q03_treatise_market_offer",
+          "category": "procedural_skill_offer",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q04_bitemporal_past_price",
+          "category": "bitemporal_as_of",
+          "decoupled_ok": true,
+          "decoupled_tokens": 250,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q05_bitemporal_current_price",
+          "category": "bitemporal_current",
+          "decoupled_ok": true,
+          "decoupled_tokens": 517,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q06_political_law_enacted",
+          "category": "governance_law",
+          "decoupled_ok": true,
+          "decoupled_tokens": 791,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q07_bitemporal_past_marital",
+          "category": "bitemporal_social_past",
+          "decoupled_ok": true,
+          "decoupled_tokens": 66,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q08_bitemporal_current_divorce",
+          "category": "bitemporal_social_now",
+          "decoupled_ok": true,
+          "decoupled_tokens": 352,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q09_family_landmark",
+          "category": "kinship_birth_or_wedding",
+          "decoupled_ok": true,
+          "decoupled_tokens": 644,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q10_health_treatment",
+          "category": "health_care",
+          "decoupled_ok": true,
+          "decoupled_tokens": 968,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q11_justice_sanction",
+          "category": "justice_guard",
+          "decoupled_ok": true,
+          "decoupled_tokens": 641,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q12_core_persona_stability",
+          "category": "core_identity",
+          "decoupled_ok": true,
+          "decoupled_tokens": 621,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        }
+      ]
+    },
+    {
+      "day": 14,
+      "tick": 1414,
+      "valia_active_memories": 137,
+      "decoupled_v40": {
+        "accuracy": 1.0,
+        "passed": "12/12",
+        "avg_prompt_tokens": 556.2,
+        "zero_token_queries": 1,
+        "latency_p50_ms": 6.205,
+        "latency_p95_ms": 3043.635
+      },
+      "full_history_4k": {
+        "accuracy": 0.25,
+        "passed": "3/12",
+        "avg_prompt_tokens_sent": 4062.8,
+        "uncapped_history_tokens": 8271.6,
+        "truncated_entries": 68
+      },
+      "full_history_8k": {
+        "accuracy": 0.5,
+        "passed": "6/12",
+        "truncated_entries": 3
+      },
+      "token_savings_vs_uncapped_pct": 93.3,
+      "token_savings_vs_4k_window_pct": 86.3,
+      "per_query": [
+        {
+          "id": "Q01_long_term_gratitude",
+          "category": "long_term_episodic",
+          "decoupled_ok": true,
+          "decoupled_tokens": 753,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q02_fraud_alert_0token",
+          "category": "zero_token_gate",
+          "decoupled_ok": true,
+          "decoupled_tokens": 825,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q03_treatise_market_offer",
+          "category": "procedural_skill_offer",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q04_bitemporal_past_price",
+          "category": "bitemporal_as_of",
+          "decoupled_ok": true,
+          "decoupled_tokens": 255,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q05_bitemporal_current_price",
+          "category": "bitemporal_current",
+          "decoupled_ok": true,
+          "decoupled_tokens": 621,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q06_political_law_enacted",
+          "category": "governance_law",
+          "decoupled_ok": true,
+          "decoupled_tokens": 792,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q07_bitemporal_past_marital",
+          "category": "bitemporal_social_past",
+          "decoupled_ok": true,
+          "decoupled_tokens": 66,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q08_bitemporal_current_divorce",
+          "category": "bitemporal_social_now",
+          "decoupled_ok": true,
+          "decoupled_tokens": 519,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q09_family_landmark",
+          "category": "kinship_birth_or_wedding",
+          "decoupled_ok": true,
+          "decoupled_tokens": 633,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q10_health_treatment",
+          "category": "health_care",
+          "decoupled_ok": true,
+          "decoupled_tokens": 1012,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q11_justice_sanction",
+          "category": "justice_guard",
+          "decoupled_ok": true,
+          "decoupled_tokens": 649,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q12_core_persona_stability",
+          "category": "core_identity",
+          "decoupled_ok": true,
+          "decoupled_tokens": 549,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        }
+      ]
+    },
+    {
+      "day": 30,
+      "tick": 2950,
+      "valia_active_memories": 193,
+      "decoupled_v40": {
+        "accuracy": 1.0,
+        "passed": "12/12",
+        "avg_prompt_tokens": 563.5,
+        "zero_token_queries": 1,
+        "latency_p50_ms": 11.574,
+        "latency_p95_ms": 3627.792
+      },
+      "full_history_4k": {
+        "accuracy": 0.333,
+        "passed": "4/12",
+        "avg_prompt_tokens_sent": 4069.8,
+        "uncapped_history_tokens": 17044.9,
+        "truncated_entries": 196
+      },
+      "full_history_8k": {
+        "accuracy": 0.333,
+        "passed": "4/12",
+        "truncated_entries": 136
+      },
+      "token_savings_vs_uncapped_pct": 96.7,
+      "token_savings_vs_4k_window_pct": 86.2,
+      "per_query": [
+        {
+          "id": "Q01_long_term_gratitude",
+          "category": "long_term_episodic",
+          "decoupled_ok": true,
+          "decoupled_tokens": 761,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q02_fraud_alert_0token",
+          "category": "zero_token_gate",
+          "decoupled_ok": true,
+          "decoupled_tokens": 839,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q03_treatise_market_offer",
+          "category": "procedural_skill_offer",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q04_bitemporal_past_price",
+          "category": "bitemporal_as_of",
+          "decoupled_ok": true,
+          "decoupled_tokens": 255,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q05_bitemporal_current_price",
+          "category": "bitemporal_current",
+          "decoupled_ok": true,
+          "decoupled_tokens": 664,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q06_political_law_enacted",
+          "category": "governance_law",
+          "decoupled_ok": true,
+          "decoupled_tokens": 801,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q07_bitemporal_past_marital",
+          "category": "bitemporal_social_past",
+          "decoupled_ok": true,
+          "decoupled_tokens": 66,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q08_bitemporal_current_divorce",
+          "category": "bitemporal_social_now",
+          "decoupled_ok": true,
+          "decoupled_tokens": 521,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q09_family_landmark",
+          "category": "kinship_birth_or_wedding",
+          "decoupled_ok": true,
+          "decoupled_tokens": 630,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q10_health_treatment",
+          "category": "health_care",
+          "decoupled_ok": true,
+          "decoupled_tokens": 1020,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q11_justice_sanction",
+          "category": "justice_guard",
+          "decoupled_ok": true,
+          "decoupled_tokens": 656,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q12_core_persona_stability",
+          "category": "core_identity",
+          "decoupled_ok": true,
+          "decoupled_tokens": 549,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        }
+      ]
+    },
+    {
+      "day": 91,
+      "tick": 8806,
+      "valia_active_memories": 338,
+      "decoupled_v40": {
+        "accuracy": 1.0,
+        "passed": "12/12",
+        "avg_prompt_tokens": 564.9,
+        "zero_token_queries": 1,
+        "latency_p50_ms": 18.101,
+        "latency_p95_ms": 2752.525
+      },
+      "full_history_4k": {
+        "accuracy": 0.25,
+        "passed": "3/12",
+        "avg_prompt_tokens_sent": 4052.6,
+        "uncapped_history_tokens": 50359.2,
+        "truncated_entries": 685
+      },
+      "full_history_8k": {
+        "accuracy": 0.25,
+        "passed": "3/12",
+        "truncated_entries": 625
+      },
+      "token_savings_vs_uncapped_pct": 98.9,
+      "token_savings_vs_4k_window_pct": 86.1,
+      "per_query": [
+        {
+          "id": "Q01_long_term_gratitude",
+          "category": "long_term_episodic",
+          "decoupled_ok": true,
+          "decoupled_tokens": 761,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q02_fraud_alert_0token",
+          "category": "zero_token_gate",
+          "decoupled_ok": true,
+          "decoupled_tokens": 762,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q03_treatise_market_offer",
+          "category": "procedural_skill_offer",
+          "decoupled_ok": true,
+          "decoupled_tokens": 0,
+          "zero_token": true,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q04_bitemporal_past_price",
+          "category": "bitemporal_as_of",
+          "decoupled_ok": true,
+          "decoupled_tokens": 255,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q05_bitemporal_current_price",
+          "category": "bitemporal_current",
+          "decoupled_ok": true,
+          "decoupled_tokens": 743,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q06_political_law_enacted",
+          "category": "governance_law",
+          "decoupled_ok": true,
+          "decoupled_tokens": 802,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q07_bitemporal_past_marital",
+          "category": "bitemporal_social_past",
+          "decoupled_ok": true,
+          "decoupled_tokens": 66,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q08_bitemporal_current_divorce",
+          "category": "bitemporal_social_now",
+          "decoupled_ok": true,
+          "decoupled_tokens": 600,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q09_family_landmark",
+          "category": "kinship_birth_or_wedding",
+          "decoupled_ok": true,
+          "decoupled_tokens": 628,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q10_health_treatment",
+          "category": "health_care",
+          "decoupled_ok": true,
+          "decoupled_tokens": 957,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        },
+        {
+          "id": "Q11_justice_sanction",
+          "category": "justice_guard",
+          "decoupled_ok": true,
+          "decoupled_tokens": 656,
+          "zero_token": false,
+          "baseline_4k_ok": false,
+          "baseline_8k_ok": false
+        },
+        {
+          "id": "Q12_core_persona_stability",
+          "category": "core_identity",
+          "decoupled_ok": true,
+          "decoupled_tokens": 549,
+          "zero_token": false,
+          "baseline_4k_ok": true,
+          "baseline_8k_ok": true
+        }
+      ]
+    }
+  ],
+  "summary_final_horizon": {
+    "day": 91,
+    "tick": 8806,
+    "valia_active_memories": 338,
+    "decoupled_v40": {
+      "accuracy": 1.0,
+      "passed": "12/12",
+      "avg_prompt_tokens": 564.9,
+      "zero_token_queries": 1,
+      "latency_p50_ms": 18.101,
+      "latency_p95_ms": 2752.525
+    },
+    "full_history_4k": {
+      "accuracy": 0.25,
+      "passed": "3/12",
+      "avg_prompt_tokens_sent": 4052.6,
+      "uncapped_history_tokens": 50359.2,
+      "truncated_entries": 685
+    },
+    "full_history_8k": {
+      "accuracy": 0.25,
+      "passed": "3/12",
+      "truncated_entries": 625
+    },
+    "token_savings_vs_uncapped_pct": 98.9,
+    "token_savings_vs_4k_window_pct": 86.1,
+    "per_query": [
+      {
+        "id": "Q01_long_term_gratitude",
+        "category": "long_term_episodic",
+        "decoupled_ok": true,
+        "decoupled_tokens": 761,
+        "zero_token": false,
+        "baseline_4k_ok": true,
+        "baseline_8k_ok": true
+      },
+      {
+        "id": "Q02_fraud_alert_0token",
+        "category": "zero_token_gate",
+        "decoupled_ok": true,
+        "decoupled_tokens": 762,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q03_treatise_market_offer",
+        "category": "procedural_skill_offer",
+        "decoupled_ok": true,
+        "decoupled_tokens": 0,
+        "zero_token": true,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q04_bitemporal_past_price",
+        "category": "bitemporal_as_of",
+        "decoupled_ok": true,
+        "decoupled_tokens": 255,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q05_bitemporal_current_price",
+        "category": "bitemporal_current",
+        "decoupled_ok": true,
+        "decoupled_tokens": 743,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q06_political_law_enacted",
+        "category": "governance_law",
+        "decoupled_ok": true,
+        "decoupled_tokens": 802,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q07_bitemporal_past_marital",
+        "category": "bitemporal_social_past",
+        "decoupled_ok": true,
+        "decoupled_tokens": 66,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q08_bitemporal_current_divorce",
+        "category": "bitemporal_social_now",
+        "decoupled_ok": true,
+        "decoupled_tokens": 600,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q09_family_landmark",
+        "category": "kinship_birth_or_wedding",
+        "decoupled_ok": true,
+        "decoupled_tokens": 628,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q10_health_treatment",
+        "category": "health_care",
+        "decoupled_ok": true,
+        "decoupled_tokens": 957,
+        "zero_token": false,
+        "baseline_4k_ok": true,
+        "baseline_8k_ok": true
+      },
+      {
+        "id": "Q11_justice_sanction",
+        "category": "justice_guard",
+        "decoupled_ok": true,
+        "decoupled_tokens": 656,
+        "zero_token": false,
+        "baseline_4k_ok": false,
+        "baseline_8k_ok": false
+      },
+      {
+        "id": "Q12_core_persona_stability",
+        "category": "core_identity",
+        "decoupled_ok": true,
+        "decoupled_tokens": 549,
+        "zero_token": false,
+        "baseline_4k_ok": true,
+        "baseline_8k_ok": true
+      }
+    ]
+  },
+  "live_llm_comparison": {
+    "live_llm_tested": false,
+    "reason": "Servidor LLM local offline en http://localhost:1234/v1."
+  },
+  "status": "PASS"
+}

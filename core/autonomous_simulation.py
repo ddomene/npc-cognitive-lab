@@ -208,6 +208,11 @@ class AutonomousSimulationEngine:
             social_events = self._process_social_and_family_lifecycle(cur_tick, time_str)
             new_events.extend(social_events)
 
+            # Fase 8: Salud/Boticaria y Orden/Guardia Comarcal
+            if hasattr(self.world_server, "health_justice"):
+                hj_events = self.world_server.health_justice.tick_health_and_justice(self.world_server, cur_tick, time_str)
+                new_events.extend(hj_events)
+
         self.autonomous_events_log.extend(new_events)
         if len(self.autonomous_events_log) > 150:
             self.autonomous_events_log = self.autonomous_events_log[-150:]
