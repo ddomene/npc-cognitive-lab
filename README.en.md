@@ -10,6 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Pytest-61%2F61%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Scientific%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Articles](https://img.shields.io/badge/Scientific%20Articles-Series%20(1%2F6)-f59e0b)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -77,6 +78,21 @@ Reproducible benchmark across 12 cross-cutting queries (long-term episodic recal
 
 ---
 
+## 📚 Scientific Article Series
+
+In-depth scientific documentation of the project (written in Spanish), complete with vector figures generated directly from simulator telemetry, architecture diagrams, exact source-code traceability, and full primary-source bibliographies ([view full series index](docs/articles/README.md)):
+
+| # | Article | Primary Scope | Status |
+|---:|---|---|---|
+| **01** | [**Introduction: Decoupled Cognitive Architecture for Large-Scale Living Worlds (Aethelgard v40)**](docs/articles/01_introduccion_arquitectura_cognitiva_desacoplada.md) | Stochastic amnesia problem, 5-layer system blueprint, 20-biome / 205-NPC topology, 91-day empirical results (98.9% token savings), performance optimization & modular engineering + 30 scientific references. | ✅ Published |
+| **02** | *6-Modal Memory Cortex, Bi-Temporal Store, Core Memory & 5-Channel Hybrid RRF Retrieval* | `VanguardCognitiveCortex`, `as_of(tick)`, ONNX 384d + BM25 + Spreading Activation + A-MEM, and multi-seed ablation. | 🔜 Next |
+| **03** | *Sub-Millisecond Fast Decision Gating, System 1/System 2 & Local Dual-LLM Routing* | 0-token axiological/causal gates, dual router (`Gemma 4` + `LFM3`), and lock-free HTTP I/O. | 🔜 Planned |
+| **04** | *D2A Desire-Driven Autonomy, Utility GOAP, ExpeL/Reflexion, Dreaming & CogLOD Scaling* | 9 competing drives, psyche/phobias, sleep consolidation, and 4-layer treatise ingestion. | 🔜 Planned |
+| **05** | *Emergent Society: Climate→Market Economy, Governance, Kinship, 2nd-Order ToM Secrets & Civic Order* | Factions, assemblies, 3-generation genealogy, *Voyager* mentorship, 2nd-order ToM affairs, health & justice. | 🔜 Planned |
+| **06** | *91-Day Experimental Evaluation, 20 Scientific Benchmarks, Profiling & Reproducibility* | Benchmark suite protocol, LongMemEval/LoCoMo (20Q), `cProfile`/`tracemalloc` profiling & SQLite persistence. | 🔜 Planned |
+
+---
+
 ## 📁 Modular Project Structure
 
 ```text
@@ -85,6 +101,8 @@ NPC/
 ├── main.py                       # Interactive CLI (O(1) dispatch via core/cli_commands.py)
 ├── inspect_brain.py              # Quick terminal NPC brain inspector
 ├── requirements.txt              # Reproducible dependencies (Python 3.10+)
+├── docs/
+│   └── articles/                 # Markdown scientific article series + vector/PNG figures
 ├── core/
 │   ├── world_server.py           # Main WorldServer facade (delegates to core/services/)
 │   ├── api_routes.py             # Explicit REST route tables (36 GET + 36 POST)

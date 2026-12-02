@@ -10,6 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Pytest-61%2F61%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Wissenschaftliche%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Artikel](https://img.shields.io/badge/Wissenschaftliche%20Artikel-Reihe%20(1%2F6)-f59e0b)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/Lokales%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -77,6 +78,21 @@ Reproduzierbarer Benchmark über 12 bereichsübergreifende Abfragen (Langzeit-Ep
 
 ---
 
+## 📚 Wissenschaftliche Artikelreihe
+
+Tiefgehende wissenschaftliche Dokumentation des Projekts (auf Spanisch verfasst) mit direkt aus echten Simulationsdaten erzeugten Vektorabbildungen, Architekturdiagrammen, exakter Rückverfolgbarkeit zum Quellcode und vollständiger Bibliografie am Ende jedes Artikels ([vollständigen Serienindex anzeigen](docs/articles/README.md)):
+
+| # | Artikel | Schwerpunkt | Status |
+|---:|---|---|---|
+| **01** | [**Einleitung: Entkoppelte Kognitive Architektur für Lebendige Welten im Großen Maßstab (Aethelgard v40)**](docs/articles/01_introduccion_arquitectura_cognitiva_desacoplada.md) | Problem der stochastischen Amnesie, 5-Schichten-Architektur, Topologie aus 20 Biomen / 205 NPCs, 91-Tage-Ergebnisse (98,9 % Token-Ersparnis), Performance-Optimierung & modulare Architektur + 30 wissenschaftliche Referenzen. | ✅ Veröffentlicht |
+| **02** | *6-Modaler Gedächtnis-Kortex, Bitemporaler Speicher, Core Memory & Hybride 5-Kanal-RRF-Suche* | `VanguardCognitiveCortex`, `as_of(tick)`, ONNX 384d + BM25 + Spreading Activation + A-MEM und Multi-Seed-Ablation. | 🔜 Demnächst |
+| **03** | *Fast Decision Gating (<1 ms), System 1/System 2 & Lokales Dual-LLM-Routing* | Axiologische/kausale 0-Token-Gates, Dual-Router (`Gemma 4` + `LFM3`) und nicht-blockierendes HTTP-I/O. | 🔜 Geplant |
+| **04** | *D2A-Triebautonomie, Utility GOAP, ExpeL/Reflexion, Dreaming & CogLOD-Skalierung* | 9 konkurrierende Triebe, Psyche/Phobien, Schlafkonsolidierung und 4-Schichten-Traktataufnahme. | 🔜 Geplant |
+| **05** | *Emergente Gesellschaft: Klima→Markt, Governance, Verwandtschaft, ToM-Geheimnisse & Ordnung* | Fraktionen, Versammlungen, 3G-Genealogie, *Voyager*-Mentoring, ToM 2. Ordnung, Gesundheit & Justiz. | 🔜 Geplant |
+| **06** | *91-Tage-Evaluation, 20 Wissenschaftliche Benchmarks, Profiling & Reproduzierbarkeit* | Benchmark-Protokoll, LongMemEval/LoCoMo (20Q), `cProfile`/`tracemalloc`-Profiling und SQLite-Persistenz. | 🔜 Geplant |
+
+---
+
 ## 📁 Modulare Projektstruktur
 
 ```text
@@ -85,6 +101,8 @@ NPC/
 ├── main.py                       # Interaktive CLI (O(1)-Dispatch über core/cli_commands.py)
 ├── inspect_brain.py              # Schneller Terminal-Inspektor für den kognitiven Zustand einzelner NPCs
 ├── requirements.txt              # Reproduzierbare Abhängigkeiten (Python 3.10+)
+├── docs/
+│   └── articles/                 # Wissenschaftliche Artikelreihe in Markdown + Vektor-/PNG-Abbildungen
 ├── core/
 │   ├── world_server.py           # WorldServer-Fassade (delegiert an core/services/)
 │   ├── api_routes.py             # Explizite REST-Routentabellen (36 GET + 36 POST)

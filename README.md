@@ -10,6 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Pytest-61%2F61%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks%20Cient%C3%ADficos-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Artículos](https://img.shields.io/badge/Art%C3%ADculos%20Cient%C3%ADficos-Serie%20(1%2F6)-f59e0b)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/LLM%20Local-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -77,6 +78,21 @@ Comparación reproducible sobre 12 consultas transversales (memoria a largo plaz
 
 ---
 
+## 📚 Serie de Artículos Científicos
+
+Documentación científica en profundidad del proyecto, con figuras vectoriales generadas desde datos reales del simulador, diagramas de arquitectura, trazabilidad exacta al código fuente y bibliografía completa al final de cada entrega ([ver índice completo de la serie](docs/articles/README.md)):
+
+| # | Artículo | Enfoque Principal | Estado |
+|---:|---|---|---|
+| **01** | [**Introducción: Arquitectura Cognitiva Desacoplada para Mundos Vivos a Gran Escala (Aethelgard v40)**](docs/articles/01_introduccion_arquitectura_cognitiva_desacoplada.md) | Amnesia estocástica, visión global en 5 capas, topología de 20 biomas / 205 NPCs, resultados empíricos a 91 días (98,9% ahorro de tokens), optimización de rendimiento e ingeniería modular + 30 referencias científicas. | ✅ Publicado |
+| **02** | *Córtex 6-Modal, Almacén Bi-Temporal, Core Memory y Recuperación Híbrida RRF 5-Canales* | `VanguardCognitiveCortex`, `as_of(tick)`, ONNX 384d + BM25 + Spreading Activation + A-MEM y ablación multi-semilla. | 🔜 Próximo |
+| **03** | *Fast Decision Gating (<1 ms), Sistema 1/Sistema 2 y Enrutamiento Dual de LLM Local* | Frenos axiológicos/causales 0-token, enrutador dual (`Gemma 4` + `LFM3`) y E/S HTTP *lock-free*. | 🔜 Planificado |
+| **04** | *Autonomía D2A, Utility GOAP, ExpeL/Reflexion, Dreaming y Escalabilidad CogLOD* | 9 pulsiones competitivas, psique/fobias, consolidación nocturna e ingesta de tratados en 4 capas. | 🔜 Planificado |
+| **05** | *Sociedad Emergente: Clima→Mercado, Gobernanza, Parentesco, Secretos ToM y Salud/Justicia* | Facciones, asambleas, genealogía 3G, mentoría *Voyager*, ToM de 2.º orden y orden comarcal. | 🔜 Planificado |
+| **06** | *Evaluación Experimental a 91 Días, 20 Benchmarks Científicos, Perfilado y Reproducibilidad* | Protocolo de benchmarks, LongMemEval/LoCoMo (20Q), perfilado `cProfile`/`tracemalloc` y SQLite. | 🔜 Planificado |
+
+---
+
 ## 📁 Estructura Modular del Proyecto
 
 ```text
@@ -85,6 +101,8 @@ NPC/
 ├── main.py                       # Consola CLI interactiva (despacho O(1) vía core/cli_commands.py)
 ├── inspect_brain.py              # Inspector CLI rápido de estado cognitivo por NPC
 ├── requirements.txt              # Dependencias reproducibles (Python 3.10+)
+├── docs/
+│   └── articles/                 # Serie de artículos científicos en Markdown + figuras vectoriales/PNG
 ├── core/
 │   ├── world_server.py           # Facade principal del mundo (delega en core/services/)
 │   ├── api_routes.py             # Tablas de rutas REST (36 GET + 36 POST)
