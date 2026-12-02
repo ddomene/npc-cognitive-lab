@@ -280,14 +280,38 @@ class KnowledgeIngestionEngine:
                     SkillStep(i + 1, "ejecutar", str(lsk.get("station", "taller")), 8, str(st))
                     for i, st in enumerate(lsk.get("steps", []) or [f"Ejecutar técnica de {r_name}"])
                 ]
+                raw_tools = lsk.get("tools") or []
+                if isinstance(raw_tools, str):
+                    req_tools_llm = [raw_tools.strip()] if raw_tools.strip() else []
+                elif isinstance(raw_tools, list):
+                    req_tools_llm = [str(t).strip() for t in raw_tools if str(t).strip()]
+                else:
+                    req_tools_llm = []
+
+                raw_mats = lsk.get("materials")
+                req_mats_llm: Dict[str, int] = {}
+                if isinstance(raw_mats, dict):
+                    for k, v in raw_mats.items():
+                        try:
+                            qty = int(float(v)) if isinstance(v, (int, float, str)) else (len(v) if isinstance(v, list) else 1)
+                        except (ValueError, TypeError):
+                            qty = 1
+                        req_mats_llm[str(k).strip()] = max(1, qty)
+                elif isinstance(raw_mats, list):
+                    for m_item in raw_mats:
+                        if isinstance(m_item, dict) and m_item.get("name"):
+                            req_mats_llm[str(m_item["name"]).strip()] = 1
+                        elif str(m_item).strip():
+                            req_mats_llm[str(m_item).strip()] = 1
+
                 skill = ExecutableSkill(
                     skill_id=clean_id,
                     name=r_name,
                     category=cat_low,
                     description=f"Procedimiento de {r_name} extraído de '{book_title}'.",
                     source_origin=f"libro:{book_title}",
-                    required_tools=[str(t) for t in (lsk.get("tools") or [])],
-                    required_materials={str(k): int(v) for k, v in (lsk.get("materials") or {}).items()},
+                    required_tools=req_tools_llm,
+                    required_materials=req_mats_llm,
                     required_station=str(lsk.get("station", cat_low or "taller")),
                     station_state_req="libre",
                     steps=steps_list,

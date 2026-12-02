@@ -486,29 +486,12 @@ class LMBionicClient:
         )
         elapsed_sec = time.perf_counter() - start_time
 
-        latency_ms = round(elapsed_sec * 1000, 2)
+        latency_ms = round(resp.get("latency_ms") or (elapsed_sec * 1000), 2)
         speech_text = resp.get("speech", "")
         stage_dir = resp.get("stage_direction", "")
-        tokens_count = max(1, len(f"({stage_dir}) {speech_text}") // 4)
-        tokens_per_sec = round(tokens_count / max(0.001, elapsed_sec), 1)
-
         stats = self.model_metrics[target_model]
-        stats["queries_total"] += 1
-        stats["last_latency_ms"] = latency_ms
-        stats["total_latency_ms"] += latency_ms
-        stats["avg_latency_ms"] = round(stats["total_latency_ms"] / stats["queries_total"], 2)
-        stats["min_latency_ms"] = min(stats["min_latency_ms"], latency_ms)
-        stats["max_latency_ms"] = max(stats["max_latency_ms"], latency_ms)
-        stats["total_tokens_generated"] += tokens_count
-        stats["last_tokens"] = tokens_count
-        stats["avg_tokens_per_sec"] = tokens_per_sec
-        stats["last_response_sample"] = f"({stage_dir}) \"{speech_text}\""
-        stats["last_updated"] = time.time()
-
-        if "fallback" in resp.get("engine_used", ""):
-            stats["queries_fallback"] += 1
-        else:
-            stats["queries_success"] += 1
+        tokens_count = int(stats.get("last_tokens") or max(1, len(f"({stage_dir}) {speech_text}") // 4))
+        tokens_per_sec = round(resp.get("tokens_per_sec") or (tokens_count / max(0.001, elapsed_sec)), 1)
 
         return {
             "success": True,
@@ -527,7 +510,8 @@ class LMBionicClient:
 
     def _prepare_payload(self, model_id: str, sys_prompt: str, user_message: str,
                          conversation_history: Optional[List[Dict[str, Any]]] = None,
-                         max_tokens: int = 700) -> Dict[str, Any]:
+                         max_tokens: int = 700,
+                         reasoning_effort: Optional[str] = "none") -> Dict[str, Any]:
         """
         Construye el payload compatible para chat completions.
         Si el modelo es de la familia Gemma (google/gemma-4-e2b, gemma-2, etc.),
@@ -582,7 +566,9 @@ class LMBionicClient:
             "max_tokens": max_tokens,
             "max_completion_tokens": max_tokens
         }
-        # Si es modelo tipo reasoning/thinking, enviar parámetros opcionales de LM Studio si aplican
+        # Desactivar reasoning verboso por defecto en tiempo real (Gemma 4 / LFM3) para evitar agotar max_tokens en reasoning_content
+        if reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
         return payload
 
     def test_direct_query(self, prompt: str, system_override: Optional[str] = None, model_id: Optional[str] = None) -> Dict[str, Any]:
@@ -661,7 +647,7 @@ class LMBionicClient:
             }
 
     def request_structured_json(self, prompt: str, system_prompt: Optional[str] = None,
-                                max_tokens: int = 350, timeout_sec: float = 12.0,
+                                max_tokens: int = 350, timeout_sec: float = 45.0,
                                 task_type: str = "structured_json") -> Optional[Any]:
         """
         Envía una consulta compacta al LLM local esperando una respuesta JSON estricta
@@ -716,8 +702,14 @@ class LMBionicClient:
                 start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
                 if start != -1:
                     candidate = candidate[start:]
-                return json.loads(candidate)
-        except Exception:
+                try:
+                    return json.loads(candidate)
+                except (json.JSONDecodeError, ValueError) as jexc:
+                    logger.debug("JSON estructurado no parseable (%s | %s): %s", chosen_model, task_type, jexc)
+                    stats["queries_fallback"] += 1
+                    return None
+        except Exception as exc:
+            logger.debug("Error HTTP en request_structured_json (%s | %s): %s", chosen_model, task_type, exc)
             stats["queries_total"] += 1
             stats["queries_fallback"] += 1
             self._server_online = False
