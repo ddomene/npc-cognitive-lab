@@ -223,13 +223,15 @@ class NPCAgencyToolbox:
     # --- 3. PRÉSTAMOS FORMALES Y MORA ---
     def request_loan(self, borrower_agent: Any, amount_silver: float,
                      lender_agent: Optional[Any], governance: Optional[Any],
-                     current_tick: int, duration_ticks: int = 192) -> Dict[str, Any]:
+                     current_tick: int, duration_ticks: int = 192,
+                     kinship: Optional[Any] = None) -> Dict[str, Any]:
         # Impedir préstamos múltiples simultáneos activos para el mismo deudor
         if any(l.borrower == borrower_agent.name and l.status == "active" for l in self.loans):
             return {"success": False, "reason": f"{borrower_agent.name} ya tiene un préstamo activo."}
 
         amt = round(max(5.0, float(amount_silver)), 2)
         lender_name = "Tesorería Comunal"
+        is_family_loan = False
         if lender_agent is not None and lender_agent.name != borrower_agent.name and lender_agent.sheet.inventory.silver_coins >= amt + 15.0:
             # Verificar reputación del deudor ante el prestamista
             l_cortex = getattr(lender_agent.memory, "cortex", None)
@@ -238,6 +240,8 @@ class NPCAgencyToolbox:
                 return {"success": False, "reason": f"{lender_agent.name} deniega el crédito a {borrower_agent.name} por desconfianza."}
             lender_agent.sheet.inventory.silver_coins = round(lender_agent.sheet.inventory.silver_coins - amt, 2)
             lender_name = lender_agent.name
+            if kinship is not None and kinship.get_relationship(borrower_agent.name, lender_agent.name)["code"] in ("spouse", "parent", "child", "sibling"):
+                is_family_loan = True
         elif governance is not None and governance.treasury_silver >= amt + 25.0:
             governance.treasury_silver = round(governance.treasury_silver - amt, 2)
             lender_name = "Tesorería Comunal"
@@ -245,7 +249,8 @@ class NPCAgencyToolbox:
             return {"success": False, "reason": "Sin prestamista ni liquidez en tesorería."}
 
         borrower_agent.sheet.inventory.silver_coins = round(borrower_agent.sheet.inventory.silver_coins + amt, 2)
-        repay_due = round(amt * 1.10, 2)
+        # Préstamo familiar directo sin interés (0%) vs. préstamo comercial/tesorería (10%)
+        repay_due = round(amt if is_family_loan else (amt * 1.10), 2)
         self._loan_counter += 1
         loan = LoanRecord(
             loan_id=f"loan_{current_tick}_{self._loan_counter:03d}",
@@ -399,6 +404,7 @@ class NPCAgencyToolbox:
             return self.request_loan(
                 agent, float(params.get("amount_silver", 18.0)),
                 lender, governance, current_tick, int(params.get("duration_ticks", 192)),
+                kinship=getattr(world_server, "kinship", None),
             )
         if t == "CONTRIBUTE_COMMUNAL_BUILD":
             return self.contribute_to_communal_build(

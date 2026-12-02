@@ -61,6 +61,9 @@ class AutonomousSimulationEngine:
         self._last_market_buy_tick: Dict[str, int] = {}
         self._last_civic_action_tick: int = -999
         self._last_contract_tick: int = -999
+        self._last_social_lifecycle_tick: int = -999
+        s0 = self.world_server.chronos.season
+        self._last_season: str = s0.get("name", str(s0)) if isinstance(s0, dict) else str(s0)
         self._step_counter = 0
 
         # Motores de Fase 2–4 integrados en la simulación poblacional
@@ -200,6 +203,10 @@ class AutonomousSimulationEngine:
                 self.world_server.governance.tick_policies(cur_tick)
             civic_events = self._process_civic_and_economic_agency(cur_tick, time_str)
             new_events.extend(civic_events)
+
+            # Fase 7: Ciclo demográfico (nacimientos, crecimiento, envejecimiento), secretos y ritos
+            social_events = self._process_social_and_family_lifecycle(cur_tick, time_str)
+            new_events.extend(social_events)
 
         self.autonomous_events_log.extend(new_events)
         if len(self.autonomous_events_log) > 150:
@@ -667,7 +674,36 @@ class AutonomousSimulationEngine:
                 diffused_summary=diffused_summary,
                 llm_client=llm_client,
                 allow_llm=allow_llm_here,
+                kinship=getattr(self.world_server, "kinship", None),
+                social_bonds=getattr(self.world_server, "social_bonds", None),
             )
+
+            # Fase 7: Evolucionar vínculo afectivo y comprobar filtración selectiva de secretos
+            kin = getattr(self.world_server, "kinship", None)
+            bonds = getattr(self.world_server, "social_bonds", None)
+            secrets = getattr(self.world_server, "secrets_drama", None)
+            if bonds is not None and kin is not None:
+                is_single_pair = (p_a_name not in kin.spouses) and (p_b_name not in kin.spouses)
+                adults_ok = int(npc_a.get("age", 25)) >= 18 and int(npc_b.get("age", 25)) >= 18
+                age_gap_ok = abs(int(npc_a.get("age", 25)) - int(npc_b.get("age", 25))) <= 16
+                rom_spark = 0.08 if (is_single_pair and adults_ok and age_gap_ok and not kin.are_closely_related(p_a_name, p_b_name) and npc_a.get("gender") != npc_b.get("gender")) else 0.0
+                bonds.record_social_interaction(
+                    p_a_name, p_b_name,
+                    delta_affinity=+0.06, delta_trust=+0.04, delta_romantic=rom_spark, delta_respect=+0.03,
+                    tick=cur_tick, kinship=kin,
+                )
+            if secrets is not None and kin is not None and bonds is not None and secrets.affairs:
+                leak = secrets.attempt_gossip_leak(p_a_name, p_b_name, self.world_server, kin, bonds, cur_tick) or secrets.attempt_gossip_leak(p_b_name, p_a_name, self.world_server, kin, bonds, cur_tick)
+                if leak:
+                    events.append({
+                        "type": leak.get("type", "secret_exposed"),
+                        "tick": cur_tick,
+                        "time_str": time_str,
+                        "icon": "🤫",
+                        "actor": p_a_name,
+                        "interlocutor": p_b_name,
+                        "message": f"🤫 [{time_str} | SECRETO] Una confidencia entre {p_a_name} y {p_b_name} agitó un secreto de Aethelgard.",
+                    })
 
             topic_desc = dlg_res["topic"]
             events.append({
@@ -970,5 +1006,151 @@ class AutonomousSimulationEngine:
                             f"{a_res['enacted_effect']}"
                         ),
                     })
+
+        return events
+
+    def _process_social_and_family_lifecycle(self, cur_tick: int, time_str: str) -> List[Dict[str, Any]]:
+        """
+        Orquesta la vida familiar, demográfica, mentorías, ritos estacionales y testigos de secretos (Fase 7):
+        1. Ejecuta `kinship.tick_demography` (partos, crecimiento infante->adulto, envejecimiento, herencia opcional).
+        2. Detecta cambio de estación -> Festival Comunitario Estacional (atractor narrativo dinámico).
+        3. Comprueba testigos presenciales si existen relaciones extramatrimoniales activas.
+        4. Una vez al día (cada 96 ticks): formaliza bodas emergentes tras cortejo suficiente,
+           evalúa crecimiento familiar orgánico y realiza mentorías intergeneracionales.
+        """
+        events: List[Dict[str, Any]] = []
+        kin = getattr(self.world_server, "kinship", None)
+        bonds = getattr(self.world_server, "social_bonds", None)
+        secrets = getattr(self.world_server, "secrets_drama", None)
+        if not kin or not bonds:
+            return events
+
+        # 1. Demografía viva (partos, etapas vitales, envejecimiento y herencia opcional)
+        for dev in kin.tick_demography(self.world_server, cur_tick):
+            if dev["type"] == "birth":
+                events.append({
+                    **dev,
+                    "time_str": time_str,
+                    "icon": "👶",
+                    "actor": dev["child_name"],
+                    "message": f"👶 [{time_str} | NACIMIENTO] Nació {dev['child_name']} ({dev['family']}), descendiente de {dev['mother']} y {dev['father']}.",
+                })
+            elif dev["type"] == "life_stage_transition":
+                events.append({
+                    **dev,
+                    "time_str": time_str,
+                    "icon": "🌱",
+                    "actor": dev["npc"],
+                    "message": f"🌱 [{time_str} | CRECIMIENTO] {dev['npc']} pasó de {dev['old_stage']} a {dev['new_stage']} ({dev['age']} años).",
+                })
+            elif dev["type"] == "natural_passing":
+                events.append({
+                    **dev,
+                    "time_str": time_str,
+                    "icon": "🕯️",
+                    "actor": dev["npc"],
+                    "message": f"🕯️ [{time_str} | LUTO] Falleció {dev['npc']} a los {dev['age']} años; herencia repartida a {dev['heirs']}.",
+                })
+
+        # 2. Festival estacional comunitario al cambiar de estación
+        s_raw = self.world_server.chronos.season
+        cur_season = s_raw.get("name", str(s_raw)) if isinstance(s_raw, dict) else str(s_raw)
+        if cur_season != self._last_season:
+            self._last_season = cur_season
+            season_slug = cur_season.lower().replace(" ", "_")
+            kin._emit_ritual(
+                self.world_server, cur_tick,
+                ritual_type="seasonal_festival",
+                attractor_id=f"attr_festival_{season_slug}_{self.world_server.chronos.year}",
+                title=f"Gran Festival de {cur_season} en Oakhaven",
+                description=f"Familias, gremios y viajeros celebran el cambio de estación hacia {cur_season} con música y feria.",
+                location_id="plaza_valle",
+                location_name="Plaza Mayor del Valle",
+                tags=["familia", "amistad", "comercio", "cultura", "solidaridad", "posada"],
+                valence=+0.50,
+                duration_ticks=144,
+            )
+            events.append({
+                "type": "seasonal_festival",
+                "tick": cur_tick,
+                "time_str": time_str,
+                "icon": "🎉",
+                "season": cur_season,
+                "message": f"🎉 [{time_str} | FESTIVAL] Comienza el Gran Festival de {cur_season} en la Plaza Mayor del Valle.",
+            })
+
+        # 3. Testigos presenciales de secretos activos (O(1) si no hay affairs activos)
+        if secrets is not None and any(a.status == "active" for a in secrets.affairs.values()):
+            for loc in self.world_server.locations.values():
+                if len(loc.occupants) >= 3:
+                    w_evs = secrets.check_secret_witnessing(loc.id, loc.occupants, self.world_server, kin, bonds, cur_tick)
+                    for we in w_evs:
+                        events.append({
+                            **we,
+                            "time_str": time_str,
+                            "icon": "👁️",
+                            "message": f"👁️ [{time_str} | TESTIGO] Evento de secreto detectado en '{loc.name}'.",
+                        })
+
+        # 4. Ciclo social diario (cada 96 ticks): bodas emergentes, natalidad orgánica y mentorías
+        if (cur_tick - self._last_social_lifecycle_tick) >= 96:
+            self._last_social_lifecycle_tick = cur_tick
+
+            # 4a. Bodas emergentes cuando una pareja soltera supera umbral de cortejo y afinidad
+            for bd in list(bonds.bonds.values()):
+                if bd.romantic >= 0.68 and bd.affinity >= 0.55 and bd.npc_a not in kin.spouses and bd.npc_b not in kin.spouses:
+                    m_res = kin.marry(bd.npc_a, bd.npc_b, self.world_server, cur_tick)
+                    if m_res.get("success"):
+                        events.append({
+                            "type": "marriage",
+                            "tick": cur_tick,
+                            "time_str": time_str,
+                            "icon": "💍",
+                            "actors": [bd.npc_a, bd.npc_b],
+                            "message": f"💍 [{time_str} | BODA] {bd.npc_a} y {bd.npc_b} contrajeron matrimonio tras su cortejo en Aethelgard.",
+                        })
+                        break  # Máx 1 boda por día para fluidez natural
+
+            # 4b. Natalidad orgánica acotada (solo si hay espacio bajo max_population y < 4 gestaciones activas)
+            active_pregs = sum(1 for p in kin.pregnancies if p.status == "active")
+            if active_pregs < 4 and len(self.world_server.npcs) < kin.config.max_population and random.random() < 0.08:
+                seen_couples = set()
+                for a, b in list(kin.spouses.items()):
+                    pair = tuple(sorted([a, b]))
+                    if pair in seen_couples:
+                        continue
+                    seen_couples.add(pair)
+                    na, nb = self.world_server.npcs.get(a), self.world_server.npcs.get(b)
+                    if not na or not nb or na.get("gender") == nb.get("gender"):
+                        continue
+                    mother = a if na.get("gender") == "Femenino" else b
+                    father = b if mother == a else a
+                    bd = bonds.get_bond(a, b)
+                    if bd and bd.affinity >= 0.50 and int(self.world_server.npcs[mother].get("age", 30)) <= 42:
+                        c_res = kin.conceive_child(mother, father, self.world_server, cur_tick)
+                        if c_res.get("success"):
+                            break
+
+            # 4c. Mentoría autónoma entre agentes hidratados (cada 2 días: maestro >= 32 años -> aprendiz más joven)
+            active_list = list(self.world_server.active_agents.values())
+            if len(active_list) >= 2 and ((cur_tick // 96) % 2 == 0):
+                seniors = [ag for ag in active_list if int(self.world_server.npcs.get(ag.name, {}).get("age", 30)) >= 32]
+                juniors = [ag for ag in active_list if int(self.world_server.npcs.get(ag.name, {}).get("age", 30)) < 36]
+                if seniors and juniors:
+                    m_ag = seniors[(cur_tick // 96) % len(seniors)]
+                    cands = [j for j in juniors if j.name != m_ag.name]
+                    if cands:
+                        a_ag = cands[0]
+                        ment_res = bonds.establish_mentorship(m_ag, a_ag, cur_tick, kinship=kin)
+                        if ment_res.get("success") and (ment_res.get("transferred_skill") or ment_res.get("transferred_lesson")):
+                            events.append({
+                                "type": "mentorship_lesson",
+                                "tick": cur_tick,
+                                "time_str": time_str,
+                                "icon": "🎓",
+                                "mentor": m_ag.name,
+                                "apprentice": a_ag.name,
+                                "message": f"🎓 [{time_str} | MENTORÍA] {m_ag.name} transmitió saber práctico a {a_ag.name}.",
+                            })
 
         return events

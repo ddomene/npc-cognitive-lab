@@ -1958,10 +1958,43 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+        <!-- FILA 2.95: ECOSISTEMA FAMILIAR, GENEALOGÍA, MATRIMONIOS, NACIMIENTOS, VÍNCULOS Y SECRETOS (FASE 7) -->
+        <div class="panel">
+          <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div class="panel-title">❤️ Familia, Genealogía, Matrimonios, Nacimientos, Vínculos & Secretos (Fase 7)</div>
+            <span id="lab-p7-demo-badge" class="loc-tag" style="background:rgba(236,72,153,0.16); color:#f472b6; border:1px solid rgba(236,72,153,0.35);">Población: 205 | Modo: lab</span>
+          </div>
+          <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+              <select id="lab-p7-npc-select" onchange="refreshPhase7SocialPanel()" style="background:var(--bg-surface); border:1px solid var(--border-color); color:#fff; padding:0.45rem 0.65rem; border-radius:var(--radius-sm); font-size:0.8rem;">
+                <option value="Ronald">Ronald (Patriarca Thorne — 3 generaciones)</option>
+                <option value="Aurelia">Aurelia (Nieta / Sobrina Thorne)</option>
+                <option value="Bruno">Bruno (Familia Miller)</option>
+                <option value="Valia">Valia (Posadera)</option>
+                <option value="Julian">Julian (Cámara Mercantil)</option>
+                <option value="Elena">Elena (Herbolaria)</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="refreshPhase7SocialPanel()">🔄 Actualizar Red Social</button>
+              <button class="btn btn-primary btn-sm" onclick="triggerLabMentorship('Bruno', 'Hal')">🎓 Mentoría Bruno ➔ Hal</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleLabDemographyMode()">⚙️ Alternar Lab / Realista</button>
+            </div>
+            <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:0.75rem;">
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#f472b6; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">ÁRBOL GENEALÓGICO & VÍNCULOS MULTIDIMENSIONALES</div>
+                <div id="lab-p7-family-box" style="max-height:205px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-size:0.76rem; color:#e2e8f0;">Pulsa "Actualizar Red Social" para inspeccionar el linaje y los vínculos afectivos del NPC.</div>
+              </div>
+              <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.7rem;">
+                <div style="color:#c084fc; font-family:var(--font-mono); font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">MATRIMONIOS, NACIMIENTOS DINÁMICOS, SECRETOS (ToM) & RITOS</div>
+                <div id="lab-p7-world-box" style="max-height:205px; overflow-y:auto; display:flex; flex-direction:column; gap:0.35rem; font-size:0.75rem; color:#cbd5e1;">Cargando demografía y secretos de Aethelgard...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- FILA 3: SUITE DE BENCHMARKS CIENTÍFICOS NO TAUTOLÓGICOS -->
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (16 Evaluaciones Ground-Truth — Fases 1–6)</div>
+            <div class="panel-title">📊 Suite de Benchmarks Científicos No Tautológicos (18 Evaluaciones Ground-Truth — Fases 1–7)</div>
             <div style="display:flex; align-items:center; gap:0.6rem;">
               <span id="lab-bench-summary-badge" class="loc-tag" style="background:rgba(148,163,184,0.15); color:#cbd5e1;">Sin ejecutar</span>
               <button class="btn btn-primary btn-sm" id="btn-run-sci-bench" onclick="runScientificBenchmarksUI()">▶ Ejecutar Suite Científica</button>
@@ -2746,6 +2779,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         if (typeof refreshLivingWorldRepPanel === 'function') refreshLivingWorldRepPanel();
         if (typeof refreshPhase4DiaryPanel === 'function') refreshPhase4DiaryPanel();
         if (typeof refreshPhase6PoliticsPanel === 'function') refreshPhase6PoliticsPanel();
+        if (typeof refreshPhase7SocialPanel === 'function') refreshPhase7SocialPanel();
       }
     }
 
@@ -6440,7 +6474,7 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
       const grid = document.getElementById('lab-bench-cards-grid');
       const badge = document.getElementById('lab-bench-summary-badge');
       if (btn) btn.disabled = true;
-      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 16 benchmarks científicos (Fases 1–6 + Gobernanza Emergente, Economía Territorial y Estabilidad O(1))...</div>';
+      grid.innerHTML = '<div style="color:var(--text-muted); font-size:0.82rem;">Ejecutando los 18 benchmarks científicos (Fases 1–7 + Genealogía, Matrimonios, Nacimientos, Secretos ToM y Gobernanza)...</div>';
 
       try {
         const res = await fetch('/api/benchmarks/run');
@@ -6579,6 +6613,22 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
             lines: [
               `Facciones 205 NPCs: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.population_assigned_factions}/205 | Tasa tras voto: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.tax_before_pct}% ➔ ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.tax_after_pct}%`,
               `Boicot bloquea estafador: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.boycott_enforced_on_trade ? '✔' : '✖'} | Persistencia SQLite: ${r.phase6_emergent_assembly_laws_boycott_and_sqlite?.persisted_in_sqlite ? '✔' : '✖'}`
+            ]
+          },
+          {
+            title: '🌳 Fase 7A: Genealogía, Boda, Nacimiento, Mentoría & SQLite',
+            status: r.phase7_kinship_marriage_birth_mentorship_and_sqlite?.status,
+            lines: [
+              `Linaje 3 gen (padres/tíos/abuelos/nietos): ${r.phase7_kinship_marriage_birth_mentorship_and_sqlite?.kinship_inference_complete ? '✔' : '✖'} | Anti-consanguinidad: ${r.phase7_kinship_marriage_birth_mentorship_and_sqlite?.consanguinity_blocked ? '✔' : '✖'}`,
+              `Hijo nacido: ${r.phase7_kinship_marriage_birth_mentorship_and_sqlite?.born_child_name || 'N/A'} (${r.phase7_kinship_marriage_birth_mentorship_and_sqlite?.child_life_stage_after_growth || ''}) | Mentoría: ${r.phase7_kinship_marriage_birth_mentorship_and_sqlite?.mentorship_transferred_skill ? '✔' : '✖'} | SQLite: ${r.phase7_kinship_marriage_birth_mentorship_and_sqlite?.persisted_in_sqlite ? '✔' : '✖'}`
+            ]
+          },
+          {
+            title: '🤫 Fase 7B: Extramatrimonial ToM, Testigos, Divorcio & Nepotismo',
+            status: r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.status,
+            lines: [
+              `Falsa creencia ToM previa: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.false_belief_before_exposure ? '✔' : '✖'} | Testigo ➔ Divorcio bi-temporal: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.bitemporal_divorce_verified ? '✔' : '✖'}`,
+              `Sesgo familiar/rivalidad en voto: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.political_social_bias_verified ? '✔' : '✖'} | Mortalidad/Herencia: ${r.phase7_extramarital_tom_false_belief_exposure_and_nepotism?.optional_inheritance_verified ? '✔' : '✖'}`
             ]
           }
         ];
@@ -6939,6 +6989,105 @@ Nota: Asegúrate de que tu servidor LM Bionic esté activo en tu máquina local.
         await refreshPhase6PoliticsPanel();
       } catch (e) {
         console.warn('Error ejecutando herramienta de agencia:', e);
+      }
+    }
+
+    // --- FASE 7: GENEALOGÍA, MATRIMONIOS, NACIMIENTOS, VÍNCULOS Y SECRETOS ---
+    let currentDemoMode = 'lab';
+
+    async function refreshPhase7SocialPanel() {
+      if (!isOnlineServer) return;
+      const npc = (document.getElementById('lab-p7-npc-select') || {}).value || 'Ronald';
+      try {
+        const [ovRes, famRes] = await Promise.all([
+          fetch('/api/social'),
+          fetch(`/api/family?npc=${encodeURIComponent(npc)}`)
+        ]);
+        if (!ovRes.ok || !famRes.ok) return;
+        const ov = await ovRes.json();
+        const fam = await famRes.json();
+        const kin = ov.kinship || {};
+        const cfg = kin.config || {};
+        currentDemoMode = cfg.mode || 'lab';
+
+        const badge = document.getElementById('lab-p7-demo-badge');
+        if (badge) {
+          badge.textContent = `Población: ${ov.total_population || 205} (+${kin.dynamic_births_count || 0} nac.) | Modo: ${currentDemoMode} | Mortalidad: ${cfg.mortality_enabled ? 'ON' : 'OFF'}`;
+        }
+
+        const fBox = document.getElementById('lab-p7-family-box');
+        if (fBox && fam.family_tree) {
+          const t = fam.family_tree;
+          const bonds = fam.social_bonds || [];
+          const listOr = arr => (arr && arr.length ? arr.map(escapeHtmlUI).join(', ') : '<span style="color:#64748b;">—</span>');
+          let html = `
+            <div style="font-weight:700; color:#fff;">${escapeHtmlUI(t.npc)} <span style="color:#94a3b8; font-weight:400;">(${escapeHtmlUI(t.family_name)} • ${t.age}a • ${escapeHtmlUI(t.life_stage)} • ${escapeHtmlUI(t.marital_status)})</span></div>
+            <div style="font-family:var(--font-mono); font-size:0.72rem; line-height:1.55; color:#cbd5e1;">
+              <div>💍 Cónyuge: <strong style="color:#f472b6;">${escapeHtmlUI(t.spouse || 'Ninguno')}</strong></div>
+              <div>👨‍👩‍👧 Padres: ${listOr(t.parents)} | Hijos: ${listOr(t.children)}</div>
+              <div>🧑 Hermanos: ${listOr(t.siblings)}</div>
+              <div>👴 Abuelos: ${listOr(t.grandparents)} | Nietos: ${listOr(t.grandchildren)}</div>
+              <div>🏡 Tíos: ${listOr(t.uncles_aunts)} | Sobrinos: ${listOr(t.nephews_nieces)} | Primos: ${listOr(t.cousins)}</div>
+            </div>`;
+          if (bonds.length > 0) {
+            html += '<div style="margin-top:0.35rem; font-family:var(--font-mono); font-size:0.69rem; color:#38bdf8;">VÍNCULOS DESTACADOS:</div>';
+            html += bonds.slice(0, 6).map(b => `
+              <div style="padding:0.2rem 0.45rem; background:#0b1220; border-left:2px solid ${b.affinity >= 0 ? '#10b981' : '#ef4444'}; border-radius:3px; font-size:0.72rem;">
+                ${escapeHtmlUI(b.other)} <strong>[${escapeHtmlUI(b.stage)}]</strong> • af=${Number(b.affinity).toFixed(2)} • conf=${Number(b.trust).toFixed(2)} • rom=${Number(b.romantic).toFixed(2)}
+              </div>`).join('');
+          }
+          fBox.innerHTML = html;
+        }
+
+        const wBox = document.getElementById('lab-p7-world-box');
+        if (wBox) {
+          const sb = ov.social_bonds || {};
+          const sd = ov.secrets_drama || {};
+          const lines = [];
+          lines.push(`<div style="font-family:var(--font-mono); font-size:0.72rem; color:#94a3b8;">Matrimonios activos: <strong style="color:#fff;">${kin.active_marriages_count || 0}</strong> | Embarazos: <strong style="color:#fff;">${(kin.active_pregnancies || []).length}</strong> | Nacidos: <strong style="color:#34d399;">${kin.dynamic_births_count || 0}</strong> | Mentorías: <strong style="color:#38bdf8;">${(sb.active_mentorships || []).length}</strong></div>`);
+          lines.push(`<div style="font-family:var(--font-mono); font-size:0.72rem; color:#94a3b8;">Secretos ocultos/rumor: <strong style="color:#fbbf24;">${sd.hidden_secrets_count || 0}</strong> | Escándalos expuestos: <strong style="color:#f87171;">${sd.exposed_secrets_count || 0}</strong></div>`);
+          (kin.dynamic_births || []).slice(-4).reverse().forEach(b => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #34d399; border-radius:3px;">👶 ${escapeHtmlUI(b.name)} (${escapeHtmlUI(b.family)}, ${b.age}a, ${escapeHtmlUI(b.life_stage)}) — padres: ${(b.parents || []).map(escapeHtmlUI).join(' & ')}</div>`);
+          });
+          (sd.recent_secrets || []).slice(-4).reverse().forEach(s => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #f472b6; border-radius:3px;">🤫 [${escapeHtmlUI(s.status)}] ${escapeHtmlUI(s.description)} (saben: ${(s.knowers || []).length})</div>`);
+          });
+          (kin.recent_rituals || []).slice(-3).reverse().forEach(r => {
+            lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #fbbf24; border-radius:3px;">🎉 ${escapeHtmlUI(r.title)} (T-${r.tick})</div>`);
+          });
+          wBox.innerHTML = lines.join('');
+        }
+      } catch (e) {
+        console.warn('Error cargando panel social Fase 7:', e);
+      }
+    }
+
+    async function triggerLabMentorship(mentor, apprentice) {
+      if (!isOnlineServer) return;
+      try {
+        await fetch('/api/social/mentor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mentor_name: mentor, apprentice_name: apprentice })
+        });
+        await refreshPhase7SocialPanel();
+      } catch (e) {
+        console.warn('Error en mentoría:', e);
+      }
+    }
+
+    async function toggleLabDemographyMode() {
+      if (!isOnlineServer) return;
+      const nextMode = currentDemoMode === 'lab' ? 'realistic' : 'lab';
+      try {
+        await fetch('/api/social/demography', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: nextMode })
+        });
+        await refreshPhase7SocialPanel();
+      } catch (e) {
+        console.warn('Error cambiando modo demográfico:', e);
       }
     }
 

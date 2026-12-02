@@ -27,6 +27,9 @@ from core.decision_gating import FastDecisionGate
 from core.experiential_learning import ExperientialLearningEngine
 from core.governance_engine import GovernanceEngine, FACTIONS_CATALOG
 from core.agency_tools import NPCAgencyToolbox, TOOL_SCHEMAS
+from core.kinship_engine import KinshipEngine, DemographyConfig
+from core.social_bonds_engine import SocialBondsEngine
+from core.secrets_and_drama_engine import SecretsAndDramaEngine
 from core.reputation_commerce import SocialReputationEngine
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
@@ -52,6 +55,9 @@ class WorldServer:
         self.chronos = ChronosWeatherEngine()
         self.governance = GovernanceEngine()
         self.agency_toolbox = NPCAgencyToolbox()
+        self.kinship = KinshipEngine(DemographyConfig(mode="lab", mortality_enabled=False, max_population=260))
+        self.social_bonds = SocialBondsEngine()
+        self.secrets_drama = SecretsAndDramaEngine()
         self.simulation = AutonomousSimulationEngine(self)
         self._initialize_world_state()
 
@@ -70,6 +76,10 @@ class WorldServer:
 
         # 3b. Fase 6: Asignar facciones / gremios reales a los 205 habitantes
         self.governance.register_population_factions(self.npcs, self.locations)
+
+        # 3c. Fase 7: Inicializar árbol genealógico real y vínculos familiares base
+        self.kinship.initialize_from_catalog(self.npcs, self.locations)
+        self.social_bonds.initialize_family_bonds(self.kinship)
 
         # Sincronizar la ubicación inicial de cada NPC según el horario circadiano actual
         cur_hour = self.chronos.hour
@@ -855,6 +865,8 @@ class WorldServer:
 
         # Crear agente cognitivo dual y registrarlo en el registro único
         new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role)
+        # Sincronizar árbol genealógico real y estado civil en el Córtex (Fase 7)
+        self.kinship.sync_kinship_to_cortex(new_agent, self.npcs, tick=self.chronos.tick)
         self.active_agents[clean_name] = new_agent
         registry[clean_name] = new_agent
         return new_agent
@@ -990,7 +1002,9 @@ class WorldServer:
             "core_memory_blocks": getattr(agent.memory, "cortex", None).core_memory.to_dict() if getattr(agent.memory, "cortex", None) else {},
             "bi_temporal_facts": getattr(agent.memory, "cortex", None).bi_temporal.to_dict() if getattr(agent.memory, "cortex", None) else {},
             "entity_relations": [asdict(r) for r in getattr(agent.memory, "cortex", None).relations] if getattr(agent.memory, "cortex", None) else [],
-            "vanguard_diagnostics": getattr(agent.memory, "cortex", None).to_diagnostics_dict() if getattr(agent.memory, "cortex", None) else {}
+            "vanguard_diagnostics": getattr(agent.memory, "cortex", None).to_diagnostics_dict() if getattr(agent.memory, "cortex", None) else {},
+            "kinship_tree": self.kinship.get_family_tree_summary(agent.name, self.npcs),
+            "social_bonds": self.social_bonds.get_bonds_for_npc(agent.name, limit=12),
         }
 
 
@@ -1539,6 +1553,85 @@ class WorldServer:
             governance=self.governance,
             current_tick=self.chronos.tick,
         )
+
+    # =========================================================================
+    # FASE 7: GENEALOGÍA, MATRIMONIOS, NACIMIENTOS, VÍNCULOS, MENTORÍA Y SECRETOS
+    # =========================================================================
+
+    def _resolve_npc_name(self, raw_name: str) -> str:
+        low = (raw_name or "").strip().lower()
+        for n in self.npcs:
+            if n.lower() == low:
+                return n
+        return (raw_name or "").strip()
+
+    def get_social_overview(self) -> Dict[str, Any]:
+        """Devuelve la panorámica completa de demografía, familias, vínculos, mentorías y secretos (Fase 7)."""
+        return {
+            "tick": self.chronos.tick,
+            "time_str": self.chronos.formatted_time,
+            "total_population": len(self.npcs),
+            "kinship": self.kinship.get_snapshot(),
+            "social_bonds": self.social_bonds.get_snapshot(),
+            "secrets_drama": self.secrets_drama.get_snapshot(),
+        }
+
+    def get_npc_family_tree(self, npc_name: str) -> Dict[str, Any]:
+        clean = self._resolve_npc_name(npc_name)
+        if clean not in self.npcs:
+            return {"error": f"NPC '{npc_name}' no encontrado."}
+        tree = self.kinship.get_family_tree_summary(clean, self.npcs)
+        bonds = self.social_bonds.get_bonds_for_npc(clean, limit=15)
+        known_secrets = [
+            {
+                "secret_id": s.secret_id,
+                "secret_type": s.secret_type,
+                "description": s.description,
+                "status": s.status,
+                "actors": s.actors,
+            }
+            for s in self.secrets_drama.secrets.values()
+            if clean in s.knowers
+        ]
+        return {"family_tree": tree, "social_bonds": bonds, "known_secrets": known_secrets}
+
+    def configure_demography(self, mode: Optional[str] = None,
+                             mortality_enabled: Optional[bool] = None,
+                             max_population: Optional[int] = None) -> Dict[str, Any]:
+        if mode in ("lab", "realistic"):
+            self.kinship.config.mode = mode
+        if mortality_enabled is not None:
+            self.kinship.config.mortality_enabled = bool(mortality_enabled)
+        if max_population is not None:
+            self.kinship.config.max_population = max(210, int(max_population))
+        return {"success": True, "config": asdict(self.kinship.config)}
+
+    def trigger_marriage(self, name_a: str, name_b: str) -> Dict[str, Any]:
+        ca = self._resolve_npc_name(name_a)
+        cb = self._resolve_npc_name(name_b)
+        return self.kinship.marry(ca, cb, self, self.chronos.tick)
+
+    def trigger_conception(self, mother_name: str, father_name: str, allow_extramarital: bool = False) -> Dict[str, Any]:
+        cm = self._resolve_npc_name(mother_name)
+        cf = self._resolve_npc_name(father_name)
+        return self.kinship.conceive_child(cm, cf, self, self.chronos.tick, allow_extramarital=allow_extramarital)
+
+    def trigger_extramarital_affair(self, name_a: str, name_b: str) -> Dict[str, Any]:
+        ca = self._resolve_npc_name(name_a)
+        cb = self._resolve_npc_name(name_b)
+        return self.secrets_drama.start_extramarital_affair(ca, cb, self, self.kinship, self.social_bonds, self.chronos.tick)
+
+    def trigger_expose_affair(self, affair_id: str, discoverer_name: str, witness_name: Optional[str] = None) -> Dict[str, Any]:
+        cd = self._resolve_npc_name(discoverer_name)
+        cw = self._resolve_npc_name(witness_name) if witness_name else None
+        return self.secrets_drama.expose_affair(affair_id, cd, self, self.kinship, self.social_bonds, self.chronos.tick, witness_name=cw)
+
+    def trigger_mentorship(self, mentor_name: str, apprentice_name: str) -> Dict[str, Any]:
+        m_ag = self.get_or_create_full_agent(mentor_name)
+        a_ag = self.get_or_create_full_agent(apprentice_name)
+        if not m_ag or not a_ag:
+            return {"success": False, "reason": "Mentor o aprendiz no encontrado."}
+        return self.social_bonds.establish_mentorship(m_ag, a_ag, self.chronos.tick, kinship=self.kinship)
 
     def save_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Persiste el estado completo del mundo y agentes en SQLite."""

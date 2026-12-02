@@ -134,6 +134,8 @@ class AethelgardCLI:
         print("  /reputation [NPC], /deed <help|scam|fair_trade> <descripcion>")
         print("  /diary [NPC], /lessons [NPC]")
         print("  /politics, /laws, /treasury, /loans, /assembly [NPC] [tipo], /agency <tool> [params]")
+        print("  /family [NPC], /bonds [NPC], /marry <A> <B>, /conceive <Madre> <Padre>")
+        print("  /affair <A> <B>, /secrets, /mentor <Mentor> <Aprendiz>, /demography [lab|realistic] [mortality_on|off]")
         print("  /save [db_path], /load [db_path], /export [json_path]")
         print("  /scenario <1|2|3>, /autonomy, /benchmark, /ablation, /help, /exit")
         print("=" * 88)
@@ -768,6 +770,79 @@ class AethelgardCLI:
                     params = {"motion_type": ap[1].upper() if len(ap) > 1 else None}
                 res = self.world_server.execute_npc_agency_tool(self.agent.name, tool, params, city_market=self.city_market)
                 print(f"{'✔' if res.get('success') else '✖'} Agencia [{tool}] de {self.agent.name}: {res}")
+
+        elif action == "/family":
+            target = args if args else self.agent.name
+            res = self.world_server.get_npc_family_tree(target)
+            if "error" in res:
+                print(res["error"])
+            else:
+                t = res["family_tree"]
+                print(f"\n=== Árbol Genealógico de {t['npc']} ({t['family_name']} | {t['age']}a | {t['life_stage']} | {t['marital_status']}) ===")
+                print(f"  Cónyuge: {t['spouse'] or 'Ninguno'} | Ex-cónyuges: {t['ex_spouses']}")
+                print(f"  Padres: {t['parents']} | Hijos: {t['children']} | Hermanos: {t['siblings']}")
+                print(f"  Abuelos: {t['grandparents']} | Nietos: {t['grandchildren']}")
+                print(f"  Tíos: {t['uncles_aunts']} | Sobrinos: {t['nephews_nieces']} | Primos: {t['cousins']} | Políticos: {t['in_laws']}")
+
+        elif action == "/bonds":
+            target = args if args else self.agent.name
+            res = self.world_server.get_npc_family_tree(target)
+            if "error" in res:
+                print(res["error"])
+            else:
+                print(f"\n=== Red de Vínculos Sociales de {res['family_tree']['npc']} ===")
+                for b in res["social_bonds"][:10]:
+                    print(f"  • {b['other']:<14} [{b['stage']:<12}] af={b['affinity']:+.2f} trust={b['trust']:.2f} rom={b['romantic']:.2f} resp={b['respect']:.2f}")
+
+        elif action == "/marry":
+            mp = args.split()
+            if len(mp) < 2:
+                print("Uso: /marry <NombreA> <NombreB>")
+            else:
+                res = self.world_server.trigger_marriage(mp[0], mp[1])
+                print(f"{'💍' if res.get('success') else '✖'} {res}")
+
+        elif action == "/conceive":
+            cp = args.split()
+            if len(cp) < 2:
+                print("Uso: /conceive <Madre> <Padre>")
+            else:
+                res = self.world_server.trigger_conception(cp[0], cp[1])
+                print(f"{'👶' if res.get('success') else '✖'} {res}")
+
+        elif action == "/affair":
+            ap = args.split()
+            if len(ap) < 2:
+                print("Uso: /affair <NombreA> <NombreB>")
+            else:
+                res = self.world_server.trigger_extramarital_affair(ap[0], ap[1])
+                print(f"{'🤫' if res.get('success') else '✖'} {res}")
+
+        elif action == "/secrets":
+            ov = self.world_server.get_social_overview()
+            sd = ov["secrets_drama"]
+            print(f"\n=== Secretos y Dramas de Aethelgard (Ocultos/Rumor: {sd['hidden_secrets_count']} | Expuestos: {sd['exposed_secrets_count']}) ===")
+            for s in sd["recent_secrets"]:
+                print(f"  • [{s['status'].upper()}] {s['secret_id']}: {s['description']} | Conocedores: {s['knowers']}")
+
+        elif action == "/mentor":
+            mp = args.split()
+            if len(mp) < 2:
+                print("Uso: /mentor <Mentor> <Aprendiz>")
+            else:
+                res = self.world_server.trigger_mentorship(mp[0], mp[1])
+                print(f"{'🎓' if res.get('success') else '✖'} {res}")
+
+        elif action == "/demography":
+            dp = args.split()
+            mode = dp[0].lower() if len(dp) >= 1 and dp[0].lower() in ("lab", "realistic") else None
+            mort = None
+            if any(x.lower() == "mortality_on" for x in dp):
+                mort = True
+            elif any(x.lower() == "mortality_off" for x in dp):
+                mort = False
+            res = self.world_server.configure_demography(mode=mode, mortality_enabled=mort)
+            print(f"⚙ Configuración demográfica: {res['config']}")
 
         else:
             print(f"Comando desconocido: '{action}'. Usa /help para ver todos los comandos v40.")

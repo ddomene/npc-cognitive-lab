@@ -194,6 +194,10 @@ class SQLiteStateStore:
                 "npc_runtime": {
                     name: {
                         "current_location": npc.get("current_location"),
+                        "residence_id": npc.get("residence_id"),
+                        "age": npc.get("age"),
+                        "life_stage": npc.get("life_stage"),
+                        "role": npc.get("role"),
                         "pad": npc.get("pad", {}),
                     }
                     for name, npc in world_server.npcs.items()
@@ -206,6 +210,12 @@ class SQLiteStateStore:
                 world_blobs["governance_state"] = world_server.governance.to_dict()
             if hasattr(world_server, "agency_toolbox"):
                 world_blobs["agency_toolbox_state"] = world_server.agency_toolbox.to_dict()
+            if hasattr(world_server, "kinship"):
+                world_blobs["kinship_state"] = world_server.kinship.to_dict()
+            if hasattr(world_server, "social_bonds"):
+                world_blobs["social_bonds_state"] = world_server.social_bonds.to_dict()
+            if hasattr(world_server, "secrets_drama"):
+                world_blobs["secrets_drama_state"] = world_server.secrets_drama.to_dict()
             # Persistir contratos bilaterales y libros morales de agentes hidratados (Fase 6)
             inst_map = {}
             for aname, ag in world_server.active_agents.items():
@@ -404,7 +414,15 @@ class SQLiteStateStore:
                         plot.building_name = pdata.get("building_name")
                         plot.builder_id = pdata.get("builder_id")
 
-            # 3. Restaurar ubicaciones de los 205 NPCs y reconstruir loc.occupants limpio
+            # 2b. Restaurar genealogía, NPCs dinámicos nacidos, vínculos y secretos (Fase 7) ANTES de npc_runtime
+            if "kinship_state" in ws_rows and hasattr(world_server, "kinship"):
+                world_server.kinship.load_dict(ws_rows["kinship_state"], world_server=world_server)
+            if "social_bonds_state" in ws_rows and hasattr(world_server, "social_bonds"):
+                world_server.social_bonds.load_dict(ws_rows["social_bonds_state"])
+            if "secrets_drama_state" in ws_rows and hasattr(world_server, "secrets_drama"):
+                world_server.secrets_drama.load_dict(ws_rows["secrets_drama_state"])
+
+            # 3. Restaurar ubicaciones de los NPCs (base + nacidos) y reconstruir loc.occupants limpio
             if "npc_runtime" in ws_rows:
                 for loc in world_server.locations.values():
                     loc.occupants.clear()
@@ -417,6 +435,14 @@ class SQLiteStateStore:
                         npc["current_location"] = loc_id
                         if name not in world_server.locations[loc_id].occupants:
                             world_server.locations[loc_id].occupants.append(name)
+                    if ndata.get("residence_id"):
+                        npc["residence_id"] = ndata["residence_id"]
+                    if ndata.get("age") is not None:
+                        npc["age"] = int(ndata["age"])
+                    if ndata.get("life_stage"):
+                        npc["life_stage"] = ndata["life_stage"]
+                    if ndata.get("role"):
+                        npc["role"] = ndata["role"]
                     if ndata.get("pad"):
                         npc["pad"] = ndata["pad"]
 

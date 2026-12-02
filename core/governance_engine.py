@@ -298,7 +298,8 @@ class GovernanceEngine:
         return motion
 
     def evaluate_voter_decision(self, voter_agent: Any, motion: PoliticalMotion,
-                                city_market: Optional[Any]) -> VoteRecord:
+                                city_market: Optional[Any],
+                                world_server: Optional[Any] = None) -> VoteRecord:
         """
         Cada NPC vota de forma racional y explicable a partir de su facción, plata real,
         valores nucleares, memoria bi-temporal y confianza ToM hacia el proponente.
@@ -391,6 +392,16 @@ class GovernanceEngine:
                     if rel.target_entity == motion.proposer_name.lower():
                         score += 0.25 * rel.sentiment
                         break
+            # Fase 7: Sesgo de parentesco, amistad íntima o rivalidad social
+            if world_server is not None and hasattr(world_server, "social_bonds"):
+                kin = getattr(world_server, "kinship", None)
+                s_delta, s_reason = world_server.social_bonds.get_political_social_bias(
+                    v_name, motion.proposer_name, kinship=kin
+                )
+                if s_delta != 0.0:
+                    score += s_delta
+                    if s_reason:
+                        reasons.append(s_reason)
 
         score = round(max(-1.0, min(1.0, score)), 3)
         if score >= 0.15:
@@ -412,7 +423,7 @@ class GovernanceEngine:
                               world_server: Any, city_market: Optional[Any],
                               current_tick: int) -> Dict[str, Any]:
         """Ejecuta la votación de la asamblea, promulga la ley si gana YES y actualiza los córtex bi-temporales."""
-        motion.votes = [self.evaluate_voter_decision(ag, motion, city_market) for ag in voter_agents]
+        motion.votes = [self.evaluate_voter_decision(ag, motion, city_market, world_server=world_server) for ag in voter_agents]
         motion.yes_count = sum(1 for v in motion.votes if v.vote == "YES")
         motion.no_count = sum(1 for v in motion.votes if v.vote == "NO")
         motion.abstain_count = sum(1 for v in motion.votes if v.vote == "ABSTAIN")

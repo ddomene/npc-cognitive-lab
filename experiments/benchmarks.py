@@ -1271,6 +1271,221 @@ class ScientificBenchmarkSuite:
             "status": "PASS" if passed else "FAIL",
         }
 
+    # =========================================================================
+    # 17. FASE 7A: GENEALOGÍA 3 GENERACIONES, MATRIMONIO, NACIMIENTO DINÁMICO,
+    #     CRECIMIENTO, MENTORÍA REAL Y PERSISTENCIA SQLITE
+    # =========================================================================
+    @staticmethod
+    def run_phase7_kinship_marriage_birth_mentorship_and_sqlite_benchmark() -> Dict[str, Any]:
+        """
+        Verifica el motor familiar y demográfico completo (Fase 7A):
+        1. Inferencia matemática de parentesco en 3 generaciones (padres, hijos, hermanos, abuelos, nietos, tíos, sobrinos, primos).
+        2. Bloqueo automático anti-consanguinidad en matrimonio entre hermanos.
+        3. Matrimonio real + cohabitación + concepción + nacimiento de un nuevo NPC dinámico (205 -> 206)
+           y transición de etapa vital (infante -> niño -> aprendiz).
+        4. Mentoría real con transferencia de ExecutableSkill clonada.
+        5. Persistencia íntegra del hijo nacido y árbol genealógico en SQLite.
+        """
+        import os
+        import tempfile
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        mkt = CityResourceMarket()
+        ws.city_market = mkt
+
+        # 1. Inferencia base en Familia Thorne (3 generaciones desde Tick 0)
+        r_sp = ws.kinship.get_relationship("Ronald", "Remedios", ws.npcs)["code"] == "spouse"
+        r_pa = ws.kinship.get_relationship("Ronald", "Jarek", ws.npcs)["code"] == "parent"
+        r_sib = ws.kinship.get_relationship("Jarek", "Nalia", ws.npcs)["code"] == "sibling"
+        r_gp = ws.kinship.get_relationship("Ronald", "Aurelia", ws.npcs)["code"] == "grandparent"
+        r_gc = ws.kinship.get_relationship("Aurelia", "Ronald", ws.npcs)["code"] == "grandchild"
+        r_ua = ws.kinship.get_relationship("Nalia", "Aurelia", ws.npcs)["code"] == "uncle_aunt"
+        r_nn = ws.kinship.get_relationship("Aurelia", "Nalia", ws.npcs)["code"] == "nephew_niece"
+
+        # 2. Bloqueo anti-consanguinidad (hermanos Jarek y Nalia no pueden casarse)
+        incest_res = ws.trigger_marriage("Jarek", "Nalia")
+        consanguinity_blocked = (not incest_res.get("success")) and ("consanguinidad" in incest_res.get("reason", "").lower())
+
+        # 3. Matrimonio válido (Nalia Thorne 31F + Gervasio Miller 23M) -> concepción -> parto dinámico -> prima real de Aurelia
+        ws.get_or_create_full_agent("Nalia")
+        ws.get_or_create_full_agent("Gervasio")
+        ws.chronos.tick = 10
+        mar_res = ws.trigger_marriage("Nalia", "Gervasio")
+        marriage_ok = bool(mar_res.get("success")) and ws.kinship.spouses.get("Nalia") == "Gervasio"
+
+        conc_res = ws.trigger_conception("Nalia", "Gervasio")
+        due_tick = conc_res["pregnancy"]["due_tick"]
+        ws.chronos.tick = due_tick + 1
+        birth_evs = ws.kinship.tick_demography(ws, ws.chronos.tick)
+        born_child = next((e["child_name"] for e in birth_evs if e["type"] == "birth"), None)
+        birth_ok = (born_child is not None) and (born_child in ws.npcs) and (len(ws.npcs) == 206)
+
+        # Verificar parentesco derivado del recién nacido: primo de Aurelia, nieto de Ronald, sobrino de Jarek y Hal
+        cousin_ok = bool(born_child) and ws.kinship.get_relationship(born_child, "Aurelia", ws.npcs)["code"] == "cousin"
+        grandchild_ok = bool(born_child) and ws.kinship.get_relationship("Ronald", born_child, ws.npcs)["code"] == "grandparent"
+        kinship_complete = all([r_sp, r_pa, r_sib, r_gp, r_gc, r_ua, r_nn, cousin_ok, grandchild_ok])
+
+        # Crecimiento en modo lab (avanzar 2 estaciones = 2 * 91 * 96 ticks -> aprendiz)
+        ws.chronos.tick = due_tick + 1 + (2 * 91 * 96)
+        ws.kinship.tick_demography(ws, ws.chronos.tick)
+        child_stage = ws.npcs[born_child]["life_stage"] if born_child else ""
+        growth_ok = child_stage == "aprendiz"
+
+        # 4. Mentoría real: Bruno aprende receta y la transfiere a su hijo/aprendiz Hal
+        ws.ingest_treatise_and_update_offer(
+            npc_name="Bruno",
+            book_title="Manual de Bollería de Centeno",
+            author="Gremio del Valle",
+            raw_text="Receta: Trenza Dorada de Miel.\nIngredientes: harina, miel, mantequilla.\nPreparación: Amasar, trenzar y hornear.",
+            category="cocina",
+            city_market=mkt,
+        )
+        ment_res = ws.trigger_mentorship("Bruno", "Hal")
+        hal_ag = ws.get_or_create_full_agent("Hal")
+        mentorship_ok = bool(ment_res.get("transferred_skill")) and any(
+            sk.source_origin == "Mentoría de Bruno" for sk in hal_ag.memory.cortex.skill_library.skills.values()
+        )
+
+        # 5. Persistencia SQLite completa (hijo nacido + árbol + matrimonio + mentoría)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            db_path = os.path.join(tmpdir, "phase7_kinship.db")
+            ws.save_state(db_path=db_path, city_market=mkt)
+            ws2 = WorldServer(enable_local_llm=False)
+            mkt2 = CityResourceMarket()
+            load_r = ws2.load_state(db_path=db_path, city_market=mkt2)
+            persisted_ok = (
+                bool(load_r.get("success"))
+                and len(ws2.npcs) == 206
+                and (born_child in ws2.npcs)
+                and ws2.npcs[born_child]["life_stage"] == "aprendiz"
+                and ws2.kinship.spouses.get("Nalia") == "Gervasio"
+                and ws2.kinship.get_relationship(born_child, "Aurelia", ws2.npcs)["code"] == "cousin"
+                and len(ws2.social_bonds.mentorships) >= 1
+            )
+
+        passed = kinship_complete and consanguinity_blocked and marriage_ok and birth_ok and growth_ok and mentorship_ok and persisted_ok
+        return {
+            "test": "Phase7A_Kinship_Marriage_Birth_Growth_Mentorship_SQLite",
+            "kinship_inference_complete": kinship_complete,
+            "consanguinity_blocked": consanguinity_blocked,
+            "marriage_recorded": marriage_ok,
+            "born_child_name": born_child,
+            "population_after_birth": len(ws.npcs),
+            "child_life_stage_after_growth": child_stage,
+            "mentorship_transferred_skill": mentorship_ok,
+            "persisted_in_sqlite": persisted_ok,
+            "status": "PASS" if passed else "FAIL",
+        }
+
+    # =========================================================================
+    # 18. FASE 7B: RELACIÓN EXTRAMATRIMONIAL (FALSA CREENCIA ToM), TESTIGO,
+    #     FILTRACIÓN -> DIVORCIO BI-TEMPORAL, NEPOTISMO POLÍTICO Y HERENCIA
+    # =========================================================================
+    @staticmethod
+    def run_phase7_extramarital_tom_false_belief_exposure_and_nepotism_benchmark() -> Dict[str, Any]:
+        """
+        Verifica el bucle epistémico y político-social de Fase 7B:
+        1. Relación extramatrimonial oculta instala falsa creencia de 2º orden (ToM) en el cónyuge engañado.
+        2. Testigo involuntario en sala detecta el encuentro -> filtración selectiva al cónyuge afectado ->
+           ruptura ToM, choque PAD, agravio MoralLedger y divorcio bi-temporal (`as_of` conserva historial).
+        3. Sesgo familiar vs. rivalidad en votaciones de `GovernanceEngine` (hermano apoya vs. ex-esposa penaliza).
+        4. Mortalidad natural opcional (>80a) con luto y herencia real de plata hacia familia directa.
+        """
+        from core.resource_market import CityResourceMarket
+
+        ws = WorldServer(enable_local_llm=False)
+        mkt = CityResourceMarket()
+        ws.city_market = mkt
+
+        nalia = ws.get_or_create_full_agent("Nalia")
+        gervasio = ws.get_or_create_full_agent("Gervasio")
+        valia = ws.get_or_create_full_agent("Valia")
+        bruno = ws.get_or_create_full_agent("Bruno")
+        hal = ws.get_or_create_full_agent("Hal")
+
+        # 1. Boda en T-10 y relación extramatrimonial secreta en T-25
+        ws.chronos.tick = 10
+        ws.trigger_marriage("Nalia", "Gervasio")
+
+        ws.chronos.tick = 25
+        aff_res = ws.trigger_extramarital_affair("Gervasio", "Valia")
+        sec_id = aff_res["secret"]["secret_id"]
+        sec_obj = ws.secrets_drama.secrets[sec_id]
+
+        fb_before = nalia.sheet.tom.evaluate_false_belief(
+            target_name="Gervasio",
+            fact_key="fidelidad_conyugal:gervasio",
+            actual_current_value="infiel con Valia",
+        )
+        false_belief_ok = (
+            bool(aff_res.get("success"))
+            and sec_obj.status == "hidden"
+            and ("Nalia" not in sec_obj.knowers)
+            and bool(fb_before.get("has_false_belief"))
+        )
+
+        # 2. Testigo presencial en la taberna (T-40) + chisme selectivo hacia Nalia (T-50)
+        ws.chronos.tick = 40
+        w_evs = ws.secrets_drama.check_secret_witnessing(
+            "taberna_el_roble", ["Gervasio", "Valia", "Bruno"], ws, ws.kinship, ws.social_bonds, 40
+        )
+        witness_ok = any(e["type"] == "secret_witnessed" and e["witness"] == "Bruno" for e in w_evs) and ("Bruno" in sec_obj.knowers)
+
+        ws.chronos.tick = 50
+        leak_res = ws.secrets_drama.attempt_gossip_leak("Bruno", "Nalia", ws, ws.kinship, ws.social_bonds, 50)
+        exposed_ok = (
+            bool(leak_res and leak_res.get("success"))
+            and sec_obj.status == "exposed"
+            and ("Nalia" in sec_obj.knowers)
+            and nalia.sheet.tom.mental_models["gervasio"].suspicion_level >= 0.90
+            and ("Nalia" not in ws.kinship.spouses)
+            and ("Gervasio" in ws.kinship.ex_spouses.get("Nalia", []))
+        )
+
+        # 3. Verificación bi-temporal `as_of`: en T-15 estaba casada; en T-50 está divorciada
+        facts_t15 = nalia.memory.cortex.bi_temporal.query_as_of(15)
+        facts_now = nalia.memory.cortex.bi_temporal.query_current_facts()
+        was_married_t15 = any(f.predicate == "estado_civil" and "casado con Gervasio" in f.object_value for f in facts_t15)
+        is_divorced_now = any(f.predicate == "estado_civil" and "divorciado de Gervasio" in f.object_value for f in facts_now)
+        bitemporal_divorce_ok = was_married_t15 and is_divorced_now
+
+        # 4. Sesgo político-social: Hal (hermano de Gervasio) vs. Nalia (ex-esposa engañada) votando moción de Gervasio
+        motion = ws.governance.propose_contextual_motion(gervasio, ws, mkt, 60, forced_type="LOWER_TAXES")
+        hal.sheet.inventory.silver_coins = 45.0
+        nalia.sheet.inventory.silver_coins = 45.0
+        vote_hal = ws.governance.evaluate_voter_decision(hal, motion, mkt, world_server=ws)
+        vote_nalia = ws.governance.evaluate_voter_decision(nalia, motion, mkt, world_server=ws)
+        political_bias_ok = (vote_hal.score > vote_nalia.score + 0.50) and (vote_hal.vote == "YES") and (vote_nalia.vote == "NO")
+
+        # 5. Mortalidad natural opcional y herencia de plata (Ronald -> Remedios, Jarek, Nalia, Braulio)
+        ws.configure_demography(mortality_enabled=True)
+        ronald = ws.get_or_create_full_agent("Ronald")
+        remedios = ws.get_or_create_full_agent("Remedios")
+        ronald.sheet.inventory.silver_coins = 120.0
+        rem_before = remedios.sheet.inventory.silver_coins
+        pass_ev = ws.kinship._process_natural_passing("Ronald", ws, tick=90)
+        inheritance_ok = (
+            pass_ev is not None
+            and ("Ronald" in ws.kinship.deceased_npcs)
+            and ("Ronald" not in ws.npcs)
+            and (remedios.sheet.inventory.silver_coins > rem_before + 20.0)
+        )
+
+        passed = false_belief_ok and witness_ok and exposed_ok and bitemporal_divorce_ok and political_bias_ok and inheritance_ok
+        return {
+            "test": "Phase7B_Extramarital_ToM_FalseBelief_Divorce_Nepotism_Inheritance",
+            "false_belief_before_exposure": false_belief_ok,
+            "witness_detected_affair": witness_ok,
+            "gossip_exposed_and_divorced": exposed_ok,
+            "bitemporal_divorce_verified": bitemporal_divorce_ok,
+            "brother_vote_score": vote_hal.score,
+            "betrayed_ex_vote_score": vote_nalia.score,
+            "political_social_bias_verified": political_bias_ok,
+            "optional_inheritance_verified": inheritance_ok,
+            "status": "PASS" if passed else "FAIL",
+        }
+
     # --- Aliases compatibles hacia atrás ---
     @staticmethod
     def run_curriculum_recovery_benchmark(agent, test_cases: int = 5) -> Dict[str, Any]:
@@ -1366,17 +1581,19 @@ class ScientificBenchmarkSuite:
         b_p5_long = cls.run_phase5_longitudinal_stability_and_economy_benchmark(days=10)
         b_p6_econ = cls.run_phase6_climate_market_bilateral_trade_and_loans_benchmark()
         b_p6_pol = cls.run_phase6_emergent_assembly_laws_boycott_and_sqlite_benchmark()
+        b_p7_kin = cls.run_phase7_kinship_marriage_birth_mentorship_and_sqlite_benchmark()
+        b_p7_soc = cls.run_phase7_extramarital_tom_false_belief_exposure_and_nepotism_benchmark()
 
         benchmarks = [
             b_bitemp, b_rrf, b_tom, b_gate, b_drift, b_lod,
             b_grat, b_fraud, b_treatise,
             b_p4_d2a, b_p4_study, b_p4_dlg, b_p45_eval, b_p5_long,
-            b_p6_econ, b_p6_pol,
+            b_p6_econ, b_p6_pol, b_p7_kin, b_p7_soc,
         ]
         passed = sum(1 for b in benchmarks if b.get("status") == "PASS")
 
         report = {
-            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–6)",
+            "suite": "NPC Cognitive Lab — Scientific Benchmark Suite (v40 Phases 1–7)",
             "timestamp": time.time(),
             "benchmarks_passed": passed,
             "benchmarks_total": len(benchmarks),
@@ -1398,6 +1615,8 @@ class ScientificBenchmarkSuite:
                 "phase5_longitudinal_stability_and_economy": b_p5_long,
                 "phase6_climate_market_bilateral_trade_and_loans": b_p6_econ,
                 "phase6_emergent_assembly_laws_boycott_and_sqlite": b_p6_pol,
+                "phase7_kinship_marriage_birth_mentorship_and_sqlite": b_p7_kin,
+                "phase7_extramarital_tom_false_belief_exposure_and_nepotism": b_p7_soc,
             },
         }
 

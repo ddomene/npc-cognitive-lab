@@ -112,10 +112,12 @@ class EmergentNPCDialogueEngine:
                          current_tick: int,
                          diffused_summary: Optional[Any] = None,
                          llm_client: Optional[Any] = None,
-                         allow_llm: bool = False) -> Dict[str, Any]:
+                         allow_llm: bool = False,
+                         kinship: Optional[Any] = None,
+                         social_bonds: Optional[Any] = None) -> Dict[str, Any]:
         """
         Genera un diálogo multi-turno (3 turnos) genuinamente anclado en los recuerdos RRF,
-        aspiraciones, hobbies y lecciones ExpeL de ambos NPCs, y lo registra en sus córtex.
+        aspiraciones, hobbies, parentesco real, vínculos afectivos y lecciones ExpeL de ambos NPCs.
         """
         name_a = npc_a["name"]
         name_b = npc_b["name"]
@@ -124,6 +126,17 @@ class EmergentNPCDialogueEngine:
         fast_bg = not allow_llm
         g_a = cls._extract_speaker_grounding(ag_a, npc_a, name_b, seed_hint, current_tick, fast_background=fast_bg)
         g_b = cls._extract_speaker_grounding(ag_b, npc_b, name_a, g_a["recent_memory"] or seed_hint, current_tick, fast_background=fast_bg)
+
+        # Fase 7: Enriquecer postura relacional con parentesco exacto y vínculo afectivo real
+        rel_ab = kinship.get_relationship(name_a, name_b) if kinship is not None else {"code": "none", "label_es": ""}
+        rel_ba = kinship.get_relationship(name_b, name_a) if kinship is not None else {"code": "none", "label_es": ""}
+        bd_ab = social_bonds.get_bond(name_a, name_b) if social_bonds is not None else None
+        if rel_ab["code"] != "none":
+            g_a["relation_stance"] = f"familiar ({rel_ba['label_es']})"
+            g_b["relation_stance"] = f"familiar ({rel_ab['label_es']})"
+        elif bd_ab is not None and bd_ab.stage not in ("stranger", "acquaintance"):
+            g_a["relation_stance"] = f"vínculo {bd_ab.stage} (afinidad {bd_ab.affinity:+.2f})"
+            g_b["relation_stance"] = f"vínculo {bd_ab.stage} (afinidad {bd_ab.affinity:+.2f})"
 
         turns: List[Dict[str, str]] = []
         engine_used = "cognitive_memory_synthesis"

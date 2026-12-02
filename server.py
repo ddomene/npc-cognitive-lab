@@ -317,6 +317,14 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                     elif path == "/api/politics":
                         self._send_json_response(world_server.get_political_status(city_market=city_market))
 
+                    elif path == "/api/social":
+                        self._send_json_response(world_server.get_social_overview())
+
+                    elif path == "/api/family":
+                        npc_name = params.get("npc", ["Ronald"])[0].strip()
+                        fam = world_server.get_npc_family_tree(npc_name)
+                        self._send_json_response(fam, status=200 if "error" not in fam else 404)
+
                     else:
                         self._send_json_response({"error": f"Endpoint desconocido: {path}"}, status=404)
 
@@ -603,6 +611,42 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                             city_market=city_market,
                         )
                         self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/social/marry":
+                        res = world_server.trigger_marriage(data.get("name_a", ""), data.get("name_b", ""))
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/social/conceive":
+                        res = world_server.trigger_conception(
+                            data.get("mother_name", ""),
+                            data.get("father_name", ""),
+                            allow_extramarital=bool(data.get("allow_extramarital", False)),
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/social/affair":
+                        res = world_server.trigger_extramarital_affair(data.get("name_a", ""), data.get("name_b", ""))
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/social/expose":
+                        res = world_server.trigger_expose_affair(
+                            data.get("affair_id", ""),
+                            data.get("discoverer_name", ""),
+                            witness_name=data.get("witness_name"),
+                        )
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/social/mentor":
+                        res = world_server.trigger_mentorship(data.get("mentor_name", ""), data.get("apprentice_name", ""))
+                        self._send_json_response(res, status=200 if res.get("success") else 400)
+
+                    elif path == "/api/social/demography":
+                        res = world_server.configure_demography(
+                            mode=data.get("mode"),
+                            mortality_enabled=data.get("mortality_enabled"),
+                            max_population=data.get("max_population"),
+                        )
+                        self._send_json_response(res)
 
                     else:
                         self._send_json_response({"error": f"Endpoint POST desconocido: {path}"}, status=404)
