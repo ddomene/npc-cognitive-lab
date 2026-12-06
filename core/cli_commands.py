@@ -980,6 +980,101 @@ def _cmd_compare_baseline(cli: Any, args: str) -> bool:
     return True
 
 
+# =============================================================================
+# 7. MOTOR MULTIÉPOCA v2: ÉPOCAS, CRÓNICAS, CIENCIA, MULTIESCALA Y REGLAS DSL
+# =============================================================================
+
+def _cmd_era(cli: Any, args: str) -> bool:
+    ws = cli.world_server
+    parts = args.split()
+    if len(parts) >= 2 and parts[0].lower() == "switch":
+        force = any(p.lower() == "--force" for p in parts[2:])
+        res = ws.switch_era(parts[1], force=force, reason="cli_switch")
+        print(f"{'✔' if res.get('success') else '✖'} {res}")
+        return True
+    if len(parts) >= 2 and parts[0].lower() == "readiness":
+        r = ws.era_transitions.evaluate_transition_readiness(ws, parts[1])
+        print(
+            f"\n=== Preparación No Determinista hacia '{parts[1]}' (Elegible={r['eligible']}, "
+            f"{r['conditions_met_count']}/{r['conditions_total']}, score={r['overall_readiness']:.2f}) ==="
+        )
+        for k, v in r["conditions"].items():
+            print(f"  [{'✓' if v['met'] else ' '}] {k}: {v['detail']}")
+        return True
+    st = ws.get_era_status()
+    print(
+        f"\n=== Motor Multiépoca v{st['engine_version']} (Esquema v{st['schema_version']}) ===\n"
+        f"  Época: {st['era_name']} ({st['era_id']}) | Escenario: {st['scenario_name']} ({st['scenario_id']})\n"
+        f"  Año calendario: {st['formatted_calendar_year']} | Moneda: {st['currency']['name']} ({st['currency']['symbol']})\n"
+        f"  Población: {st['npcs_count']} | Lugares: {st['locations_count']} | Instituciones: {st['institutions_count']} | Migraciones: {len(st['migrations'])}"
+    )
+    return True
+
+
+def _cmd_chronicle(cli: Any, args: str) -> bool:
+    ws = cli.world_server
+    parts = args.split(maxsplit=1)
+    level = parts[0].lower() if parts else "global"
+    subject = parts[1].strip() if len(parts) > 1 else ""
+    hist = ws.historian
+    if level == "biography" and subject:
+        out = hist.generate_biography(subject)
+    elif level == "family" and subject:
+        out = hist.generate_family_history(subject)
+    elif level == "local" and subject:
+        out = hist.generate_local_history(subject)
+    elif level == "institutional" and subject:
+        out = hist.generate_institutional_history(subject)
+    elif level == "technological":
+        out = hist.generate_technological_history(tech_id=subject or None)
+    else:
+        out = hist.generate_global_chronicle()
+    print(f"\n=== Crónica del Historiador [{out['level']} · {out['subject']} · {out['events_count']} eventos] ===")
+    print(out["narrative"][:1800])
+    return True
+
+
+def _cmd_science(cli: Any, args: str) -> bool:
+    sci = cli.world_server.science
+    m = sci.get_metrics()
+    print(
+        f"\n=== Motor Científico e Invención (Modelo físico v{m['model_version']}) ===\n"
+        f"  Investigaciones: {m['investigations_count']} | Hipótesis: {m['hypotheses_count']} (falsadas: {m['hypotheses_falsified']}) | Ensayos: {m['trials_count']}\n"
+        f"  Materiales emergentes: {m['novelty_emergent_materials']} | Tecnologías emergentes: {m['novelty_emergent_technologies']} "
+        f"(validez={m['functional_validity_rate']*100:.1f}%, calibración={m['scientific_calibration_ratio']*100:.1f}%)"
+    )
+    for t in list(sci.technologies.values())[-6:]:
+        print(f"  • [{t.maturity.upper()}] {t.tech_id} '{t.name}' v{t.version} por {t.inventor_npc} (adoptantes={len(t.adopters)})")
+    return True
+
+
+def _cmd_timeskip(cli: Any, args: str) -> bool:
+    parts = args.split()
+    steps = int(parts[0]) if (len(parts) >= 1 and parts[0].isdigit()) else 1
+    scale = parts[1].lower() if len(parts) >= 2 else "year"
+    res = cli.world_server.multiscale.advance_compressed(cli.world_server, steps=steps, scale=scale)
+    if not res.get("success"):
+        print(f"✖ {res.get('error')}")
+    elif scale == "tick":
+        print(f"✔ Avanzados {steps} ticks.")
+    else:
+        iv = res["interval"]
+        print(f"⏩ {iv['summary']} ({iv['elapsed_wall_ms']} ms)")
+    return True
+
+
+def _cmd_rules(cli: Any, args: str) -> bool:
+    ws = cli.world_server
+    re_eng = ws.rule_extensions
+    print(
+        f"\n=== Extensiones de Reglas Físicas DSL (Modelo v{ws.science.physics.model_version}) ===\n"
+        f"  Anomalías registradas: {len(re_eng.anomalies)} | Reglas propuestas: {len(re_eng.rules)} | Modificadores activos: {len(ws.science.physics.active_rule_modifiers)}"
+    )
+    for r in list(re_eng.rules.values())[-6:]:
+        print(f"  • [{r.status.upper()}] {r.rule_id} '{r.name}' ({r.domain}) -> v{r.applied_model_version or '-'}")
+    return True
+
+
 CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/exit": _cmd_exit, "exit": _cmd_exit, "quit": _cmd_exit,
     "/help": _cmd_help, "help": _cmd_help,
@@ -1062,4 +1157,9 @@ CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/treat": _cmd_treat,
     "/crime": _cmd_crime,
     "/compare_baseline": _cmd_compare_baseline,
+    "/era": _cmd_era,
+    "/chronicle": _cmd_chronicle,
+    "/science": _cmd_science,
+    "/timeskip": _cmd_timeskip,
+    "/rules": _cmd_rules,
 }

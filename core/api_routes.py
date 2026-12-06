@@ -283,6 +283,84 @@ def _get_health_justice(ctx: APIContext, params: Dict[str, Any]):
     return ctx.world_server.get_health_justice_status(), 200
 
 
+# --- v2 GET ROUTES (Multi-Era, Historia Causal, Continuidad, Ciencia, Multiescala, Reglas DSL) ---
+
+def _get_v2_era(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.get_era_status(), 200
+
+
+def _get_v2_history(ctx: APIContext, params: Dict[str, Any]):
+    wh = ctx.world_server.world_history
+    ev_type = params.get("event_type", [None])[0]
+    participant = params.get("participant", [None])[0]
+    region = params.get("region", [None])[0]
+    limit = int(params.get("limit", ["100"])[0])
+    events = wh.query_events(event_type=ev_type, participant=participant, region=region, limit=limit)
+    return {
+        "metrics": wh.get_metrics(),
+        "events_count": len(events),
+        "events": [e.to_dict() for e in events],
+    }, 200
+
+
+def _get_v2_chronicle(ctx: APIContext, params: Dict[str, Any]):
+    level = params.get("level", ["global"])[0].strip().lower()
+    subject = params.get("subject", [""])[0].strip()
+    hist = ctx.world_server.historian
+    if level == "biography" and subject:
+        return hist.generate_biography(subject), 200
+    if level == "family" and subject:
+        return hist.generate_family_history(subject), 200
+    if level == "local" and subject:
+        return hist.generate_local_history(subject), 200
+    if level == "institutional" and subject:
+        return hist.generate_institutional_history(subject), 200
+    if level == "technological":
+        return hist.generate_technological_history(tech_id=subject or None), 200
+    return hist.generate_global_chronicle(), 200
+
+
+def _get_v2_continuity(ctx: APIContext, params: Dict[str, Any]):
+    cont = ctx.world_server.continuity
+    return {
+        "institutions_count": len(cont.institutions),
+        "documents_count": len(cont.documents),
+        "cultural_practices_count": len(cont.cultural_practices),
+        "lost_knowledge_count": len(cont.lost_knowledge_records),
+        "state": cont.to_dict(),
+    }, 200
+
+
+def _get_v2_science(ctx: APIContext, params: Dict[str, Any]):
+    sci = ctx.world_server.science
+    return {
+        "metrics": sci.get_metrics(),
+        "emergent_materials": [asdict(m) for m in sci.physics.materials.values() if m.is_emergent],
+        "technologies": [t.to_dict() for t in sci.technologies.values()],
+        "investigations_count": len(sci.investigations),
+        "hypotheses_count": len(sci.hypotheses),
+        "trials_count": len(sci.trials),
+    }, 200
+
+
+def _get_v2_multiscale(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    out = ws.multiscale.get_summary()
+    target_era = params.get("target_era", [None])[0]
+    if target_era:
+        out["era_transition_readiness"] = ws.era_transitions.evaluate_transition_readiness(ws, target_era.strip())
+    return out, 200
+
+
+def _get_v2_rules(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    return {
+        "model_version": ws.science.physics.model_version,
+        "active_modifiers_count": len(ws.science.physics.active_rule_modifiers),
+        "state": ws.rule_extensions.to_dict(),
+    }, 200
+
+
 GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/status": _get_status,
     "/api/simulation/status": _get_simulation_status,
@@ -314,6 +392,13 @@ GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/social": _get_social,
     "/api/family": _get_family,
     "/api/health_justice": _get_health_justice,
+    "/api/v2/era": _get_v2_era,
+    "/api/v2/history": _get_v2_history,
+    "/api/v2/chronicle": _get_v2_chronicle,
+    "/api/v2/continuity": _get_v2_continuity,
+    "/api/v2/science": _get_v2_science,
+    "/api/v2/multiscale": _get_v2_multiscale,
+    "/api/v2/rules": _get_v2_rules,
 }
 
 
@@ -680,6 +765,97 @@ def _post_justice_enforce(ctx: APIContext, data: Dict[str, Any]):
     return res, (200 if res.get("success") else 400)
 
 
+# --- v2 POST ROUTES ---
+
+def _post_v2_era_switch(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    target_era = str(data.get("target_era_id", "")).strip()
+    if not target_era:
+        return {"success": False, "error": "Falta 'target_era_id'."}, 400
+    choice = data.get("societal_choice")
+    reason = str(data.get("reason", "api_v2_transition")).strip()
+    if choice:
+        res = ws.era_transitions.enact_or_defer_transition(
+            ws, target_era, societal_choice=str(choice).strip(),
+            reason=reason, force_override=bool(data.get("force", False)),
+        )
+        return res, (200 if res.get("success") else 400)
+    res = ws.switch_era(target_era, force=bool(data.get("force", False)), reason=reason)
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_v2_science_investigate(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    lead = str(data.get("lead_npc", next(iter(ws.npcs.keys())))).strip()
+    loc_id = str(data.get("location_id") or ws.npcs.get(lead, {}).get("current_location", "world"))
+    inv = ws.science.start_investigation(
+        lead_npc=lead,
+        location_id=loc_id,
+        observation=str(data.get("observation", "Observación experimental registrada.")),
+        question=str(data.get("question", "¿Qué relación causal explica esta observación?")),
+        tick=ws.chronos.tick,
+        world_server=ws,
+    )
+    return {"success": True, "investigation": asdict(inv)}, 200
+
+
+def _post_v2_science_invent(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    inventor = str(data.get("inventor_npc", next(iter(ws.npcs.keys())))).strip()
+    loc_id = str(data.get("location_id") or ws.npcs.get(inventor, {}).get("current_location", "world"))
+    res = ws.science.propose_and_validate_invention(
+        name=str(data.get("name", "Prototipo Experimental")),
+        description=str(data.get("description", "Dispositivo propuesto vía API v2.")),
+        inventor_npc=inventor,
+        location_id=loc_id,
+        problem_solved=str(data.get("problem_solved", "optimizacion_tecnica")),
+        components=list(data.get("components") or []),
+        connections=list(data.get("connections") or []),
+        energy_source_id=str(data.get("energy_source_id", "fuerza_humana")),
+        operating_temp_c=float(data.get("operating_temp_c", 60.0)),
+        outputs=dict(data.get("outputs") or {"product_name": data.get("name", "Prototipo")}),
+        tick=ws.chronos.tick,
+        claimed_efficiency=data.get("claimed_efficiency"),
+        secret_guild_id=data.get("secret_guild_id"),
+        world_server=ws,
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_v2_multiscale_advance(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    res = ws.multiscale.advance_compressed(
+        world_server=ws,
+        steps=int(data.get("steps", 1)),
+        scale=str(data.get("scale", "year")).strip().lower(),
+        stop_on_critical_event=bool(data.get("stop_on_critical_event", False)),
+        enable_mortality=data.get("enable_mortality"),
+        seed=data.get("seed"),
+    )
+    return res, (200 if res.get("success") else 400)
+
+
+def _post_v2_rules_propose(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    rule = ws.rule_extensions.propose_rule_extension(
+        name=str(data.get("name", "Extensión DSL")),
+        domain=str(data.get("domain", "material_blend")),
+        proposer_npc=str(data.get("proposer_npc", next(iter(ws.npcs.keys())))),
+        condition=dict(data.get("condition") or {}),
+        effect=dict(data.get("effect") or {}),
+        justifying_anomalies=list(data.get("justifying_anomalies") or []),
+        competing_hypothesis_ids=list(data.get("competing_hypothesis_ids") or []),
+        supporting_trial_ids=list(data.get("supporting_trial_ids") or []),
+        tick=ws.chronos.tick,
+    )
+    if bool(data.get("validate_now", True)):
+        res = ws.rule_extensions.sandbox_validate_and_activate(
+            rule.rule_id, ws.science, tick=ws.chronos.tick, world_server=ws
+        )
+        return res, (200 if res.get("success") else 400)
+    return {"success": True, "rule": rule.to_dict()}, 200
+
+
 POST_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/entry": _post_entry,
     "/api/build": _post_build,
@@ -710,4 +886,9 @@ POST_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/health/treat": _post_health_treat,
     "/api/justice/report": _post_justice_report,
     "/api/justice/enforce": _post_justice_enforce,
+    "/api/v2/era/switch": _post_v2_era_switch,
+    "/api/v2/science/investigate": _post_v2_science_investigate,
+    "/api/v2/science/invent": _post_v2_science_invent,
+    "/api/v2/multiscale/advance": _post_v2_multiscale_advance,
+    "/api/v2/rules/propose": _post_v2_rules_propose,
 }
