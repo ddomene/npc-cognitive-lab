@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/></marker>
+  </defs>
+  <rect width="1260" height="720" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1232" height="692" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="36" y="46" fill="#e2e8f0" font-size="19" font-weight="700">Figura 6 — Simulaciones Pareadas a 90 Días (8.640 Ticks): Run 1 vs. Run 2 Optimizada vs. Control Sin LLM</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="12">Impacto cuantificado de las micro-optimizaciones del Enrutador Dual (Gemma 4 E2B + LFM3 1.7B), diversidad lingüística y prueba en vivo cabeza a cabeza</text>
+  <line x1="36" y1="80" x2="1224" y2="80" stroke="#1e293b" stroke-width="1"/>
+
+<rect x="36" y="98" width="582" height="272" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="54" y="124" fill="#f59e0b" font-size="13" font-weight="700">A. Rendimiento del Enrutador Dual LLM (Run 1 → Run 2)</text>
+<text x="56" y="162" fill="#e2e8f0" font-size="10.8" font-weight="700">Tiempo total 90 días (s)</text>
+<text x="598" y="162" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">−22,0 %</text>
+<rect x="236" y="150" width="242.8" height="10" rx="3" fill="#64748b"/>
+<text x="484.8" y="158.5" fill="#94a3b8" font-size="9">R1: 1214.0</text>
+<rect x="236" y="164" width="189.3" height="10" rx="3" fill="#22c55e"/>
+<text x="431.3" y="172.5" fill="#22c55e" font-size="9" font-weight="700">R2: 946.5</text>
+<text x="56" y="214" fill="#e2e8f0" font-size="10.8" font-weight="700">Gemma 4 E2B vel. (tok/s)</text>
+<text x="598" y="214" fill="#38bdf8" font-size="10.8" font-weight="800" text-anchor="end">+55,8 %</text>
+<rect x="236" y="202" width="111.8" height="10" rx="3" fill="#64748b"/>
+<text x="353.8" y="210.5" fill="#94a3b8" font-size="9">R1: 4.3</text>
+<rect x="236" y="216" width="174.2" height="10" rx="3" fill="#38bdf8"/>
+<text x="416.2" y="224.5" fill="#38bdf8" font-size="9" font-weight="700">R2: 6.7</text>
+<text x="56" y="266" fill="#e2e8f0" font-size="10.8" font-weight="700">Fallbacks LFM3 1.7B</text>
+<text x="598" y="266" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">3 → 0 ✓</text>
+<rect x="236" y="254" width="195.0" height="10" rx="3" fill="#64748b"/>
+<text x="437.0" y="262.5" fill="#94a3b8" font-size="9">R1: 3.0</text>
+<rect x="236" y="268" width="4.0" height="10" rx="3" fill="#22c55e"/>
+<text x="246.0" y="276.5" fill="#22c55e" font-size="9" font-weight="700">R2: 0.0</text>
+<text x="56" y="318" fill="#e2e8f0" font-size="10.8" font-weight="700">Tokens medios Q12 Día 90</text>
+<text x="598" y="318" fill="#14b8a6" font-size="10.8" font-weight="800" text-anchor="end">−12,9 %</text>
+<rect x="236" y="306" width="228.7" height="10" rx="3" fill="#64748b"/>
+<text x="470.7" y="314.5" fill="#94a3b8" font-size="9">R1: 615.8</text>
+<rect x="236" y="320" width="199.2" height="10" rx="3" fill="#14b8a6"/>
+<text x="441.2" y="328.5" fill="#14b8a6" font-size="9" font-weight="700">R2: 536.2</text>
+<rect x="642" y="98" width="582" height="272" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="660" y="124" fill="#a855f7" font-size="13" font-weight="700">B. Riqueza Lingüística (Distancia Jaccard: Sin LLM vs. LLM Dual R2)</text>
+<text x="662" y="164" fill="#e2e8f0" font-size="10.6" font-weight="700">Reflexiones Dreaming (7 ciclos)</text>
+<rect x="877" y="152" width="5.0" height="10" rx="3" fill="#64748b"/>
+<text x="888.0" y="160.5" fill="#94a3b8" font-size="9">Heur: 0.019</text>
+<rect x="877" y="166" width="218.1" height="10" rx="3" fill="#a855f7"/>
+<text x="1101.1" y="174.5" fill="#a855f7" font-size="9" font-weight="700">LLM R2: 0.839</text>
+<text x="662" y="216" fill="#e2e8f0" font-size="10.6" font-weight="700">Diálogos NPC↔NPC (21 turnos)</text>
+<rect x="877" y="204" width="190.0" height="10" rx="3" fill="#64748b"/>
+<text x="1073.0" y="212.5" fill="#94a3b8" font-size="9">Heur: 0.731</text>
+<rect x="877" y="218" width="235.4" height="10" rx="3" fill="#a855f7"/>
+<text x="1118.4" y="226.5" fill="#a855f7" font-size="9" font-weight="700">LLM R2: 0.905</text>
+<text x="662" y="268" fill="#e2e8f0" font-size="10.6" font-weight="700">Reflexiones Sistema 2</text>
+<rect x="877" y="256" width="160.9" height="10" rx="3" fill="#64748b"/>
+<text x="1043.9" y="264.5" fill="#94a3b8" font-size="9">Heur: 0.619</text>
+<rect x="877" y="270" width="247.3" height="10" rx="3" fill="#a855f7"/>
+<text x="1130.3" y="278.5" fill="#a855f7" font-size="9" font-weight="700">LLM R2: 0.951</text>
+<text x="662" y="320" fill="#e2e8f0" font-size="10.6" font-weight="700">Lecciones ExpeL (4 hitos)</text>
+<rect x="877" y="308" width="201.8" height="10" rx="3" fill="#64748b"/>
+<text x="1084.8" y="316.5" fill="#94a3b8" font-size="9">Heur: 0.776</text>
+<rect x="877" y="322" width="232.8" height="10" rx="3" fill="#a855f7"/>
+<text x="1115.8" y="330.5" fill="#a855f7" font-size="9" font-weight="700">LLM R2: 0.895</text>
+<rect x="36" y="388" width="1188" height="286" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="54" y="414" fill="#22c55e" font-size="13.2" font-weight="700">C. Prueba en Vivo Cabeza a Cabeza Día 90 con Gemma 4 E2B Real (Run 2): Córtex v40 (4/4) vs. Full-History 4K (0/4)</text>
+<rect x="56" y="432" width="274" height="222" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+<text x="68" y="454" fill="#38bdf8" font-size="10.4" font-weight="700">P1 · Gratitud 90d + Especialidad</text>
+<line x1="66" y1="462" x2="320" y2="462" stroke="#1e293b" stroke-width="1"/>
+<rect x="68" y="472" width="250" height="76" rx="7" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e" stroke-width="1.1"/>
+<text x="78" y="490" fill="#22c55e" font-size="10.8" font-weight="800">v40: PASS (4/5 claves)</text>
+<text x="78" y="508" fill="#cbd5e1" font-size="9.8">Prompt real: 1,121 tok</text>
+<text x="78" y="524" fill="#cbd5e1" font-size="9.8">Latencia: 9.33 s (56 out)</text>
+<rect x="68" y="560" width="250" height="80" rx="7" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-width="1.1"/>
+<text x="78" y="578" fill="#f43f5e" font-size="10.8" font-weight="800">4K FIFO: FAIL (1/5 claves)</text>
+<text x="78" y="596" fill="#cbd5e1" font-size="9.8">Prompt real: 4,456 tok (4,2×)</text>
+<text x="78" y="612" fill="#cbd5e1" font-size="9.8">Latencia: 46.29 s (trunc: 684)</text>
+<text x="78" y="628" fill="#94a3b8" font-size="9">Amnesia total por recorte FIFO</text>
+<rect x="346" y="432" width="274" height="222" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+<text x="358" y="454" fill="#38bdf8" font-size="10.4" font-weight="700">P2 · Precio Bi-Temporal Actual</text>
+<line x1="356" y1="462" x2="610" y2="462" stroke="#1e293b" stroke-width="1"/>
+<rect x="358" y="472" width="250" height="76" rx="7" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e" stroke-width="1.1"/>
+<text x="368" y="490" fill="#22c55e" font-size="10.8" font-weight="800">v40: PASS (2/2 claves)</text>
+<text x="368" y="508" fill="#cbd5e1" font-size="9.8">Prompt real: 1,135 tok</text>
+<text x="368" y="524" fill="#cbd5e1" font-size="9.8">Latencia: 8.50 s (30 out)</text>
+<rect x="358" y="560" width="250" height="80" rx="7" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-width="1.1"/>
+<text x="368" y="578" fill="#f43f5e" font-size="10.8" font-weight="800">4K FIFO: FAIL (0/2 claves)</text>
+<text x="368" y="596" fill="#cbd5e1" font-size="9.8">Prompt real: 4,446 tok (4,2×)</text>
+<text x="368" y="612" fill="#cbd5e1" font-size="9.8">Latencia: 7.34 s (trunc: 684)</text>
+<text x="368" y="628" fill="#94a3b8" font-size="9">Amnesia total por recorte FIFO</text>
+<rect x="636" y="432" width="274" height="222" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+<text x="648" y="454" fill="#38bdf8" font-size="10.4" font-weight="700">P3 · Salud y Curandera (Elena)</text>
+<line x1="646" y1="462" x2="900" y2="462" stroke="#1e293b" stroke-width="1"/>
+<rect x="648" y="472" width="250" height="76" rx="7" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e" stroke-width="1.1"/>
+<text x="658" y="490" fill="#22c55e" font-size="10.8" font-weight="800">v40: PASS (4/4 claves)</text>
+<text x="658" y="508" fill="#cbd5e1" font-size="9.8">Prompt real: 895 tok</text>
+<text x="658" y="524" fill="#cbd5e1" font-size="9.8">Latencia: 6.58 s (42 out)</text>
+<rect x="648" y="560" width="250" height="80" rx="7" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-width="1.1"/>
+<text x="658" y="578" fill="#f43f5e" font-size="10.8" font-weight="800">4K FIFO: FAIL (0/4 claves)</text>
+<text x="658" y="596" fill="#cbd5e1" font-size="9.8">Prompt real: 4,440 tok (4,2×)</text>
+<text x="658" y="612" fill="#cbd5e1" font-size="9.8">Latencia: 12.39 s (trunc: 684)</text>
+<text x="658" y="628" fill="#94a3b8" font-size="9">Amnesia total por recorte FIFO</text>
+<rect x="926" y="432" width="274" height="222" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+<text x="938" y="454" fill="#38bdf8" font-size="10.4" font-weight="700">P4 · Preferencia del Interlocutor</text>
+<line x1="936" y1="462" x2="1190" y2="462" stroke="#1e293b" stroke-width="1"/>
+<rect x="938" y="472" width="250" height="76" rx="7" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e" stroke-width="1.1"/>
+<text x="948" y="490" fill="#22c55e" font-size="10.8" font-weight="800">v40: PASS (2/2 claves)</text>
+<text x="948" y="508" fill="#cbd5e1" font-size="9.8">Prompt real: 1,063 tok</text>
+<text x="948" y="524" fill="#cbd5e1" font-size="9.8">Latencia: 11.73 s (41 out)</text>
+<rect x="938" y="560" width="250" height="80" rx="7" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-width="1.1"/>
+<text x="948" y="578" fill="#f43f5e" font-size="10.8" font-weight="800">4K FIFO: FAIL (0/2 claves)</text>
+<text x="948" y="596" fill="#cbd5e1" font-size="9.8">Prompt real: 4,443 tok (4,2×)</text>
+<text x="948" y="612" fill="#cbd5e1" font-size="9.8">Latencia: 11.90 s (trunc: 684)</text>
+<text x="948" y="628" fill="#94a3b8" font-size="9">Amnesia total por recorte FIFO</text>
+  <text x="36" y="698" fill="#64748b" font-size="10.2">Fuente: data/seasonal_llm_vs_heuristic_report.json (Run 1) y data/seasonal_llm_vs_heuristic_report_v2_optimized.json (Run 2).</text>
+  <text x="1224" y="698" fill="#64748b" font-size="10.2" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artículo 06</text>
+</svg>

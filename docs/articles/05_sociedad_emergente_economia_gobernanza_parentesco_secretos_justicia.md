@@ -1,6 +1,6 @@
 # Artículo 05 — Sociedad Emergente, Economía Territorial, Gobernanza Faccional, Parentesco 3G, Secretos con Teoría de la Mente de 2.º Orden, Salud Comunitaria y Justicia Comarcal
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 04: Autonomía D2A, Utility GOAP + HTN, ExpeL, Dreaming y CogLOD](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 04: Autonomía D2A, Utility GOAP + HTN, ExpeL, Dreaming y CogLOD](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) · ▶️ [Artículo 06: Evaluación 91 Días, 20 Benchmarks, Perfilado y Reproducibilidad](06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (Artículo 05 de 06)  
 > **Módulos auditados:** [`core/resource_market.py`](../../core/resource_market.py), [`core/spatial_topology.py`](../../core/spatial_topology.py), [`core/services/economy_politics_service.py`](../../core/services/economy_politics_service.py), [`core/governance_engine.py`](../../core/governance_engine.py), [`core/agency_tools.py`](../../core/agency_tools.py), [`core/social_institutions.py`](../../core/social_institutions.py), [`core/reputation_commerce.py`](../../core/reputation_commerce.py), [`memory/social_diffusion.py`](../../memory/social_diffusion.py), [`core/kinship_engine.py`](../../core/kinship_engine.py), [`core/social_bonds_engine.py`](../../core/social_bonds_engine.py), [`core/secrets_and_drama_engine.py`](../../core/secrets_and_drama_engine.py), [`core/theory_of_mind.py`](../../core/theory_of_mind.py), [`core/epidemic_rumors.py`](../../core/epidemic_rumors.py), [`core/health_justice_engine.py`](../../core/health_justice_engine.py), [`core/world_server.py`](../../core/world_server.py), [`memory/persistence.py`](../../memory/persistence.py), [`experiments/benchmarks/society_benchmarks.py`](../../experiments/benchmarks/society_benchmarks.py)  
@@ -824,4 +824,4 @@ En el **Artículo 06 (Cierre de la Serie)** —*Evaluación Empírica Integral, 
 
 ---
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 04: Autonomía D2A, Utility GOAP + HTN, ExpeL, Dreaming y CogLOD](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 04: Autonomía D2A, Utility GOAP + HTN, ExpeL, Dreaming y CogLOD](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) · ▶️ [Artículo 06: Evaluación 91 Días, 20 Benchmarks, Perfilado y Reproducibilidad](06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md)

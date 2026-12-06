@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 710" width="1260" height="710" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/></marker>
+  </defs>
+  <rect width="1260" height="710" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1232" height="682" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="36" y="46" fill="#e2e8f0" font-size="19" font-weight="700">Figura 1 — Pirámide de Verificación Empírica y Protocolo Experimental Reproducible de Aethelgard v40</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="12">Cinco niveles concéntricos de auditoría cuantitativa desde pruebas unitarias hasta simulaciones pareadas de 90–91 días con LLM local y perfilado CPU/RAM/SQLite</text>
+  <line x1="36" y1="80" x2="1224" y2="80" stroke="#1e293b" stroke-width="1"/>
+
+<rect x="36" y="98" width="700" height="560" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="54" y="126" fill="#38bdf8" font-size="13.5" font-weight="700">A. Pirámide de Evidencia Empírica en 5 Niveles (100 % Automatizada)</text>
+<rect x="156.0" y="154" width="460" height="86" rx="10" fill="#a855f7" fill-opacity="0.14" stroke="#a855f7" stroke-width="1.8"/>
+<text x="386.0" y="186" fill="#a855f7" font-size="12.2" font-weight="700" text-anchor="middle">NIVEL 5 · SIMULACIÓN PAREADA 90 DÍAS CON LLM LOCAL</text>
+<text x="386.0" y="209" fill="#cbd5e1" font-size="10.4" text-anchor="middle">2 ramas × 8.640 ticks · Gemma 4 E2B + LFM3 1.7B · Run 1 vs Run 2 (0 fallbacks, 4/4 vs 0/4)</text>
+<text x="602.0" y="230" fill="#a855f7" font-size="9.5" font-weight="700" text-anchor="end">VERIFICADO ✓</text>
+<rect x="128.5" y="252" width="515" height="86" rx="10" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="1.8"/>
+<text x="386.0" y="284" fill="#f59e0b" font-size="12.2" font-weight="700" text-anchor="middle">NIVEL 4 · EVALUACIÓN LONGITUDINAL 91 DÍAS (v40 vs 4K/8K)</text>
+<text x="386.0" y="307" fill="#cbd5e1" font-size="10.4" text-anchor="middle">5 horizontes (D1–D91) × 12 consultas · 12/12 (100 %) · 98,9 % ahorro tokens (564,9 vs 50.359)</text>
+<text x="629.5" y="328" fill="#f59e0b" font-size="9.5" font-weight="700" text-anchor="end">VERIFICADO ✓</text>
+<rect x="101.0" y="350" width="570" height="86" rx="10" fill="#14b8a6" fill-opacity="0.14" stroke="#14b8a6" stroke-width="1.8"/>
+<text x="386.0" y="382" fill="#14b8a6" font-size="12.2" font-weight="700" text-anchor="middle">NIVEL 3 · LONGMEMEVAL 20Q + ABLACIÓN 5 SEMILLAS</text>
+<text x="386.0" y="405" fill="#cbd5e1" font-size="10.4" text-anchor="middle">19/20 (95 %) en 5 categorías · 5 variantes × 5 semillas (0,9014 vs 0,1643 léxico, +0,7371)</text>
+<text x="657.0" y="426" fill="#14b8a6" font-size="9.5" font-weight="700" text-anchor="end">VERIFICADO ✓</text>
+<rect x="76.0" y="448" width="620" height="86" rx="10" fill="#22c55e" fill-opacity="0.14" stroke="#22c55e" stroke-width="1.8"/>
+<text x="386.0" y="480" fill="#22c55e" font-size="12.2" font-weight="700" text-anchor="middle">NIVEL 2 · BATERÍA DE 20 BENCHMARKS CIENTÍFICOS (FASES 1–8)</text>
+<text x="386.0" y="503" fill="#cbd5e1" font-size="10.4" text-anchor="middle">20/20 PASS (100 %) en 26,5 s · Memoria, ToM, Gate, D2A, HTN, Economía, Política, Familia, Orden</text>
+<text x="682.0" y="524" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="end">VERIFICADO ✓</text>
+<rect x="56.0" y="546" width="660" height="86" rx="10" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="1.8"/>
+<text x="386.0" y="578" fill="#38bdf8" font-size="12.2" font-weight="700" text-anchor="middle">NIVEL 1 · SUITE PYTEST + PERFILADO CPU/RAM + SQLITE WAL</text>
+<text x="386.0" y="601" fill="#cbd5e1" font-size="10.4" text-anchor="middle">64 tests (13 módulos) · cProfile 3,39 ms/t · tracemalloc 4,02 MB · SQLite 30d (100 % integridad)</text>
+<text x="702.0" y="622" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="end">VERIFICADO ✓</text>
+<rect x="758" y="98" width="466" height="560" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="776" y="126" fill="#f59e0b" font-size="13.5" font-weight="700">B. Superficie de Reproducibilidad e Instrumentación</text>
+<rect x="774" y="146" width="434" height="92" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
+<text x="786" y="168" fill="#38bdf8" font-size="11.5" font-weight="700">1. Verificación Determinista (0 API Cloud)</text>
+<text x="786" y="187" fill="#cbd5e1" font-size="10.3">• python -m pytest (13 módulos, 64 tests)</text>
+<text x="786" y="205" fill="#cbd5e1" font-size="10.3">• python -m experiments.benchmarks (20/20 PASS)</text>
+<text x="786" y="223" fill="#cbd5e1" font-size="10.3">• Semillas fijas: seed=42 y tupla (7,13,21,42,99)</text>
+<rect x="774" y="247" width="434" height="92" rx="9" fill="#0f172a" stroke="#22c55e" stroke-width="1.3"/>
+<text x="786" y="269" fill="#22c55e" font-size="11.5" font-weight="700">2. Evaluación Longitudinal &amp; Ablación</text>
+<text x="786" y="288" fill="#cbd5e1" font-size="10.3">• experiments/comparative_llm_eval.py (D1–D91)</text>
+<text x="786" y="306" fill="#cbd5e1" font-size="10.3">• experiments/ablation_and_external_eval.py</text>
+<text x="786" y="324" fill="#cbd5e1" font-size="10.3">• Informes JSON versionados en data/*.json</text>
+<rect x="774" y="348" width="434" height="92" rx="9" fill="#0f172a" stroke="#a855f7" stroke-width="1.3"/>
+<text x="786" y="370" fill="#a855f7" font-size="11.5" font-weight="700">3. Ensayos Pareados con LLM Local</text>
+<text x="786" y="389" fill="#cbd5e1" font-size="10.3">• experiments/seasonal_llm_vs_heuristic_eval.py</text>
+<text x="786" y="407" fill="#cbd5e1" font-size="10.3">• LM Studio OpenAI API (localhost:1234/v1)</text>
+<text x="786" y="425" fill="#cbd5e1" font-size="10.3">• Run 1 vs Run 2 (reasoning_effort=&#x27;none&#x27;)</text>
+<rect x="774" y="449" width="434" height="92" rx="9" fill="#0f172a" stroke="#fb923c" stroke-width="1.3"/>
+<text x="786" y="471" fill="#fb923c" font-size="11.5" font-weight="700">4. Observatorio Web &amp; Telemetría REST</text>
+<text x="786" y="490" fill="#cbd5e1" font-size="10.3">• server.py + core/api_routes.py (72 rutas REST)</text>
+<text x="786" y="508" fill="#cbd5e1" font-size="10.3">• 30+6 GET y 29+7 POST (E/S LLM sin state_lock)</text>
+<text x="786" y="526" fill="#cbd5e1" font-size="10.3">• MemoryProfiler + SQLiteStateStore (WAL + JSON)</text>
+<rect x="774" y="550" width="434" height="92" rx="9" fill="#0f172a" stroke="#14b8a6" stroke-width="1.3"/>
+<text x="786" y="572" fill="#14b8a6" font-size="11.5" font-weight="700">5. Higiene de Ingeniería Auditada</text>
+<text x="786" y="591" fill="#cbd5e1" font-size="10.3">• 96 archivos .py · 29,665 LOC totales</text>
+<text x="786" y="609" fill="#cbd5e1" font-size="10.3">• 0 bloques &#x27;except: pass&#x27; silenciosos (AST)</text>
+<text x="786" y="627" fill="#cbd5e1" font-size="10.3">• ONNX 384d local: 224.2 MB (CPU sin GPU)</text>
+  <text x="36" y="688" fill="#64748b" font-size="10.2">Protocolo auditable en Python 3.14.3 CPU local sin dependencias cloud ni claves propietarias.</text>
+  <text x="1224" y="688" fill="#64748b" font-size="10.2" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artículo 06</text>
+</svg>

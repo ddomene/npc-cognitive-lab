@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/></marker>
+  </defs>
+  <rect width="1260" height="720" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1232" height="692" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="36" y="46" fill="#e2e8f0" font-size="19" font-weight="700">Figura 7 — Anatomía de Rendimiento CPU (cProfile) y Escalado de Latencia por Agentes Hidratados (205 NPCs)</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="12">Descomposición de hotspots reales sobre 480 ticks (5 días) junto a tiempos limpios sin instrumentación (3,39 ms/tick) y curva de escalado lineal</text>
+  <line x1="36" y1="80" x2="1224" y2="80" stroke="#1e293b" stroke-width="1"/>
+
+<rect x="36" y="98" width="636" height="574" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="54" y="124" fill="#38bdf8" font-size="13" font-weight="700">A. Top-10 Hotspots CPU Acumulados (cProfile · 480 Ticks · 205 NPCs)</text>
+<text x="54" y="143" fill="#94a3b8" font-size="10.2">Instrumentado: 31.89 ms/t (overhead cProfile+tracemalloc: 9.41× vs. 3.39 ms/t limpio)</text>
+<text x="54" y="179" fill="#e2e8f0" font-size="10.2" font-weight="700">autonomous_simulation.step()</text>
+<text x="54" y="193" fill="#94a3b8" font-size="8.8">480 llamadas · self 39 ms</text>
+<rect x="274" y="169" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="169" width="278.0" height="18" rx="4" fill="#818cf8" fill-opacity="0.86"/>
+<text x="562" y="182" fill="#818cf8" font-size="10.2" font-weight="800">100.0 %</text>
+<text x="610" y="182" fill="#94a3b8" font-size="9.2">(15.29s)</text>
+<text x="54" y="228" fill="#e2e8f0" font-size="10.2" font-weight="700">autonomous_simulation._evalua…</text>
+<text x="54" y="242" fill="#94a3b8" font-size="8.8">480 llamadas · self 622 ms</text>
+<rect x="274" y="218" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="218" width="179.7" height="18" rx="4" fill="#f59e0b" fill-opacity="0.86"/>
+<text x="562" y="231" fill="#f59e0b" font-size="10.2" font-weight="800">64.6 %</text>
+<text x="610" y="231" fill="#94a3b8" font-size="9.2">(9.88s)</text>
+<text x="54" y="277" fill="#e2e8f0" font-size="10.2" font-weight="700">autonomous_simulation._determ…</text>
+<text x="54" y="291" fill="#94a3b8" font-size="8.8">59,700 llamadas · self 914 ms</text>
+<rect x="274" y="267" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="267" width="150.8" height="18" rx="4" fill="#f59e0b" fill-opacity="0.86"/>
+<text x="562" y="280" fill="#f59e0b" font-size="10.2" font-weight="800">54.3 %</text>
+<text x="610" y="280" fill="#94a3b8" font-size="9.2">(8.29s)</text>
+<text x="54" y="326" fill="#e2e8f0" font-size="10.2" font-weight="700">autonomy_engine.choose_action()</text>
+<text x="54" y="340" fill="#94a3b8" font-size="8.8">14,650 llamadas · self 4652 ms</text>
+<rect x="274" y="316" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="316" width="123.4" height="18" rx="4" fill="#22c55e" fill-opacity="0.86"/>
+<text x="562" y="329" fill="#22c55e" font-size="10.2" font-weight="800">44.4 %</text>
+<text x="610" y="329" fill="#94a3b8" font-size="9.2">(6.78s)</text>
+<text x="54" y="375" fill="#e2e8f0" font-size="10.2" font-weight="700">autonomous_simulation._simula…</text>
+<text x="54" y="389" fill="#94a3b8" font-size="8.8">480 llamadas · self 88 ms</text>
+<rect x="274" y="365" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="365" width="43.0" height="18" rx="4" fill="#f59e0b" fill-opacity="0.86"/>
+<text x="562" y="378" fill="#f59e0b" font-size="10.2" font-weight="800">15.5 %</text>
+<text x="610" y="378" fill="#94a3b8" font-size="9.2">(2.37s)</text>
+<text x="54" y="424" fill="#e2e8f0" font-size="10.2" font-weight="700">npc_dialogue_engine.conduct_d…</text>
+<text x="54" y="438" fill="#94a3b8" font-size="8.8">708 llamadas · self 295 ms</text>
+<rect x="274" y="414" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="414" width="38.6" height="18" rx="4" fill="#a855f7" fill-opacity="0.86"/>
+<text x="562" y="427" fill="#a855f7" font-size="10.2" font-weight="800">13.9 %</text>
+<text x="610" y="427" fill="#94a3b8" font-size="9.2">(2.13s)</text>
+<text x="54" y="473" fill="#e2e8f0" font-size="10.2" font-weight="700">npc_dialogue_engine._extract_…</text>
+<text x="54" y="487" fill="#94a3b8" font-size="8.8">1,416 llamadas · self 37 ms</text>
+<rect x="274" y="463" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="463" width="28.8" height="18" rx="4" fill="#a855f7" fill-opacity="0.86"/>
+<text x="562" y="476" fill="#a855f7" font-size="10.2" font-weight="800">10.4 %</text>
+<text x="610" y="476" fill="#94a3b8" font-size="9.2">(1.59s)</text>
+<text x="54" y="522" fill="#e2e8f0" font-size="10.2" font-weight="700">cognitive_cortex.retrieve_hyb…</text>
+<text x="54" y="536" fill="#94a3b8" font-size="8.8">101 llamadas · self 612 ms</text>
+<rect x="274" y="512" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="512" width="27.8" height="18" rx="4" fill="#38bdf8" fill-opacity="0.86"/>
+<text x="562" y="525" fill="#38bdf8" font-size="10.2" font-weight="800">10.0 %</text>
+<text x="610" y="525" fill="#94a3b8" font-size="9.2">(1.53s)</text>
+<text x="54" y="571" fill="#e2e8f0" font-size="10.2" font-weight="700">autonomous_simulation._proces…</text>
+<text x="54" y="585" fill="#94a3b8" font-size="8.8">480 llamadas · self 475 ms</text>
+<rect x="274" y="561" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="561" width="21.7" height="18" rx="4" fill="#f59e0b" fill-opacity="0.86"/>
+<text x="562" y="574" fill="#f59e0b" font-size="10.2" font-weight="800">7.8 %</text>
+<text x="610" y="574" fill="#94a3b8" font-size="9.2">(1.20s)</text>
+<text x="54" y="620" fill="#e2e8f0" font-size="10.2" font-weight="700">chronos_weather.get_atmospher…</text>
+<text x="54" y="634" fill="#94a3b8" font-size="8.8">960 llamadas · self 120 ms</text>
+<rect x="274" y="610" width="278" height="18" rx="4" fill="#1e293b"/>
+<rect x="274" y="610" width="14.2" height="18" rx="4" fill="#38bdf8" fill-opacity="0.86"/>
+<text x="562" y="623" fill="#38bdf8" font-size="10.2" font-weight="800">5.1 %</text>
+<text x="610" y="623" fill="#94a3b8" font-size="9.2">(0.78s)</text>
+<rect x="694" y="98" width="530" height="266" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="712" y="124" fill="#22c55e" font-size="13" font-weight="700">B. Regímenes Limpios Sin Profiler (ms/tick · 205 NPCs)</text>
+<text x="712" y="159" fill="#e2e8f0" font-size="10.5" font-weight="700">Fondo puro (0 hidratados · 480t)</text>
+<text x="1206" y="159" fill="#22c55e" font-size="10.5" font-weight="800" text-anchor="end">0.91 ms/t · 1.103 ticks/s</text>
+<rect x="712" y="166" width="494" height="14" rx="4" fill="#1e293b"/>
+<rect x="712" y="166" width="86.4" height="14" rx="4" fill="#22c55e" fill-opacity="0.85"/>
+<text x="712" y="211" fill="#e2e8f0" font-size="10.5" font-weight="700">Producción CogLOD + Caché (4 hidr.)</text>
+<text x="1206" y="211" fill="#38bdf8" font-size="10.5" font-weight="800" text-anchor="end">3.39 ms/t · 295 ticks/s ✓</text>
+<rect x="712" y="218" width="494" height="14" rx="4" fill="#1e293b"/>
+<rect x="712" y="218" width="198.1" height="14" rx="4" fill="#38bdf8" fill-opacity="0.85"/>
+<text x="712" y="263" fill="#e2e8f0" font-size="10.5" font-weight="700">Plano Tier-1 sin Caché (4 hidr.)</text>
+<text x="1206" y="263" fill="#f59e0b" font-size="10.5" font-weight="800" text-anchor="end">6.24 ms/t · 1.84× más lento</text>
+<rect x="712" y="270" width="494" height="14" rx="4" fill="#1e293b"/>
+<rect x="712" y="270" width="265.1" height="14" rx="4" fill="#f59e0b" fill-opacity="0.85"/>
+<text x="712" y="315" fill="#e2e8f0" font-size="10.5" font-weight="700">Instrumentado cProfile+tracemalloc</text>
+<text x="1206" y="315" fill="#f43f5e" font-size="10.5" font-weight="800" text-anchor="end">31.89 ms/t · 9.4× overhead</text>
+<rect x="712" y="322" width="494" height="14" rx="4" fill="#1e293b"/>
+<rect x="712" y="322" width="467.8" height="14" rx="4" fill="#f43f5e" fill-opacity="0.85"/>
+<rect x="694" y="382" width="530" height="290" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="712" y="408" fill="#a855f7" font-size="13" font-weight="700">C. Escalado Lineal por Agentes Hidratados (0 → 24 NPCs)</text>
+<rect x="750" y="426" width="448" height="192" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+<line x1="750" y1="610.0" x2="1198" y2="610.0" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="742" y="613.5" fill="#94a3b8" font-size="9.5" text-anchor="end">0 ms</text>
+<line x1="750" y1="572.9" x2="1198" y2="572.9" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="742" y="576.4" fill="#94a3b8" font-size="9.5" text-anchor="end">2 ms</text>
+<line x1="750" y1="535.9" x2="1198" y2="535.9" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="742" y="539.4" fill="#94a3b8" font-size="9.5" text-anchor="end">4 ms</text>
+<line x1="750" y1="498.8" x2="1198" y2="498.8" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="742" y="502.3" fill="#94a3b8" font-size="9.5" text-anchor="end">6 ms</text>
+<line x1="750" y1="461.8" x2="1198" y2="461.8" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="742" y="465.3" fill="#94a3b8" font-size="9.5" text-anchor="end">8 ms</text>
+<text x="770.0" y="634" fill="#94a3b8" font-size="9.8" text-anchor="middle">0 hidr.</text>
+<text x="832.8" y="634" fill="#94a3b8" font-size="9.8" text-anchor="middle">4 hidr.</text>
+<text x="958.3" y="634" fill="#94a3b8" font-size="9.8" text-anchor="middle">12 hidr.</text>
+<text x="1146.6" y="634" fill="#94a3b8" font-size="9.8" text-anchor="middle">24 hidr.</text>
+<polyline points="770.0,578.2 832.8,543.9 958.3,527.7 1146.6,461.1" fill="none" stroke="#a855f7" stroke-width="3"/>
+<circle cx="770.0" cy="578.2" r="5" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
+<text x="770.0" y="568.2" fill="#e2e8f0" font-size="9.8" font-weight="700" text-anchor="middle">1.72 ms</text>
+<circle cx="832.8" cy="543.9" r="5" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
+<text x="832.8" y="533.9" fill="#e2e8f0" font-size="9.8" font-weight="700" text-anchor="middle">3.57 ms</text>
+<circle cx="958.3" cy="527.7" r="5" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
+<text x="958.3" y="517.7" fill="#e2e8f0" font-size="9.8" font-weight="700" text-anchor="middle">4.44 ms</text>
+<circle cx="1146.6" cy="461.1" r="5" fill="#a855f7" stroke="#fff" stroke-width="1.2"/>
+<text x="1146.6" y="451.1" fill="#e2e8f0" font-size="9.8" font-weight="700" text-anchor="middle">8.04 ms</text>
+<text x="959.0" y="660" fill="#14b8a6" font-size="10.2" font-weight="700" text-anchor="middle">Coste marginal medido: ~0,26 ms/tick por cada agente hidratado adicional (R² ≈ 0,98)</text>
+  <text x="36" y="698" fill="#64748b" font-size="10.2">Perfilado cProfile y cronometraje limpio en CPU local sobre AutonomousSimulationEngine.step() con 205 NPCs.</text>
+  <text x="1224" y="698" fill="#64748b" font-size="10.2" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artículo 06</text>
+</svg>

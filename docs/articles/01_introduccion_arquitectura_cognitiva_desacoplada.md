@@ -255,7 +255,7 @@ Este Artículo 01 establece el marco general. Los cinco artículos siguientes di
 * **[Artículo 03](03_fast_decision_gating_sistema12_enrutador_dual_llm.md):** *Fast Decision Gating* en submilisegundos, arquitectura dual Sistema 1 / Sistema 2 y Enrutador Dual LLM (`Gemma 4 E2B` + `LFM3 1.7B`). *(Publicado)*
 * **[Artículo 04](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md):** Autonomía D2A + Utility GOAP + HTN + ExpeL/Reflexion, consolidación en reposo (*Dreaming*), ingesta documental en 4 capas y Cognitive LOD (`19,54×`). *(Publicado)*
 * **[Artículo 05](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md):** Sociedad emergente: economía clima→mercado, gobernanza de 4 facciones, genealogía de 3 generaciones, demografía viva, vínculos 5D, secretos ToM de 2.º orden, salud comunitaria y justicia comarcal (`8/8` benchmarks PASS). *(Publicado)*
-* **Artículo 06:** Evaluación comparativa a 91 días, batería completa de 20 benchmarks científicos, perfilado CPU/RAM (`cProfile`/`tracemalloc`) y protocolo de reproducibilidad.
+* **[Artículo 06](06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md):** Evaluación comparativa a `91` días (`98,9 %` ahorro), batería completa de `20/20` benchmarks científicos, simulaciones pareadas a `90` días con LLM local, perfilado CPU/RAM/SQLite (`cProfile`/`tracemalloc`/`WAL`), ingeniería `64` tests y protocolo de reproducibilidad. *(Publicado — Serie 6/6 Completa)*
 
 ---
 

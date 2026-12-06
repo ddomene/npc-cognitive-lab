@@ -10,7 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Pytest-64%2F64%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks%20Cient%C3%ADficos-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
-[![Artículos](https://img.shields.io/badge/Art%C3%ADculos%20Cient%C3%ADficos-Serie%20(5%2F6)-f59e0b)](docs/articles/README.md)
+[![Artículos](https://img.shields.io/badge/Art%C3%ADculos%20Cient%C3%ADficos-Serie%20(6%2F6)-22c55e)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/LLM%20Local-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -89,7 +89,7 @@ Documentación científica en profundidad del proyecto, con figuras vectoriales 
 | **03** | [**Fast Decision Gating (<1 ms), Sistema 1/Sistema 2 y Enrutamiento Dual de LLM Local**](docs/articles/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) | `FastDecisionGate` (`p50=0,045 ms`, `0 tok`), E/S *lock-free*, `reasoning_effort="none"`, simulación pareada 90 días (Run 1 vs. Run 2 vs. Sin LLM) y prueba en vivo `Gemma 4` (`4/4` vs. `0/4`) + 27 referencias. | ✅ Publicado |
 | **04** | [**Autonomía D2A, Utility GOAP, HTN, ExpeL/Reflexion, Dreaming y Escalabilidad CogLOD**](docs/articles/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) | 9 pulsiones D2A (`72h`), 9 metas GOAP + 7 arquetipos fóbicos, HTN (`5/5`), estudio→mercado→maestría anti-inflación (`12d`), *Dreaming* (`30d`) y `CogLOD` + caché (`78,43%`, **`19,54×`**) + 8 SVG, 4 Mermaid y 34 referencias. | ✅ Publicado |
 | **05** | [**Sociedad Emergente: Economía Territorial, Gobernanza, Parentesco 3G, Secretos ToM 2.º Orden y Salud/Justicia**](docs/articles/05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md) | Clima→mercado (`7d`, `−29,7%` pico), 4 facciones + parlamento `6×8`, reputación 5 niveles + crédito `0%`/`10%`, genealogía 3G + demografía `3` años, red 5D (`78→603`), nepotismo, mentoría *Voyager* (`65%`), ToM *Sally–Anne*, salud (`6`) y justicia (`18`) · `8/8` PASS + 10 SVG, 5 Mermaid y 36 referencias. | ✅ Publicado |
-| **06** | *Evaluación Experimental a 91 Días, 20 Benchmarks Científicos, Perfilado y Reproducibilidad* | Protocolo de benchmarks, LongMemEval/LoCoMo (20Q), perfilado `cProfile`/`tracemalloc` y SQLite. | 🔜 Próximo |
+| **06** | [**Evaluación Experimental a 91 Días, 20 Benchmarks Científicos, Simulaciones 90 Días, Perfilado y Reproducibilidad**](docs/articles/06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md) | **Artículo Estrella (6/6):** `91d` (`12/12`, **`98,9%`** ahorro), `20/20` benchmarks, *LongMemEval* `19/20` + ablación `5` semillas, `90d` Run 1 vs. Run 2 (`4/4` vs. `0/4` vivo), `cProfile` (`3,39 ms/t`), `tracemalloc` (`4,02 MB`), `SQLite WAL` `30d` (`1,64 MB`), `64` tests y hoja de ruta `v41–v45` + **12 SVG, 7 Mermaid y 44 refs**. | ✅ Publicado |
 
 ---
 
