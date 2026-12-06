@@ -1,10 +1,11 @@
 # Artículo 03 — Juicios en Submilisegundos (`FastDecisionGate`), Arquitectura Dual Sistema 1 / Sistema 2 y Enrutamiento Dual de LLM Local (`Gemma 4 E2B` + `LFM3 1.7B`)
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 02: Córtex 6-Modal, Bi-Temporal y RRF](02_cortex_6modal_bitemporal_core_memory_rrf.md) · ▶️ [Artículo 04: Autonomía D2A, GOAP, HTN, Dreaming y CogLOD](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 02: Córtex 6-Modal, Bi-Temporal y RRF](02_cortex_6modal_bitemporal_core_memory_rrf.md) · ▶️ [Artículo 04: Autonomía D2A, GOAP, HTN, Dreaming y CogLOD](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md)  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) · [🇫🇷 Français](fr/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) · [🇩🇪 Deutsch](de/03_fast_decision_gating_sistema12_enrutador_dual_llm.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (Artículo 03 de 06)  
 > **Módulos auditados:** [`core/decision_gating.py`](../../core/decision_gating.py), [`core/system1_reactive.py`](../../core/system1_reactive.py), [`core/system2_deliberative.py`](../../core/system2_deliberative.py), [`core/conversational_arbiter.py`](../../core/conversational_arbiter.py), [`core/llm_client.py`](../../core/llm_client.py), [`core/services/chat_service.py`](../../core/services/chat_service.py)  
-> **Datos empíricos reproducibles:** [`experiments/seasonal_llm_vs_heuristic_eval.py`](../../experiments/seasonal_llm_vs_heuristic_eval.py) · [Run 1 Pre-optimización](../../data/seasonal_llm_vs_heuristic_report.json) · [Run 2 Post-optimización](../../data/seasonal_llm_vs_heuristic_report_v2_optimized.json) · Benchmark `#4` **PASS** (`p50 = 0,045 ms`, `p95 = 0,190 ms`) · Suite `pytest`: **`64/64` PASS**
+> **Datos empíricos reproducibles:** [`experiments/seasonal_llm_vs_heuristic_eval.py`](../../experiments/seasonal_llm_vs_heuristic_eval.py) · [Run 1 Pre-optimización](../../data/seasonal_llm_vs_heuristic_report.json) · [Run 2 Post-optimización](../../data/seasonal_llm_vs_heuristic_report_v2_optimized.json) · Benchmark `#4` **PASS** (`p50 = 0,045 ms`, `p95 = 0,190 ms`) · Suite `pytest`: **`67/67` PASS**
 
 ![Portada editorial: Compuerta óptica FastDecisionGate de Sistema 1 y Enrutador Dual de LLM Local](images/art03_portada_gating_dual_router.png)
 

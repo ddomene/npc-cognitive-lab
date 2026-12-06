@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480">
+  <rect x="0" y="0" width="1120" height="480" rx="14" fill="#0b1020" />
+  <rect x="1" y="1" width="1118" height="478" rx="13" fill="none" stroke="#243252" stroke-width="1.5" />
+  <text x="32" y="40" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="21" font-weight="700" fill="#eef2ff">Emergente Kulturelle Verbreitung von Voyager-Skills (Tag 0 → Tag 90)</text>
+  <text x="32" y="64" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">Jede Bewohnerin startete mit 1 Start-Skill und erwarb 5–8 weitere durch Diffusion &amp; formales Mentoring</text>
+  <line x1="32" y1="78" x2="1088" y2="78" stroke="#243252" stroke-width="1" />
+  <rect x="32" y="96" width="1056" height="336" rx="10" fill="#121a30" stroke="#243252" />
+  <text x="229.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#fbbf24">Protokoll</text>
+  <text x="229.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Salon</text>
+  <text x="327.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#fbbf24">Hof</text>
+  <text x="327.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Royal 21</text>
+  <text x="425.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#fbbf24">Runde</text>
+  <text x="425.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Galant</text>
+  <text x="523.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#fbbf24">Laute</text>
+  <text x="523.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Akustisch</text>
+  <text x="621.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#fbbf24">Tee</text>
+  <text x="621.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Jasmin</text>
+  <text x="719.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">Laib</text>
+  <text x="719.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Roggen</text>
+  <text x="817.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">Bier</text>
+  <text x="817.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Dunkel</text>
+  <text x="915.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">Elixier</text>
+  <text x="915.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Lilien</text>
+  <text x="1013.0" y="134" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">Eintopf</text>
+  <text x="1013.0" y="148" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10" fill="#94a3b8">Hirsch</text>
+  <line x1="670" y1="124" x2="670" y2="388" stroke="#fbbf24" stroke-dasharray="4,4" stroke-width="1.2" />
+  <text x="166" y="185" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#f59e0b">Madame Margot</text>
+  <rect x="184" y="162" width="90" height="38" rx="6" fill="#f59e0b" fill-opacity="0.90" />
+  <text x="229.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">0.960</text>
+  <text x="229.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">Gesät</text>
+  <rect x="282" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.41" />
+  <text x="327.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.244</text>
+  <text x="327.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Mirabel</text>
+  <rect x="380" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="425.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.197</text>
+  <text x="425.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="478" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.58" />
+  <text x="523.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">0.507</text>
+  <text x="523.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">m:Viviana</text>
+  <rect x="576" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.54" />
+  <text x="621.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.446</text>
+  <text x="621.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Mirabel</text>
+  <rect x="674" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="719.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.194</text>
+  <text x="719.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="772" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="817.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.195</text>
+  <text x="817.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Celina</text>
+  <rect x="870" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.47" />
+  <text x="915.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.340</text>
+  <text x="915.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Elena</text>
+  <rect x="968" y="162" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.48" />
+  <text x="1013.0" y="179" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.361</text>
+  <text x="1013.0" y="193" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Valia</text>
+  <text x="166" y="231" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#ef4444">Rosalía</text>
+  <rect x="184" y="208" width="90" height="38" rx="6" fill="#a855f7" fill-opacity="0.85" />
+  <text x="229.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.680</text>
+  <text x="229.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">Mentoring</text>
+  <rect x="282" y="208" width="90" height="38" rx="6" fill="#f59e0b" fill-opacity="0.90" />
+  <text x="327.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">1.000</text>
+  <text x="327.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">Gesät</text>
+  <rect x="380" y="208" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.53" />
+  <text x="425.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.437</text>
+  <text x="425.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Celina</text>
+  <rect x="478" y="208" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.56" />
+  <text x="523.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">0.477</text>
+  <text x="523.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">m:Viviana</text>
+  <rect x="576" y="208" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="621.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.201</text>
+  <text x="621.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Madame Marg</text>
+  <rect x="674" y="208" width="90" height="38" rx="6" fill="#a855f7" fill-opacity="0.85" />
+  <text x="719.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.430</text>
+  <text x="719.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">Mentoring</text>
+  <rect x="772" y="208" width="90" height="38" rx="6" fill="#a855f7" fill-opacity="0.85" />
+  <text x="817.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.330</text>
+  <text x="817.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">Mentoring</text>
+  <rect x="870" y="208" width="90" height="38" rx="6" fill="#a855f7" fill-opacity="0.85" />
+  <text x="915.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.330</text>
+  <text x="915.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">Mentoring</text>
+  <rect x="968" y="208" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.39" />
+  <text x="1013.0" y="225" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.219</text>
+  <text x="1013.0" y="239" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Valia</text>
+  <text x="166" y="277" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#10b981">Celina</text>
+  <rect x="184" y="254" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.39" />
+  <text x="229.0" y="271" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.209</text>
+  <text x="229.0" y="285" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Viviana</text>
+  <rect x="282" y="254" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.39" />
+  <text x="327.0" y="271" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.217</text>
+  <text x="327.0" y="285" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Mirabel</text>
+  <rect x="380" y="254" width="90" height="38" rx="6" fill="#f59e0b" fill-opacity="0.90" />
+  <text x="425.0" y="271" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">1.000</text>
+  <text x="425.0" y="285" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">Gesät</text>
+  <rect x="478" y="254" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.57" />
+  <text x="523.0" y="271" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">0.500</text>
+  <text x="523.0" y="285" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">m:Viviana</text>
+  <rect x="576" y="254" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.53" />
+  <text x="621.0" y="271" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.428</text>
+  <text x="621.0" y="285" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Mirabel</text>
+  <rect x="674" y="254" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.54" />
+  <text x="719.0" y="271" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.450</text>
+  <text x="719.0" y="285" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Bruno</text>
+  <rect x="772" y="254" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.53" />
+  <text x="817.0" y="271" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.434</text>
+  <text x="817.0" y="285" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Sylvia</text>
+  <rect x="870" y="254" width="90" height="38" rx="6" fill="#1e2a45" fill-opacity="0.5" />
+  <text x="915.0" y="277" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#64748b">—</text>
+  <rect x="968" y="254" width="90" height="38" rx="6" fill="#1e2a45" fill-opacity="0.5" />
+  <text x="1013.0" y="277" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#64748b">—</text>
+  <text x="166" y="323" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#a855f7">Viviana</text>
+  <rect x="184" y="300" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.55" />
+  <text x="229.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">0.464</text>
+  <text x="229.0" y="331" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">m:Madame Marg</text>
+  <rect x="282" y="300" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.39" />
+  <text x="327.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.217</text>
+  <text x="327.0" y="331" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Mirabel</text>
+  <rect x="380" y="300" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="425.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.197</text>
+  <text x="425.0" y="331" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="478" y="300" width="90" height="38" rx="6" fill="#f59e0b" fill-opacity="0.90" />
+  <text x="523.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">1.000</text>
+  <text x="523.0" y="331" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">Gesät</text>
+  <rect x="576" y="300" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.56" />
+  <text x="621.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">0.482</text>
+  <text x="621.0" y="331" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">m:Mirabel</text>
+  <rect x="674" y="300" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="719.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.194</text>
+  <text x="719.0" y="331" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="772" y="300" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="817.0" y="317" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.195</text>
+  <text x="817.0" y="331" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Celina</text>
+  <rect x="870" y="300" width="90" height="38" rx="6" fill="#1e2a45" fill-opacity="0.5" />
+  <text x="915.0" y="323" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#64748b">—</text>
+  <rect x="968" y="300" width="90" height="38" rx="6" fill="#1e2a45" fill-opacity="0.5" />
+  <text x="1013.0" y="323" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#64748b">—</text>
+  <text x="166" y="369" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="700" fill="#38bdf8">Mirabel</text>
+  <rect x="184" y="346" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.45" />
+  <text x="229.0" y="363" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.306</text>
+  <text x="229.0" y="377" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="282" y="346" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.56" />
+  <text x="327.0" y="363" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">0.482</text>
+  <text x="327.0" y="377" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">m:Rosalía</text>
+  <rect x="380" y="346" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="425.0" y="363" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.197</text>
+  <text x="425.0" y="377" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="478" y="346" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.39" />
+  <text x="523.0" y="363" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.215</text>
+  <text x="523.0" y="377" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="576" y="346" width="90" height="38" rx="6" fill="#f59e0b" fill-opacity="0.90" />
+  <text x="621.0" y="363" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#0b1020">1.000</text>
+  <text x="621.0" y="377" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#0b1020">Gesät</text>
+  <rect x="674" y="346" width="90" height="38" rx="6" fill="#10b981" fill-opacity="0.38" />
+  <text x="719.0" y="363" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="700" fill="#eef2ff">0.194</text>
+  <text x="719.0" y="377" text-anchor="middle" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="9" fill="#eef2ff">m:Rosalía</text>
+  <rect x="772" y="346" width="90" height="38" rx="6" fill="#1e2a45" fill-opacity="0.5" />
+  <text x="817.0" y="369" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#64748b">—</text>
+  <rect x="870" y="346" width="90" height="38" rx="6" fill="#1e2a45" fill-opacity="0.5" />
+  <text x="915.0" y="369" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#64748b">—</text>
+  <rect x="968" y="346" width="90" height="38" rx="6" fill="#1e2a45" fill-opacity="0.5" />
+  <text x="1013.0" y="369" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#64748b">—</text>
+  <rect x="60" y="406" width="12" height="12" rx="2.5" fill="#f59e0b" />
+  <text x="78" y="416" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11" fill="#94a3b8">Start-Skill Tag 0 (Meisterschaft 0,96–1,00 an Tag 90)</text>
+  <rect x="440" y="406" width="12" height="12" rx="2.5" fill="#a855f7" />
+  <text x="458" y="416" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11" fill="#94a3b8">Formelles Mentoring (MentorshipRecord)</text>
+  <rect x="707" y="406" width="12" height="12" rx="2.5" fill="#10b981" />
+  <text x="725" y="416" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11" fill="#94a3b8">Kulturdiffusion zw. NPCs (m:Meister)</text>
+  <text x="32" y="464" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11" fill="#64748b">Quelle: data/salon_de_las_rosas_90d_report.json · Beachte 2-Sprung-Transfer: Rosalía -&gt; Mirabel -&gt; Madame Margot in Hof Royal 21.</text>
+</svg>

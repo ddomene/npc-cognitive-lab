@@ -1,10 +1,11 @@
 # Artículo 01 — Arquitectura Cognitiva Desacoplada para Mundos Vivos a Gran Escala: Fundamentos, Diseño y Banco de Pruebas Experimental Aethelgard v40
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie de Artículos](README.md) · ▶️ [Artículo 02: Córtex 6-Modal, Bi-Temporal y RRF](02_cortex_6modal_bitemporal_core_memory_rrf.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie de Artículos](README.md) · ▶️ [Artículo 02: Córtex 6-Modal, Bi-Temporal y RRF](02_cortex_6modal_bitemporal_core_memory_rrf.md)  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/01_introduccion_arquitectura_cognitiva_desacoplada.md) · [🇫🇷 Français](fr/01_introduccion_arquitectura_cognitiva_desacoplada.md) · [🇩🇪 Deutsch](de/01_introduccion_arquitectura_cognitiva_desacoplada.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (Artículo 01 de 06)  
 > **Versión de arquitectura auditada:** Aethelgard v40 (Fases 1–8 + Enrutador Dual LLM + Bloques de Optimización y Modularización 1–3)  
-> **Estado de verificación:** `61/61` tests `pytest` en verde · `20/20` benchmarks científicos PASS · Datos empíricos reproducibles en [`data/comparative_eval_report.json`](../../data/comparative_eval_report.json)
+> **Estado de verificación:** `67/67` tests `pytest` en verde · `20/20` benchmarks científicos PASS · Datos empíricos reproducibles en [`data/comparative_eval_report.json`](../../data/comparative_eval_report.json)
 
 ![Portada editorial de Aethelgard — Mundo vivo acoplado a grafos de memoria cognitiva desacoplada](images/fig00_portada_aethelgard.png)
 
@@ -225,7 +226,7 @@ flowchart LR
     subgraph MemoryBench["Memoria & Evaluación"]
         MEM["memory/ (Cortex 6-Modal, RRF/ONNX, Dreaming)"]
         BENCH["experiments/benchmarks/ (20 Benchmarks)"]
-        TESTS["tests/ (61 Tests Pytest)"]
+        TESTS["tests/ (67 Tests Pytest)"]
     end
 
     subgraph WebUI["Frontend Modular (0 inline CSS/JS)"]
@@ -244,7 +245,7 @@ flowchart LR
 Los hitos clave de calidad de ingeniería verificados en el repositorio son:
 * **Eliminación de monolitos:** `core/world_catalog.py` pasó de 5.302 a **434 líneas** (−91,8 %); `web/index.html` de 7.323 a **1.793 líneas** (−75,5 %, con 0 CSS/JS inline y resolución estática verificada del 100 % de los handlers `onclick`); `core/world_server.py` de 1.810 a **538 líneas** (−70,3 %); `server.py` de 833 a **234 líneas** (−71,9 %); `main.py` de 942 a **139 líneas** (−85,2 %); y `experiments/benchmarks.py` (1.756 L) se reorganizó en paquete modular.
 * **Seguridad, concurrencia e higiene:** protección estricta contra *path traversal* y extensiones arbitrarias en `/api/persistence/*`, E/S HTTP hacia el LLM desacoplada del `state_lock` global, **0 bloques `except ...: pass` silenciosos** en los 95 archivos `.py`, y techos/poda conservando registros activos en todas las colecciones históricas para horizontes multi-año.
-* **Reproducibilidad inmediata:** `pip install -r requirements.txt` seguido de `python -m pytest` reproduce los **61 tests** (incluyendo los **20 benchmarks**) sin requerir servicios cloud ni claves externas.
+* **Reproducibilidad inmediata:** `pip install -r requirements.txt` seguido de `python -m pytest` reproduce los **67 tests** (en 14 módulos, incluyendo los **20 benchmarks** y la suite de *Cognitive Seeding*) sin requerir servicios cloud ni claves externas.
 
 ---
 
@@ -255,7 +256,8 @@ Este Artículo 01 establece el marco general. Los cinco artículos siguientes di
 * **[Artículo 03](03_fast_decision_gating_sistema12_enrutador_dual_llm.md):** *Fast Decision Gating* en submilisegundos, arquitectura dual Sistema 1 / Sistema 2 y Enrutador Dual LLM (`Gemma 4 E2B` + `LFM3 1.7B`). *(Publicado)*
 * **[Artículo 04](04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md):** Autonomía D2A + Utility GOAP + HTN + ExpeL/Reflexion, consolidación en reposo (*Dreaming*), ingesta documental en 4 capas y Cognitive LOD (`19,54×`). *(Publicado)*
 * **[Artículo 05](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md):** Sociedad emergente: economía clima→mercado, gobernanza de 4 facciones, genealogía de 3 generaciones, demografía viva, vínculos 5D, secretos ToM de 2.º orden, salud comunitaria y justicia comarcal (`8/8` benchmarks PASS). *(Publicado)*
-* **[Artículo 06](06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md):** Evaluación comparativa a `91` días (`98,9 %` ahorro), batería completa de `20/20` benchmarks científicos, simulaciones pareadas a `90` días con LLM local, perfilado CPU/RAM/SQLite (`cProfile`/`tracemalloc`/`WAL`), ingeniería `64` tests y protocolo de reproducibilidad. *(Publicado — Serie 6/6 Completa)*
+* **[Artículo 06](06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md):** Evaluación comparativa a `91` días (`98,9 %` ahorro), batería completa de `20/20` benchmarks científicos, simulaciones pareadas a `90` días con LLM local, perfilado CPU/RAM/SQLite (`cProfile`/`tracemalloc`/`WAL`), ingeniería `67` tests y protocolo de reproducibilidad. *(Publicado — Serie 6/6 Completa)*
+* **[Subserie de Casos de Estudio · El Salón de las Rosas (`6/6`)](salon_de_las_rosas/README.md):** Estudio empírico longitudinal a `90` días (`8.640` ticks) sobre una sala nocturna completa (`casa_meretrices`) y sus `5` residentes con *Cognitive Seeding* de 8 capas (`15/15` recall semántico en vivo en `Gemma 4 E2B`). *(Publicado)*
 
 ---
 

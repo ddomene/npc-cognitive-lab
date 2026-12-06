@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500">
+  <rect x="0" y="0" width="1100" height="500" rx="14" fill="#0b1020" />
+  <rect x="1" y="1" width="1098" height="498" rx="13" fill="none" stroke="#243252" stroke-width="1.5" />
+  <text x="32" y="40" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="21" font-weight="700" fill="#eef2ff">Celina — Voyager Skills, Reputation &amp; Gemma 4 Probes (Day 90)</text>
+  <text x="32" y="64" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">Left: acquired procedural repertoire (0→1) · Right: pricing policy &amp; live duel Cortex v40 vs. Base 4K</text>
+  <line x1="32" y1="78" x2="1068" y2="78" stroke="#243252" stroke-width="1" />
+  <rect x="32" y="96" width="520" height="356" rx="10" fill="#121a30" stroke="#243252" />
+  <text x="50" y="124" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#eef2ff">Voyager Repertoire at Day 90 (7 skills)</text>
+  <text x="212" y="166.0" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#eef2ff">Lyrical Salon &amp; Inquiry…</text>
+  <rect x="222" y="155.0" width="215.0" height="15" rx="3" fill="#f59e0b" fill-opacity="0.90" />
+  <text x="443.0" y="166.0" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#94a3b8">1.000 (Seed)</text>
+  <text x="212" y="200.0" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#eef2ff">Jasmine Tea Ritual, …</text>
+  <rect x="222" y="189.0" width="92.0" height="15" rx="3" fill="#10b981" fill-opacity="0.90" />
+  <text x="320.0" y="200.0" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#94a3b8">0.428 (m:Mirabel)</text>
+  <text x="212" y="234.0" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#eef2ff">Lute Ballad &amp; Cover…</text>
+  <rect x="222" y="223.0" width="107.5" height="15" rx="3" fill="#10b981" fill-opacity="0.90" />
+  <text x="335.5" y="234.0" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#94a3b8">0.500 (m:Viviana)</text>
+  <text x="212" y="268.0" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#eef2ff">Dark Roasted Malt Beer…</text>
+  <rect x="222" y="257.0" width="93.3" height="15" rx="3" fill="#10b981" fill-opacity="0.90" />
+  <text x="321.3" y="268.0" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#94a3b8">0.434 (m:Sylvia)</text>
+  <text x="212" y="302.0" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#eef2ff">High-Stakes Card Game…</text>
+  <rect x="222" y="291.0" width="46.7" height="15" rx="3" fill="#10b981" fill-opacity="0.90" />
+  <text x="274.7" y="302.0" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#94a3b8">0.217 (m:Mirabel)</text>
+  <text x="212" y="336.0" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#eef2ff">Spiced Rye &amp; Honey Loaf…</text>
+  <rect x="222" y="325.0" width="96.8" height="15" rx="3" fill="#10b981" fill-opacity="0.90" />
+  <text x="324.8" y="336.0" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#94a3b8">0.450 (m:Bruno)</text>
+  <text x="212" y="370.0" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#eef2ff">Diplomatic Protocol &amp; …</text>
+  <rect x="222" y="359.0" width="44.9" height="15" rx="3" fill="#10b981" fill-opacity="0.90" />
+  <text x="272.9" y="370.0" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#94a3b8">0.209 (m:Viviana)</text>
+  <rect x="568" y="96" width="500" height="146" rx="10" fill="#121a30" stroke="#243252" />
+  <text x="586" y="124" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#eef2ff">Social &amp; Pricing Policy at Day 90</text>
+  <rect x="586" y="140" width="224" height="86" rx="8" fill="#16203a" stroke="#10b981" stroke-opacity="0.55" />
+  <text x="598" y="160" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#10b981">Adventurer</text>
+  <text x="598" y="180" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#eef2ff">Tier: FRIENDLY</text>
+  <text x="598" y="198" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#94a3b8">Trust: +0.378 · Susp: 0.10</text>
+  <text x="598" y="216" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#eef2ff">Rate: ×0.90 </text>
+  <rect x="826" y="140" width="224" height="86" rx="8" fill="#16203a" stroke="#94a3b8" stroke-opacity="0.55" />
+  <text x="838" y="160" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">Julian Beaumont</text>
+  <text x="838" y="180" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#eef2ff">Tier: NEUTRAL</text>
+  <text x="838" y="198" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#94a3b8">Trust: +0.000 · Susp: 0.00</text>
+  <text x="838" y="216" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#eef2ff">Rate: ×1.00 </text>
+  <rect x="568" y="256" width="500" height="196" rx="10" fill="#121a30" stroke="#243252" />
+  <text x="586" y="284" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#eef2ff">Her 3 Live Day-90 Probes (Gemma 4 E2B)</text>
+  <rect x="584" y="302" width="468" height="38" rx="6" fill="#16203a" stroke="#243252" />
+  <text x="594" y="318" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#10b981">C1_dorian_y_actas</text>
+  <text x="594" y="333" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#34d399">v40: 1106 tok · 12.8s · SEM OK</text>
+  <text x="833" y="333" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#34d399">4K: 4962 tok · 57.2s · OK(core)</text>
+  <rect x="584" y="348" width="468" height="38" rx="6" fill="#16203a" stroke="#243252" />
+  <text x="594" y="364" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#10b981">C2_tandem_abanico</text>
+  <text x="594" y="379" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#34d399">v40: 1393 tok · 11.8s · SEM OK</text>
+  <text x="833" y="379" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#f87171">4K: 4961 tok · 9.9s · FAIL/AMN</text>
+  <rect x="584" y="394" width="468" height="38" rx="6" fill="#16203a" stroke="#243252" />
+  <text x="594" y="410" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#10b981">C3_arancel_y_asamblea</text>
+  <text x="594" y="425" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#34d399">v40: 1205 tok · 10.9s · SEM OK</text>
+  <text x="833" y="425" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" fill="#f87171">4K: 4965 tok · 8.5s · FAIL/AMN</text>
+  <text x="32" y="484" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11" fill="#64748b">Source: data/salon_de_las_rosas_90d_report.json · Celina · Day 90 Audit (Cortex v40 = 3/3 semantic).</text>
+</svg>

@@ -1,5 +1,7 @@
 # Artículo 00 · El Salón de las Rosas (`casa_meretrices`): Ecosistema Nocturno, *Cognitive Seeding* de 8 Capas y Estudio Experimental Pareado a 90 Días
 
+> ⬅️ [Índice de la Subserie](README.md) · 📚 [Serie Principal](../README.md) · 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/salon_de_las_rosas/00_salon_de_las_rosas_ecosistema_arquitectura_y_estudio_90dias.md) · [🇫🇷 Français](../fr/salon_de_las_rosas/00_salon_de_las_rosas_ecosistema_arquitectura_y_estudio_90dias.md) · [🇩🇪 Deutsch](../de/salon_de_las_rosas/00_salon_de_las_rosas_ecosistema_arquitectura_y_estudio_90dias.md)
+
 **Autoría:** Equipo de Investigación *NPC Cognitive Lab (Aethelgard v40)*  
 **Subserie:** Casos de Estudio Avanzados · El Salón de las Rosas (`00/05` · Estudio Maestro de Sala)  
 **Datos empíricos:** [`data/salon_de_las_rosas_90d_report.json`](../../../data/salon_de_las_rosas_90d_report.json) [10] · **Semilla:** `seed=42` · **Horizonte:** `90` días (`8.640` ticks × 2 ramas) · **Población:** `205` NPCs  

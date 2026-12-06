@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 660" width="1260" height="660" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" /></marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" /></marker>
+  </defs>
+  <rect width="1260" height="660" rx="14" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1258" height="658" rx="13" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="34" y="42" fill="#f8fafc" font-size="20.5" font-weight="700">Figure 3 — Impact Mesuré des Micro-Optimisations sur 90 Jours : Run 1 (Avant) vs Run 2 (Après)</text>
+  <text x="34" y="64" fill="#94a3b8" font-size="13">Même saison de 8 640 ticks (seed=42, Gemma 4 E2B + LFM3 1.7B) avant/après commit 472c20c (bypass secondaire 0-tok + 80 tok + parser FACS)</text>
+  <line x1="34" y1="78" x2="1226" y2="78" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="34" y="96" width="756" height="522" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+  <text x="54" y="124" fill="#f8fafc" font-size="14" font-weight="700">A. Latence Totale Tour de Salle par Jalon Bimensuel (secondes)</text>
+  <text x="54" y="143" fill="#94a3b8" font-size="11.2">Jours 15 et 60 activent FastDecisionGate ; Jours 30, 45, 75 et 90 lancent Gemma 4 Primaire + LFM3 Secondaire</text>
+  <rect x="54" y="156" width="14" height="11" rx="2" fill="#f43f5e" />
+  <text x="74" y="166" fill="#cbd5e1" font-size="11">Run 1 (Pré-optimisation)</text>
+  <rect x="236" y="156" width="14" height="11" rx="2" fill="#22c55e" />
+  <text x="256" y="166" fill="#cbd5e1" font-size="11">Run 2 (Post-optimisation : bypass S1 + 80 tok LFM3)</text>
+  <line x1="88" y1="520" x2="764" y2="520" stroke="#1e293b" stroke-width="1" />
+  <text x="80" y="524" fill="#64748b" font-size="10" text-anchor="end">0 s</text>
+  <line x1="88" y1="458" x2="764" y2="458" stroke="#1e293b" stroke-width="1" />
+  <text x="80" y="462" fill="#64748b" font-size="10" text-anchor="end">30 s</text>
+  <line x1="88" y1="396" x2="764" y2="396" stroke="#1e293b" stroke-width="1" />
+  <text x="80" y="400" fill="#64748b" font-size="10" text-anchor="end">60 s</text>
+  <line x1="88" y1="334" x2="764" y2="334" stroke="#1e293b" stroke-width="1" />
+  <text x="80" y="338" fill="#64748b" font-size="10" text-anchor="end">90 s</text>
+  <line x1="88" y1="272" x2="764" y2="272" stroke="#1e293b" stroke-width="1" />
+  <text x="80" y="276" fill="#64748b" font-size="10" text-anchor="end">120 s</text>
+  <line x1="88" y1="210" x2="764" y2="210" stroke="#1e293b" stroke-width="1" />
+  <text x="80" y="214" fill="#64748b" font-size="10" text-anchor="end">150 s</text>
+  <rect x="112" y="464" width="28" height="56" rx="4" fill="#f43f5e" fill-opacity="0.88" />
+  <rect x="144" y="447" width="28" height="73" rx="4" fill="#22c55e" fill-opacity="0.92" />
+  <text x="126" y="458" fill="#fda4af" font-size="9.5" font-weight="700" text-anchor="middle">27.3s</text>
+  <text x="158" y="441" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">35.6s</text>
+  <text x="142" y="542" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Jour 1</text>
+  <text x="142" y="558" fill="#94a3b8" font-size="9.5" text-anchor="middle">Prim.</text>
+  <rect x="206" y="367" width="28" height="153" rx="4" fill="#f43f5e" fill-opacity="0.88" />
+  <rect x="238" y="516" width="28" height="4" rx="4" fill="#38bdf8" fill-opacity="0.92" />
+  <text x="220" y="361" fill="#fda4af" font-size="9.5" font-weight="700" text-anchor="middle">74.3s</text>
+  <text x="252" y="510" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">29ms</text>
+  <text x="236" y="542" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Jour 15</text>
+  <text x="236" y="558" fill="#38bdf8" font-size="9.5" text-anchor="middle">Gate S1</text>
+  <text x="236" y="575" fill="#4ade80" font-size="9.8" font-weight="700" text-anchor="middle">2.577×</text>
+  <rect x="300" y="309" width="28" height="211" rx="4" fill="#f43f5e" fill-opacity="0.88" />
+  <rect x="332" y="372" width="28" height="148" rx="4" fill="#22c55e" fill-opacity="0.92" />
+  <text x="314" y="303" fill="#fda4af" font-size="9.5" font-weight="700" text-anchor="middle">102.5s</text>
+  <text x="346" y="366" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">71.8s</text>
+  <text x="330" y="542" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Jour 30</text>
+  <text x="330" y="558" fill="#94a3b8" font-size="9.5" text-anchor="middle">Dual</text>
+  <rect x="394" y="263" width="28" height="257" rx="4" fill="#f43f5e" fill-opacity="0.88" />
+  <rect x="426" y="374" width="28" height="146" rx="4" fill="#22c55e" fill-opacity="0.92" />
+  <text x="408" y="257" fill="#fda4af" font-size="9.5" font-weight="700" text-anchor="middle">124.5s</text>
+  <text x="440" y="368" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">71.1s</text>
+  <text x="424" y="542" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Jour 45</text>
+  <text x="424" y="558" fill="#94a3b8" font-size="9.5" text-anchor="middle">Dual</text>
+  <rect x="488" y="332" width="28" height="188" rx="4" fill="#f43f5e" fill-opacity="0.88" />
+  <rect x="520" y="516" width="28" height="4" rx="4" fill="#38bdf8" fill-opacity="0.92" />
+  <text x="502" y="326" fill="#fda4af" font-size="9.5" font-weight="700" text-anchor="middle">91.3s</text>
+  <text x="534" y="510" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">431ms</text>
+  <text x="518" y="542" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Jour 60</text>
+  <text x="518" y="558" fill="#38bdf8" font-size="9.5" text-anchor="middle">Gate S1</text>
+  <text x="518" y="575" fill="#4ade80" font-size="9.8" font-weight="700" text-anchor="middle">212×</text>
+  <rect x="582" y="314" width="28" height="206" rx="4" fill="#f43f5e" fill-opacity="0.88" />
+  <rect x="614" y="364" width="28" height="156" rx="4" fill="#22c55e" fill-opacity="0.92" />
+  <text x="596" y="308" fill="#fda4af" font-size="9.5" font-weight="700" text-anchor="middle">99.7s</text>
+  <text x="628" y="358" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">75.7s</text>
+  <text x="612" y="542" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Jour 75</text>
+  <text x="612" y="558" fill="#94a3b8" font-size="9.5" text-anchor="middle">Dual</text>
+  <rect x="676" y="226" width="28" height="294" rx="4" fill="#f43f5e" fill-opacity="0.88" />
+  <rect x="708" y="362" width="28" height="158" rx="4" fill="#22c55e" fill-opacity="0.92" />
+  <text x="690" y="220" fill="#fda4af" font-size="9.5" font-weight="700" text-anchor="middle">142.6s</text>
+  <text x="722" y="356" fill="#22c55e" font-size="9.5" font-weight="700" text-anchor="middle">76.8s</text>
+  <text x="706" y="542" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">Jour 90</text>
+  <text x="706" y="558" fill="#94a3b8" font-size="9.5" text-anchor="middle">Dual</text>
+  <text x="54" y="604" fill="#4ade80" font-size="11" font-weight="600">p50 : 99,70 s → 71,10 s (−28,7 %)  ·  p95 : 142,61 s → 76,78 s (−46,2 %)  ·  Sans LLM J15 : 1 304 → 46 ms</text>
+  <rect x="810" y="96" width="416" height="522" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+  <text x="830" y="124" fill="#f8fafc" font-size="14" font-weight="700">B. Bilan Global d'Optimisation (Run 1 → Run 2)</text>
+  <rect x="830" y="148" width="376" height="84" rx="9" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3" />
+  <text x="846" y="169" fill="#38bdf8" font-size="11.5" font-weight="700">1. Temps Total Saison (90 jours + LLM)</text>
+  <text x="846" y="190" fill="#94a3b8" font-size="10.5">Run 1 : <tspan fill="#fda4af">1 214,0 s (20,2 min)</tspan></text>
+  <text x="846" y="207" fill="#cbd5e1" font-size="10.5">Run 2 : <tspan fill="#f8fafc" font-weight="700">946,6 s (15,8 min)</tspan></text>
+  <text x="1192" y="223" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="end">−22,0 % (−4,5 min)</text>
+  <rect x="830" y="240" width="376" height="84" rx="9" fill="#1e293b" stroke="#22c55e" stroke-width="1.3" />
+  <text x="846" y="261" fill="#22c55e" font-size="11.5" font-weight="700">2. Fiabilité et Pic de LFM3 1.7B</text>
+  <text x="846" y="282" fill="#94a3b8" font-size="10.5">Run 1 : <tspan fill="#fda4af">3 fallbacks · max 89,9 s</tspan></text>
+  <text x="846" y="299" fill="#cbd5e1" font-size="10.5">Run 2 : <tspan fill="#f8fafc" font-weight="700">0 fallbacks · max 42,6 s</tspan></text>
+  <text x="1192" y="315" fill="#22c55e" font-size="10.5" font-weight="700" text-anchor="end">100 % OK · −52,6 % pic</text>
+  <rect x="830" y="332" width="376" height="84" rx="9" fill="#1e293b" stroke="#a855f7" stroke-width="1.3" />
+  <text x="846" y="353" fill="#a855f7" font-size="11.5" font-weight="700">3. Concision du Secondaire (LFM3)</text>
+  <text x="846" y="374" fill="#94a3b8" font-size="10.5">Run 1 : <tspan fill="#fda4af">78,2 mots · TTR 0,520</tspan></text>
+  <text x="846" y="391" fill="#cbd5e1" font-size="10.5">Run 2 : <tspan fill="#f8fafc" font-weight="700">27,7 mots · TTR 0,717</tspan></text>
+  <text x="1192" y="407" fill="#a855f7" font-size="10.5" font-weight="700" text-anchor="end">−64,6 % verbosité · +37,8 % TTR</text>
+  <rect x="830" y="424" width="376" height="84" rx="9" fill="#1e293b" stroke="#f59e0b" stroke-width="1.3" />
+  <text x="846" y="445" fill="#f59e0b" font-size="11.5" font-weight="700">4. Hygiène FACS (doubles parenth.)</text>
+  <text x="846" y="466" fill="#94a3b8" font-size="10.5">Run 1 : <tspan fill="#fda4af">2 / 7 tours avec '(('</tspan></text>
+  <text x="846" y="483" fill="#cbd5e1" font-size="10.5">Run 2 : <tspan fill="#f8fafc" font-weight="700">0 / 7 tours avec '(('</tspan></text>
+  <text x="1192" y="499" fill="#f59e0b" font-size="10.5" font-weight="700" text-anchor="end">100 % éradiqués</text>
+  <rect x="830" y="516" width="376" height="84" rx="9" fill="#1e293b" stroke="#14b8a6" stroke-width="1.3" />
+  <text x="846" y="537" fill="#14b8a6" font-size="11.5" font-weight="700">5. Cohérence Veto Fraude (Jour 15)</text>
+  <text x="846" y="558" fill="#94a3b8" font-size="10.5">Run 1 : <tspan fill="#fda4af">Secondaire offrait à manger</tspan></text>
+  <text x="846" y="575" fill="#cbd5e1" font-size="10.5">Run 2 : <tspan fill="#f8fafc" font-weight="700">Repli solidaire 0-tok</tspan></text>
+  <text x="1192" y="591" fill="#14b8a6" font-size="10.5" font-weight="700" text-anchor="end">2 578× plus rapide (28,8 ms)</text>
+  <text x="34" y="644" fill="#64748b" font-size="10.5">Source : comparaison exacte entre data/seasonal_llm_vs_heuristic_report.json (Run 1) et data/seasonal_llm_vs_heuristic_report_v2_optimized.json (Run 2).</text>
+</svg>

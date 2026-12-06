@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 700" width="1260" height="700" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+    </marker>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" />
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+  <rect width="1260" height="700" rx="14" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1258" height="698" rx="13" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="34" y="42" fill="#f8fafc" font-size="21" font-weight="700">Figure 4 — Preuves Empiriques : Étude d'Ablation (5 Graines), LongMemEval/LoCoMo (20Q) et Latences CPU</text>
+  <text x="34" y="64" fill="#94a3b8" font-size="13">Toutes les valeurs proviennent d'exécutions réelles sur le code gelé d'Aethelgard v40 avec backend ONNX CPU 384d</text>
+  <line x1="34" y1="78" x2="1226" y2="78" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="34" y="96" width="668" height="340" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+  <text x="54" y="122" fill="#f8fafc" font-size="14" font-weight="700">A. Étude d'Ablation Multi-Graines (5 graines : 42, 101, 2026, 777, 1337)</text>
+  <text x="54" y="140" fill="#94a3b8" font-size="11">Composite = 0,50·MRR + 0,20·Recall@3 + 0,30·TemporalAcc (barres : moyenne ± σ)</text>
+  <rect x="54" y="152" width="12" height="10" rx="2" fill="#38bdf8" />
+  <text x="71" y="161" fill="#cbd5e1" font-size="10.5">Composite</text>
+  <rect x="146" y="152" width="12" height="10" rx="2" fill="#22c55e" />
+  <text x="163" y="161" fill="#cbd5e1" font-size="10.5">MRR</text>
+  <rect x="238" y="152" width="12" height="10" rx="2" fill="#a855f7" />
+  <text x="255" y="161" fill="#cbd5e1" font-size="10.5">Recall@3</text>
+  <rect x="330" y="152" width="12" height="10" rx="2" fill="#f59e0b" />
+  <text x="347" y="161" fill="#cbd5e1" font-size="10.5">Temporel</text>
+  <line x1="74" y1="380" x2="682" y2="380" stroke="#1e293b" stroke-width="1" />
+  <text x="68" y="384" fill="#64748b" font-size="9.5" text-anchor="end">0.00</text>
+  <line x1="74" y1="333" x2="682" y2="333" stroke="#1e293b" stroke-width="1" />
+  <text x="68" y="337" fill="#64748b" font-size="9.5" text-anchor="end">0.25</text>
+  <line x1="74" y1="285" x2="682" y2="285" stroke="#1e293b" stroke-width="1" />
+  <text x="68" y="289" fill="#64748b" font-size="9.5" text-anchor="end">0.50</text>
+  <line x1="74" y1="238" x2="682" y2="238" stroke="#1e293b" stroke-width="1" />
+  <text x="68" y="242" fill="#64748b" font-size="9.5" text-anchor="end">0.75</text>
+  <line x1="74" y1="190" x2="682" y2="190" stroke="#1e293b" stroke-width="1" />
+  <text x="68" y="194" fill="#64748b" font-size="9.5" text-anchor="end">1.00</text>
+  <rect x="96" y="209" width="20" height="171" rx="3" fill="#38bdf8" fill-opacity="0.9" />
+  <line x1="106" y1="205" x2="106" y2="213" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="102" y1="205" x2="110" y2="205" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="102" y1="213" x2="110" y2="213" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="118" y="223" width="20" height="157" rx="3" fill="#22c55e" fill-opacity="0.9" />
+  <line x1="128" y1="220" x2="128" y2="226" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="124" y1="220" x2="132" y2="220" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="124" y1="226" x2="132" y2="226" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="140" y="201" width="20" height="179" rx="3" fill="#a855f7" fill-opacity="0.9" />
+  <rect x="162" y="190" width="20" height="190" rx="3" fill="#f59e0b" fill-opacity="0.9" />
+  <text x="106" y="201" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">0.904</text>
+  <text x="138" y="400" fill="#e2e8f0" font-size="10.5" font-weight="600" text-anchor="middle">Full Cortex</text>
+  <rect x="214" y="210" width="20" height="170" rx="3" fill="#38bdf8" fill-opacity="0.9" />
+  <line x1="224" y1="206" x2="224" y2="214" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="220" y1="206" x2="228" y2="206" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="220" y1="214" x2="228" y2="214" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="236" y="223" width="20" height="157" rx="3" fill="#22c55e" fill-opacity="0.9" />
+  <line x1="246" y1="220" x2="246" y2="226" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="242" y1="220" x2="250" y2="220" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="242" y1="226" x2="250" y2="226" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="258" y="207" width="20" height="173" rx="3" fill="#a855f7" fill-opacity="0.9" />
+  <rect x="280" y="190" width="20" height="190" rx="3" fill="#f59e0b" fill-opacity="0.9" />
+  <text x="224" y="202" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">0.897</text>
+  <text x="256" y="400" fill="#e2e8f0" font-size="10.5" font-weight="600" text-anchor="middle">Sans Graphe/A-MEM</text>
+  <rect x="332" y="247" width="20" height="133" rx="3" fill="#38bdf8" fill-opacity="0.9" />
+  <line x1="342" y1="243" x2="342" y2="251" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="338" y1="243" x2="346" y2="243" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="338" y1="251" x2="346" y2="251" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="354" y="223" width="20" height="157" rx="3" fill="#22c55e" fill-opacity="0.9" />
+  <line x1="364" y1="220" x2="364" y2="226" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="360" y1="220" x2="368" y2="220" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="360" y1="226" x2="368" y2="226" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="376" y="201" width="20" height="179" rx="3" fill="#a855f7" fill-opacity="0.9" />
+  <rect x="398" y="317" width="20" height="63" rx="3" fill="#f59e0b" fill-opacity="0.9" />
+  <text x="342" y="239" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">0.704</text>
+  <text x="374" y="400" fill="#e2e8f0" font-size="10.5" font-weight="600" text-anchor="middle">Sans Bi-Temporel</text>
+  <rect x="450" y="267" width="20" height="113" rx="3" fill="#38bdf8" fill-opacity="0.9" />
+  <line x1="460" y1="263" x2="460" y2="271" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="456" y1="263" x2="464" y2="263" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="456" y1="271" x2="464" y2="271" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="472" y="302" width="20" height="78" rx="3" fill="#22c55e" fill-opacity="0.9" />
+  <line x1="482" y1="298" x2="482" y2="306" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="478" y1="298" x2="486" y2="298" stroke="#f8fafc" stroke-width="1.3" />
+  <line x1="478" y1="306" x2="486" y2="306" stroke="#f8fafc" stroke-width="1.3" />
+  <rect x="494" y="294" width="20" height="86" rx="3" fill="#a855f7" fill-opacity="0.9" />
+  <rect x="516" y="190" width="20" height="190" rx="3" fill="#f59e0b" fill-opacity="0.9" />
+  <text x="460" y="259" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">0.599</text>
+  <text x="492" y="400" fill="#e2e8f0" font-size="10.5" font-weight="600" text-anchor="middle">Sans Vecteur ONNX</text>
+  <rect x="568" y="349" width="20" height="31" rx="3" fill="#38bdf8" fill-opacity="0.9" />
+  <rect x="590" y="367" width="20" height="13" rx="3" fill="#22c55e" fill-opacity="0.9" />
+  <rect x="612" y="353" width="20" height="27" rx="3" fill="#a855f7" fill-opacity="0.9" />
+  <rect x="634" y="317" width="20" height="63" rx="3" fill="#f59e0b" fill-opacity="0.9" />
+  <text x="578" y="341" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">0.164</text>
+  <text x="610" y="400" fill="#e2e8f0" font-size="10.5" font-weight="600" text-anchor="middle">Baseline Lexicale</text>
+  <text x="54" y="423" fill="#34d399" font-size="10.8" font-weight="600">Gain net Full vs Lexical : +0,7395 · Apport Vecteur ONNX (MRR) : +0,4157 · Apport Bi-Temporel : +0,6667</text>
+  <rect x="720" y="96" width="506" height="340" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+  <text x="740" y="122" fill="#f8fafc" font-size="14" font-weight="700">B. LongMemEval / LoCoMo (20Q) : 19/20 (95,0 %)</text>
+  <text x="740" y="140" fill="#94a3b8" font-size="11">Détail des 5 capacités évaluées après 5 cycles de sommeil</text>
+  <text x="740" y="166" fill="#e2e8f0" font-size="10.8">1. Single-Session Recall (paraphrase)</text>
+  <text x="1206" y="166" fill="#f59e0b" font-size="10.8" font-weight="700" text-anchor="end">3/4 (75 %)</text>
+  <rect x="740" y="172" width="466" height="12" rx="4" fill="#1e293b" />
+  <rect x="740" y="172" width="349" height="12" rx="4" fill="#f59e0b" />
+  <text x="740" y="202" fill="#e2e8f0" font-size="10.8">2. Synthèse Multi-Session (A-MEM)</text>
+  <text x="1206" y="202" fill="#38bdf8" font-size="10.8" font-weight="700" text-anchor="end">4/4 (100 %)</text>
+  <rect x="740" y="208" width="466" height="12" rx="4" fill="#1e293b" />
+  <rect x="740" y="208" width="466" height="12" rx="4" fill="#38bdf8" />
+  <text x="740" y="238" fill="#e2e8f0" font-size="10.8">3. Màj Temporelle du Savoir (as_of)</text>
+  <text x="1206" y="238" fill="#22c55e" font-size="10.8" font-weight="700" text-anchor="end">4/4 (100 %)</text>
+  <rect x="740" y="244" width="466" height="12" rx="4" fill="#1e293b" />
+  <rect x="740" y="244" width="466" height="12" rx="4" fill="#22c55e" />
+  <text x="740" y="274" fill="#e2e8f0" font-size="10.8">4. Préférence &amp; Réputation Sociale</text>
+  <text x="1206" y="274" fill="#a855f7" font-size="10.8" font-weight="700" text-anchor="end">4/4 (100 %)</text>
+  <rect x="740" y="280" width="466" height="12" rx="4" fill="#1e293b" />
+  <rect x="740" y="280" width="466" height="12" rx="4" fill="#a855f7" />
+  <text x="740" y="310" fill="#e2e8f0" font-size="10.8">5. Abstention &amp; Fausse Prémisse (ToM)</text>
+  <text x="1206" y="310" fill="#14b8a6" font-size="10.8" font-weight="700" text-anchor="end">4/4 (100 %)</text>
+  <rect x="740" y="316" width="466" height="12" rx="4" fill="#1e293b" />
+  <rect x="740" y="316" width="466" height="12" rx="4" fill="#14b8a6" />
+  <rect x="740" y="352" width="466" height="68" rx="8" fill="#172554" stroke="#38bdf8" stroke-width="1.2" />
+  <text x="754" y="372" fill="#7dd3fc" font-size="11.5" font-weight="700">Benchmark #2 : RRF 5-Canaux vs. Baseline Lexicale Jaccard</text>
+  <text x="754" y="391" fill="#e2e8f0" font-size="11">• MRR: <tspan fill="#4ade80" font-weight="700">0.9167</tspan> vs <tspan fill="#fb7185" font-weight="700">0.4222</tspan> (gain <tspan fill="#38bdf8" font-weight="700">+0.4945</tspan>)</text>
+  <text x="754" y="409" fill="#e2e8f0" font-size="11">• Recall@3: <tspan fill="#4ade80" font-weight="700">100 %</tspan> (6/6) vs. <tspan fill="#fb7185" font-weight="700">50 %</tspan> (3/6) sur paraphrases ES</text>
+  <rect x="34" y="454" width="1192" height="206" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+  <text x="54" y="480" fill="#f8fafc" font-size="14" font-weight="700">C. Profilage Réel des Latences par Item sur CPU Grand Public (Échelle Log, ms)</text>
+  <text x="54" y="498" fill="#94a3b8" font-size="11">Justification empirique du Lazy Batch Embedding (4,2× plus rapide) et du cache @lru_cache en tokenisation espagnole (276,6×)</text>
+  <text x="364" y="528" fill="#e2e8f0" font-size="10.8" text-anchor="end">ONNX 384d Individuel (sans cache)</text>
+  <rect x="376" y="516" width="560" height="15" rx="4" fill="#1e293b" />
+  <rect x="376" y="516" width="488" height="15" rx="4" fill="#f43f5e" fill-opacity="0.9" />
+  <text x="950" y="528" fill="#f43f5e" font-size="10.5" font-weight="700">126.81 ms / item</text>
+  <text x="364" y="550" fill="#e2e8f0" font-size="10.8" text-anchor="end">ONNX 384d Lot Batch-32 (lazy_embed)</text>
+  <rect x="376" y="538" width="560" height="15" rx="4" fill="#1e293b" />
+  <rect x="376" y="538" width="438" height="15" rx="4" fill="#f59e0b" fill-opacity="0.9" />
+  <text x="950" y="550" fill="#f59e0b" font-size="10.5" font-weight="700">30.16 ms / item  (4,2× gain)</text>
+  <text x="364" y="572" fill="#e2e8f0" font-size="10.8" text-anchor="end">Fallback NumPy 256d (sans ONNX)</text>
+  <rect x="376" y="560" width="560" height="15" rx="4" fill="#1e293b" />
+  <rect x="376" y="560" width="343" height="15" rx="4" fill="#a855f7" fill-opacity="0.9" />
+  <text x="950" y="572" fill="#a855f7" font-size="10.5" font-weight="700">1.991 ms / item</text>
+  <text x="364" y="594" fill="#e2e8f0" font-size="10.8" text-anchor="end">Tokenisation + Stemming Espagnol (froid)</text>
+  <rect x="376" y="582" width="560" height="15" rx="4" fill="#1e293b" />
+  <rect x="376" y="582" width="254" height="15" rx="4" fill="#38bdf8" fill-opacity="0.9" />
+  <text x="950" y="594" fill="#38bdf8" font-size="10.5" font-weight="700">0.1511 ms / item</text>
+  <text x="364" y="616" fill="#e2e8f0" font-size="10.8" text-anchor="end">Cache d'Embeddings (RAM hit)</text>
+  <rect x="376" y="604" width="560" height="15" rx="4" fill="#1e293b" />
+  <rect x="376" y="604" width="112" height="15" rx="4" fill="#22c55e" fill-opacity="0.9" />
+  <text x="950" y="616" fill="#22c55e" font-size="10.5" font-weight="700">2.54 µs / item  (~50 000× vs. ONNX)</text>
+  <text x="364" y="638" fill="#e2e8f0" font-size="10.8" text-anchor="end">Tokenisation + Stemming @lru_cache (chaud)</text>
+  <rect x="376" y="626" width="560" height="15" rx="4" fill="#1e293b" />
+  <rect x="376" y="626" width="59" height="15" rx="4" fill="#14b8a6" fill-opacity="0.9" />
+  <text x="950" y="638" fill="#14b8a6" font-size="10.5" font-weight="700">0.55 µs / item  (276,6× gain)</text>
+  <text x="376" y="654" fill="#64748b" font-size="9" text-anchor="middle">0,1 µs</text>
+  <text x="456" y="654" fill="#64748b" font-size="9" text-anchor="middle">1 µs</text>
+  <text x="536" y="654" fill="#64748b" font-size="9" text-anchor="middle">10 µs</text>
+  <text x="616" y="654" fill="#64748b" font-size="9" text-anchor="middle">0,1 ms</text>
+  <text x="696" y="654" fill="#64748b" font-size="9" text-anchor="middle">1 ms</text>
+  <text x="776" y="654" fill="#64748b" font-size="9" text-anchor="middle">10 ms</text>
+  <text x="856" y="654" fill="#64748b" font-size="9" text-anchor="middle">100 ms</text>
+  <text x="936" y="654" fill="#64748b" font-size="9" text-anchor="middle">1 s</text>
+  <text x="34" y="684" fill="#64748b" font-size="10.5">Source : experiments/ablation_and_external_eval.py, experiments/benchmarks/memory_benchmarks.py et profilage direct de memory/embeddings.py.</text>
+</svg>

@@ -1,10 +1,11 @@
 # Artículo 04 — Autonomía Impulsada por Deseos (`D2A`), Planificación `Utility GOAP` + `HTN`, Aprendizaje Experiencial (`ExpeL`/`Reflexion`), Consolidación Nocturna (`Dreaming`) y Escalabilidad `CogLOD` a 205 NPCs
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 03: FastDecisionGate, Sistema 1/2 y Enrutador Dual LLM](03_fast_decision_gating_sistema12_enrutador_dual_llm.md) · ▶️ [Artículo 05: Sociedad Emergente, Gobernanza, Parentesco 3G, Secretos ToM y Justicia](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 03: FastDecisionGate, Sistema 1/2 y Enrutador Dual LLM](03_fast_decision_gating_sistema12_enrutador_dual_llm.md) · ▶️ [Artículo 05: Sociedad Emergente, Gobernanza, Parentesco 3G, Secretos ToM y Justicia](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md)  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) · [🇫🇷 Français](fr/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) · [🇩🇪 Deutsch](de/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (Artículo 04 de 06)  
 > **Módulos auditados:** [`core/homeostasis.py`](../../core/homeostasis.py), [`core/autonomy_engine.py`](../../core/autonomy_engine.py), [`core/psyche.py`](../../core/psyche.py), [`core/emotions.py`](../../core/emotions.py), [`core/planner.py`](../../core/planner.py), [`core/experiential_learning.py`](../../core/experiential_learning.py), [`core/narrative_attractors.py`](../../core/narrative_attractors.py), [`core/world_books.py`](../../core/world_books.py), [`memory/knowledge_ingestion.py`](../../memory/knowledge_ingestion.py), [`memory/skill_library.py`](../../memory/skill_library.py), [`core/emergent_economy.py`](../../core/emergent_economy.py), [`memory/dreaming.py`](../../memory/dreaming.py), [`core/cog_lod.py`](../../core/cog_lod.py), [`core/autonomous_simulation.py`](../../core/autonomous_simulation.py)  
-> **Evidencia empírica reproducible:** Benchmarks `#5–#14` + `HTN_Curriculum_Adaptation`: **`11/11` PASS (`100 %`)** · Simulación circadiana `72 h` (`288` ticks) · Bucle estudio→mercado→maestría `12` días · Consolidación *Dreaming* `30` días (`2.880` ticks) · Perfilado `CogLOD` + Memoización (`205` NPCs, `480` ticks, **`19,54×`**) · Suite `pytest`: **`64/64` PASS**
+> **Evidencia empírica reproducible:** Benchmarks `#5–#14` + `HTN_Curriculum_Adaptation`: **`11/11` PASS (`100 %`)** · Simulación circadiana `72 h` (`288` ticks) · Bucle estudio→mercado→maestría `12` días · Consolidación *Dreaming* `30` días (`2.880` ticks) · Perfilado `CogLOD` + Memoización (`205` NPCs, `480` ticks, **`19,54×`**) · Suite `pytest`: **`67/67` PASS**
 
 ![Portada editorial: Astrolabio de Autonomía Impulsada por Deseos D2A, anillos topográficos CogLOD Tiers 1–3 y ondas sinápticas de consolidación nocturna Dreaming](images/art04_portada_autonomia_d2a_coglod.png)
 
@@ -527,7 +528,7 @@ Los datos de la **Figura 7** arrojan tres conclusiones empíricas de alto valor 
 
 ## 10. Evaluación Experimental Integral: 11/11 Benchmarks Científicos en `PASS`
 
-Para consolidar la verificación reproducible de todos los subsistemas descritos en este artículo, ejecutamos en entornos aislados deterministas (`enable_local_llm=False`, `seed=42`) la batería completa de los **11 benchmarks** de autonomía, sueño, aprendizaje y escalabilidad (`#5` a `#14` más `HTN_Curriculum_Adaptation`), obteniendo **`11/11` PASS (`100 %`)**, en perfecta consonancia con la suite global de Aethelgard v40 (`20/20` benchmarks PASS y `64/64` tests unitarios `pytest` PASS). La **Figura 8** presenta el tablero completo de verificación.
+Para consolidar la verificación reproducible de todos los subsistemas descritos en este artículo, ejecutamos en entornos aislados deterministas (`enable_local_llm=False`, `seed=42`) la batería completa de los **11 benchmarks** de autonomía, sueño, aprendizaje y escalabilidad (`#5` a `#14` más `HTN_Curriculum_Adaptation`), obteniendo **`11/11` PASS (`100 %`)**, en perfecta consonancia con la suite global de Aethelgard v40 (`20/20` benchmarks PASS y `67/67` tests unitarios `pytest` PASS). La **Figura 8** presenta el tablero completo de verificación.
 
 ![Scoreboard completo de 11 benchmarks científicos de autonomía, sueño y escalabilidad todos en PASS](images/art04_fig08_scoreboard_11_benchmarks_autonomia.svg)
 

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 710" width="1260" height="710" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+  </defs>
+  <rect width="1260" height="710" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="1232" height="682" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2" />
+  <text x="36" y="46" fill="#e2e8f0" font-size="19" font-weight="700">Figure 12 — Scientific Roadmap v41–v45: Scientific Impact vs. Compute Cost Matrix</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="12">Ten prioritized open directions derived directly from the honest limitations audited across Articles 01 to 06</text>
+  <line x1="36" y1="80" x2="1224" y2="80" stroke="#1e293b" stroke-width="1" />
+
+<rect x="36" y="94" width="790" height="516" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<rect x="92" y="114" width="710" height="446" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+<line x1="447.0" y1="114" x2="447.0" y2="560" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4" />
+<line x1="92" y1="337.0" x2="802" y2="337.0" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 4" />
+<text x="106" y="136" fill="#22c55e" font-size="10.5" font-weight="700">HIGH IMPACT · LOW COST (IMMEDIATE v41)</text>
+<text x="788" y="136" fill="#a855f7" font-size="10.5" font-weight="700" text-anchor="end">STRATEGIC FRONTIER (v43–v45)</text>
+<text x="106" y="548" fill="#38bdf8" font-size="10.2" font-weight="700">INCREMENTAL UPGRADES (v41–v42)</text>
+<text x="788" y="548" fill="#f59e0b" font-size="10.2" font-weight="700" text-anchor="end">ADVANCED INFRASTRUCTURE (v44+)</text>
+<text x="198.5" y="576" fill="#94a3b8" font-size="9.5" text-anchor="middle">2</text>
+<text x="82" y="496.6" fill="#94a3b8" font-size="9.5" text-anchor="end">2</text>
+<text x="340.5" y="576" fill="#94a3b8" font-size="9.5" text-anchor="middle">4</text>
+<text x="82" y="407.4" fill="#94a3b8" font-size="9.5" text-anchor="end">4</text>
+<text x="482.5" y="576" fill="#94a3b8" font-size="9.5" text-anchor="middle">6</text>
+<text x="82" y="318.2" fill="#94a3b8" font-size="9.5" text-anchor="end">6</text>
+<text x="624.5" y="576" fill="#94a3b8" font-size="9.5" text-anchor="middle">8</text>
+<text x="82" y="229.0" fill="#94a3b8" font-size="9.5" text-anchor="end">8</text>
+<text x="766.5" y="576" fill="#94a3b8" font-size="9.5" text-anchor="middle">10</text>
+<text x="82" y="139.8" fill="#94a3b8" font-size="9.5" text-anchor="end">10</text>
+<text x="447.0" y="596" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="middle">Engineering Complexity / Compute Cost (1–10) →</text>
+<circle cx="212.7" cy="189.8" r="14" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="2" />
+<text x="212.7" y="193.6" fill="#22c55e" font-size="9.5" font-weight="800" text-anchor="middle">R1</text>
+<text x="224.7" y="181.8" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="start">Unify Diffusion + RumorEpidemic</text>
+<circle cx="255.3" cy="243.3" r="14" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="2" />
+<text x="255.3" y="247.1" fill="#22c55e" font-size="9.5" font-weight="800" text-anchor="middle">R2</text>
+<text x="267.3" y="247.3" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="start">Real-estate inheritance &amp; bona vacantia</text>
+<circle cx="312.1" cy="216.6" r="14" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="2" />
+<text x="312.1" y="220.4" fill="#22c55e" font-size="9.5" font-weight="800" text-anchor="middle">R3</text>
+<text x="296.1" y="238.6" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="end">Bicameral Senate / Guild Quorum</text>
+<circle cx="361.8" cy="287.9" r="14" fill="#14b8a6" fill-opacity="0.22" stroke="#14b8a6" stroke-width="2" />
+<text x="361.8" y="291.7" fill="#14b8a6" font-size="9.5" font-weight="800" text-anchor="middle">R4</text>
+<text x="373.8" y="291.9" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="start">Local ONNX Cross-Encoder Reranker</text>
+<circle cx="468.3" cy="198.7" r="14" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="2" />
+<text x="468.3" y="202.5" fill="#38bdf8" font-size="9.5" font-weight="800" text-anchor="middle">R5</text>
+<text x="480.3" y="192.7" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="start">Multi-Tier CogLOD SIR Epidemiology</text>
+<circle cx="525.1" cy="252.3" r="14" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="2" />
+<text x="525.1" y="256.1" fill="#38bdf8" font-size="9.5" font-weight="800" text-anchor="middle">R6</text>
+<text x="537.1" y="256.3" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="start">Rhetorical Parliamentary LLM T1 Debate</text>
+<circle cx="581.9" cy="176.4" r="14" fill="#a855f7" fill-opacity="0.22" stroke="#a855f7" stroke-width="2" />
+<text x="581.9" y="180.2" fill="#a855f7" font-size="9.5" font-weight="800" text-anchor="middle">R7</text>
+<text x="569.9" y="166.4" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="end">Multilingual Eval (EN/FR/DE)</text>
+<circle cx="638.7" cy="221.0" r="14" fill="#a855f7" fill-opacity="0.22" stroke="#a855f7" stroke-width="2" />
+<text x="638.7" y="224.8" fill="#a855f7" font-size="9.5" font-weight="800" text-anchor="middle">R8</text>
+<text x="626.7" y="237.0" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="end">4-bit Speculative + Qwen/Gemma Pool</text>
+<circle cx="688.4" cy="163.1" r="14" fill="#f43f5e" fill-opacity="0.22" stroke="#f43f5e" stroke-width="2" />
+<text x="688.4" y="166.9" fill="#f43f5e" font-size="9.5" font-weight="800" text-anchor="middle">R9</text>
+<text x="676.4" y="153.1" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="end">Multi-County Federation (1,000+ NPCs)</text>
+<circle cx="496.7" cy="386.1" r="14" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="2" />
+<text x="496.7" y="389.9" fill="#f59e0b" font-size="9.5" font-weight="800" text-anchor="middle">R10</text>
+<text x="508.7" y="390.1" fill="#e2e8f0" font-size="9.4" font-weight="700" text-anchor="start">OpenTelemetry / Prometheus Export</text>
+<rect x="842" y="94" width="382" height="516" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="858" y="120" fill="#f59e0b" font-size="13" font-weight="700">Research Roadmap (v41–v45)</text>
+<rect x="856" y="138" width="354" height="94" rx="9" fill="#0f172a" stroke="#22c55e" stroke-width="1.3" />
+<text x="868" y="159" fill="#22c55e" font-size="11.2" font-weight="700">v41 · Institutional Consolidation</text>
+<text x="868" y="178" fill="#cbd5e1" font-size="10">• R1: Unified diffusion graph + PAD panic</text>
+<text x="868" y="198" fill="#cbd5e1" font-size="10">• R2: Workshop inheritance + vacant escheat</text>
+<text x="868" y="218" fill="#cbd5e1" font-size="10">• R3: County Senate (avoids 72% monopoly)</text>
+<rect x="856" y="244" width="354" height="94" rx="9" fill="#0f172a" stroke="#14b8a6" stroke-width="1.3" />
+<text x="868" y="265" fill="#14b8a6" font-size="11.2" font-weight="700">v42 · Precision &amp; Observability</text>
+<text x="868" y="284" fill="#cbd5e1" font-size="10">• R4: ONNX Cross-Encoder (LongMemEval 20/20)</text>
+<text x="868" y="304" fill="#cbd5e1" font-size="10">• R5: SIR contagion in CogLOD Tiers 2/3</text>
+<text x="868" y="324" fill="#cbd5e1" font-size="10">• R10: OpenTelemetry / Grafana metrics</text>
+<rect x="856" y="350" width="354" height="74" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+<text x="868" y="371" fill="#38bdf8" font-size="11.2" font-weight="700">v43 · Deliberation &amp; Multilingualism</text>
+<text x="868" y="390" fill="#cbd5e1" font-size="10">• R6: Parliamentary amendments via T1 LLM</text>
+<text x="868" y="410" fill="#cbd5e1" font-size="10">• R7: Multilingual benchmark ES/EN/FR/DE</text>
+<rect x="856" y="436" width="354" height="74" rx="9" fill="#0f172a" stroke="#a855f7" stroke-width="1.3" />
+<text x="868" y="457" fill="#a855f7" font-size="11.2" font-weight="700">v44–v45 · Civilizational Scale</text>
+<text x="868" y="476" fill="#cbd5e1" font-size="10">• R8: Heterogeneous 3+ model router</text>
+<text x="868" y="496" fill="#cbd5e1" font-size="10">• R9: 5 federated counties (1,000+ NPCs)</text>
+<rect x="36" y="624" width="1188" height="44" rx="10" fill="#172554" stroke="#818cf8" stroke-width="1.3" />
+<text x="630" y="650" fill="#e2e8f0" font-size="11.4" font-weight="700" text-anchor="middle">Invariant Principle v40 → v45: keep 0 tokens/tick in background simulation, 100% bi-temporal traceability &amp; reproducible local-hardware execution.</text>
+  <text x="36" y="688" fill="#64748b" font-size="10.2">Scientific roadmap derived from the honest limitation audits across Articles 01 to 06.</text>
+  <text x="1224" y="688" fill="#64748b" font-size="10.2" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Article 06</text>
+</svg>

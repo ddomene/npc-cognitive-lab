@@ -1,6 +1,7 @@
 # Artículo 02 — Córtex de Memoria 6-Modal, Almacén Bi-Temporal, Core Memory Auto-Editable y Recuperación Híbrida RRF 5-Canales
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 01: Introducción](01_introduccion_arquitectura_cognitiva_desacoplada.md) · ▶️ [Artículo 03: FastDecisionGate y Enrutador Dual LLM](03_fast_decision_gating_sistema12_enrutador_dual_llm.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 01: Introducción](01_introduccion_arquitectura_cognitiva_desacoplada.md) · ▶️ [Artículo 03: FastDecisionGate y Enrutador Dual LLM](03_fast_decision_gating_sistema12_enrutador_dual_llm.md)  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/02_cortex_6modal_bitemporal_core_memory_rrf.md) · [🇫🇷 Français](fr/02_cortex_6modal_bitemporal_core_memory_rrf.md) · [🇩🇪 Deutsch](de/02_cortex_6modal_bitemporal_core_memory_rrf.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (Artículo 02 de 06)  
 > **Módulos auditados:** [`memory/cognitive_cortex.py`](../../memory/cognitive_cortex.py), [`memory/bi_temporal.py`](../../memory/bi_temporal.py), [`memory/core_memory.py`](../../memory/core_memory.py), [`memory/memory_tools.py`](../../memory/memory_tools.py), [`memory/embeddings.py`](../../memory/embeddings.py), [`memory/skill_library.py`](../../memory/skill_library.py), [`memory/knowledge_ingestion.py`](../../memory/knowledge_ingestion.py), [`memory/dreaming.py`](../../memory/dreaming.py), [`memory/cognitive_seeding.py`](../../memory/cognitive_seeding.py), [`memory/persistence.py`](../../memory/persistence.py)  
@@ -289,7 +290,7 @@ Un detalle práctico relevante de ingeniería en `_extract_procedural_skills()` 
 
 ### 6.2. Aceleración Cognitiva Controlada (`CognitiveSeedingEngine`)
 
-Para estudiar en laboratorio cómo muta el comportamiento de un NPC ante décadas de experiencia sin simular miles de días previos, [`CognitiveSeedingEngine`](../../memory/cognitive_seeding.py#L42-L623) proporciona **5 arquetipos experimentales reproducibles** (`traumatized_merchant`, `awakened_existential`, `court_diplomat_secrets`, `master_artisan_polymath`, `veteran_sentinel`) que inyectan coordinadamente las 8 capas del personaje (eventos, diálogos, reflexiones, hechos bi-temporales, habilidades *Voyager*, parches de Core Memory, aristas del grafo y desplazamiento basal PAD).
+Para estudiar en laboratorio cómo muta el comportamiento de un NPC ante décadas de experiencia sin simular miles de días previos, [`CognitiveSeedingEngine`](../../memory/cognitive_seeding.py#L42-L1212) proporciona **10 presets reproducibles**: **5 arquetipos experimentales generales** (`traumatized_merchant`, `awakened_existential`, `court_diplomat_secrets`, `master_artisan_polymath`, `veteran_sentinel`) y **5 perfiles biográficos canónicos de sala** para [El Salón de las Rosas (`casa_meretrices`)](salon_de_las_rosas/README.md) (`salon_madame_margot`, `salon_rosalia_naipes`, `salon_celina_galanteria`, `salon_viviana_laud`, `salon_mirabel_confidencias`), que inyectan coordinadamente las 8 capas del personaje (eventos, diálogos, reflexiones, hechos bi-temporales, habilidades *Voyager*, parches de Core Memory, aristas del grafo, desplazamiento basal PAD y vínculos `SocialBondsEngine`).
 
 ### 6.3. Consolidación Sináptica Nocturna (`SleepTimeDreamingEngine`)
 

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 670" width="1260" height="670" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" />
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6" />
+    </marker>
+  </defs>
+  <rect width="1260" height="670" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="1232" height="642" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2" />
+  <text x="36" y="48" fill="#e2e8f0" font-size="20" font-weight="700">Figure 8 — Experimental Verification Panel: 11/11 Autonomy, Sleep &amp; Scalability Benchmarks (PASS)</text>
+  <text x="36" y="70" fill="#94a3b8" font-size="12.5">Exact results reproduced live on Aethelgard v40 (experiments/benchmarks/memory_benchmarks.py &amp; autonomy_benchmarks.py)</text>
+  <line x1="36" y1="82" x2="1224" y2="82" stroke="#1e293b" stroke-width="1" />
+
+<rect x="36" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#22c55e" stroke-width="1.4" />
+<text x="52" y="122" fill="#22c55e" font-size="19" font-weight="700">11 / 11</text>
+<text x="52" y="141" fill="#94a3b8" font-size="10.2">Benchmarks PASS (100%)</text>
+<rect x="277" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.4" />
+<text x="293" y="122" fill="#38bdf8" font-size="19" font-weight="700">19,54×</text>
+<text x="293" y="141" fill="#94a3b8" font-size="10.2">CogLOD+Cache Speedup</text>
+<rect x="518" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#14b8a6" stroke-width="1.4" />
+<text x="534" y="122" fill="#14b8a6" font-size="19" font-weight="700">78,43 %</text>
+<text x="534" y="141" fill="#94a3b8" font-size="10.2">Memoization Hits</text>
+<rect x="759" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#a855f7" stroke-width="1.4" />
+<text x="775" y="122" fill="#a855f7" font-size="19" font-weight="700">1.082</text>
+<text x="775" y="141" fill="#94a3b8" font-size="10.2">Noise Memories Purged (30d)</text>
+<rect x="1000" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#f59e0b" stroke-width="1.4" />
+<text x="1016" y="122" fill="#f59e0b" font-size="19" font-weight="700">100 %</text>
+<text x="1016" y="141" fill="#94a3b8" font-size="10.2">HTN Recovery (5/5)</text>
+<rect x="36" y="168" width="1188" height="456" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<rect x="36" y="168" width="1188" height="32" rx="12" fill="#1e293b" />
+<text x="58" y="189" fill="#cbd5e1" font-size="11" font-weight="700">ID</text>
+<text x="112" y="189" fill="#cbd5e1" font-size="11" font-weight="700">Scientific Benchmark</text>
+<text x="415" y="189" fill="#cbd5e1" font-size="11" font-weight="700">Live-Verified Empirical Metric</text>
+<text x="955" y="189" fill="#cbd5e1" font-size="11" font-weight="700">Coverage / Margin</text>
+<text x="1165" y="189" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">Status</text>
+<rect x="50" y="212.0" width="44" height="20" rx="5" fill="#a855f7" fill-opacity="0.20" />
+<text x="72" y="225.5" fill="#a855f7" font-size="10.2" font-weight="700" text-anchor="middle">#5</text>
+<text x="112" y="225.5" fill="#e2e8f0" font-size="11.2" font-weight="600">PAD Drift &amp; Sleep Recovery</text>
+<text x="415" y="225.5" fill="#cbd5e1" font-size="10.6">Drift 2.018 → 1.810 · Arousal 1.0 → 0.4 · Persona intact</text>
+<rect x="955" y="216.0" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="216.0" width="136.2" height="12" rx="4" fill="#a855f7" />
+<rect x="1132" y="212.0" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="225.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="241.5" width="1184" height="36" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="249.5" width="44" height="20" rx="5" fill="#38bdf8" fill-opacity="0.20" />
+<text x="72" y="263.0" fill="#38bdf8" font-size="10.2" font-weight="700" text-anchor="middle">#6</text>
+<text x="112" y="263.0" fill="#e2e8f0" font-size="11.2" font-weight="600">CogLOD Scalability (205 NPCs)</text>
+<text x="415" y="263.0" fill="#cbd5e1" font-size="10.6">2.44 ms/tick (409 ticks/s) · T1=27 / T2=68 / T3=110</text>
+<rect x="955" y="253.5" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="253.5" width="146.5" height="12" rx="4" fill="#38bdf8" />
+<rect x="1132" y="249.5" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="263.0" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="287.0" width="44" height="20" rx="5" fill="#22c55e" fill-opacity="0.20" />
+<text x="72" y="300.5" fill="#22c55e" font-size="10.2" font-weight="700" text-anchor="middle">HTN</text>
+<text x="112" y="300.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Auto-Curriculum Adaptation to Failures</text>
+<text x="415" y="300.5" fill="#cbd5e1" font-size="10.6">5/5 obstacles mitigated (100% · corr_* inserted)</text>
+<rect x="955" y="291.0" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="291.0" width="148.0" height="12" rx="4" fill="#22c55e" />
+<rect x="1132" y="287.0" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="300.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="316.5" width="1184" height="36" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="324.5" width="44" height="20" rx="5" fill="#14b8a6" fill-opacity="0.20" />
+<text x="72" y="338.0" fill="#14b8a6" font-size="10.2" font-weight="700" text-anchor="middle">#7</text>
+<text x="112" y="338.0" fill="#e2e8f0" font-size="11.2" font-weight="600">2-Week Gratitude + Pruning + SQLite</text>
+<text x="415" y="338.0" fill="#cbd5e1" font-size="10.6">1,344 ticks · 14 dreams · 28 prunes · Top-3 RRF · −20% disc.</text>
+<rect x="955" y="328.5" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="328.5" width="148.0" height="12" rx="4" fill="#14b8a6" />
+<rect x="1132" y="324.5" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="338.0" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="362.0" width="44" height="20" rx="5" fill="#f43f5e" fill-opacity="0.20" />
+<text x="72" y="375.5" fill="#f43f5e" font-size="10.2" font-weight="700" text-anchor="middle">#8</text>
+<text x="112" y="375.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Scam → 0-Token Veto + Guild Rumor</text>
+<text x="415" y="375.5" fill="#cbd5e1" font-size="10.6">0-tok block · Diffusion Valia→Bruno · trust=-0.467 · +30%</text>
+<rect x="955" y="366.0" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="366.0" width="148.0" height="12" rx="4" fill="#f43f5e" />
+<rect x="1132" y="362.0" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="375.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="391.5" width="1184" height="36" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="399.5" width="44" height="20" rx="5" fill="#f59e0b" fill-opacity="0.20" />
+<text x="72" y="413.0" fill="#f59e0b" font-size="10.2" font-weight="700" text-anchor="middle">#9</text>
+<text x="112" y="413.0" fill="#e2e8f0" font-size="11.2" font-weight="600">Technical Treatise → Market Offer</text>
+<text x="415" y="413.0" fill="#cbd5e1" font-size="10.6">Venison Stew at market · 0-tok Gate · Purchase + SQLite OK</text>
+<rect x="955" y="403.5" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="403.5" width="148.0" height="12" rx="4" fill="#f59e0b" />
+<rect x="1132" y="399.5" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="413.0" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="437.0" width="44" height="20" rx="5" fill="#ec4899" fill-opacity="0.20" />
+<text x="72" y="450.5" fill="#ec4899" font-size="10.2" font-weight="700" text-anchor="middle">#10</text>
+<text x="112" y="450.5" fill="#e2e8f0" font-size="11.2" font-weight="600">D2A Hobby, Aspiration, Phobia &amp; A-MEM</text>
+<text x="415" y="450.5" fill="#cbd5e1" font-size="10.6">HOBBY+ASPIRATION · Volcano phobia −0.324 · 4 diary · 2 A-MEM</text>
+<rect x="955" y="441.0" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="441.0" width="148.0" height="12" rx="4" fill="#ec4899" />
+<rect x="1132" y="437.0" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="450.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="466.5" width="1184" height="36" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="474.5" width="44" height="20" rx="5" fill="#fb923c" fill-opacity="0.20" />
+<text x="72" y="488.0" fill="#fb923c" font-size="10.2" font-weight="700" text-anchor="middle">#11</text>
+<text x="112" y="488.0" fill="#e2e8f0" font-size="11.2" font-weight="600">Self-Directed Study + ExpeL/Reflexion</text>
+<text x="415" y="488.0" fill="#cbd5e1" font-size="10.6">Tressa read treatise autonomously · 2 rules · SHELTER 0.92 → 1.06</text>
+<rect x="955" y="478.5" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="478.5" width="148.0" height="12" rx="4" fill="#fb923c" />
+<rect x="1132" y="474.5" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="488.0" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="512.0" width="44" height="20" rx="5" fill="#38bdf8" fill-opacity="0.20" />
+<text x="72" y="525.5" fill="#38bdf8" font-size="10.2" font-weight="700" text-anchor="middle">#12</text>
+<text x="112" y="525.5" fill="#e2e8f0" font-size="11.2" font-weight="600">NPC-NPC Dialogue + 384d Embeddings</text>
+<text x="415" y="525.5" fill="#cbd5e1" font-size="10.6">3 turns 0 templates · ONNX paraphrase margin = +0.687</text>
+<rect x="955" y="516.0" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="516.0" width="140.6" height="12" rx="4" fill="#38bdf8" />
+<rect x="1132" y="512.0" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="525.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="541.5" width="1184" height="36" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="549.5" width="44" height="20" rx="5" fill="#818cf8" fill-opacity="0.20" />
+<text x="72" y="563.0" fill="#818cf8" font-size="10.2" font-weight="700" text-anchor="middle">#13</text>
+<text x="112" y="563.0" fill="#e2e8f0" font-size="11.2" font-weight="600">LongMemEval 20Q + Ablation + Live HTN</text>
+<text x="415" y="563.0" fill="#cbd5e1" font-size="10.6">19/20 (95%) · Ablation +0.727 · 3 live HTN steps</text>
+<rect x="955" y="553.5" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="553.5" width="140.6" height="12" rx="4" fill="#818cf8" />
+<rect x="1132" y="549.5" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="563.0" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="587.0" width="44" height="20" rx="5" fill="#22c55e" fill-opacity="0.20" />
+<text x="72" y="600.5" fill="#22c55e" font-size="10.2" font-weight="700" text-anchor="middle">#14</text>
+<text x="112" y="600.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Longitudinal O(1) Stability (10 Days)</text>
+<text x="415" y="600.5" fill="#cbd5e1" font-size="10.6">D1 8.46 → D10 4.77 ms/t · 62 mems · 2 HTN · live stock</text>
+<rect x="955" y="591.0" width="148" height="12" rx="4" fill="#0f172a" />
+<rect x="955" y="591.0" width="145.0" height="12" rx="4" fill="#22c55e" />
+<rect x="1132" y="587.0" width="66" height="20" rx="10" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="600.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+  <text x="36" y="648" fill="#64748b" font-size="10.5">All benchmarks run in isolated deterministic environments (enable_local_llm=False, seed=42) + full-suite cross-validation (20/20 PASS, pytest 64/64 PASS).</text>
+  <text x="1224" y="648" fill="#64748b" font-size="10.5" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Article 04</text>
+</svg>

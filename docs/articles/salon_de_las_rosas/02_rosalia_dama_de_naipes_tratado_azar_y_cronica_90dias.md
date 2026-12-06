@@ -1,5 +1,8 @@
 # Artículo 02 · Rosalía: Crónica Canónica, Tratado del Corte Real (21), Arquitectura Cognitiva y Comportamiento Empírico a 90 Días
 
+> ⬅️ [Índice de la Subserie](README.md) · ◀️ [Artículo 01](01_madame_margot_regente_diplomacia_y_cronica_90dias.md) · ▶️ [Artículo 03](03_celina_dama_de_galanteria_retorica_y_cronica_90dias.md)  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/salon_de_las_rosas/02_rosalia_dama_de_naipes_tratado_azar_y_cronica_90dias.md) · [🇫🇷 Français](../fr/salon_de_las_rosas/02_rosalia_dama_de_naipes_tratado_azar_y_cronica_90dias.md) · [🇩🇪 Deutsch](../de/salon_de_las_rosas/02_rosalia_dama_de_naipes_tratado_azar_y_cronica_90dias.md)
+
 **Autoría:** Equipo de Investigación *NPC Cognitive Lab (Aethelgard v40)*  
 **Subserie:** El Salón de las Rosas (`02/05` · Dossier Individual) · **Estudio maestro:** [Artículo 00](00_salon_de_las_rosas_ecosistema_arquitectura_y_estudio_90dias.md)  
 **Preset oficial integrado:** [`salon_rosalia_naipes`](../../../memory/cognitive_seeding.py#L445-L553) · **Datos empíricos:** [`data/salon_de_las_rosas_90d_report.json`](../../../data/salon_de_las_rosas_90d_report.json) [7]

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 670" width="1260" height="670" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" /></marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" /></marker>
+  </defs>
+  <rect width="1260" height="670" rx="14" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1258" height="668" rx="13" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="34" y="42" fill="#f8fafc" font-size="20.5" font-weight="700">Figure 2 — Routeur Dual Local (LMBionicClient), Anti-Thrashing et Impact de reasoning_effort='none'</text>
+  <text x="34" y="64" fill="#94a3b8" font-size="13">Détection des modèles en RAM (/api/v0/models), répartition des 15 tâches cognitives et gain mesuré de 7,6×–10,0× (Gemma 4 E2B, LFM3 1.7B)</text>
+  <line x1="34" y1="78" x2="1226" y2="78" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="34" y="96" width="366" height="270" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6" />
+  <rect x="34" y="96" width="366" height="28" rx="12" fill="#0c4a6e" fill-opacity="0.55" />
+  <text x="50" y="115" fill="#7dd3fc" font-size="12.5" font-weight="700">1. Détection Anti-Thrashing (/api/v0/models)</text>
+  <text x="50" y="144" fill="#e2e8f0" font-size="11">• HTTP direct vers 127.0.0.1 avec base_url_override</text>
+  <text x="50" y="163" fill="#94a3b8" font-size="10.2">  (thread-safe, sans muter self.endpoint_url ni proxy)</text>
+  <text x="50" y="186" fill="#e2e8f0" font-size="11">• Filtre seuls modèles chat avec state == "loaded" :</text>
+  <text x="50" y="205" fill="#4ade80" font-size="10.5">  ✓ ≥2 en RAM → active split auto_dual</text>
+  <text x="50" y="223" fill="#fbbf24" font-size="10.5">  ✓ 1 en RAM  → mode unique (évite le swap)</text>
+  <text x="50" y="241" fill="#fb7185" font-size="10.5">  ✓ Hors-ligne → moteur heuristique transparent</text>
+  <line x1="50" y1="258" x2="384" y2="258" stroke="#1e293b" />
+  <text x="50" y="278" fill="#cbd5e1" font-size="11" font-weight="700">3 Modes Configurables (/api/llm/router · /llm_router) :</text>
+  <text x="50" y="298" fill="#7dd3fc" font-size="10.5">• auto_dual : dual si les deux chargés en RAM</text>
+  <text x="50" y="316" fill="#c084fc" font-size="10.5">• dual_forced : force paire explicite (ex. Gemma+Qwen)</text>
+  <text x="50" y="334" fill="#94a3b8" font-size="10.5">• single : concentre toutes routes sur 1 modèle</text>
+  <text x="50" y="354" fill="#fde68a" font-size="10">Catalogue natif : Gemma 4 E2B, Qwen 3.5 2B, LFM3 1.7B...</text>
+  <rect x="424" y="96" width="392" height="270" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6" />
+  <rect x="424" y="96" width="392" height="28" rx="12" fill="#78350f" fill-opacity="0.55" />
+  <text x="440" y="115" fill="#fbbf24" font-size="12.5" font-weight="700">2A. Tier Primaire (google/gemma-4-e2b · Q4_K_M)</text>
+  <text x="440" y="142" fill="#fde68a" font-size="10.8" font-weight="600">7 PRIMARY_TASK_TYPES · max_tokens=220 (chat)</text>
+  <text x="440" y="166" fill="#fbbf24" font-size="10.3" font-weight="700">• direct / direct_whisper</text>
+  <text x="452" y="180" fill="#cbd5e1" font-size="9.8">Murmure privé et échange 1-à-1</text>
+  <text x="440" y="198" fill="#fbbf24" font-size="10.3" font-weight="700">• general_room_primary / primary_speaker</text>
+  <text x="452" y="212" fill="#cbd5e1" font-size="9.8">Locuteur principal + &lt;memory_ops&gt;</text>
+  <text x="440" y="230" fill="#fbbf24" font-size="10.3" font-weight="700">• dreaming</text>
+  <text x="452" y="244" fill="#cbd5e1" font-size="9.8">Synthèse réflexive nocturne (JSON)</text>
+  <text x="440" y="262" fill="#fbbf24" font-size="10.3" font-weight="700">• system2_deep</text>
+  <text x="452" y="276" fill="#cbd5e1" font-size="9.8">Délibération introspective profonde</text>
+  <text x="440" y="294" fill="#fbbf24" font-size="10.3" font-weight="700">• benchmark_test</text>
+  <text x="452" y="308" fill="#cbd5e1" font-size="9.8">Sonde contrôlée qualité FACS</text>
+  <text x="440" y="352" fill="#4ade80" font-size="10.5" font-weight="700">Run 2 : 14/14 succès (100 %) · 0 fb · moy. 17,1 s · 6,7 tok/s</text>
+  <rect x="836" y="96" width="390" height="270" rx="12" fill="#0f172a" stroke="#a855f7" stroke-width="1.6" />
+  <rect x="836" y="96" width="390" height="28" rx="12" fill="#3b0764" fill-opacity="0.65" />
+  <text x="852" y="115" fill="#d8b4fe" font-size="12.5" font-weight="700">2B. Tier Rapide (lfm3-1.7b · Q8_0)</text>
+  <text x="852" y="142" fill="#e9d5ff" font-size="10.8" font-weight="600">8 FAST_TASK_TYPES · 80 tok (sec.) / 140 tok (fast)</text>
+  <text x="852" y="166" fill="#c084fc" font-size="10.3" font-weight="700">• general_room_secondary / secondary_speaker</text>
+  <text x="864" y="180" fill="#cbd5e1" font-size="9.8">1 aparté (≤25 mots, sans ops)</text>
+  <text x="852" y="198" fill="#c084fc" font-size="10.3" font-weight="700">• npc_dialogue</text>
+  <text x="864" y="212" fill="#cbd5e1" font-size="9.8">Dialogues spontanés PNJ↔PNJ (3 tours)</text>
+  <text x="852" y="230" fill="#c084fc" font-size="10.3" font-weight="700">• expel_reflection</text>
+  <text x="864" y="244" fill="#cbd5e1" font-size="9.8">Extraction de leçons pratiques JSON</text>
+  <text x="852" y="262" fill="#c084fc" font-size="10.3" font-weight="700">• book_ingestion / tom_nli</text>
+  <text x="864" y="276" fill="#cbd5e1" font-size="9.8">Triplets de traités &amp; NLI épistémique</text>
+  <text x="852" y="294" fill="#c084fc" font-size="10.3" font-weight="700">• structured_json / background_summary</text>
+  <text x="864" y="308" fill="#cbd5e1" font-size="9.8">Résumés et JSON structurés</text>
+  <text x="852" y="352" fill="#4ade80" font-size="10.5" font-weight="700">Run 2 : 17/17 succès (100 %) · 0 fb · moy. 23,5 s · 7,3–16,2 tok/s</text>
+  <line x1="400" y1="200" x2="422" y2="200" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)" />
+  <line x1="816" y1="200" x2="834" y2="200" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="4,3" />
+  <rect x="34" y="388" width="1192" height="248" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.6" />
+  <text x="54" y="414" fill="#f8fafc" font-size="14" font-weight="700">3. Résultat Empirique Modèles Thinking Locaux : Effet de reasoning_effort="none" (run_dual_model_benchmark)</text>
+  <text x="54" y="433" fill="#94a3b8" font-size="11.2">Sans ce paramètre, Gemma 4 E2B et LFM3 1.7B épuisent 100 % de max_tokens dans reasoning_content, renvoyant content="" après ~48–54 s</text>
+  <text x="318" y="472" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="end">Gemma 4 E2B · Défaut (thinking ON)</text>
+  <rect x="330" y="456" width="430" height="24" rx="5" fill="#1e293b" />
+  <rect x="330" y="456" width="413" height="24" rx="5" fill="#f43f5e" fill-opacity="0.9" />
+  <text x="774" y="472" fill="#f43f5e" font-size="10.8" font-weight="700">53,87 s · 512 tok brûlés en thinking → content='' (FALLBACK)</text>
+  <text x="318" y="512" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="end">Gemma 4 E2B · reasoning_effort='none'</text>
+  <rect x="330" y="496" width="430" height="24" rx="5" fill="#1e293b" />
+  <rect x="330" y="496" width="41" height="24" rx="5" fill="#22c55e" fill-opacity="0.9" />
+  <text x="774" y="512" fill="#22c55e" font-size="10.8" font-weight="700">5,42 s · 40 tok utiles (7,4 tok/s) · FACS propre · 10,0× plus vite</text>
+  <text x="318" y="552" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="end">LFM3 1.7B · Par défaut (thinking ON)</text>
+  <rect x="330" y="536" width="430" height="24" rx="5" fill="#1e293b" />
+  <rect x="330" y="536" width="366" height="24" rx="5" fill="#fb7185" fill-opacity="0.9" />
+  <text x="774" y="552" fill="#fb7185" font-size="10.8" font-weight="700">47,68 s · 512 tok brûlés en thinking → content='' (FALLBACK)</text>
+  <text x="318" y="592" fill="#e2e8f0" font-size="11" font-weight="600" text-anchor="end">LFM3 1.7B · reasoning_effort='none'</text>
+  <rect x="330" y="576" width="430" height="24" rx="5" fill="#1e293b" />
+  <rect x="330" y="576" width="48" height="24" rx="5" fill="#38bdf8" fill-opacity="0.9" />
+  <text x="774" y="592" fill="#38bdf8" font-size="10.8" font-weight="700">6,29 s · 102 tok utiles (16,2 tok/s) · 7,6× plus vite</text>
+  <text x="34" y="654" fill="#64748b" font-size="10.5">Source : sondes réelles contre LM Studio (http://localhost:1234/v1) et core/llm_client.py (commits ce3947d et 472c20c).</text>
+</svg>

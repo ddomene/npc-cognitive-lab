@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+  </defs>
+  <rect width="1260" height="720" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="1232" height="692" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2" />
+  <text x="36" y="46" fill="#e2e8f0" font-size="19" font-weight="700">Figure 10 — Génie Logiciel : Couverture Pytest (13 Modules · 64 Tests) et Démantèlement de Monolithes</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="12">Temps d'exécution de la suite de tests automatisés et réduction vérifiée de lignes de code après les trois audits modulaires</text>
+  <line x1="36" y1="80" x2="1224" y2="80" stroke="#1e293b" stroke-width="1" />
+
+<rect x="36" y="98" width="610" height="574" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="54" y="124" fill="#22c55e" font-size="13" font-weight="700">A. Suite Pytest : 64 Tests en 13 Modules (Temps Total : 211.3 s)</text>
+<text x="54" y="143" fill="#94a3b8" font-size="10">64/64 PASS sur arbre propre (note : 1 test legacy a détecté un brouillon non suivi)</text>
+<text x="54" y="176" fill="#e2e8f0" font-size="10.0" font-weight="700">test_block1_perf_security.py</text>
+<text x="332" y="176" fill="#cbd5e1" font-size="9.6" text-anchor="end">6 tests</text>
+<rect x="344" y="166" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="166" width="113.8" height="14" rx="4" fill="#38bdf8" fill-opacity="0.86" />
+<text x="544" y="176.5" fill="#38bdf8" font-size="9.8" font-weight="700">4.40 s</text>
+<text x="54" y="213" fill="#e2e8f0" font-size="10.0" font-weight="700">test_block2_modularization.py</text>
+<text x="332" y="213" fill="#cbd5e1" font-size="9.6" text-anchor="end">4 tests</text>
+<rect x="344" y="203" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="203" width="71.8" height="14" rx="4" fill="#22c55e" fill-opacity="0.86" />
+<text x="544" y="213.5" fill="#22c55e" font-size="9.8" font-weight="700">0.80 s</text>
+<text x="54" y="250" fill="#e2e8f0" font-size="10.0" font-weight="700">test_block3_backend_architecture.py</text>
+<text x="332" y="250" fill="#cbd5e1" font-size="9.6" text-anchor="end">4 tests</text>
+<rect x="344" y="240" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="240" width="20.0" height="14" rx="4" fill="#22c55e" fill-opacity="0.86" />
+<text x="544" y="250.5" fill="#22c55e" font-size="9.8" font-weight="700">0.06 s</text>
+<text x="54" y="287" fill="#e2e8f0" font-size="10.0" font-weight="700">test_dual_llm_router.py</text>
+<text x="332" y="287" fill="#cbd5e1" font-size="9.6" text-anchor="end">6 tests</text>
+<rect x="344" y="277" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="277" width="92.2" height="14" rx="4" fill="#38bdf8" fill-opacity="0.86" />
+<text x="544" y="287.5" fill="#38bdf8" font-size="9.8" font-weight="700">1.85 s</text>
+<text x="54" y="324" fill="#e2e8f0" font-size="10.0" font-weight="700">test_persistence_and_cli.py</text>
+<text x="332" y="324" fill="#cbd5e1" font-size="9.6" text-anchor="end">3 tests</text>
+<rect x="344" y="314" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="314" width="80.8" height="14" rx="4" fill="#22c55e" fill-opacity="0.86" />
+<text x="544" y="324.5" fill="#22c55e" font-size="9.8" font-weight="700">1.16 s</text>
+<text x="54" y="361" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase1_core.py</text>
+<text x="332" y="361" fill="#cbd5e1" font-size="9.6" text-anchor="end">8 tests</text>
+<rect x="344" y="351" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="351" width="72.7" height="14" rx="4" fill="#22c55e" fill-opacity="0.86" />
+<text x="544" y="361.5" fill="#22c55e" font-size="9.8" font-weight="700">0.83 s</text>
+<text x="54" y="398" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase2_research.py</text>
+<text x="332" y="398" fill="#cbd5e1" font-size="9.6" text-anchor="end">7 tests</text>
+<rect x="344" y="388" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="388" width="189.0" height="14" rx="4" fill="#f59e0b" fill-opacity="0.86" />
+<text x="544" y="398.5" fill="#f59e0b" font-size="9.8" font-weight="700">86.41 s</text>
+<text x="54" y="435" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase3_living_world.py</text>
+<text x="332" y="435" fill="#cbd5e1" font-size="9.6" text-anchor="end">4 tests</text>
+<rect x="344" y="425" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="425" width="155.0" height="14" rx="4" fill="#f59e0b" fill-opacity="0.86" />
+<text x="544" y="435.5" fill="#f59e0b" font-size="9.8" font-weight="700">22.60 s</text>
+<text x="54" y="472" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase4_real_autonomy.py</text>
+<text x="332" y="472" fill="#cbd5e1" font-size="9.6" text-anchor="end">6 tests</text>
+<rect x="344" y="462" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="462" width="151.7" height="14" rx="4" fill="#f59e0b" fill-opacity="0.86" />
+<text x="544" y="472.5" fill="#f59e0b" font-size="9.8" font-weight="700">19.79 s</text>
+<text x="54" y="509" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase5_longitudinal.py</text>
+<text x="332" y="509" fill="#cbd5e1" font-size="9.6" text-anchor="end">5 tests</text>
+<rect x="344" y="499" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="499" width="109.2" height="14" rx="4" fill="#38bdf8" fill-opacity="0.86" />
+<text x="544" y="509.5" fill="#38bdf8" font-size="9.8" font-weight="700">3.67 s</text>
+<text x="54" y="546" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase6_politics_economy.py</text>
+<text x="332" y="546" fill="#cbd5e1" font-size="9.6" text-anchor="end">4 tests</text>
+<rect x="344" y="536" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="536" width="146.5" height="14" rx="4" fill="#f59e0b" fill-opacity="0.86" />
+<text x="544" y="546.5" fill="#f59e0b" font-size="9.8" font-weight="700">16.13 s</text>
+<text x="54" y="583" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase7_social_family.py</text>
+<text x="332" y="583" fill="#cbd5e1" font-size="9.6" text-anchor="end">4 tests</text>
+<rect x="344" y="573" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="573" width="65.8" height="14" rx="4" fill="#22c55e" fill-opacity="0.86" />
+<text x="544" y="583.5" fill="#22c55e" font-size="9.8" font-weight="700">0.62 s</text>
+<text x="54" y="620" fill="#e2e8f0" font-size="10.0" font-weight="700">test_phase8_health_justice_and_eval.py</text>
+<text x="332" y="620" fill="#cbd5e1" font-size="9.6" text-anchor="end">3 tests</text>
+<rect x="344" y="610" width="190" height="14" rx="4" fill="#1e293b" />
+<rect x="344" y="610" width="173.1" height="14" rx="4" fill="#f59e0b" fill-opacity="0.86" />
+<text x="544" y="620.5" fill="#f59e0b" font-size="9.8" font-weight="700">46.24 s</text>
+<rect x="668" y="98" width="556" height="360" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="686" y="124" fill="#38bdf8" font-size="13" font-weight="700">B. Réduction des Monolithes (Lignes de Code Avant vs. Après)</text>
+<text x="686" y="162" fill="#e2e8f0" font-size="10.5" font-weight="700">core/world_catalog.py</text>
+<text x="1206" y="162" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">−91.8 %</text>
+<rect x="850" y="150" width="190.9" height="9" rx="3" fill="#f43f5e" fill-opacity="0.72" />
+<text x="1046.9" y="158" fill="#94a3b8" font-size="8.8">5 302 L</text>
+<rect x="850" y="162" width="15.6" height="9" rx="3" fill="#38bdf8" />
+<text x="871.6" y="170" fill="#38bdf8" font-size="8.8" font-weight="700">434 L</text>
+<text x="686" y="211" fill="#e2e8f0" font-size="10.5" font-weight="700">web/index.html</text>
+<text x="1206" y="211" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">−75.5 %</text>
+<rect x="850" y="199" width="263.6" height="9" rx="3" fill="#f43f5e" fill-opacity="0.72" />
+<text x="1119.6" y="207" fill="#94a3b8" font-size="8.8">7 323 L</text>
+<rect x="850" y="211" width="64.5" height="9" rx="3" fill="#38bdf8" />
+<text x="920.5" y="219" fill="#38bdf8" font-size="8.8" font-weight="700">1 793 L</text>
+<text x="686" y="260" fill="#e2e8f0" font-size="10.5" font-weight="700">core/world_server.py</text>
+<text x="1206" y="260" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">−70.3 %</text>
+<rect x="850" y="248" width="65.2" height="9" rx="3" fill="#f43f5e" fill-opacity="0.72" />
+<text x="921.2" y="256" fill="#94a3b8" font-size="8.8">1 810 L</text>
+<rect x="850" y="260" width="19.4" height="9" rx="3" fill="#38bdf8" />
+<text x="875.4" y="268" fill="#38bdf8" font-size="8.8" font-weight="700">538 L</text>
+<text x="686" y="309" fill="#e2e8f0" font-size="10.5" font-weight="700">server.py</text>
+<text x="1206" y="309" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">−69.0 %</text>
+<rect x="850" y="297" width="30.0" height="9" rx="3" fill="#f43f5e" fill-opacity="0.72" />
+<text x="886.0" y="305" fill="#94a3b8" font-size="8.8">833 L</text>
+<rect x="850" y="309" width="9.3" height="9" rx="3" fill="#38bdf8" />
+<text x="865.3" y="317" fill="#38bdf8" font-size="8.8" font-weight="700">258 L</text>
+<text x="686" y="358" fill="#e2e8f0" font-size="10.5" font-weight="700">main.py</text>
+<text x="1206" y="358" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">−84.5 %</text>
+<rect x="850" y="346" width="33.9" height="9" rx="3" fill="#f43f5e" fill-opacity="0.72" />
+<text x="889.9" y="354" fill="#94a3b8" font-size="8.8">942 L</text>
+<rect x="850" y="358" width="5.3" height="9" rx="3" fill="#38bdf8" />
+<text x="861.3" y="366" fill="#38bdf8" font-size="8.8" font-weight="700">146 L</text>
+<text x="686" y="407" fill="#e2e8f0" font-size="10.5" font-weight="700">experiments/benchmarks/</text>
+<text x="1206" y="407" fill="#22c55e" font-size="10.8" font-weight="800" text-anchor="end">−94.4 %</text>
+<rect x="850" y="395" width="63.2" height="9" rx="3" fill="#f43f5e" fill-opacity="0.72" />
+<text x="919.2" y="403" fill="#94a3b8" font-size="8.8">1 756 L</text>
+<rect x="850" y="407" width="4.0" height="9" rx="3" fill="#38bdf8" />
+<text x="860.0" y="415" fill="#38bdf8" font-size="8.8" font-weight="700">98 L</text>
+<rect x="668" y="476" width="556" height="196" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="686" y="502" fill="#f59e0b" font-size="13" font-weight="700">C. Concurrence HTTP Lock-Free et Hygiène Statique (AST)</text>
+<rect x="686" y="520" width="252" height="60" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+<text x="700" y="545" fill="#38bdf8" font-size="14.5" font-weight="800">72 routes</text>
+<text x="700" y="565" fill="#cbd5e1" font-size="9.4">30+6 GET · 29+7 POST</text>
+<rect x="952" y="520" width="252" height="60" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="1.2" />
+<text x="966" y="545" fill="#22c55e" font-size="14.5" font-weight="800">13 lock-free</text>
+<text x="966" y="565" fill="#cbd5e1" font-size="9.4">Routes LLM et benchmarks hors state_lock</text>
+<rect x="686" y="592" width="252" height="60" rx="8" fill="#0f172a" stroke="#14b8a6" stroke-width="1.2" />
+<text x="700" y="617" fill="#14b8a6" font-size="14.5" font-weight="800">0 except:pass</text>
+<text x="700" y="637" fill="#cbd5e1" font-size="9.4">Audité AST sur 96 fichiers (29 665 L)</text>
+<rect x="952" y="592" width="252" height="60" rx="8" fill="#0f172a" stroke="#a855f7" stroke-width="1.2" />
+<text x="966" y="617" fill="#a855f7" font-size="14.5" font-weight="800">0 UI inline</text>
+<text x="966" y="637" fill="#cbd5e1" font-size="9.4">7 modules JS/CSS · path-traversal bloqué</text>
+  <text x="36" y="698" fill="#64748b" font-size="10.2">Audit direct sur tests/, server.py, core/api_routes.py et l'arbre complet des 96 modules Python.</text>
+  <text x="1224" y="698" fill="#64748b" font-size="10.2" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Article 06</text>
+</svg>

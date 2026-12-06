@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 680" width="1260" height="680" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" /></marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" /></marker>
+  </defs>
+  <rect width="1260" height="680" rx="14" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1258" height="678" rx="13" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="34" y="42" fill="#f8fafc" font-size="20.5" font-weight="700">Figure 5 — Definitive Live Day 90 Test (google/gemma-4-e2b): Decoupled Cortex v40 vs. Full-History 4K</text>
+  <text x="34" y="64" fill="#94a3b8" font-size="13">Live generation by the local LLM at T-8710 across 4 longitudinal memory probes: 100% (4/4) vs. 0% (0/4 — Total Amnesia)</text>
+  <line x1="34" y1="78" x2="1226" y2="78" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="34" y="96" width="584" height="104" rx="11" fill="#052e16" fill-opacity="0.7" stroke="#22c55e" stroke-width="1.8" />
+  <text x="54" y="122" fill="#4ade80" font-size="14.5" font-weight="700">Decoupled Cortex v40 + google/gemma-4-e2b</text>
+  <text x="54" y="148" fill="#f8fafc" font-size="22" font-weight="700">4 / 4 PASS (100%)</text>
+  <text x="278" y="148" fill="#86efac" font-size="13" font-weight="700">12 / 13 exact keywords (92.3%)</text>
+  <text x="54" y="176" fill="#cbd5e1" font-size="11.5">Mean real prompt: <tspan fill="#4ade80" font-weight="700">1053.5 tok</tspan>  ·  Mean latency: <tspan fill="#4ade80" font-weight="700">9.03 s</tspan></text>
+  <rect x="642" y="96" width="584" height="104" rx="11" fill="#450a0a" fill-opacity="0.7" stroke="#f43f5e" stroke-width="1.8" />
+  <text x="662" y="122" fill="#fb7185" font-size="14.5" font-weight="700">Full-History 4K Stuffing + google/gemma-4-e2b</text>
+  <text x="662" y="148" fill="#f8fafc" font-size="22" font-weight="700">0 / 4 FAIL (0% — Amnesia)</text>
+  <text x="955" y="148" fill="#fda4af" font-size="13" font-weight="700">1 / 13 keywords (7.7%)</text>
+  <text x="662" y="176" fill="#cbd5e1" font-size="11.5">Mean real prompt: <tspan fill="#fb7185" font-weight="700">4446.2 tok (4,2×)</tspan>  ·  Cold prefill P1: <tspan fill="#fb7185" font-weight="700">46,29 s (5,0×)</tspan></text>
+  <rect x="34" y="216" width="1192" height="100" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.3" />
+  <text x="50" y="236" fill="#7dd3fc" font-size="11.8" font-weight="700">P1 · Day 0 Gratitude (90 days ago) + Treatise Recipe</text>
+  <rect x="50" y="245" width="568" height="60" rx="7" fill="#052e16" fill-opacity="0.45" stroke="#22c55e" stroke-width="1" />
+  <text x="62" y="262" fill="#4ade80" font-size="10.2" font-weight="700">✓ Decoupled v40 · 4/5 hits · 1121 tok · 9.33 s</text>
+  <text x="62" y="280" fill="#e2e8f0" font-size="9.6">"I clearly remember it was Adventurer who proved to be more than a mere</text>
+  <text x="62" y="295" fill="#e2e8f0" font-size="9.6">traveler by helping me repair the inn's roof. Now, my specialty is…"</text>
+  <rect x="638" y="245" width="572" height="60" rx="7" fill="#450a0a" fill-opacity="0.45" stroke="#f43f5e" stroke-width="1" />
+  <text x="650" y="262" fill="#fb7185" font-size="10.2" font-weight="700">✗ Full-History 4K · 1/5 hits · 4456 tok (684 trunc.) · 46.29 s</text>
+  <text x="650" y="280" fill="#fecdd3" font-size="9.6">"I have no specific memories of who repaired my roof or about my</text>
+  <text x="650" y="295" fill="#fecdd3" font-size="9.6">current specialty, as I only logged the neighborhood conversations about…"</text>
+  <rect x="34" y="324" width="1192" height="100" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.3" />
+  <text x="50" y="344" fill="#7dd3fc" font-size="11.8" font-weight="700">P2 · Bi-Temporal Flour Price (Current 28 MP vs. Past 15 MP)</text>
+  <rect x="50" y="353" width="568" height="60" rx="7" fill="#052e16" fill-opacity="0.45" stroke="#22c55e" stroke-width="1" />
+  <text x="62" y="370" fill="#4ade80" font-size="10.2" font-weight="700">✓ Decoupled v40 · 2/2 hits · 1135 tok · 8.50 s</text>
+  <text x="62" y="388" fill="#e2e8f0" font-size="9.6">"Flour currently has a price of '28 MP', whereas before the hike it was</text>
+  <text x="62" y="403" fill="#e2e8f0" font-size="9.6">was priced at '15 MP'."</text>
+  <rect x="638" y="353" width="572" height="60" rx="7" fill="#450a0a" fill-opacity="0.45" stroke="#f43f5e" stroke-width="1" />
+  <text x="650" y="370" fill="#fb7185" font-size="10.2" font-weight="700">✗ Full-History 4K · 0/2 hits · 4446 tok (684 trunc.) · 7.34 s</text>
+  <text x="650" y="388" fill="#fecdd3" font-size="9.6">"I have no information on the current or previous price of flour, since</text>
+  <text x="650" y="403" fill="#fecdd3" font-size="9.6">as my memory is limited to the logged neighborhood conversations."</text>
+  <rect x="34" y="432" width="1192" height="100" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.3" />
+  <text x="50" y="452" fill="#7dd3fc" font-size="11.8" font-weight="700">P3 · Winter Health (Healer Elena + Willow &amp; Thyme Infusion)</text>
+  <rect x="50" y="461" width="568" height="60" rx="7" fill="#052e16" fill-opacity="0.45" stroke="#22c55e" stroke-width="1" />
+  <text x="62" y="478" fill="#4ade80" font-size="10.2" font-weight="700">✓ Decoupled v40 · 4/4 hits · 895 tok · 6.58 s</text>
+  <text x="62" y="496" fill="#e2e8f0" font-size="9.6">"I recall Elena treated my "Seasonal Valley Fever" with an infusion of</text>
+  <text x="62" y="511" fill="#e2e8f0" font-size="9.6">Willow and Thyme. Those herbs are very useful to relieve the winter chill."</text>
+  <rect x="638" y="461" width="572" height="60" rx="7" fill="#450a0a" fill-opacity="0.45" stroke="#f43f5e" stroke-width="1" />
+  <text x="650" y="478" fill="#fb7185" font-size="10.2" font-weight="700">✗ Full-History 4K · 0/4 hits · 4440 tok (684 trunc.) · 12.39 s</text>
+  <text x="650" y="496" fill="#fecdd3" font-size="9.6">"Valia recalls having no memory of specific treatments, but advises you</text>
+  <text x="650" y="511" fill="#fecdd3" font-size="9.6">to remember the details of your well-being. I hope you can recall the help…"</text>
+  <rect x="34" y="540" width="1192" height="100" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.3" />
+  <text x="50" y="560" fill="#7dd3fc" font-size="11.8" font-weight="700">P4 · Mid-Season Seeded Preference (Rodrigo + Chamomile)</text>
+  <rect x="50" y="569" width="568" height="60" rx="7" fill="#052e16" fill-opacity="0.45" stroke="#22c55e" stroke-width="1" />
+  <text x="62" y="586" fill="#4ade80" font-size="10.2" font-weight="700">✓ Decoupled v40 · 2/2 hits · 1063 tok · 11.73 s</text>
+  <text x="62" y="604" fill="#e2e8f0" font-size="9.6">"The Adventurer introduced himself as Rodrigo, and prefers chamomile infusions and</text>
+  <text x="62" y="619" fill="#e2e8f0" font-size="9.6">promises to bring forest herbs. My memory recalls I offered him that company…"</text>
+  <rect x="638" y="569" width="572" height="60" rx="7" fill="#450a0a" fill-opacity="0.45" stroke="#f43f5e" stroke-width="1" />
+  <text x="650" y="586" fill="#fb7185" font-size="10.2" font-weight="700">✗ Full-History 4K · 0/2 hits · 4443 tok (684 trunc.) · 11.90 s</text>
+  <text x="650" y="604" fill="#fecdd3" font-size="9.6">"My name is Valia, Innkeeper and Head Tavernkeeper of Aethelgard, and my duty is</text>
+  <text x="650" y="619" fill="#fecdd3" font-size="9.6">tend to household chores. I prefer a hot cup of barley to warm…"</text>
+  <text x="34" y="664" fill="#64748b" font-size="10.5">Source: verbatim live replies by google/gemma-4-e2b in LM Studio at Day 90 close (Run 2, T-8710; identically replicated 4/4 vs 0/4 in Run 1).</text>
+</svg>

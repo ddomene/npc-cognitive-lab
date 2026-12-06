@@ -1,5 +1,7 @@
 # Subserie Avanzada · El Salón de las Rosas (90 Días con *Cognitive Seeding*)
 
+> ⬅️ [Índice general de artículos](../README.md) · 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/salon_de_las_rosas/README.md) · [🇫🇷 Français](../fr/salon_de_las_rosas/README.md) · [🇩🇪 Deutsch](../de/salon_de_las_rosas/README.md)
+
 > **Estudio de caso empírico longitudinal** centrado en una sala completa de **Aethelgard (`casa_meretrices` — Casa de las Meretrices / Salón de las Rosas)** y sus **5 residentes principales**, inyectadas al Día 0 con perfiles de *Cognitive Seeding* de 8 capas y observadas durante una simulación pareada completa de **90 días (`8.640` ticks, `205` NPCs, `seed=42`)** bajo **Motor Heurístico de Control** vs. **Enrutador Dual LLM Local (`google/gemma-4-e2b` primario + `lfm3-1.7b` rápido)**.
 
 ![Portada editorial de la subserie El Salón de las Rosas](images/salon_00_portada_salon_de_las_rosas.png)

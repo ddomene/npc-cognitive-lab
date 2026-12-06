@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490">
+  <rect x="0" y="0" width="1120" height="490" rx="14" fill="#0b1020" />
+  <rect x="1" y="1" width="1118" height="488" rx="13" fill="none" stroke="#243252" stroke-width="1.5" />
+  <text x="32" y="40" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="21" font-weight="700" fill="#eef2ff">Autonome GOAP+D2A-Zielvergabe über 90 Tage (8.640 Ticks pro Bewohner)</text>
+  <text x="32" y="64" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" fill="#94a3b8">Prozentverteilung der 9 konkurrierenden UtilityGOAPPlanner-Ziele: Nachtkohäsion vs. Celinas Entdeckerprofil</text>
+  <line x1="32" y1="78" x2="1088" y2="78" stroke="#243252" stroke-width="1" />
+  <rect x="32" y="96" width="1056" height="344" rx="10" fill="#121a30" stroke="#243252" />
+  <rect x="56" y="116" width="12" height="12" rx="2.5" fill="#38bdf8" />
+  <text x="74" y="126" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Wetterschutz</text>
+  <rect x="260" y="116" width="12" height="12" rx="2.5" fill="#f59e0b" />
+  <text x="278" y="126" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Handwerk (Salon)</text>
+  <rect x="464" y="116" width="12" height="12" rx="2.5" fill="#6366f1" />
+  <text x="482" y="126" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Tagesruhe</text>
+  <rect x="668" y="116" width="12" height="12" rx="2.5" fill="#10b981" />
+  <text x="686" y="126" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Tal-Attraktor</text>
+  <rect x="872" y="116" width="12" height="12" rx="2.5" fill="#ec4899" />
+  <text x="890" y="126" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Aspiration</text>
+  <rect x="56" y="138" width="12" height="12" rx="2.5" fill="#a855f7" />
+  <text x="74" y="148" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Hobby</text>
+  <rect x="260" y="138" width="12" height="12" rx="2.5" fill="#f97316" />
+  <text x="278" y="148" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Sozial/Freizeit</text>
+  <rect x="464" y="138" width="12" height="12" rx="2.5" fill="#22d3ee" />
+  <text x="482" y="148" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">HTN-Plan</text>
+  <rect x="668" y="138" width="12" height="12" rx="2.5" fill="#84cc16" />
+  <text x="686" y="148" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" fill="#eef2ff">Studium</text>
+  <text x="168" y="198" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#f59e0b">Madame Margot</text>
+  <rect x="182.0" y="178" width="287.8" height="30" fill="#38bdf8" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="325.9" y="197" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">37.6%</text>
+  <rect x="469.8" y="178" width="244.3" height="30" fill="#f59e0b" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="591.9" y="197" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">31.9%</text>
+  <rect x="714.0" y="178" width="153.8" height="30" fill="#6366f1" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="790.9" y="197" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">20.1%</text>
+  <rect x="867.9" y="178" width="32.2" height="30" fill="#ec4899" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="900.0" y="178" width="21.8" height="30" fill="#a855f7" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="921.8" y="178" width="19.9" height="30" fill="#f97316" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="941.7" y="178" width="6.3" height="30" fill="#22d3ee" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="960" y="197" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">Top: Wetterschutz</text>
+  <text x="168" y="246" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#ef4444">Rosalía</text>
+  <rect x="182.0" y="226" width="289.4" height="30" fill="#38bdf8" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="326.7" y="245" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">37.8%</text>
+  <rect x="471.4" y="226" width="242.9" height="30" fill="#f59e0b" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="592.8" y="245" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">31.7%</text>
+  <rect x="714.3" y="226" width="152.1" height="30" fill="#6366f1" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="790.4" y="245" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">19.9%</text>
+  <rect x="866.4" y="226" width="34.0" height="30" fill="#ec4899" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="900.5" y="226" width="21.6" height="30" fill="#a855f7" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="922.1" y="226" width="19.8" height="30" fill="#f97316" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="941.9" y="226" width="6.1" height="30" fill="#22d3ee" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="960" y="245" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">Top: Wetterschutz</text>
+  <text x="168" y="294" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#10b981">Celina</text>
+  <rect x="182.0" y="274" width="178.3" height="30" fill="#38bdf8" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="271.1" y="293" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">23.3%</text>
+  <rect x="360.3" y="274" width="14.5" height="30" fill="#f59e0b" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="374.8" y="274" width="12.1" height="30" fill="#6366f1" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="386.9" y="274" width="480.9" height="30" fill="#10b981" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="627.3" y="293" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">62.8%</text>
+  <rect x="867.8" y="274" width="63.7" height="30" fill="#ec4899" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="899.6" y="293" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">8.3%</text>
+  <rect x="931.4" y="274" width="6.1" height="30" fill="#a855f7" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="937.5" y="274" width="4.3" height="30" fill="#f97316" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="941.8" y="274" width="6.1" height="30" fill="#22d3ee" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="960" y="293" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">Top: Tal-Attraktor</text>
+  <text x="168" y="342" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#a855f7">Viviana</text>
+  <rect x="182.0" y="322" width="289.6" height="30" fill="#38bdf8" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="326.8" y="341" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">37.8%</text>
+  <rect x="471.6" y="322" width="242.8" height="30" fill="#f59e0b" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="593.1" y="341" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">31.7%</text>
+  <rect x="714.5" y="322" width="152.1" height="30" fill="#6366f1" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="790.5" y="341" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">19.9%</text>
+  <rect x="866.6" y="322" width="34.9" height="30" fill="#ec4899" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="901.5" y="322" width="22.3" height="30" fill="#a855f7" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="923.9" y="322" width="18.0" height="30" fill="#f97316" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="941.9" y="322" width="6.1" height="30" fill="#22d3ee" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="960" y="341" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">Top: Wetterschutz</text>
+  <text x="168" y="390" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">Mirabel</text>
+  <rect x="182.0" y="370" width="289.4" height="30" fill="#38bdf8" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="326.7" y="389" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">37.8%</text>
+  <rect x="471.4" y="370" width="243.3" height="30" fill="#f59e0b" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="593.0" y="389" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">31.8%</text>
+  <rect x="714.7" y="370" width="152.1" height="30" fill="#6366f1" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="790.7" y="389" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#0b1020">19.9%</text>
+  <rect x="866.8" y="370" width="32.7" height="30" fill="#ec4899" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="899.5" y="370" width="22.7" height="30" fill="#a855f7" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="922.2" y="370" width="19.7" height="30" fill="#f97316" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <rect x="941.9" y="370" width="6.1" height="30" fill="#22d3ee" fill-opacity="0.90" stroke="#0b1020" stroke-width="0.9" />
+  <text x="960" y="389" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">Top: Wetterschutz</text>
+  <line x1="182.0" y1="408" x2="182.0" y2="414" stroke="#94a3b8" stroke-width="1" />
+  <text x="182.0" y="428" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">0%</text>
+  <line x1="335.2" y1="408" x2="335.2" y2="414" stroke="#94a3b8" stroke-width="1" />
+  <text x="335.2" y="428" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">20%</text>
+  <line x1="488.4" y1="408" x2="488.4" y2="414" stroke="#94a3b8" stroke-width="1" />
+  <text x="488.4" y="428" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">40%</text>
+  <line x1="641.6" y1="408" x2="641.6" y2="414" stroke="#94a3b8" stroke-width="1" />
+  <text x="641.6" y="428" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">60%</text>
+  <line x1="794.8" y1="408" x2="794.8" y2="414" stroke="#94a3b8" stroke-width="1" />
+  <text x="794.8" y="428" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">80%</text>
+  <line x1="948.0" y1="408" x2="948.0" y2="414" stroke="#94a3b8" stroke-width="1" />
+  <text x="948.0" y="428" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#94a3b8">100%</text>
+  <text x="32" y="474" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11" fill="#64748b">Hinweis: Alle 5 Bewohnerinnen liefen autonome HTN-Pläne (je 69–71 Ticks); Celina widmete 5.424 Ticks (62,8 %) INVESTIGATE_ATTRACTOR.</text>
+</svg>

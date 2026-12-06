@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 700" width="1260" height="700" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" /></marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6" /></marker>
+  </defs>
+  <rect width="1260" height="700" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="1232" height="672" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2" />
+  <text x="36" y="48" fill="#e2e8f0" font-size="19.5" font-weight="700">Figure 4 — Réputation Commerciale en 5 Niveaux, Diffusion Guilde (3 Sauts) et Crédit Bilatéral</text>
+  <text x="36" y="70" fill="#94a3b8" font-size="12.2">Dérivation déterministe (&lt;0,05 ms, 0 token) de SocialReputationEngine vs prêts familiaux (0 %) et commerciaux (10 % + pénalité)</text>
+  <line x1="36" y1="82" x2="1224" y2="82" stroke="#1e293b" stroke-width="1" />
+
+<rect x="36" y="98" width="636" height="558" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="54" y="124" fill="#38bdf8" font-size="13.2" font-weight="700">A. Les 5 Niveaux de Politique Commerciale (Trust ∈ [−1, +1])</text>
+<line x1="392" y1="144" x2="392" y2="384" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
+<text x="244" y="142" fill="#f43f5e" font-size="9.5" text-anchor="middle">−1,0</text>
+<text x="392" y="142" fill="#94a3b8" font-size="9.5" text-anchor="middle">0,0</text>
+<text x="540" y="142" fill="#22c55e" font-size="9.5" text-anchor="middle">+1,0</text>
+<text x="54" y="170" fill="#e2e8f0" font-size="11" font-weight="700">Bienfaiteur (aide)</text>
+<text x="54" y="185" fill="#22c55e" font-size="9.6" font-weight="600">TRUSTED_BENEFACTOR</text>
+<rect x="244" y="160" width="296" height="18" rx="4" fill="#0f172a" />
+<rect x="392" y="160" width="148.0" height="18" rx="4" fill="#22c55e" />
+<text x="656" y="173" fill="#22c55e" font-size="10.2" font-weight="700" text-anchor="end">+1.000 · −20 % (0,80×)</text>
+<text x="54" y="215" fill="#e2e8f0" font-size="11" font-weight="700">Ami (commerce sain)</text>
+<text x="54" y="230" fill="#14b8a6" font-size="9.6" font-weight="600">FRIENDLY</text>
+<rect x="244" y="205" width="296" height="18" rx="4" fill="#0f172a" />
+<rect x="392" y="205" width="23.4" height="18" rx="4" fill="#14b8a6" />
+<text x="656" y="218" fill="#14b8a6" font-size="10.2" font-weight="700" text-anchor="end">+0.158 · −10 % (0,90×)</text>
+<text x="54" y="260" fill="#e2e8f0" font-size="11" font-weight="700">Inconnu (basal)</text>
+<text x="54" y="275" fill="#64748b" font-size="9.6" font-weight="600">NEUTRAL</text>
+<rect x="244" y="250" width="296" height="18" rx="4" fill="#0f172a" />
+<rect x="392" y="250" width="2.0" height="18" rx="4" fill="#64748b" />
+<text x="656" y="263" fill="#64748b" font-size="10.2" font-weight="700" text-anchor="end">+0.000 · Standard (1,00×)</text>
+<text x="54" y="305" fill="#e2e8f0" font-size="11" font-weight="700">Alerte Guilde (3 sauts)</text>
+<text x="54" y="320" fill="#f59e0b" font-size="9.6" font-weight="600">SUSPICIOUS</text>
+<rect x="244" y="295" width="296" height="18" rx="4" fill="#0f172a" />
+<rect x="322.9" y="295" width="69.1" height="18" rx="4" fill="#f59e0b" />
+<text x="656" y="308" fill="#f59e0b" font-size="10.2" font-weight="700" text-anchor="end">-0.467 · +30 % (1,30×)</text>
+<text x="54" y="350" fill="#e2e8f0" font-size="11" font-weight="700">Arnaqueuse directe (Valia)</text>
+<text x="54" y="365" fill="#f43f5e" font-size="9.6" font-weight="600">BLACKLISTED_FRAUDSTER</text>
+<rect x="244" y="340" width="296" height="18" rx="4" fill="#0f172a" />
+<rect x="244.0" y="340" width="148.0" height="18" rx="4" fill="#f43f5e" />
+<text x="656" y="353" fill="#f43f5e" font-size="10.2" font-weight="700" text-anchor="end">-1.000 · VETO (0,0× · 0 tok)</text>
+<rect x="52" y="404" width="604" height="236" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" />
+<text x="66" y="428" fill="#f59e0b" font-size="12.2" font-weight="700">B. Cascade d'Alerte Guilde en 3 Sauts (SocialKnowledgeDiffusionEngine)</text>
+<text x="66" y="446" fill="#94a3b8" font-size="10.2">Facteur de provenance : direct = 1,00 (−0,45) vs rumeur sociale = 0,40 (−0,18), évitant toute hystérie</text>
+<rect x="64" y="462" width="130" height="92" rx="8" fill="#111827" stroke="#f43f5e" stroke-width="1.4" />
+<text x="129" y="482" fill="#e2e8f0" font-size="10.8" font-weight="700" text-anchor="middle">Valia (Victime)</text>
+<text x="129" y="499" fill="#94a3b8" font-size="9.5" text-anchor="middle">Direct</text>
+<text x="129" y="518" fill="#f43f5e" font-size="10.2" font-weight="700" text-anchor="middle">trust = −1,000</text>
+<text x="129" y="537" fill="#cbd5e1" font-size="8.8" text-anchor="middle">LISTE NOIRE</text>
+<line x1="194" y1="508" x2="208" y2="508" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)" />
+<rect x="210" y="462" width="130" height="92" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.4" />
+<text x="275" y="482" fill="#e2e8f0" font-size="10.8" font-weight="700" text-anchor="middle">Bruno (Saut 1)</text>
+<text x="275" y="499" fill="#94a3b8" font-size="9.5" text-anchor="middle">Taverne</text>
+<text x="275" y="518" fill="#f59e0b" font-size="10.2" font-weight="700" text-anchor="middle">trust = −0,467</text>
+<text x="275" y="537" fill="#cbd5e1" font-size="8.8" text-anchor="middle">SUSPICIOUS +30%</text>
+<line x1="340" y1="508" x2="354" y2="508" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)" />
+<rect x="356" y="462" width="130" height="92" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.4" />
+<text x="421" y="482" fill="#e2e8f0" font-size="10.8" font-weight="700" text-anchor="middle">Tressa (Saut 2)</text>
+<text x="421" y="499" fill="#94a3b8" font-size="9.5" text-anchor="middle">Place</text>
+<text x="421" y="518" fill="#f59e0b" font-size="10.2" font-weight="700" text-anchor="middle">trust = −0,467</text>
+<text x="421" y="537" fill="#cbd5e1" font-size="8.8" text-anchor="middle">SUSPICIOUS +30%</text>
+<line x1="486" y1="508" x2="500" y2="508" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)" />
+<rect x="502" y="462" width="130" height="92" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.4" />
+<text x="567" y="482" fill="#e2e8f0" font-size="10.8" font-weight="700" text-anchor="middle">Kaelen (Saut 3)</text>
+<text x="567" y="499" fill="#94a3b8" font-size="9.5" text-anchor="middle">Forge</text>
+<text x="567" y="518" fill="#f59e0b" font-size="10.2" font-weight="700" text-anchor="middle">trust = −0,467</text>
+<text x="567" y="537" fill="#cbd5e1" font-size="8.8" text-anchor="middle">SUSPICIOUS +30%</text>
+<text x="66" y="578" fill="#cbd5e1" font-size="10.4">• À chaque saut : confiance bi-temporelle ×0,88, arête SUSPECTS (w=0,35) créée &amp; ToM +0,25.</text>
+<text x="66" y="597" fill="#cbd5e1" font-size="10.4">• Les pairs non lésés ne bloquent PAS seuls : ils appliquent +30 % de majoration et inspection.</text>
+<text x="66" y="616" fill="#22c55e" font-size="10.4" font-weight="600">• Seule une assemblée GUILD_BOYCOTT étend le veto total à tout Aethelgard (Benchmark #16).</text>
+<rect x="690" y="98" width="534" height="558" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="708" y="124" fill="#22c55e" font-size="13.2" font-weight="700">C. Crédit Bilatéral (0 % Familial vs 10 % Commercial) et Contrats</text>
+<rect x="706" y="146" width="502" height="150" rx="10" fill="#0f172a" stroke="#22c55e" stroke-width="1.3" />
+<text x="718" y="169" fill="#22c55e" font-size="11.6" font-weight="700">Prêt Familial (0 % Intérêt) — REMBOURSÉ ✓</text>
+<text x="718" y="191" fill="#cbd5e1" font-size="10.4">• Relation inférée : Hal est fils de Bruno (degré 1)</text>
+<text x="718" y="211" fill="#cbd5e1" font-size="10.4">• Principal : 20,0 MP → À rendre : 20,0 MP (0 %)</text>
+<text x="718" y="231" fill="#cbd5e1" font-size="10.4">• Règlement T-35 : Hal paie à temps (20,0 MP)</text>
+<text x="718" y="251" fill="#cbd5e1" font-size="10.4">• MoralLedger (Bruno→Hal): +0.35 (FAVEUR)</text>
+<text x="718" y="271" fill="#cbd5e1" font-size="10.4">• Fait bi-temporel deuda_formal mis à jour à 'soldée'</text>
+<rect x="706" y="312" width="502" height="150" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-width="1.3" />
+<text x="718" y="335" fill="#f43f5e" font-size="11.6" font-weight="700">Prêt Commercial (10 % Intérêt) — DÉFAUT ✗</text>
+<text x="718" y="357" fill="#cbd5e1" font-size="10.4">• Relation : Tressa &amp; Valia (sans parenté directe)</text>
+<text x="718" y="377" fill="#cbd5e1" font-size="10.4">• Principal : 20,0 MP → À rendre : 22,0 MP (+10 %)</text>
+<text x="718" y="397" fill="#cbd5e1" font-size="10.4">• Règlement T-35 : Tressa insolvable (3,0 MP) → status='defaulted'</text>
+<text x="718" y="417" fill="#cbd5e1" font-size="10.4">• MoralLedger (Valia→Tressa): -0.55 (GRIEF)</text>
+<text x="718" y="437" fill="#cbd5e1" font-size="10.4">• TheoryOfMind (Valia→Tressa): soupçon monte à 0.40</text>
+<rect x="706" y="478" width="502" height="150" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+<text x="718" y="501" fill="#38bdf8" font-size="11.6" font-weight="700">Contrats Bilatéraux (SocialInstitutionsManager)</text>
+<text x="718" y="523" fill="#cbd5e1" font-size="10.4">• Contrat rempli (Valia↔Bruno, 12,0 MP) : taxe 0,96 MP au Trésor</text>
+<text x="718" y="543" fill="#cbd5e1" font-size="10.4">•   + paiement net 11,04 MP + faveur mutuelle (+0,35) en MoralLedger</text>
+<text x="718" y="563" fill="#cbd5e1" font-size="10.4">• Contrat rompu (Tressa↔Bruno, 25,0 MP) : status='breached'</text>
+<text x="718" y="583" fill="#cbd5e1" font-size="10.4">•   + grief bilatéral (−0,40) en MoralLedger + soupçon ToM (+0,22)</text>
+<text x="718" y="603" fill="#cbd5e1" font-size="10.4">• Travaux Communs Autonomes : −12 MP propres → +12 bois, +10 pierre au lot</text>
+  <text x="36" y="678" fill="#64748b" font-size="10.4">Données mesurées en direct sur core/reputation_commerce.py, memory/social_diffusion.py, core/agency_tools.py et core/social_institutions.py.</text>
+  <text x="1224" y="678" fill="#64748b" font-size="10.4" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Article 05</text>
+</svg>

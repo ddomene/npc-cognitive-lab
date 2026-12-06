@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 700" width="1260" height="700" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+  </defs>
+  <rect width="1260" height="700" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="1232" height="672" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2" />
+  <text x="36" y="46" fill="#e2e8f0" font-size="19" font-weight="700">Abb. 5 — Standard-Eval LongMemEval/LoCoMo (19/20 · 95 %) &amp; Multi-Seed-Ablationsstudie (5 Seeds)</text>
+  <text x="36" y="68" fill="#94a3b8" font-size="12">Statistische Quantifizierung (Mittel ± 1σ über Seeds 7, 13, 21, 42, 99) des Kausalbeitrags jeder 6-Modal-Cortex-Schicht</text>
+  <line x1="36" y1="80" x2="1224" y2="80" stroke="#1e293b" stroke-width="1" />
+
+<rect x="36" y="98" width="550" height="556" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="54" y="126" fill="#14b8a6" font-size="13.5" font-weight="700">A. LongMemEval / LoCoMo (20 Items · 5 Kategorien)</text>
+<text x="54" y="146" fill="#94a3b8" font-size="10.8">Gesamtergebnis: 19/20 (95.0 %) · 18 Distraktoren + 3 Sitzungen</text>
+<text x="56" y="176" fill="#e2e8f0" font-size="11.6" font-weight="700">Einzelsitzungs-Recall</text>
+<text x="566" y="176" fill="#f59e0b" font-size="11.6" font-weight="800" text-anchor="end">3/4 (75 %)</text>
+<rect x="56" y="186" width="510" height="24" rx="6" fill="#1e293b" />
+<rect x="56" y="186" width="382.5" height="24" rx="6" fill="#f59e0b" fill-opacity="0.82" />
+<text x="56" y="248" fill="#e2e8f0" font-size="11.6" font-weight="700">Multi-Session-Synthese (Graph)</text>
+<text x="566" y="248" fill="#22c55e" font-size="11.6" font-weight="800" text-anchor="end">4/4 (100 %)</text>
+<rect x="56" y="258" width="510" height="24" rx="6" fill="#1e293b" />
+<rect x="56" y="258" width="510.0" height="24" rx="6" fill="#22c55e" fill-opacity="0.82" />
+<text x="56" y="320" fill="#e2e8f0" font-size="11.6" font-weight="700">Temporales Update as_of</text>
+<text x="566" y="320" fill="#38bdf8" font-size="11.6" font-weight="800" text-anchor="end">4/4 (100 %)</text>
+<rect x="56" y="330" width="510" height="24" rx="6" fill="#1e293b" />
+<rect x="56" y="330" width="510.0" height="24" rx="6" fill="#38bdf8" fill-opacity="0.82" />
+<text x="56" y="392" fill="#e2e8f0" font-size="11.6" font-weight="700">Vorlieben &amp; Reputation</text>
+<text x="566" y="392" fill="#a855f7" font-size="11.6" font-weight="800" text-anchor="end">4/4 (100 %)</text>
+<rect x="56" y="402" width="510" height="24" rx="6" fill="#1e293b" />
+<rect x="56" y="402" width="510.0" height="24" rx="6" fill="#a855f7" fill-opacity="0.82" />
+<text x="56" y="464" fill="#e2e8f0" font-size="11.6" font-weight="700">Enthaltung / Falsche Prämisse</text>
+<text x="566" y="464" fill="#14b8a6" font-size="11.6" font-weight="800" text-anchor="end">4/4 (100 %)</text>
+<rect x="56" y="474" width="510" height="24" rx="6" fill="#1e293b" />
+<rect x="56" y="474" width="510.0" height="24" rx="6" fill="#14b8a6" fill-opacity="0.82" />
+<rect x="56" y="542" width="510" height="92" rx="9" fill="#0f172a" stroke="#14b8a6" stroke-width="1.2" />
+<text x="70" y="566" fill="#14b8a6" font-size="11.5" font-weight="700">Analyse des einzigen Fehlers (19/20 · single_session_recall)</text>
+<text x="70" y="586" fill="#cbd5e1" font-size="10.4">• 100 % perfekt in Multi-Hop-Synthese, Zeitaktualisierung, Reputation und Enthaltung.</text>
+<text x="70" y="604" fill="#cbd5e1" font-size="10.4">• Einziger Fehlgriff durch lexikal. Konkurrenz bei 1-Session-Abfrage unter</text>
+<text x="70" y="620" fill="#cbd5e1" font-size="10.4">  18 Distraktor-Ereignisse, die fehlendes tautologisches Overfitting zeigen.</text>
+<rect x="608" y="98" width="616" height="556" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<text x="626" y="126" fill="#38bdf8" font-size="13.5" font-weight="700">B. Multi-Seed-Ablation (5 Seeds · Mittel ± 1σ)</text>
+<text x="626" y="146" fill="#94a3b8" font-size="10.8">Gesamtgewinn Full vs. Lexikal.: +0,7371 (5,49×) · Vektor-MRR: +0,4105</text>
+<rect x="624" y="176" width="584" height="82" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+<text x="632" y="196" fill="#e2e8f0" font-size="11.4" font-weight="700">Voll-Cortex v40 (5 Kanäle)</text>
+<text x="1200" y="196" fill="#22c55e" font-size="12" font-weight="800" text-anchor="end">0.9014 ± 0.0209</text>
+<rect x="632" y="205" width="451" height="18" rx="5" fill="#1e293b" />
+<rect x="632" y="205" width="406.5" height="18" rx="5" fill="#22c55e" fill-opacity="0.82" />
+<line x1="1029.1" y1="214" x2="1048.0" y2="214" stroke="#ffffff" stroke-width="2" />
+<line x1="1029.1" y1="209" x2="1029.1" y2="219" stroke="#ffffff" stroke-width="1.6" />
+<line x1="1048.0" y1="209" x2="1048.0" y2="219" stroke="#ffffff" stroke-width="1.6" />
+<text x="632" y="242" fill="#94a3b8" font-size="9.8">MRR: 0.8257  ·  Recall@3: 94.3 %  ·  Temporale as_of-Genauigkeit: 100.0 %</text>
+<rect x="624" y="268" width="584" height="82" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+<text x="632" y="288" fill="#e2e8f0" font-size="11.4" font-weight="700">Ohne Graph / A-MEM</text>
+<text x="1200" y="288" fill="#14b8a6" font-size="12" font-weight="800" text-anchor="end">0.8876 ± 0.0163</text>
+<rect x="632" y="297" width="451" height="18" rx="5" fill="#1e293b" />
+<rect x="632" y="297" width="400.3" height="18" rx="5" fill="#14b8a6" fill-opacity="0.82" />
+<line x1="1025.0" y1="306" x2="1039.7" y2="306" stroke="#ffffff" stroke-width="2" />
+<line x1="1025.0" y1="301" x2="1025.0" y2="311" stroke="#ffffff" stroke-width="1.6" />
+<line x1="1039.7" y1="301" x2="1039.7" y2="311" stroke="#ffffff" stroke-width="1.6" />
+<text x="632" y="334" fill="#94a3b8" font-size="9.8">MRR: 0.8210  ·  Recall@3: 88.6 %  ·  Temporale as_of-Genauigkeit: 100.0 %</text>
+<rect x="624" y="360" width="584" height="82" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+<text x="632" y="380" fill="#e2e8f0" font-size="11.4" font-weight="700">Ohne Bi-Temporal-Index</text>
+<text x="1200" y="380" fill="#f59e0b" font-size="12" font-weight="800" text-anchor="end">0.7014 ± 0.0209</text>
+<rect x="632" y="389" width="451" height="18" rx="5" fill="#1e293b" />
+<rect x="632" y="389" width="316.3" height="18" rx="5" fill="#f59e0b" fill-opacity="0.82" />
+<line x1="938.9" y1="398" x2="957.8" y2="398" stroke="#ffffff" stroke-width="2" />
+<line x1="938.9" y1="393" x2="938.9" y2="403" stroke="#ffffff" stroke-width="1.6" />
+<line x1="957.8" y1="393" x2="957.8" y2="403" stroke="#ffffff" stroke-width="1.6" />
+<text x="632" y="426" fill="#94a3b8" font-size="9.8">MRR: 0.8257  ·  Recall@3: 94.3 %  ·  Temporale as_of-Genauigkeit: 33.3 %</text>
+<rect x="624" y="452" width="584" height="82" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+<text x="632" y="472" fill="#e2e8f0" font-size="11.4" font-weight="700">Ohne ONNX 384d Embeddings</text>
+<text x="1200" y="472" fill="#fb923c" font-size="12" font-weight="800" text-anchor="end">0.5933 ± 0.0057</text>
+<rect x="632" y="481" width="451" height="18" rx="5" fill="#1e293b" />
+<rect x="632" y="481" width="267.6" height="18" rx="5" fill="#fb923c" fill-opacity="0.82" />
+<line x1="897.0" y1="490" x2="902.1" y2="490" stroke="#ffffff" stroke-width="2" />
+<line x1="897.0" y1="485" x2="897.0" y2="495" stroke="#ffffff" stroke-width="1.6" />
+<line x1="902.1" y1="485" x2="902.1" y2="495" stroke="#ffffff" stroke-width="1.6" />
+<text x="632" y="518" fill="#94a3b8" font-size="9.8">MRR: 0.4152  ·  Recall@3: 42.9 %  ·  Temporale as_of-Genauigkeit: 100.0 %</text>
+<rect x="624" y="544" width="584" height="82" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1" />
+<text x="632" y="564" fill="#e2e8f0" font-size="11.4" font-weight="700">Exakte Lexik.-Baseline</text>
+<text x="1200" y="564" fill="#f43f5e" font-size="12" font-weight="800" text-anchor="end">0.1643 ± 0.0000</text>
+<rect x="632" y="573" width="451" height="18" rx="5" fill="#1e293b" />
+<rect x="632" y="573" width="74.1" height="18" rx="5" fill="#f43f5e" fill-opacity="0.82" />
+<text x="632" y="610" fill="#94a3b8" font-size="9.8">MRR: 0.0714  ·  Recall@3: 14.3 %  ·  Temporale as_of-Genauigkeit: 33.3 %</text>
+  <text x="36" y="678" fill="#64748b" font-size="10.2">Direkte Quelle: experiments/ablation_and_external_eval.py (ExternalEvalAndAblationSuite · 5 reproduzierbare Seeds).</text>
+  <text x="1224" y="678" fill="#64748b" font-size="10.2" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artikel 06</text>
+</svg>

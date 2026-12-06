@@ -1,10 +1,11 @@
 # Artículo 06 — Evaluación Experimental Integral a 91 Días, Batería de 20 Benchmarks Científicos, Simulaciones Pareadas a 90 Días con LLM Local, Perfilado CPU/RAM/SQLite y Reproducibilidad
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 05: Sociedad Emergente, Gobernanza, Parentesco 3G, Secretos ToM y Justicia](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 05: Sociedad Emergente, Gobernanza, Parentesco 3G, Secretos ToM y Justicia](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md) · 🌹 [Subserie: El Salón de las Rosas](salon_de_las_rosas/README.md)  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md) · [🇫🇷 Français](fr/06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md) · [🇩🇪 Deutsch](de/06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (**Artículo 06 de 06 · Entrega de Cierre y Artículo Estrella**)  
 > **Módulos auditados:** [`experiments/benchmarks/__init__.py`](../../experiments/benchmarks/__init__.py), [`experiments/benchmarks/memory_benchmarks.py`](../../experiments/benchmarks/memory_benchmarks.py), [`experiments/benchmarks/autonomy_benchmarks.py`](../../experiments/benchmarks/autonomy_benchmarks.py), [`experiments/benchmarks/society_benchmarks.py`](../../experiments/benchmarks/society_benchmarks.py), [`experiments/comparative_llm_eval.py`](../../experiments/comparative_llm_eval.py), [`experiments/ablation_and_external_eval.py`](../../experiments/ablation_and_external_eval.py), [`experiments/seasonal_llm_vs_heuristic_eval.py`](../../experiments/seasonal_llm_vs_heuristic_eval.py), [`experiments/logger.py`](../../experiments/logger.py), [`core/memory_profiler.py`](../../core/memory_profiler.py), [`memory/persistence.py`](../../memory/persistence.py), [`server.py`](../../server.py), [`core/api_routes.py`](../../core/api_routes.py), [`main.py`](../../main.py), [`inspect_brain.py`](../../inspect_brain.py), [`tests/`](../../tests/)  
-> **Evidencia empírica reproducible:** Evaluación longitudinal `91` días (`8.806` ticks): **`12/12` (`100 %`)** vs. **`3/12` (`25 %`)** en `4K`/`8K`, **`98,9 %`** ahorro de tokens (`564,9` vs. `50.359,2`) · Batería de **`20/20` benchmarks PASS (`100 %`)** en `26,54 s` · *LongMemEval/LoCoMo*: **`19/20` (`95,0 %`)** + ablación `5` semillas (**`0,9014 ± 0,0209`** vs. `0,1643` léxico, **`5,49×`**) · Simulaciones pareadas `90` días Run 1 vs. Run 2 (`0` *fallbacks* en `31/31` llamadas LLM, prueba en vivo `Gemma 4 E2B` **`4/4` vs. `0/4`**) · Perfilado limpio **`3,39 ms/tick`** (`0,907 ms/tick` fondo), **`4,02 MB`** heap pico `tracemalloc`, `SQLite WAL` **`1,64 MB`** a `30` días (`100 %` integridad) · **`64` tests `pytest`**, **`72` rutas REST**, **`96` archivos `.py` (`29.665` LOC)** con **`0` bloques `except: pass`**
+> **Evidencia empírica reproducible:** Evaluación longitudinal `91` días (`8.806` ticks): **`12/12` (`100 %`)** vs. **`3/12` (`25 %`)** en `4K`/`8K`, **`98,9 %`** ahorro de tokens (`564,9` vs. `50.359,2`) · Batería de **`20/20` benchmarks PASS (`100 %`)** en `26,54 s` · *LongMemEval/LoCoMo*: **`19/20` (`95,0 %`)** + ablación `5` semillas (**`0,9014 ± 0,0209`** vs. `0,1643` léxico, **`5,49×`**) · Simulaciones pareadas `90` días Run 1 vs. Run 2 (`0` *fallbacks* en `31/31` llamadas LLM, prueba en vivo `Gemma 4 E2B` **`4/4` vs. `0/4`**) · Perfilado limpio **`3,39 ms/tick`** (`0,907 ms/tick` fondo), **`4,02 MB`** heap pico `tracemalloc`, `SQLite WAL` **`1,64 MB`** a `30` días (`100 %` integridad) · **`67/67` tests `pytest` PASS** (`14` módulos), **`72` rutas REST**, **`0` bloques `except: pass`**
 
 ![Portada editorial estrella: Cronómetro astrolabio de evaluación longitudinal a 91 días sobre bóveda de memoria SQLite rodeada de 20 prismas de verificación, curvas de eficiencia frente a colapso de contexto y red isométrica CogLOD acoplada a enrutador dual](images/art06_portada_evaluacion_91dias_laboratorio_aethelgard.png)
 
@@ -20,7 +21,7 @@ Este sexto y último artículo de la primera serie —concebido como el **artíc
 2. **Batería maestra de `20/20` benchmarks científicos no tautológicos (Fases 1–8):** ejecutados en entornos aislados en **`26,54 s`** totales en CPU local (`18/20` completan en `<0,65 s`), cubriendo siete familias funcionales (`100 %` PASS).
 3. **Evaluación estándar externa *LongMemEval / LoCoMo* (`20` ítems) y estudio de ablación multi-semilla (`5` semillas: `7, 13, 21, 42, 99`):** Aethelgard v40 logra **`19/20` (`95,0 %`)** global (`4/4` en síntesis multi-sesión, actualización temporal, preferencias/reputación y abstención ante premisas falsas; `3/4` en recuperación de sesión única bajo `18` distractores). La ablación confirma que el córtex completo (**`0,9014 ± 0,0209`**) supera al *baseline* léxico (**`0,1643 ± 0,0000`**) en **`+0,7371` (`5,49×`)**, cuantificando el impacto causal de los embeddings neuronales ONNX 384d (**`+0,4105` MRR**), del almacén bi-temporal (**`+66,7 pp`** en exactitud temporal `as_of`) y del grafo/A-MEM (**`+5,7 pp`** en Recall@3).
 4. **Simulaciones pareadas de estación completa (`90` días, `8.640` ticks) con LLM local (`Gemma 4 E2B` + `LFM3 1.7B`) frente a control heurístico:** comparamos sistemáticamente **Run 1** (pre-optimización) y **Run 2** (tras micro-optimizaciones de `reasoning_effort="none"`, *bypass* secundario ante `FastDecisionGate`, presupuesto de `80` tokens y parser FACS). Run 2 reduce el tiempo de reloj total en **`−22,0 %`** (`1.214,02 s → 946,55 s`), elimina el `100 %` de los *fallbacks* de `LFM3 1.7B` (**`3 → 0`** sobre `31/31` llamadas), eleva la velocidad de `Gemma 4 E2B` en **`+55,8 %`** (`4,3 → 6,7 tok/s`), multiplica la diversidad Jaccard en reflexiones nocturnas *Dreaming* de **`0,019 → 0,839` (`44,2×`)** y en la prueba final en vivo Día 90 con `Gemma 4 E2B` real vence **`4/4` (`100 %`, `1.053,5` tok, `9,03 s`) frente a `0/4` (`0 %`, `4.446,2` tok, `19,48 s`)** del *baseline* `4K`.
-5. **Perfilado de sistemas (`cProfile`, `tracemalloc`, `MemoryProfiler`, `SQLite WAL`) y auditoría de ingeniería:** sin instrumentación, los `205` NPCs corren a **`0,907 ms/tick`** en fondo puro y **`3,390 ms/tick`** (`295 ticks/s`) en modo producción completo con `4` agentes hidratados, mercado y Fases 1–8 (coste marginal **`~0,26 ms/tick`** por agente hidratado adicional, frente a `9,41×` de *overhead* introducido por el propio profiler). El *heap* Python medido con `tracemalloc` permanece en **`3,72 MB` actuales / `4,02 MB` pico** tras `5` días (`35,99 KB/NPC` de media en `MemoryProfiler`, `0` fugas). La persistencia atómica `SQLite (WAL)` guarda el mundo entero tras **`30` días simulados (`2.880` ticks)** en **`104,93 ms`**, lo recarga en **`164,30 ms`** con **`100 %` de integridad**, ocupa solo **`1.680 KB` (`1,64 MB`)** y exhibe saturación sublineal de `cortex_memories` (`1.001 → 1.220` filas entre Días 7 y 30 gracias a *Dreaming*). La auditoría estática confirma **`96` archivos `.py` (`29.665` LOC)**, **`0` bloques `except: pass` silenciosos**, reducciones de **`−69,0 %` a `−94,4 %`** en los seis monolitos históricos, **`72` rutas REST** (`13` *lock-free*) y **`64` pruebas `pytest`** (`64/64` en árbol limpio). Finalmente, documentamos formalmente las amenazas a la validez, el manual exacto de reproducibilidad y la hoja de ruta científica **`v41–v45`**.
+5. **Perfilado de sistemas (`cProfile`, `tracemalloc`, `MemoryProfiler`, `SQLite WAL`) y auditoría de ingeniería:** sin instrumentación, los `205` NPCs corren a **`0,907 ms/tick`** en fondo puro y **`3,390 ms/tick`** (`295 ticks/s`) en modo producción completo con `4` agentes hidratados, mercado y Fases 1–8 (coste marginal **`~0,26 ms/tick`** por agente hidratado adicional, frente a `9,41×` de *overhead* introducido por el propio profiler). El *heap* Python medido con `tracemalloc` permanece en **`3,72 MB` actuales / `4,02 MB` pico** tras `5` días (`35,99 KB/NPC` de media en `MemoryProfiler`, `0` fugas). La persistencia atómica `SQLite (WAL)` guarda el mundo entero tras **`30` días simulados (`2.880` ticks)** en **`104,93 ms`**, lo recarga en **`164,30 ms`** con **`100 %` de integridad**, ocupa solo **`1.680 KB` (`1,64 MB`)** y exhibe saturación sublineal de `cortex_memories` (`1.001 → 1.220` filas entre Días 7 y 30 gracias a *Dreaming*). La auditoría estática confirma **`96` archivos `.py` base (`29.665` LOC)** con **`0` bloques `except: pass` silenciosos**, reducciones de **`−69,0 %` a `−94,4 %`** en los seis monolitos históricos, **`72` rutas REST** (`13` *lock-free*) y **`67` pruebas `pytest` (`67/67` PASS en `175,32 s`, tras añadir los `3` tests de *Cognitive Seeding* de El Salón de las Rosas)**. Finalmente, documentamos formalmente las amenazas a la validez, el manual exacto de reproducibilidad y la hoja de ruta científica **`v41–v45`**.
 
 **Palabras clave:** *Evaluación Longitudinal a 91 Días, Full-History Prompt Stuffing, Benchmarks Científicos, LongMemEval, LoCoMo, Estudio de Ablación Multi-Semilla, Simulaciones Pareadas 90 Días, Perfilado cProfile, tracemalloc, Persistencia SQLite WAL, Concurrencia Lock-Free, Amenazas a la Validez, Ciencia Computacional Reproducible.*
 
@@ -39,13 +40,13 @@ Con el objetivo de responder rigurosamente a estas cuatro exigencias, el laborat
 
 ![Pirámide de Verificación Empírica en 5 Niveles y Protocolo Experimental Reproducible de Aethelgard v40](images/art06_fig01_piramide_verificacion_protocolo_experimental.svg)
 
-*Figura 1. (Izquierda) Pirámide de verificación de cinco niveles que integra pruebas unitarias/regresión (`64` tests `pytest`), perfilado CPU/RAM/SQLite, la batería de `20/20` benchmarks científicos, el estándar externo *LongMemEval/LoCoMo* (`20Q`) con ablación de `5` semillas, la evaluación comparativa a `91` días (`v40` vs. `4K`/`8K`) y las simulaciones pareadas a `90` días con LLM local. (Derecha) Superficie completa de comandos reproducibles, telemetría REST y métricas de higiene estática.*
+*Figura 1. (Izquierda) Pirámide de verificación de cinco niveles que integra pruebas unitarias/regresión (`64` pruebas troncales + `3` pruebas del Salón de las Rosas = `67` tests `pytest`), perfilado CPU/RAM/SQLite, la batería de `20/20` benchmarks científicos, el estándar externo *LongMemEval/LoCoMo* (`20Q`) con ablación de `5` semillas, la evaluación comparativa a `91` días (`v40` vs. `4K`/`8K`) y las simulaciones pareadas a `90` días con LLM local. (Derecha) Superficie completa de comandos reproducibles, telemetría REST y métricas de higiene estática.*
 
 El flujo operativo completo que encadena estos cinco niveles desde una instalación limpia hasta los reportes JSON y la auditoría de regresión se formaliza en el **Diagrama 1**:
 
 ```mermaid
 flowchart TD
-    ENV["Entorno Reproducible Local<br/>Python 3.14 + requirements.txt + ONNX 384d (224 MB)"] --> L1["Nivel 1 · Suite Pytest (13 módulos · 64 tests)<br/>python -m pytest"]
+    ENV["Entorno Reproducible Local<br/>Python 3.14 + requirements.txt + ONNX 384d (224 MB)"] --> L1["Nivel 1 · Suite Pytest (14 módulos · 67 tests)<br/>python -m pytest"]
     L1 --> L2["Nivel 2 · 20 Benchmarks Científicos (Fases 1–8)<br/>ScientificBenchmarkSuite.run_full_scientific_suite()"]
     L2 --> L3["Nivel 3 · LongMemEval 20Q + Ablación 5 Semillas<br/>ExternalEvalAndAblationSuite (7, 13, 21, 42, 99)"]
     L3 --> L4["Nivel 4 · Comparativa 91 Días (8.806 Ticks)<br/>Decoupled v40 vs Full-History 4K / 8K / Uncapped"]
@@ -70,7 +71,7 @@ Siguiendo la metodología de experimentación en ingeniería de software de Wohl
 | :-: | :--- | :--- | :--- | :--- |
 | **$H_1$** | **Inmunidad frente a la amnesia longitudinal a `91` días** | Exactitud sobre `12` consultas transversales en $D \in \{1,7,14,30,91\}$ y ahorro de tokens $S(91)$ | Exactitud v40 $< 95\,\%$ o ahorro vs. sin tope $< 90\,\%$ en Día 91 | [`experiments/comparative_llm_eval.py`](../../experiments/comparative_llm_eval.py#L194-L362) |
 | **$H_2$** | **Aporte causal no redundante de cada capa del córtex** | Puntuación compuesta multi-semilla ($5$ semillas) de `Full` frente a variantes ablacionadas (`No_Neural`, `No_BiTemporal`, `No_Graph`, `Lexical`) | Ganancia de `Full` sobre cualquier ablación $\le 0$ o ganancia total sobre léxico $< 0{,}50$ | [`experiments/ablation_and_external_eval.py`](../../experiments/ablation_and_external_eval.py#L248-L411) |
-| **$H_3$** | **Supervivencia de todas las invariantes funcionales (Fases 1–8)** | Tasa de aprobación sobre los `20` benchmarks aislados + `64` tests de regresión | Cualquier benchmark `< PASS` o regresión en código rastreado | [`experiments/benchmarks/__init__.py`](../../experiments/benchmarks/__init__.py#L24-L95) |
+| **$H_3$** | **Supervivencia de todas las invariantes funcionales (Fases 1–8)** | Tasa de aprobación sobre los `20` benchmarks aislados + `67` tests de regresión | Cualquier benchmark `< PASS` o regresión en código rastreado | [`experiments/benchmarks/__init__.py`](../../experiments/benchmarks/__init__.py#L24-L95) |
 | **$H_4$** | **Valor añadido real del Enrutador Dual LLM optimizado a `90` días** | Tasa de *fallback*, diversidad Jaccard/TTR y aciertos cabeza a cabeza Día 90 con `Gemma 4 E2B` real | Fallbacks $> 0$ en Run 2, diversidad LLM $\le$ heurístico o empate en sondas vivas Día 90 | [`experiments/seasonal_llm_vs_heuristic_eval.py`](../../experiments/seasonal_llm_vs_heuristic_eval.py#L249-L669) |
 | **$H_5$** | **Escalabilidad temporal y espacial en CPU doméstica** | Latencia limpia `ms/tick` (`205` NPCs), pendiente marginal por hidratado y *heap* pico `tracemalloc` | Latencia producción $> 10\text{ ms/tick}$ o crecimiento superlineal sin cota de RAM | `cProfile` + `tracemalloc` + [`core/memory_profiler.py`](../../core/memory_profiler.py#L115-L511) |
 | **$H_6$** | **Persistencia transaccional sin pérdida y acotamiento en disco** | Integridad *round-trip* `SQLite WAL` (`1d–30d`), latencia `save/load` y tasa de crecimiento de filas | Integridad $< 100\,\%$, `save_world` $> 500\text{ ms}$ o BD $> 10\text{ MB}$ a `30` días | [`memory/persistence.py`](../../memory/persistence.py#L34-L732) |
@@ -639,9 +640,9 @@ sequenceDiagram
 
 ---
 
-## 10. Ingeniería de Software, Concurrencia HTTP *Lock-Free*, Observatorio Web y Suite `pytest` (`64` Tests)
+## 10. Ingeniería de Software, Concurrencia HTTP *Lock-Free*, Observatorio Web y Suite `pytest` (`67` Tests)
 
-Una arquitectura de investigación solo resulta transferible a producción y auditable por terceros si el código fuente que la materializa está libre de monolitos frágiles, fugas de concurrencia y excepciones silenciadas [43]. En esta sección auditamos de forma automatizada toda la base de código (`96` archivos `.py`, `29.665` líneas de código Python, `7` activos web modulares) y el conjunto de `64` pruebas automatizadas.
+Una arquitectura de investigación solo resulta transferible a producción y auditable por terceros si el código fuente que la materializa está libre de monolitos frágiles, fugas de concurrencia y excepciones silenciadas [43]. En esta sección auditamos de forma automatizada la base de código troncal (`96` archivos `.py`, `29.665` líneas de código Python, `7` activos web modulares) y el conjunto actualizado de **`67` pruebas automatizadas** en `14` módulos.
 
 ### 10.1 Concurrencia HTTP *Lock-Free* (`72` Rutas REST) y Observatorio Web Modular
 
@@ -690,9 +691,9 @@ flowchart LR
 
 *Diagrama 5. Arquitectura de concurrencia (`flowchart LR`) del servidor HTTP/REST (`72` rutas) y el Observatorio Web modular (`7` activos independientes, `0` CSS/JS *inline*). Las `13` rutas *lock-free* desacoplan la E/S de red hacia el LLM local del estado compartido del simulador.*
 
-### 10.2 Suite Automatizada `pytest` (`13` Módulos · `64` Pruebas) y Refactorización Anti-Monolito
+### 10.2 Suite Automatizada `pytest` (`14` Módulos · `67` Pruebas) y Refactorización Anti-Monolito
 
-La cobertura de regresión abarca `13` archivos especializados en [`tests/`](../../tests/) (**Tabla 13** y **Figura 10A**):
+La cobertura de regresión abarca `14` archivos especializados en [`tests/`](../../tests/) (**Tabla 13** y **Figura 10A**, cuya medición histórica troncal recogió los `13` módulos base / `64` pruebas antes de incorporarse los `3` tests de *Cognitive Seeding* de El Salón de las Rosas):
 
 | Archivo de Prueba (`tests/`) | Tests | Tiempo (`s`) | Ámbito Verificado |
 | :--- | :---: | :---: | :--- |
@@ -709,9 +710,10 @@ La cobertura de regresión abarca `13` archivos especializados en [`tests/`](../
 | [`test_block1_perf_security.py`](../../tests/test_block1_perf_security.py) | `6` | `4,40` | Protección *path traversal*, E/S *lock-free*, caché memoización, límites de colecciones |
 | [`test_block2_modularization.py`](../../tests/test_block2_modularization.py) | `4` | `0,80` | Cero CSS/JS *inline*, resolución estática `100 %` de `onclick`, integridad modular web |
 | [`test_block3_backend_architecture.py`](../../tests/test_block3_backend_architecture.py) | `4` | `0,06` | `0` `except: pass` silenciosos, tabla `72` rutas REST, servicios desacoplados |
-| **Total Suite `pytest`** | **`64`** | **`211,26 s`** | **`64/64` PASS en árbol limpio** (*ver nota transparente abajo*) |
+| [`test_salon_de_las_rosas_seeding.py`](../../tests/test_salon_de_las_rosas_seeding.py) | `3` | `2,82` | `5` presets *Cognitive Seeding* del Salón de las Rosas, `PAD`/bi-temporal y `SQLite WAL` |
+| **Total Suite `pytest` (actualizada)** | **`67`** | **`175,32 s`** *(en vivo)* | **`67/67` PASS (`100 %`)** *(medición troncal previa de `13` módulos: `64` tests en `211,26 s`)* |
 
-*Tabla 13. Desglose completo de los `13` módulos de prueba en [`tests/`](../../tests/). Nota transparente de auditoría en vivo: en nuestra ejecución local `test_phase1_core.py::test_zero_free_city_legacy_remaining` reportó `63/64` únicamente porque escanea todos los `.md` del directorio raíz e inspeccionó un borrador narrativo personal no rastreado por Git (`rosalia-cronica-y-arquitectura-cognitiva.md`); sobre el árbol versionado del repositorio (`git clone` limpio) aprueban **`64/64` (`100 %`)**.*
+*Tabla 13. Desglose completo de los `14` módulos de prueba en [`tests/`](../../tests/). En la verificación en vivo más reciente sobre el árbol limpio actual aprobaron **`67/67` (`100 %`)** en `175,32 s` (los `13` módulos troncales reflejados en la Figura 10A corresponden a la corrida de perfilado previa de `64` pruebas en `211,26 s`, ampliada posteriormente con los `3` tests del caso de estudio de [El Salón de las Rosas](salon_de_las_rosas/README.md)).*
 
 En paralelo, la **Tabla 14** y la **Figura 10B–C** certifican el desmantelamiento cuantitativo de los seis monolitos originales y las métricas de calidad estática verificadas mediante análisis del Árbol de Sintaxis Abstracta (`ast.parse`) sobre los **`96` archivos Python**:
 
@@ -783,7 +785,7 @@ En cumplimiento de los principios de ciencia computacional reproducible [43, 44]
 # 1. Preparación del entorno reproducible (Python 3.10+ / 3.14 recomendado)
 pip install -r requirements.txt
 
-# 2. Nivel 1 — Suite completa de regresión e ingeniería (64 tests en 13 módulos)
+# 2. Nivel 1 — Suite completa de regresión e ingeniería (67 tests en 14 módulos)
 python -m pytest -v
 
 # 3. Nivel 2 — Batería maestra de los 20 benchmarks científicos (Fases 1–8, ~26 s)
@@ -797,6 +799,9 @@ python -m experiments.comparative_llm_eval
 
 # 6. Nivel 5 — Simulación pareada a 90 días (requiere LM Studio en http://localhost:1234/v1 para rama LLM)
 python -m experiments.seasonal_llm_vs_heuristic_eval
+
+# 7. Caso de Estudio Micro-Sociológico a 90 días — El Salón de las Rosas (5 residentes sembradas)
+python -m experiments.salon_de_las_rosas_90d_eval
 
 # 7. Arranque del Observatorio Web Interactivo (Atlas 2D, Brain Inspector, Laboratorio Fases 2–8)
 python server.py 8000
@@ -947,4 +952,4 @@ Las seis hipótesis falsables ($H_1$–$H_6$) han sido confirmadas cuantitativam
 
 ---
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie (Completa 6/6)](README.md) · ◀️ [Artículo 05: Sociedad Emergente, Gobernanza, Parentesco 3G, Secretos ToM y Justicia](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie (Completa 6/6)](README.md) · ◀️ [Artículo 05: Sociedad Emergente, Gobernanza, Parentesco 3G, Secretos ToM y Justicia](05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md) · 🌹 [Subserie: El Salón de las Rosas (6/6)](salon_de_las_rosas/README.md)

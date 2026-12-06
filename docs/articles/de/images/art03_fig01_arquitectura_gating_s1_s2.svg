@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 690" width="1260" height="690" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" /></marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" /></marker>
+  </defs>
+  <rect width="1260" height="690" rx="14" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1258" height="688" rx="13" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="34" y="42" fill="#f8fafc" font-size="20.5" font-weight="700">Abb. 1 — FastDecisionGate (&lt;1 ms, 0 Tokens), Dialog-Arbiter &amp; 5-Phasen Lock-Free-Pipeline</text>
+  <text x="34" y="64" fill="#94a3b8" font-size="13">Exakter Ablauf von core/decision_gating.py, core/conversational_arbiter.py &amp; core/services/chat_service.py (Benchmark #4: p50=0,045 ms · p95=0,190 ms)</text>
+  <line x1="34" y1="78" x2="1226" y2="78" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="34" y="98" width="270" height="230" rx="11" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6" />
+  <rect x="34" y="98" width="270" height="28" rx="11" fill="#0c4a6e" fill-opacity="0.55" />
+  <text x="48" y="117" fill="#7dd3fc" font-size="12.5" font-weight="700">1. ConversationalArbiter (Salienz)</text>
+  <text x="48" y="148" fill="#cbd5e1" font-size="10.8">Target Lock / Direkte Nennung:</text>
+  <text x="292" y="148" fill="#38bdf8" font-size="10.8" font-weight="700" text-anchor="end">+3,5 bis +4,5</text>
+  <text x="48" y="172" fill="#cbd5e1" font-size="10.8">Persistenz aktiver Faden:</text>
+  <text x="292" y="172" fill="#7dd3fc" font-size="10.8" font-weight="700" text-anchor="end">+3,0</text>
+  <text x="48" y="196" fill="#cbd5e1" font-size="10.8">Monopol / explizite Rolle:</text>
+  <text x="292" y="196" fill="#fbbf24" font-size="10.8" font-weight="700" text-anchor="end">+1,5 bis +2,2</text>
+  <text x="48" y="220" fill="#cbd5e1" font-size="10.8">Themenaffinität (10 Domänen):</text>
+  <text x="292" y="220" fill="#4ade80" font-size="10.8" font-weight="700" text-anchor="end">+1,5 × Gew.</text>
+  <text x="48" y="244" fill="#cbd5e1" font-size="10.8">Raumbesitzer:</text>
+  <text x="292" y="244" fill="#94a3b8" font-size="10.8" font-weight="700" text-anchor="end">+0,65</text>
+  <line x1="48" y1="274" x2="290" y2="274" stroke="#1e293b" />
+  <text x="48" y="294" fill="#e2e8f0" font-size="10.5" font-weight="600">Anti-Choreffekt-Ausgabe:</text>
+  <text x="48" y="311" fill="#94a3b8" font-size="10">1 Primär + ≤1 Sekundär + N Umfeld</text>
+  <rect x="344" y="98" width="540" height="350" rx="12" fill="#0f172a" stroke="#22c55e" stroke-width="1.8" />
+  <rect x="344" y="98" width="540" height="30" rx="12" fill="#064e3b" fill-opacity="0.6" />
+  <text x="360" y="118" fill="#4ade80" font-size="9.48" font-weight="700">2. FastDecisionGate — Deterministische Kaskade (System 1 · 0 Tokens)</text>
+  <text x="870" y="118" fill="#86efac" font-size="11" text-anchor="end">p50=0.045 ms · p95=0.19 ms</text>
+  <rect x="360" y="142" width="508" height="44" rx="7" fill="#1e293b" stroke="#f43f5e" stroke-width="1.2" />
+  <text x="374" y="160" fill="#f43f5e" font-size="11.5" font-weight="700">V1 · BLOCK_ETHICAL_VIOLATION</text>
+  <text x="374" y="176" fill="#cbd5e1" font-size="10.2">Sofortige Wertbremse + PAD-Impakt (−0,45 P / +0,45 A)</text>
+  <rect x="802" y="152" width="54" height="22" rx="5" fill="#f43f5e" fill-opacity="0.2" stroke="#f43f5e" stroke-width="1" />
+  <text x="829" y="167" fill="#f43f5e" font-size="10.2" font-weight="700" text-anchor="middle">0 tok</text>
+  <rect x="360" y="191" width="508" height="44" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2" />
+  <text x="374" y="209" fill="#38bdf8" font-size="11.5" font-weight="700">V2 · REPLY_FACTUAL_MEMORY</text>
+  <text x="374" y="225" fill="#cbd5e1" font-size="10.2">Direktabfrage an BiTemporalMemoryStore (aktuelle Fakten)</text>
+  <rect x="802" y="201" width="54" height="22" rx="5" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="1" />
+  <text x="829" y="216" fill="#38bdf8" font-size="10.2" font-weight="700" text-anchor="middle">0 tok</text>
+  <rect x="360" y="240" width="508" height="44" rx="7" fill="#1e293b" stroke="#22c55e" stroke-width="1.2" />
+  <text x="374" y="258" fill="#22c55e" font-size="11.5" font-weight="700">V3 · QUERY_COMMERCIAL_OFFER</text>
+  <text x="374" y="274" fill="#cbd5e1" font-size="10.2">Dynam. SkillLibrary-Katalog + Reputationsfaktor</text>
+  <rect x="802" y="250" width="54" height="22" rx="5" fill="#22c55e" fill-opacity="0.2" stroke="#22c55e" stroke-width="1" />
+  <text x="829" y="265" fill="#22c55e" font-size="10.2" font-weight="700" text-anchor="middle">0 tok</text>
+  <rect x="360" y="289" width="508" height="44" rx="7" fill="#1e293b" stroke="#fb7185" stroke-width="1.2" />
+  <text x="374" y="307" fill="#fb7185" font-size="11.5" font-weight="700">V4 · BLOCK_COMMERCIAL_DISTRUST</text>
+  <text x="374" y="323" fill="#cbd5e1" font-size="10.2">Striktes Veto bei Betrug/Embargo (not policy.allow_trade)</text>
+  <rect x="802" y="299" width="54" height="22" rx="5" fill="#fb7185" fill-opacity="0.2" stroke="#fb7185" stroke-width="1" />
+  <text x="829" y="314" fill="#fb7185" font-size="10.2" font-weight="700" text-anchor="middle">0 tok</text>
+  <rect x="360" y="338" width="508" height="44" rx="7" fill="#1e293b" stroke="#14b8a6" stroke-width="1.2" />
+  <text x="374" y="356" fill="#14b8a6" font-size="11.5" font-weight="700">V5 · EXECUTE_PROCEDURAL_SKILL</text>
+  <text x="374" y="372" fill="#cbd5e1" font-size="10.2">Physische Vorbedingungen (Station, Werkzeug, Rohstoffe) + Ausf.</text>
+  <rect x="802" y="348" width="54" height="22" rx="5" fill="#14b8a6" fill-opacity="0.2" stroke="#14b8a6" stroke-width="1" />
+  <text x="829" y="363" fill="#14b8a6" font-size="10.2" font-weight="700" text-anchor="middle">0 tok</text>
+  <rect x="360" y="387" width="508" height="44" rx="7" fill="#1e293b" stroke="#f59e0b" stroke-width="1.2" />
+  <text x="374" y="405" fill="#f59e0b" font-size="11.5" font-weight="700">V6 · ESCALATE_TO_SYSTEM2</text>
+  <text x="374" y="421" fill="#cbd5e1" font-size="10.2">Offener Dialog, polit. oder emot. Dilemma → Dual-Router</text>
+  <rect x="802" y="397" width="54" height="22" rx="5" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="1" />
+  <text x="829" y="412" fill="#f59e0b" font-size="10.2" font-weight="700" text-anchor="middle">→ LLM</text>
+  <line x1="304" y1="210" x2="342" y2="210" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)" />
+  <rect x="924" y="98" width="302" height="162" rx="11" fill="#052e16" fill-opacity="0.65" stroke="#22c55e" stroke-width="1.7" />
+  <text x="940" y="122" fill="#4ade80" font-size="13" font-weight="700">Sofort-Ausgabe S1 (0 Tokens)</text>
+  <text x="940" y="144" fill="#e2e8f0" font-size="10.8">• Direktantwort + FACS-Regieangabe</text>
+  <text x="940" y="164" fill="#e2e8f0" font-size="10.8">• <tspan fill="#86efac" font-weight="700">decision_gate_secondary_bypass</tspan>:</text>
+  <text x="952" y="182" fill="#cbd5e1" font-size="10.2">Sekundär ruft WEDER LLM noch ONNX auf</text>
+  <text x="952" y="198" fill="#cbd5e1" font-size="10.2">(Solidaritäts-Backup bei Ethik-/Betrugsveto)</text>
+  <text x="940" y="222" fill="#4ade80" font-size="11" font-weight="700">Run 2 gemessen: 28,8 ms (Tag 15) · 430,8 ms (Tag 60)</text>
+  <text x="940" y="242" fill="#86efac" font-size="10.2">vs. 74.259 ms &amp; 91.300 ms in Run 1 (2.578×)</text>
+  <rect x="924" y="282" width="302" height="166" rx="11" fill="#1e1b4b" fill-opacity="0.7" stroke="#f59e0b" stroke-width="1.7" />
+  <text x="940" y="306" fill="#fbbf24" font-size="13" font-weight="700">System-2-Eskalation (Dual-Router)</text>
+  <text x="940" y="328" fill="#e2e8f0" font-size="10.8">• Primär → <tspan fill="#fbbf24" font-weight="700">google/gemma-4-e2b</tspan> (220 tok)</text>
+  <text x="940" y="348" fill="#e2e8f0" font-size="10.8">• Sekundär → <tspan fill="#c084fc" font-weight="700">lfm3-1.7b</tspan> (80 tok, 1 Satz)</text>
+  <text x="940" y="368" fill="#e2e8f0" font-size="10.8">• <tspan fill="#38bdf8" font-weight="600">reasoning_effort="none"</tspan> + FACS-Parser</text>
+  <text x="940" y="388" fill="#e2e8f0" font-size="10.8">• Verzögerte &lt;memory_ops&gt; (defer_memory_ops)</text>
+  <text x="940" y="410" fill="#fde68a" font-size="10.5" font-weight="700">Nahtloses Fallback falls LM Studio offline:</text>
+  <text x="940" y="428" fill="#cbd5e1" font-size="10.2">ConversationalArbiter + MemoryToolExecutor (0 tok)</text>
+  <line x1="884" y1="205" x2="922" y2="180" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)" />
+  <line x1="884" y1="410" x2="922" y2="380" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)" />
+  <rect x="34" y="344" width="270" height="104" rx="10" fill="#1e293b" stroke="#a855f7" stroke-width="1.3" />
+  <text x="48" y="366" fill="#d8b4fe" font-size="11.8" font-weight="700">System1Reactive (Physische Events)</text>
+  <text x="48" y="384" fill="#cbd5e1" font-size="10">1. Homöostase-Bruch → S2-Trigger</text>
+  <text x="48" y="400" fill="#cbd5e1" font-size="10">2. Phobie-Auslöser (−0,6 P / +0,7 A)</text>
+  <text x="48" y="416" fill="#cbd5e1" font-size="10">3. Frühwarnung nach Beruf (Wache/Bäcker)</text>
+  <text x="48" y="432" fill="#cbd5e1" font-size="10">4. Prädiktive Anomalie / Basishöflichkeit</text>
+  <rect x="34" y="472" width="1192" height="178" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.6" />
+  <text x="52" y="497" fill="#f8fafc" font-size="13.5" font-weight="700">3. 5-Phasen-Lock-Free-HTTP-Pipeline (core/services/chat_service.py) — Keine Web-Blockierung bei LLM-Inferenz</text>
+  <rect x="52" y="514" width="218" height="118" rx="9" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="64" y="535" fill="#38bdf8" font-size="11.5" font-weight="700">PHASE 1 · MIT LOCK</text>
+  <text x="64" y="551" fill="#94a3b8" font-size="9.8">Mikrosekunden</text>
+  <text x="64" y="572" fill="#e2e8f0" font-size="10.2">• Raum-Arbitrierung</text>
+  <text x="64" y="589" fill="#e2e8f0" font-size="10.2">• FastDecisionGate (S1)</text>
+  <text x="64" y="606" fill="#e2e8f0" font-size="10.2">• Primäres RRF-Briefing</text>
+  <line x1="270" y1="573" x2="284" y2="573" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrSlate)" />
+  <rect x="286" y="514" width="218" height="118" rx="9" fill="#052e16" stroke="#22c55e" stroke-width="1.5" />
+  <text x="298" y="535" fill="#22c55e" font-size="11.5" font-weight="700">PHASE 2 · OHNE LOCK</text>
+  <text x="298" y="551" fill="#94a3b8" font-size="9.8">Freie HTTP-E/A</text>
+  <text x="298" y="572" fill="#e2e8f0" font-size="10.2">• Aufruf an Gemma 4 E2B</text>
+  <text x="298" y="589" fill="#e2e8f0" font-size="10.2">• Webpanel /api/state</text>
+  <text x="298" y="606" fill="#e2e8f0" font-size="10.2">  antwortet &lt;10 ms</text>
+  <line x1="504" y1="573" x2="518" y2="573" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrSlate)" />
+  <rect x="520" y="514" width="218" height="118" rx="9" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="532" y="535" fill="#38bdf8" font-size="11.5" font-weight="700">PHASE 3 · MIT LOCK</text>
+  <text x="532" y="551" fill="#94a3b8" font-size="9.8">Mikrosekunden</text>
+  <text x="532" y="572" fill="#e2e8f0" font-size="10.2">• &lt;memory_ops&gt; anw.</text>
+  <text x="532" y="589" fill="#e2e8f0" font-size="10.2">• Loggt DIALOGUE + ToM</text>
+  <text x="532" y="606" fill="#e2e8f0" font-size="10.2">• Sekundär-Vorber. (140t)</text>
+  <line x1="738" y1="573" x2="752" y2="573" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrSlate)" />
+  <rect x="754" y="514" width="218" height="118" rx="9" fill="#052e16" stroke="#a855f7" stroke-width="1.5" />
+  <text x="766" y="535" fill="#a855f7" font-size="11.5" font-weight="700">PHASE 4 · OHNE LOCK</text>
+  <text x="766" y="551" fill="#94a3b8" font-size="9.8">Bypass o. Fast</text>
+  <text x="766" y="572" fill="#e2e8f0" font-size="10.2">• 0-Tok-Bypass bei S1-Sieg</text>
+  <text x="766" y="589" fill="#e2e8f0" font-size="10.2">• Od. LFM3 1.7B (80 tok)</text>
+  <text x="766" y="606" fill="#e2e8f0" font-size="10.2">• sleep(0,05 s) ohne Lock</text>
+  <line x1="972" y1="573" x2="986" y2="573" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrSlate)" />
+  <rect x="988" y="514" width="218" height="118" rx="9" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="1000" y="535" fill="#38bdf8" font-size="11.5" font-weight="700">PHASE 5 · MIT LOCK</text>
+  <text x="1000" y="551" fill="#94a3b8" font-size="9.8">Mikrosekunden</text>
+  <text x="1000" y="572" fill="#e2e8f0" font-size="10.2">• Persistiert Sekundär</text>
+  <text x="1000" y="589" fill="#e2e8f0" font-size="10.2">• Aktual. Raumhistorie</text>
+  <text x="1000" y="606" fill="#e2e8f0" font-size="10.2">• Gibt JSON + Metriken aus</text>
+  <text x="34" y="674" fill="#64748b" font-size="10.5">Quelle: core/decision_gating.py, core/conversational_arbiter.py, core/system1_reactive.py, core/services/chat_service.py &amp; Benchmark #4 (memory_benchmarks.py).</text>
+</svg>

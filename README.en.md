@@ -8,9 +8,9 @@
 
 [![Visitors](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visitors)](https://visitor-badge.laobi.icu)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
-[![Tests](https://img.shields.io/badge/Pytest-64%2F64%20PASS-22c55e)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-67%2F67%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Scientific%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
-[![Articles](https://img.shields.io/badge/Scientific%20Articles-Series%20(6%2F6)-22c55e)](docs/articles/README.md)
+[![Articles](https://img.shields.io/badge/Scientific%20Articles-12%20Articles%20(ES%2FEN%2FFR%2FDE)-22c55e)](docs/articles/en/README.md)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -74,24 +74,24 @@ Reproducible benchmark across 12 cross-cutting queries (long-term episodic recal
 ### Performance & Engineering Quality
 * **205-NPC Simulation (480 ticks = 5 days):** `1.14 ms/tick` baseline population and **`4.7–5.8 ms/tick`** with hydrated agents + territorial market + Phases 1–8 active (~42 MB RAM).
 * **Non-blocking HTTP concurrency:** local LLM network I/O runs outside the global `state_lock`, keeping concurrent web UI reads responsive during long generations.
-* **Automated verification:** **64/64 `pytest` tests passing** and **20/20 scientific benchmarks PASS**.
+* **Automated verification:** **67/67 `pytest` tests passing** (`14` modules) and **20/20 scientific benchmarks PASS**.
 
 ---
 
 ## 📚 Scientific Article Series
 
-In-depth scientific documentation of the project (written in Spanish), complete with vector figures generated directly from simulator telemetry, architecture diagrams, exact source-code traceability, and full primary-source bibliographies ([view full series index](docs/articles/README.md)):
+In-depth scientific documentation of the project (**fully localized in 4 languages: [🇪🇸 Español](docs/articles/README.md) · 🇬🇧 English · [🇫🇷 Français](docs/articles/fr/README.md) · [🇩🇪 Deutsch](docs/articles/de/README.md)**), complete with localized SVG vector figures generated directly from simulator telemetry, architecture diagrams, exact source-code traceability, and full primary-source bibliographies ([view full English series index](docs/articles/en/README.md)):
 
 | # | Article | Primary Scope | Status |
 |---:|---|---|---|
-| **01** | [**Introduction: Decoupled Cognitive Architecture for Large-Scale Living Worlds (Aethelgard v40)**](docs/articles/01_introduccion_arquitectura_cognitiva_desacoplada.md) | Stochastic amnesia problem, 5-layer system blueprint, 20-biome / 205-NPC topology, 91-day empirical results (98.9% token savings), performance optimization & modular engineering + 30 scientific references. | ✅ Published |
-| **02** | [**6-Modal Memory Cortex, Bi-Temporal Store, Core Memory & 5-Channel Hybrid RRF Retrieval**](docs/articles/02_cortex_6modal_bitemporal_core_memory_rrf.md) | `VanguardCognitiveCortex`, `as_of(tick)`, `<memory_ops>` (Letta), ONNX 384d + BM25 + Spreading Activation + A-MEM, *Dreaming*, 5-seed ablation (`0.9038`) & LongMemEval (`19/20`) + 34 references. | ✅ Published |
-| **03** | [**Sub-Millisecond Fast Decision Gating, System 1/System 2 & Local Dual-LLM Routing**](docs/articles/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) | `FastDecisionGate` (`p50=0.045 ms`, `0 tok`), lock-free HTTP I/O, `reasoning_effort="none"`, 90-day paired simulation (Run 1 vs. Run 2 vs. Heuristic) & live `Gemma 4` proof (`4/4` vs. `0/4`) + 27 references. | ✅ Published |
-| **04** | [**D2A Desire-Driven Autonomy, Utility GOAP, HTN, ExpeL/Reflexion, Dreaming & CogLOD Scaling**](docs/articles/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) | 9 D2A drives (`72h`), 9 GOAP goals + 7 phobic archetypes, HTN (`5/5`), study→market→anti-inflation mastery (`12d`), *Dreaming* (`30d`) & `CogLOD` + memoization (`78.43%`, **`19.54×`**) + 8 SVGs, 4 Mermaid & 34 references. | ✅ Published |
-| **05** | [**Emergent Society: Territorial Economy, Governance, 3G Kinship, 2nd-Order ToM Secrets & Health/Justice**](docs/articles/05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md) | Climate→market (`7d`, `−29.7%` peak), 4 factions + `6×8` parliament, 5-tier reputation + `0%`/`10%` loans, 3G genealogy + `3yr` demography, 5D bonds (`78→603`), nepotism, *Voyager* mentorship (`65%`), *Sally–Anne* ToM, healers (`6`) & guards (`18`) · `8/8` PASS + 10 SVGs, 5 Mermaid & 36 references. | ✅ Published |
-| **06** | [**91-Day Experimental Evaluation, 20 Scientific Benchmarks, 90-Day Paired Runs, Profiling & Reproducibility**](docs/articles/06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md) | **Flagship Article (6/6):** `91d` (`12/12`, **`98.9%`** savings), `20/20` benchmarks, *LongMemEval* `19/20` + 5-seed ablation, `90d` Run 1 vs. Run 2 (`4/4` vs. `0/4` live), `cProfile` (`3.39 ms/t`), `tracemalloc` (`4.02 MB`), `SQLite WAL` `30d` (`1.64 MB`), `64` tests & `v41–v45` roadmap + **12 SVGs, 7 Mermaid & 44 refs**. | ✅ Published |
+| **01** | [**Introduction: Decoupled Cognitive Architecture for Large-Scale Living Worlds (Aethelgard v40)**](docs/articles/en/01_introduccion_arquitectura_cognitiva_desacoplada.md) | Stochastic amnesia problem, 5-layer system blueprint, 20-biome / 205-NPC topology, 91-day empirical results (98.9% token savings), performance optimization & modular engineering + 30 scientific references. | ✅ Published |
+| **02** | [**6-Modal Memory Cortex, Bi-Temporal Store, Core Memory & 5-Channel Hybrid RRF Retrieval**](docs/articles/en/02_cortex_6modal_bitemporal_core_memory_rrf.md) | `VanguardCognitiveCortex`, `as_of(tick)`, `<memory_ops>` (Letta), ONNX 384d + BM25 + Spreading Activation + A-MEM, *Dreaming*, 5-seed ablation (`0.9038`) & LongMemEval (`19/20`) + 34 references. | ✅ Published |
+| **03** | [**Sub-Millisecond Fast Decision Gating, System 1/System 2 & Local Dual-LLM Routing**](docs/articles/en/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) | `FastDecisionGate` (`p50=0.045 ms`, `0 tok`), lock-free HTTP I/O, `reasoning_effort="none"`, 90-day paired simulation (Run 1 vs. Run 2 vs. Heuristic) & live `Gemma 4` proof (`4/4` vs. `0/4`) + 27 references. | ✅ Published |
+| **04** | [**D2A Desire-Driven Autonomy, Utility GOAP, HTN, ExpeL/Reflexion, Dreaming & CogLOD Scaling**](docs/articles/en/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) | 9 D2A drives (`72h`), 9 GOAP goals + 7 phobic archetypes, HTN (`5/5`), study→market→anti-inflation mastery (`12d`), *Dreaming* (`30d`) & `CogLOD` + memoization (`78.43%`, **`19.54×`**) + 8 SVGs, 4 Mermaid & 34 references. | ✅ Published |
+| **05** | [**Emergent Society: Territorial Economy, Governance, 3G Kinship, 2nd-Order ToM Secrets & Health/Justice**](docs/articles/en/05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md) | Climate→market (`7d`, `−29.7%` peak), 4 factions + `6×8` parliament, 5-tier reputation + `0%`/`10%` loans, 3G genealogy + `3yr` demography, 5D bonds (`78→603`), nepotism, *Voyager* mentorship (`65%`), *Sally–Anne* ToM, healers (`6`) & guards (`18`) · `8/8` PASS + 10 SVGs, 5 Mermaid & 36 references. | ✅ Published |
+| **06** | [**91-Day Experimental Evaluation, 20 Scientific Benchmarks, 90-Day Paired Runs, Profiling & Reproducibility**](docs/articles/en/06_evaluacion_experimental_91dias_20benchmarks_perfilado_reproducibilidad.md) | **Flagship Article (6/6):** `91d` (`12/12`, **`98.9%`** savings), `20/20` benchmarks, *LongMemEval* `19/20` + 5-seed ablation, `90d` Run 1 vs. Run 2 (`4/4` vs. `0/4` live), `cProfile` (`3.39 ms/t`), `tracemalloc` (`4.02 MB`), `SQLite WAL` `30d` (`1.64 MB`), `67` tests & `v41–v45` roadmap + **12 SVGs, 7 Mermaid & 44 refs**. | ✅ Published |
 
-> 🌹 **Advanced 90-Day Cognitive Seeding Case-Study Sub-Series (`6/6`) · [El Salón de las Rosas (`casa_meretrices`)](docs/articles/salon_de_las_rosas/README.md):** [00 Room Master Study](docs/articles/salon_de_las_rosas/00_salon_de_las_rosas_ecosistema_arquitectura_y_estudio_90dias.md) · [01 Madame Margot](docs/articles/salon_de_las_rosas/01_madame_margot_regente_diplomacia_y_cronica_90dias.md) · [02 Rosalía (Corte Real 21)](docs/articles/salon_de_las_rosas/02_rosalia_dama_de_naipes_tratado_azar_y_cronica_90dias.md) · [03 Celina (Emergent Roaming)](docs/articles/salon_de_las_rosas/03_celina_dama_de_galanteria_retorica_y_cronica_90dias.md) · [04 Viviana (Acoustic Lute Shield)](docs/articles/salon_de_las_rosas/04_viviana_cantora_laud_sincronia_y_cronica_90dias.md) · [05 Mirabel (Jasmine Tea & Confidences)](docs/articles/salon_de_las_rosas/05_mirabel_danza_confidencias_y_cronica_90dias.md) — `15/15` (`100%`) live semantic recall in `Gemma 4 E2B` (`-73.0%` prompt tokens) vs. `4/15` (`26.7%`) for *Full-History 4K* (`6` editorial PNG covers + `21` validated SVGs).
+> 🌹 **Advanced 90-Day Cognitive Seeding Case-Study Sub-Series (`6/6`) · [El Salón de las Rosas (`casa_meretrices`)](docs/articles/en/salon_de_las_rosas/README.md):** [00 Room Master Study](docs/articles/en/salon_de_las_rosas/00_salon_de_las_rosas_ecosistema_arquitectura_y_estudio_90dias.md) · [01 Madame Margot](docs/articles/en/salon_de_las_rosas/01_madame_margot_regente_diplomacia_y_cronica_90dias.md) · [02 Rosalía (Corte Real 21)](docs/articles/en/salon_de_las_rosas/02_rosalia_dama_de_naipes_tratado_azar_y_cronica_90dias.md) · [03 Celina (Emergent Roaming)](docs/articles/en/salon_de_las_rosas/03_celina_dama_de_galanteria_retorica_y_cronica_90dias.md) · [04 Viviana (Acoustic Lute Shield)](docs/articles/en/salon_de_las_rosas/04_viviana_cantora_laud_sincronia_y_cronica_90dias.md) · [05 Mirabel (Jasmine Tea & Confidences)](docs/articles/en/salon_de_las_rosas/05_mirabel_danza_confidencias_y_cronica_90dias.md) — `15/15` (`100%`) live semantic recall in `Gemma 4 E2B` (`-73.0%` prompt tokens) vs. `4/15` (`26.7%`) for *Full-History 4K* (`6` editorial PNG covers + `21` localized SVGs).
 
 ---
 
@@ -104,7 +104,7 @@ NPC/
 ├── inspect_brain.py              # Quick terminal NPC brain inspector
 ├── requirements.txt              # Reproducible dependencies (Python 3.10+)
 ├── docs/
-│   └── articles/                 # Markdown scientific article series + vector/PNG figures
+│   └── articles/                 # 12 scientific articles in 4 languages (ES/EN/FR/DE) + 264 SVGs/12 PNGs
 ├── core/
 │   ├── world_server.py           # Main WorldServer facade (delegates to core/services/)
 │   ├── api_routes.py             # Explicit REST route tables (36 GET + 36 POST)
@@ -140,7 +140,7 @@ NPC/
 │   ├── brain_modal.js            # Brain Inspector, Canvas graphs & Cognitive Seeding
 │   ├── lab_ui.js                 # Phase 2–8 Scientific Lab & Dual Router UI
 │   └── cartography_engine.js     # Panoramic 2D Fantasy Atlas engine
-└── tests/                        # 61 unit, integration, performance & security tests
+└── tests/                        # 67 unit, integration, performance & security tests (14 modules)
 ```
 
 ---
@@ -172,7 +172,7 @@ python inspect_brain.py Valia
 
 ### 4. Run Tests & Scientific Benchmarks
 ```bash
-# Run all 61 tests (Phases 1–8, security, concurrency, architecture & benchmarks)
+# Run all 67 tests (Phases 1–8, security, concurrency, architecture, Cognitive Seeding & benchmarks)
 python -m pytest
 
 # Run all 20 scientific benchmarks directly

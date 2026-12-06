@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 620" width="1260" height="620" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" /></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" /></marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7" /></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" /></marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6" /></marker>
+  </defs>
+  <rect width="1260" height="620" fill="url(#bgGrad)" />
+  <rect x="14" y="14" width="1232" height="592" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2" />
+  <text x="36" y="48" fill="#e2e8f0" font-size="19.5" font-weight="700">Figure 10 — Tableau de Vérification Expérimentale de Société Émergente : 8/8 Benchmarks PASS</text>
+  <text x="36" y="70" fill="#94a3b8" font-size="12.2">Résultats reproduits en direct sur Phases 3, 6, 7 et 8 d'Aethelgard v40 (persistance SQLite intégrale et comparatif vs Full-History)</text>
+  <line x1="36" y1="82" x2="1224" y2="82" stroke="#1e293b" stroke-width="1" />
+
+<rect x="36" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#22c55e" stroke-width="1.4" />
+<text x="52" y="122" fill="#22c55e" font-size="18.5" font-weight="700">8 / 8</text>
+<text x="52" y="141" fill="#94a3b8" font-size="10.2">Benchmarks PASS (100 %)</text>
+<rect x="277" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.4" />
+<text x="293" y="122" fill="#38bdf8" font-size="18.5" font-weight="700">4 Factions</text>
+<text x="293" y="141" fill="#94a3b8" font-size="10.2">205 PNJ · 6 Motions</text>
+<rect x="518" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#f59e0b" stroke-width="1.4" />
+<text x="534" y="122" fill="#f59e0b" font-size="18.5" font-weight="700">3 Gén.</text>
+<text x="534" y="141" fill="#94a3b8" font-size="10.2">12 Codes Parenté</text>
+<rect x="759" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#f43f5e" stroke-width="1.4" />
+<text x="775" y="122" fill="#f43f5e" font-size="18.5" font-weight="700">100 % ToM</text>
+<text x="775" y="141" fill="#94a3b8" font-size="10.2">F1=1,0 · Sally-Anne OK</text>
+<rect x="1000" y="96" width="224" height="56" rx="10" fill="#111827" stroke="#a855f7" stroke-width="1.4" />
+<text x="1016" y="122" fill="#a855f7" font-size="18.5" font-weight="700">SQLite OK</text>
+<text x="1016" y="141" fill="#94a3b8" font-size="10.2">Lois, Enf., Amendes</text>
+<rect x="36" y="168" width="1188" height="402" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2" />
+<rect x="36" y="168" width="1188" height="32" rx="12" fill="#1e293b" />
+<text x="58" y="189" fill="#cbd5e1" font-size="11" font-weight="700">ID</text>
+<text x="112" y="189" fill="#cbd5e1" font-size="11" font-weight="700">Benchmark Scientifique</text>
+<text x="438" y="189" fill="#cbd5e1" font-size="11" font-weight="700">Preuves Empiriques Vérifiées Live</text>
+<text x="975" y="189" fill="#cbd5e1" font-size="11" font-weight="700">Couverture</text>
+<text x="1165" y="189" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="middle">Statut</text>
+<rect x="50" y="216.0" width="44" height="22" rx="5" fill="#f43f5e" fill-opacity="0.20" />
+<text x="72" y="230.5" fill="#f43f5e" font-size="10.4" font-weight="700" text-anchor="middle">#3</text>
+<text x="112" y="230.5" fill="#e2e8f0" font-size="11.2" font-weight="600">ToM Contradiction Dynamique et Sally-Anne</text>
+<text x="438" y="230.5" fill="#cbd5e1" font-size="10.4">Précision=1.00 · Rappel=1.00 · F1=1.00 · Fausse croyance 2e ordre OK</text>
+<rect x="975" y="221.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="221.0" width="128.0" height="12" rx="4" fill="#f43f5e" />
+<rect x="1132" y="216.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="230.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="250.0" width="1184" height="42" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="260.0" width="44" height="22" rx="5" fill="#f59e0b" fill-opacity="0.20" />
+<text x="72" y="274.5" fill="#f59e0b" font-size="10.4" font-weight="700" text-anchor="middle">#8</text>
+<text x="112" y="274.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Arnaque → Véto 0-Token + Rumeur Guilde</text>
+<text x="438" y="274.5" fill="#cbd5e1" font-size="10.4">Blocage 0 tok Valia · Rumeur à Bruno (trust=-0.467, ToM=0.35) · +30 %</text>
+<rect x="975" y="265.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="265.0" width="128.0" height="12" rx="4" fill="#f59e0b" />
+<rect x="1132" y="260.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="274.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="304.0" width="44" height="22" rx="5" fill="#38bdf8" fill-opacity="0.20" />
+<text x="72" y="318.5" fill="#38bdf8" font-size="10.4" font-weight="700" text-anchor="middle">#15</text>
+<text x="112" y="318.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Phase 6A : Climat→Marché, Commerce, Prêts</text>
+<text x="438" y="318.5" fill="#cbd5e1" font-size="10.4">Farine 15.0→44.56→25.02 MP · Impôt + Contrat + Pénalité + Travaux</text>
+<rect x="975" y="309.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="309.0" width="128.0" height="12" rx="4" fill="#38bdf8" />
+<rect x="1132" y="304.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="318.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="338.0" width="1184" height="42" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="348.0" width="44" height="22" rx="5" fill="#818cf8" fill-opacity="0.20" />
+<text x="72" y="362.5" fill="#818cf8" font-size="10.4" font-weight="700" text-anchor="middle">#16</text>
+<text x="112" y="362.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Phase 6B : Assemblée, Lois as_of, Boycott SQLite</text>
+<text x="438" y="362.5" fill="#cbd5e1" font-size="10.4">205 PNJ (4 fac.) · Taxe 8%→4% · as_of OK · Boycott global + SQLite</text>
+<rect x="975" y="353.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="353.0" width="128.0" height="12" rx="4" fill="#818cf8" />
+<rect x="1132" y="348.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="362.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="392.0" width="44" height="22" rx="5" fill="#22c55e" fill-opacity="0.20" />
+<text x="72" y="406.5" fill="#22c55e" font-size="10.4" font-weight="700" text-anchor="middle">#17</text>
+<text x="112" y="406.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Phase 7A : Généalogie 3G, Bébé, Mentorat SQLite</text>
+<text x="438" y="406.5" fill="#cbd5e1" font-size="10.4">12 liens + anti-consanguinité · Naissance Brisa (205→206, appr.) · Skill + SQLite</text>
+<rect x="975" y="397.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="397.0" width="128.0" height="12" rx="4" fill="#22c55e" />
+<rect x="1132" y="392.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="406.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="426.0" width="1184" height="42" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="436.0" width="44" height="22" rx="5" fill="#ec4899" fill-opacity="0.20" />
+<text x="72" y="450.5" fill="#ec4899" font-size="10.4" font-weight="700" text-anchor="middle">#18</text>
+<text x="112" y="450.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Phase 7B : Liaison ToM, Divorce, Népotisme, Héritage</text>
+<text x="438" y="450.5" fill="#cbd5e1" font-size="10.4">Fausse croyance → témoin → divorce as_of · Vote Hal +0.74 vs Nalia -0.43 · Héritage OK</text>
+<rect x="975" y="441.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="441.0" width="128.0" height="12" rx="4" fill="#ec4899" />
+<rect x="1132" y="436.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="450.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="50" y="480.0" width="44" height="22" rx="5" fill="#14b8a6" fill-opacity="0.20" />
+<text x="72" y="494.5" fill="#14b8a6" font-size="10.4" font-weight="700" text-anchor="middle">#19</text>
+<text x="112" y="494.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Phase 8A : Soins, Garde et Justice SQLite</text>
+<text x="438" y="494.5" fill="#cbd5e1" font-size="10.4">Elena soigne Valia · Belisario amende (3.0 MP au trésor) + arrête Hal + SQLite</text>
+<rect x="975" y="485.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="485.0" width="128.0" height="12" rx="4" fill="#14b8a6" />
+<rect x="1132" y="480.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="494.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+<rect x="38" y="514.0" width="1184" height="42" fill="#0f172a" fill-opacity="0.55" />
+<rect x="50" y="524.0" width="44" height="22" rx="5" fill="#a855f7" fill-opacity="0.20" />
+<text x="72" y="538.5" fill="#a855f7" font-size="10.4" font-weight="700" text-anchor="middle">#20</text>
+<text x="112" y="538.5" fill="#e2e8f0" font-size="11.2" font-weight="600">Phase 8B : Cortex v40 vs Full-History 4K (14j)</text>
+<text x="438" y="538.5" fill="#cbd5e1" font-size="10.4">v40 12/12 (100%, 478,8 tok) vs 4K 3/12 · Écon. 94,2%</text>
+<rect x="975" y="529.0" width="128" height="12" rx="4" fill="#0f172a" />
+<rect x="975" y="529.0" width="128.0" height="12" rx="4" fill="#a855f7" />
+<rect x="1132" y="524.0" width="66" height="22" rx="11" fill="#22c55e" fill-opacity="0.22" stroke="#22c55e" stroke-width="1" />
+<text x="1165" y="538.5" fill="#22c55e" font-size="10" font-weight="700" text-anchor="middle">PASS ✓</text>
+  <text x="36" y="598" fill="#64748b" font-size="10.4">Suite complète vérifiée en direct : experiments/benchmarks/society_benchmarks.py + memory_benchmarks.py + autonomy_benchmarks.py (20/20 PASS).</text>
+  <text x="1224" y="598" fill="#64748b" font-size="10.4" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Article 05</text>
+</svg>
