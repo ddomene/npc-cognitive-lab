@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from core.world_server import WorldServer
 from core.resource_market import CityResourceMarket
-from core.api_routes import APIContext, GET_LOCKED_ROUTES, POST_LOCKED_ROUTES
+from core.api_routes import APIContext, GET_V2_LOCKED_ROUTES, POST_V2_LOCKED_ROUTES
 from core.cli_commands import CLI_COMMAND_HANDLERS
 
 
@@ -26,18 +26,18 @@ def test_v2_rest_get_and_post_routes():
     ctx = _make_ctx()
 
     # 1. GET /api/v2/era
-    era_payload, status = GET_LOCKED_ROUTES["/api/v2/era"](ctx, {})
+    era_payload, status = GET_V2_LOCKED_ROUTES["/api/v2/era"](ctx, {})
     assert status == 200
     assert era_payload["era_id"] == "aethelgard_medieval"
     assert era_payload["engine_version"] == "2.0.0"
 
     # 2. POST /api/v2/science/investigate & /api/v2/science/invent
-    inv_payload, status = POST_LOCKED_ROUTES["/api/v2/science/investigate"](
+    inv_payload, status = POST_V2_LOCKED_ROUTES["/api/v2/science/investigate"](
         ctx, {"observation": "Palanca hidráulica reduce esfuerzo.", "question": "¿Cuánta carga soporta?"}
     )
     assert status == 200 and inv_payload["success"] is True
 
-    invent_ok, status = POST_LOCKED_ROUTES["/api/v2/science/invent"](
+    invent_ok, status = POST_V2_LOCKED_ROUTES["/api/v2/science/invent"](
         ctx,
         {
             "name": "Prensa Hidráulica API",
@@ -53,7 +53,7 @@ def test_v2_rest_get_and_post_routes():
     assert status == 200 and invent_ok["success"] is True
 
     # Invención imposible vía API debe devolver 400
-    invent_bad, status = POST_LOCKED_ROUTES["/api/v2/science/invent"](
+    invent_bad, status = POST_V2_LOCKED_ROUTES["/api/v2/science/invent"](
         ctx,
         {
             "name": "Móvil Perpetuo API",
@@ -66,29 +66,29 @@ def test_v2_rest_get_and_post_routes():
     assert status == 400 and invent_bad["success"] is False
 
     # 3. POST /api/v2/multiscale/advance & GET /api/v2/multiscale
-    adv_payload, status = POST_LOCKED_ROUTES["/api/v2/multiscale/advance"](
+    adv_payload, status = POST_V2_LOCKED_ROUTES["/api/v2/multiscale/advance"](
         ctx, {"steps": 1, "scale": "decade", "seed": 11}
     )
     assert status == 200 and adv_payload["success"] is True
     assert adv_payload["interval"]["executed_years"] == 10.0
 
-    ms_payload, status = GET_LOCKED_ROUTES["/api/v2/multiscale"](ctx, {"target_era": ["contemporary_2026"]})
+    ms_payload, status = GET_V2_LOCKED_ROUTES["/api/v2/multiscale"](ctx, {"target_era": ["contemporary_2026"]})
     assert status == 200
     assert ms_payload["total_compressed_years"] == 10.0
     assert "era_transition_readiness" in ms_payload
 
     # 4. POST /api/v2/era/switch (societal_choice=debate conserva época actual)
-    sw_debate, status = POST_LOCKED_ROUTES["/api/v2/era/switch"](
+    sw_debate, status = POST_V2_LOCKED_ROUTES["/api/v2/era/switch"](
         ctx, {"target_era_id": "contemporary_2026", "societal_choice": "debate", "reason": "consulta_ciudadana"}
     )
     assert status == 200 and sw_debate["transitioned"] is False
 
     # 5. GET /api/v2/history, /api/v2/chronicle, /api/v2/continuity, /api/v2/science, /api/v2/rules
-    hist_p, s1 = GET_LOCKED_ROUTES["/api/v2/history"](ctx, {"limit": ["50"]})
-    chr_p, s2 = GET_LOCKED_ROUTES["/api/v2/chronicle"](ctx, {"level": ["technological"]})
-    cnt_p, s3 = GET_LOCKED_ROUTES["/api/v2/continuity"](ctx, {})
-    sci_p, s4 = GET_LOCKED_ROUTES["/api/v2/science"](ctx, {})
-    rul_p, s5 = GET_LOCKED_ROUTES["/api/v2/rules"](ctx, {})
+    hist_p, s1 = GET_V2_LOCKED_ROUTES["/api/v2/history"](ctx, {"limit": ["50"]})
+    chr_p, s2 = GET_V2_LOCKED_ROUTES["/api/v2/chronicle"](ctx, {"level": ["technological"]})
+    cnt_p, s3 = GET_V2_LOCKED_ROUTES["/api/v2/continuity"](ctx, {})
+    sci_p, s4 = GET_V2_LOCKED_ROUTES["/api/v2/science"](ctx, {})
+    rul_p, s5 = GET_V2_LOCKED_ROUTES["/api/v2/rules"](ctx, {})
     assert (s1, s2, s3, s4, s5) == (200, 200, 200, 200, 200)
     assert hist_p["events_count"] >= 2
     assert chr_p["grounded_only_in_recorded_facts"] is True
@@ -97,7 +97,7 @@ def test_v2_rest_get_and_post_routes():
     assert rul_p["model_version"] == "1.0.0"
 
     # 6. POST /api/v2/rules/propose sin justificación científica es rechazado con 400
-    r_bad, status = POST_LOCKED_ROUTES["/api/v2/rules/propose"](
+    r_bad, status = POST_V2_LOCKED_ROUTES["/api/v2/rules/propose"](
         ctx, {"name": "Sin Anomalía", "domain": "material_blend", "condition": {}, "effect": {"add_hardness": 1.0}}
     )
     assert status == 400 and r_bad["success"] is False

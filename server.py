@@ -38,11 +38,8 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 from core.api_routes import (
-    APIContext,
-    GET_LOCKED_ROUTES,
-    GET_UNLOCKED_ROUTES,
-    POST_LOCKED_ROUTES,
-    POST_UNLOCKED_ROUTES,
+    APIContext, GET_LOCKED_ROUTES, GET_UNLOCKED_ROUTES, GET_V2_LOCKED_ROUTES,
+    POST_LOCKED_ROUTES, POST_UNLOCKED_ROUTES, POST_V2_LOCKED_ROUTES,
 )
 from core.memory_profiler import MemoryProfiler
 from core.multiplayer_influence import MultiplayerInfluenceEngine
@@ -185,8 +182,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             if path == "/api/status" else None
         )
 
-        # 3. Rutas protegidas por state_lock
-        locked_handler = GET_LOCKED_ROUTES.get(path)
+        # 3. Rutas protegidas por state_lock (v1 + v2)
+        locked_handler = GET_LOCKED_ROUTES.get(path) or GET_V2_LOCKED_ROUTES.get(path)
         with state_lock:
             try:
                 if locked_handler is None:
@@ -220,8 +217,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                 self._send_json_response({"error": str(exc)}, status=500)
             return
 
-        # 2. Rutas de mutación protegidas por state_lock
-        locked_handler = POST_LOCKED_ROUTES.get(path)
+        # 2. Rutas de mutación protegidas por state_lock (v1 + v2)
+        locked_handler = POST_LOCKED_ROUTES.get(path) or POST_V2_LOCKED_ROUTES.get(path)
         with state_lock:
             try:
                 if locked_handler is None:

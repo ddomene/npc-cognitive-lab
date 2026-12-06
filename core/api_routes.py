@@ -392,6 +392,9 @@ GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/social": _get_social,
     "/api/family": _get_family,
     "/api/health_justice": _get_health_justice,
+}
+
+GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/era": _get_v2_era,
     "/api/v2/history": _get_v2_history,
     "/api/v2/chronicle": _get_v2_chronicle,
@@ -886,6 +889,9 @@ POST_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/health/treat": _post_health_treat,
     "/api/justice/report": _post_justice_report,
     "/api/justice/enforce": _post_justice_enforce,
+}
+
+POST_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/era/switch": _post_v2_era_switch,
     "/api/v2/science/investigate": _post_v2_science_investigate,
     "/api/v2/science/invent": _post_v2_science_invent,
