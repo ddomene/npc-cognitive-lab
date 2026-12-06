@@ -284,8 +284,11 @@ class SleepTimeDreamingEngine:
         if emotional_state:
             base_p = emotional_state.baseline_pad.pleasure
             base_a = emotional_state.baseline_pad.arousal
-            emotional_state.current_pad.pleasure = round(0.75 * emotional_state.current_pad.pleasure + 0.25 * base_p, 3)
-            emotional_state.current_pad.arousal = round(base_a, 3)
+            base_d = emotional_state.baseline_pad.dominance
+            emotional_state.current_pad.pleasure = round(0.65 * emotional_state.current_pad.pleasure + 0.35 * base_p, 3)
+            emotional_state.current_pad.arousal = round(0.30 * emotional_state.current_pad.arousal + 0.70 * base_a, 3)
+            emotional_state.current_pad.dominance = round(0.65 * emotional_state.current_pad.dominance + 0.35 * base_d, 3)
+            emotional_state.current_pad.clamp()
             emotional_state.active_emotion_label = "Serenidad restaurada tras el reposo"
 
         return {

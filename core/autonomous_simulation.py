@@ -179,6 +179,9 @@ class AutonomousSimulationEngine:
                     (12 <= hour <= 14 or 19 <= hour <= 21),
                     17 <= hour <= 20,
                 )
+            cur_loc = npc.get("current_location", res_id)
+            cur_day_bucket = int(self.world_server.chronos.total_days) % 7
+            is_night_venue = (hour >= 18 or hour < 4)
             cache_key = (
                 sched_regime,
                 biome_weather,
@@ -188,6 +191,9 @@ class AutonomousSimulationEngine:
                 shift,
                 pad.get("pleasure", 0.2) < 0.10,
                 pad.get("arousal", 0.3) < 0.25,
+                is_night_venue,
+                cur_day_bucket,
+                cur_loc if biome_weather in ("tormenta", "nieve", "viento_fuerte") else "",
             )
             cached = self._unhydrated_decision_cache.get(npc_name)
             if cached is not None and cached[0] == cache_key:
@@ -225,6 +231,8 @@ class AutonomousSimulationEngine:
             valid_location_ids=valid_locs,
             agent_obj=agent_obj,
             narrative_fields=self.narrative_fields if agent_obj is not None else None,
+            locations_map=self.world_server.locations,
+            current_day=self.world_server.chronos.total_days,
         )
         dec_dict = {
             "npc": npc_name,
@@ -848,11 +856,19 @@ class AutonomousSimulationEngine:
                     self.lod_manager.simulate_background_tick(agent, elapsed_ticks=1)
                 else:
                     agent.tick_time(1, current_tick=cur_tick)
+                npc["pad"] = {
+                    "pleasure": round(agent.sheet.emotions.current_pad.pleasure, 2),
+                    "arousal": round(agent.sheet.emotions.current_pad.arousal, 2),
+                    "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
+                }
 
             if is_resting_at_home:
-                pad = npc.get("pad", {})
-                pad["arousal"] = round(max(0.15, pad.get("arousal", 0.4) - 0.05), 2)
-                pad["pleasure"] = round(min(0.85, pad.get("pleasure", 0.3) + 0.02), 2)
+                if not agent:
+                    pad = npc.get("pad", {})
+                    base_pad = npc.setdefault("baseline_pad", dict(pad) if pad else {"pleasure": 0.25, "arousal": 0.35, "dominance": 0.25})
+                    pad["pleasure"] = round(pad.get("pleasure", 0.3) + 0.12 * (base_pad.get("pleasure", 0.25) - pad.get("pleasure", 0.3)), 2)
+                    pad["arousal"] = round(pad.get("arousal", 0.4) + 0.15 * (base_pad.get("arousal", 0.35) - pad.get("arousal", 0.4)), 2)
+                    pad["dominance"] = round(pad.get("dominance", 0.3) + 0.12 * (base_pad.get("dominance", 0.25) - pad.get("dominance", 0.3)), 2)
 
                 if agent and self._last_sleep_day.get(name) != current_day:
                     # Sumidero económico diario (manutención, sustento, alquiler de taller y diezmo gremial progresivo)

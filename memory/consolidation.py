@@ -76,10 +76,12 @@ class SleepConsolidationEngine:
             homeostasis_drives.surprise_charge = 0.0
             homeostasis_drives.curiosity = max(0.2, getattr(homeostasis_drives, "curiosity", 0.5) - 0.25)
 
-        # 4. Modulación afectiva hacia la línea base
+        # 4. Modulación afectiva hacia la línea base (incluyendo dominancia)
         if emotional_state:
-            emotional_state.current_pad.pleasure = 0.7 * emotional_state.current_pad.pleasure + 0.3 * emotional_state.baseline_pad.pleasure
-            emotional_state.current_pad.arousal = emotional_state.baseline_pad.arousal
+            emotional_state.current_pad.pleasure = 0.65 * emotional_state.current_pad.pleasure + 0.35 * emotional_state.baseline_pad.pleasure
+            emotional_state.current_pad.arousal = 0.30 * emotional_state.current_pad.arousal + 0.70 * emotional_state.baseline_pad.arousal
+            emotional_state.current_pad.dominance = 0.65 * emotional_state.current_pad.dominance + 0.35 * emotional_state.baseline_pad.dominance
+            emotional_state.current_pad.clamp()
             emotional_state.active_emotion_label = "Serenidad reflexiva"
 
         return {

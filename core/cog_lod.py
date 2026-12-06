@@ -82,9 +82,17 @@ class CognitiveLODManager:
         if tier != 3:
             return {"simulated": False, "reason": "No es Tier 3"}
 
-        # Desgaste homeostático y progresión de oficio
+        # Desgaste homeostático, retorno afectivo Ornstein-Uhlenbeck y progresión de oficio
         agent.drives.energy = max(0.2, agent.drives.energy - 0.002 * elapsed_ticks)
         agent.drives.curiosity = min(0.9, agent.drives.curiosity + 0.003 * elapsed_ticks)
+        if hasattr(agent, "sheet") and hasattr(agent.sheet, "emotions"):
+            agent.sheet.emotions.step_ornstein_uhlenbeck(
+                dt=float(elapsed_ticks),
+                theta=0.06,
+                noise_std=0.012,
+                seed_key=agent.name,
+                tick=getattr(agent, "internal_tick", 0),
+            )
         
         # Simular producción o ingresos realistas por tick (escala 96 ticks/día = ~6–14 MP/día brutos)
         role_low = agent.role.lower()

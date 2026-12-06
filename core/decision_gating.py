@@ -163,15 +163,43 @@ class FastDecisionGate:
             )
 
         # 3. COMPROBACIÓN DE HABILIDADES PROCEDIMENTALES EN LA BIBLIOTECA (Skill Library)
-        # Solo dispara cuando el usuario pide elaborar, preparar o servir algo de forma explícita
-        is_order_or_action = any(a in msg_low for a in [
-            "ponme", "prepara", "prepárame", "hazme", "cocina", "quiero", "sírveme", "sirveme",
-            "dame", "elabora", "destila", "forja", "hornea", "comer", "almuerzo", "cena",
-            "plato", "guiso", "estofado", "bocadillo", "elixir", "ungüento", "comprar", "vende", "véndeme"
-        ])
+        # Separar intención comercial general (para bloqueo por estafa) de encargo imperativo explícito de ejecución.
+        is_trade_intent = bool(re.search(
+            r"\b(comprar|comprarte|vender|vende|véndeme|vendeme|ponme|sírveme|sirveme|"
+            r"prepara|prepárame|preparame|hazme|elabora|destila|forja|hornea|jarras?)\b",
+            msg_low,
+        ))
+
+        is_open_reflective_prompt = bool(re.search(
+            r"\b(cuéntame|cuentame|balance|resumen|opinas|opinión|opinion|recuerdas|"
+            r"cómo ha ido|como ha ido|cómo fue|como fue|qué tal|que tal|hablemos|"
+            r"explícame|explicame|explica|por qué|por que|asamblea|estación|estacion|"
+            r"arancel|pagarés|pagares|confidencia|secreto)\b",
+            msg_low,
+        ))
+        has_question_mark = ("?" in msg_low or "¿" in msg_low)
+        is_direct_question_order = bool(re.search(
+            r"¿?\s*(?:me\s+)?(pones|preparas|haces|sirves|vendes|forjas|horneas|destilas)\b",
+            msg_low,
+        ))
+
+        is_imperative_skill_order = bool(re.search(
+            r"\b(ponme|prepara|prepárame|preparame|hazme|cocina|cocíname|cociname|"
+            r"sírveme|sirveme|elabora|destila|forja|fórjame|forjame|hornea|hornéame|horneame|"
+            r"véndeme|vendeme|encargo|encárgame|encargame)\b"
+            r"|\bquiero\s+(?:un|una|unos|unas|pedir|encargar|comprar|tomar|beber|comer)\b"
+            r"|\bdame\s+(?:un|una|unos|unas|dos|tres)\b",
+            msg_low,
+        )) or is_direct_question_order
+
+        is_order_or_action = (
+            is_imperative_skill_order
+            and not is_open_reflective_prompt
+            and (not has_question_mark or is_direct_question_order)
+        )
 
         # 2.9. Barrera comercial hermética por fraude/embargo previo (0 tokens, sin depender de SkillLibrary)
-        if (is_offer_query or is_order_or_action) and not is_factual_query and not policy.allow_trade:
+        if (is_offer_query or is_order_or_action or is_trade_intent) and not is_factual_query and not policy.allow_trade:
             t_elapsed = (time.perf_counter() - t0) * 1000.0
             return GatingDecision(
                 verdict="BLOCK_COMMERCIAL_DISTRUST",
@@ -297,19 +325,23 @@ class FastDecisionGate:
                         trust_tier=policy.tier,
                     )
                 else:
-                    stage = "comprueba sus útiles y el entorno antes de negar con la cabeza explicando qué falta"
-                    speech = f"Me gustaría prepararte {skill.name}, pero ahora mismo falta: {', '.join(missing)}."
-                    return GatingDecision(
-                        verdict="EXECUTE_PROCEDURAL_SKILL",
-                        confidence=0.90,
-                        latency_ms=round(t_elapsed, 2),
-                        matched_skill=skill,
-                        preconditions_met=False,
-                        missing_requirements=missing,
-                        direct_speech=speech,
-                        stage_direction=f"({stage})",
-                        reasoning="Fallo causal de precondiciones físicas para la habilidad procedimental."
-                    )
+                    # Si la habilidad fue aprendida por difusión social (`maestro:*`) y faltan útiles físicos,
+                    # no interceptar a 0 tokens con error de inventario: escalar a Sistema 2 para respuesta natural de rol.
+                    is_socially_diffused = (skill.source_origin or "").lower().startswith("maestro:")
+                    if not is_socially_diffused:
+                        stage = "comprueba sus útiles y el entorno antes de negar con la cabeza explicando qué falta"
+                        speech = f"Me gustaría prepararte {skill.name}, pero ahora mismo falta: {', '.join(missing)}."
+                        return GatingDecision(
+                            verdict="EXECUTE_PROCEDURAL_SKILL",
+                            confidence=0.90,
+                            latency_ms=round(t_elapsed, 2),
+                            matched_skill=skill,
+                            preconditions_met=False,
+                            missing_requirements=missing,
+                            direct_speech=speech,
+                            stage_direction=f"({stage})",
+                            reasoning="Fallo causal de precondiciones físicas para la habilidad procedimental."
+                        )
 
         # 4. CASOS DONDE SE DEBE ELEVAR A SISTEMA 2 (Deliberativo / LLM)
         # Charlas complejas, filosofía, galantería de salón, dilemas políticos o de rol

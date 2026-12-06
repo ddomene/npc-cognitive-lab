@@ -400,8 +400,14 @@ class DualSystemNPC:
         )
 
     def tick_time(self, ticks: int = 1, current_tick: Optional[int] = None):
-        """Avanza los ciclos temporales, homeostasis y expiración de contratos con tick absoluto."""
+        """Avanza los ciclos temporales, homeostasis PAD (Ornstein-Uhlenbeck) y expiración de contratos."""
         self.internal_tick = current_tick if current_tick is not None else (self.internal_tick + ticks)
         self.drives.tick(ticks)
-        self.sheet.emotions.apply_emotional_event(delta_pleasure=0.0, delta_arousal=-0.02 * ticks, delta_dominance=0.0)
+        self.sheet.emotions.step_ornstein_uhlenbeck(
+            dt=float(ticks),
+            theta=0.06,
+            noise_std=0.015,
+            seed_key=self.name,
+            tick=self.internal_tick,
+        )
         self.sheet.institutions.check_expired_contracts(self.internal_tick)

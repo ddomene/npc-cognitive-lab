@@ -1011,6 +1011,9 @@ class CognitiveSeedingEngine:
         }
 
         if hasattr(agent_obj, "sheet") and hasattr(agent_obj.sheet, "emotions"):
+            agent_obj.sheet.emotions.baseline_pad.pleasure = new_p
+            agent_obj.sheet.emotions.baseline_pad.arousal = new_a
+            agent_obj.sheet.emotions.baseline_pad.dominance = new_d
             agent_obj.sheet.emotions.current_pad.pleasure = new_p
             agent_obj.sheet.emotions.current_pad.arousal = new_a
             agent_obj.sheet.emotions.current_pad.dominance = new_d
@@ -1127,6 +1130,9 @@ class CognitiveSeedingEngine:
             new_d = max(-1.0, min(1.0, cur_pad.get("dominance", 0.0) + p_d.get("dominance", 0.0)))
             npc_dict["pad"] = {"pleasure": round(new_p, 2), "arousal": round(new_a, 2), "dominance": round(new_d, 2)}
             if hasattr(agent_obj, "sheet") and hasattr(agent_obj.sheet, "emotions"):
+                agent_obj.sheet.emotions.baseline_pad.pleasure = new_p
+                agent_obj.sheet.emotions.baseline_pad.arousal = new_a
+                agent_obj.sheet.emotions.baseline_pad.dominance = new_d
                 agent_obj.sheet.emotions.current_pad.pleasure = new_p
                 agent_obj.sheet.emotions.current_pad.arousal = new_a
                 agent_obj.sheet.emotions.current_pad.dominance = new_d

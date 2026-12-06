@@ -394,12 +394,77 @@ class ConversationalArbiter:
         return any(re.search(pat, msg_l) for pat in cls.MONOPOLY_CONTRACT_PATTERNS)
 
     @classmethod
+    def _score_direct_mention(cls, npc_name: str, message: str) -> Tuple[float, str]:
+        """
+        Evalúa la prioridad real de apelación hacia un NPC en el mensaje:
+          - Tier 4 (5.2): aproximación explícita ("me acerco a X", "hablo con X", "pregunto a X", "pido a X").
+          - Tier 3 (4.8): vocativo de apertura ("Viviana, ...", "Buenas noches, Madame Margot: ...").
+          - Tier 2 (4.2): vocativo interior delimitado por comas/puntuación (", Viviana,").
+          - Tier 1 (3.4 - pos*0.001): mención general por palabra completa (desempate por posición más temprana).
+        """
+        msg_lower = (message or "").lower()
+        name_lower = (npc_name or "").strip().lower()
+        if not name_lower:
+            return 0.0, ""
+
+        # Soportar nombre completo ("madame margot") y alias principal inequívoco si lleva título
+        aliases = [name_lower]
+        parts = name_lower.split()
+        if len(parts) >= 2 and parts[0] in ("madame", "maese", "don", "doña", "dona", "capitan", "capitán", "sargento"):
+            aliases.append(parts[-1])
+
+        best_score = 0.0
+        best_domain = ""
+
+        for alias in aliases:
+            esc = re.escape(alias)
+            # Tier 4: dirección explícita con verbo de interpelación
+            m_dir = re.search(
+                rf"\b(?:acerco|hacerco|dirijo|pregunto|digo|pido|hablo\s+con|acudo)\s+(?:a\s+)?(?:don\s+|doña\s+|dona\s+|madame\s+)?{esc}\b",
+                msg_lower,
+            )
+            if m_dir:
+                cand_score = round(5.2 - m_dir.start() * 0.001, 4)
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa_foco"
+                continue
+
+            # Tier 3: vocativo de apertura ("Viviana, ...", "¡Viviana! ...", "Buenas noches, Madame Margot, ...")
+            m_open = re.match(
+                rf"^\s*[¡¿]?(?:hola|buenas(?:\s+(?:noches|tardes|días|dias))?|oye|perdona|disculpa|dime|escucha|"
+                rf"querid[ao]|estimad[ao]|mi\s+(?:querid[ao]|estimad[ao]))?[\s,¡¿]*{esc}\s*[:,!¡?]",
+                msg_lower,
+            )
+            if m_open:
+                cand_score = 4.8
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa_vocativo"
+                continue
+
+            # Tier 2: vocativo en cláusula o al final (", Viviana," / ". Viviana:")
+            m_voc = re.search(rf"(?:(?:^|[.!?]\s+){esc}\s*[:,]|,\s*{esc}\s*[,:.!?])", msg_lower)
+            if m_voc:
+                cand_score = round(4.2 - m_voc.start() * 0.001, 4)
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa_vocativo"
+                continue
+
+            # Tier 1: mención léxica completa (prioridad por aparición más temprana, nunca por orden de lista)
+            m_any = re.search(rf"\b(?:don\s+|doña\s+|dona\s+)?{esc}\b", msg_lower)
+            if m_any:
+                cand_score = round(3.4 - m_any.start() * 0.001, 4)
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa"
+
+        return best_score, best_domain
+
+    @classmethod
     def calculate_saliency(cls, npc: Dict[str, Any], message: str,
                            location: Dict[str, Any],
                            conversation_history: Optional[List[Dict[str, Any]]] = None,
                            locked_target_name: Optional[str] = None) -> Tuple[float, str]:
         """
-        Calcula la saliencia contextual de un NPC con Target Lock y análisis de intenciones.
+        Calcula la saliencia contextual de un NPC con Target Lock, prioridad de vocativo y análisis de intenciones.
         """
         msg_lower = message.lower()
         role_lower = npc.get("role", "").lower()
@@ -409,12 +474,10 @@ class ConversationalArbiter:
         score = 0.1
         matched_domain = "general"
 
-        # 1. Target Lock o mención explícita directa (+4.0) -> Prioridad máxima absoluta
-        if f"acerco a {name_lower}" in msg_lower or f"hacerco a {name_lower}" in msg_lower or f"hablo con {name_lower}" in msg_lower:
-            return 4.5, "mencion_directa_foco"
-
-        if name_lower in msg_lower or f"don {name_lower}" in msg_lower or f"doña {name_lower}" in msg_lower:
-            return 3.5, "mencion_directa"
+        # 1. Vocativo explícito o mención directa (desempatado por fuerza del vocativo y posición en el texto)
+        mention_score, mention_domain = cls._score_direct_mention(npc.get("name", ""), message)
+        if mention_score > 0.0:
+            return mention_score, mention_domain
 
         # 2. Persistencia del foco si el usuario ya estaba hablando con este NPC
         if locked_target_name and locked_target_name.lower() == name_lower:
@@ -512,12 +575,14 @@ class ConversationalArbiter:
                         if turn.get("is_primary", False):
                             break
 
-        # Si el usuario menciona a alguien nuevo, se rompe el lock anterior
+        # Si el usuario menciona a uno o varios NPCs presentes, priorizar el vocativo más fuerte
+        # (nunca el primer NPC por orden arbitrario de la lista `present_npcs`).
+        best_mention_rank = 0.0
         for npc in present_npcs:
-            n_low = npc.get("name", "").lower()
-            if n_low in message.lower() or f"acerco a {n_low}" in message.lower() or f"hacerco a {n_low}" in message.lower():
+            m_score, _ = cls._score_direct_mention(npc.get("name", ""), message)
+            if m_score > best_mention_rank:
+                best_mention_rank = m_score
                 locked_target = npc.get("name")
-                break
 
         scored = []
         for npc in present_npcs:
@@ -563,6 +628,10 @@ class ConversationalArbiter:
                     if "posadera" in c["npc"].get("role", "").lower() or "cervecera" in c["npc"].get("role", "").lower():
                         secondary_entry = c
                         break
+            elif "mencion_directa" in cand["domain"]:
+                # Si el usuario nombró explícitamente a una segunda persona además del vocativo principal,
+                # permitir que intervenga como hablante secundario sin usurpar el rol primario.
+                secondary_entry = cand
             elif cand["score"] >= 0.70 and "mencion_directa" not in best_domain:
                 secondary_entry = cand
 

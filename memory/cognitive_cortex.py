@@ -576,6 +576,24 @@ class VanguardCognitiveCortex:
                 lines.append(f"  • {f.subject} -> {f.predicate}: '{f.object_value}' (Certeza: {int(f.confidence*100)}% | Asertado: T-{f.asserted_tick})")
             lines.append("</bi_temporal_active_facts>")
 
+        # 2.5. Habilidades procedimentales distinguiendo oficio propio vs. aprendidas de otro maestro
+        if hasattr(self, "skill_library") and self.skill_library and self.skill_library.skills:
+            sorted_skills = sorted(
+                self.skill_library.skills.values(),
+                key=lambda s: (0 if (s.source_origin or "").lower().startswith("maestro:") else 1, float(s.mastery_level)),
+                reverse=True,
+            )[:6]
+            lines.append("<procedural_skills>")
+            for sk in sorted_skills:
+                src = (sk.source_origin or "").strip()
+                if src.lower().startswith("maestro:"):
+                    mentor = src.split(":", 1)[1].strip() or "un compañero"
+                    tag = f"HABILIDAD SECUNDARIA · aprendida de {mentor}; NO es tu oficio principal"
+                else:
+                    tag = "OFICIO PROPIO"
+                lines.append(f"  • [{tag}] {sk.name} (maestría {int(sk.mastery_level * 100)}%)")
+            lines.append("</procedural_skills>")
+
         # 3. Memorias Episódicas y Reflexiones Recuperadas por RRF
         retrieved = self.retrieve_hybrid_context(
             query=query,

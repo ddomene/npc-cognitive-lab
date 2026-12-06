@@ -196,7 +196,11 @@ class SocialKnowledgeDiffusionEngine:
                                 receiver.skill_library.register_skill(cloned_skill)
                                 receiver.record_memory(
                                     modality="SKILL",
-                                    content=f"{sender_name} le ha enseñado la técnica para '{skill.name}': {skill.description}",
+                                    content=(
+                                        f"{sender_name} me enseñó nociones de '{skill.name}' "
+                                        f"(habilidad secundaria aprendida de {sender_name}; NO sustituye mi oficio principal ni mis útiles propios): "
+                                        f"{skill.description}"
+                                    ),
                                     tick=current_tick,
                                     importance=0.82,
                                     valence=+0.5,
