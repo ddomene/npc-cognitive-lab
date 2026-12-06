@@ -489,6 +489,22 @@ class GovernanceEngine:
         if len(self.motions_history) > 60:
             self.motions_history = self.motions_history[-60:]
 
+        # v2 Bloque 2: Registrar la deliberación legislativa en el grafo histórico causal
+        if world_server is not None and hasattr(world_server, "world_history"):
+            world_server.world_history.record_event(
+                event_type="political_law",
+                tick=current_tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id="assembly",
+                region="global",
+                action_summary=(
+                    f"Votación legislativa '{motion.title}' (propuesta por {motion.proposer_name}): "
+                    f"{'APROBADA' if passed else 'RECHAZADA'} ({motion.yes_count} Sí / {motion.no_count} No / {motion.abstain_count} Abst.). {enacted_effect}"
+                ),
+                participants=[motion.proposer_name] + [v.voter_name for v in motion.votes],
+                metadata={"motion_id": motion.motion_id, "motion_type": motion.motion_type, "passed": passed},
+            )
+
         # Registrar resultado en la memoria bi-temporal y diario de los votantes
         for ag in voter_agents:
             cortex = getattr(ag.memory, "cortex", None)

@@ -40,6 +40,9 @@ from core.era_engine import (
     ENGINE_VERSION, SCHEMA_VERSION, EraPackage, Scenario, MigrationRecord,
     EraRegistry, build_locations_and_plots_from_scenario,
 )
+from core.world_history import WorldHistoryEngine
+from core.generational_continuity import GenerationalContinuityEngine
+from core.world_historian import WorldHistorian
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
@@ -107,6 +110,10 @@ class WorldServer:
         self.social_bonds = SocialBondsEngine()
         self.secrets_drama = SecretsAndDramaEngine()
         self.health_justice = HealthAndJusticeEngine()
+        # v2 Bloque 2: Historia causal, continuidad generacional en 7 capas e Historiador de solo lectura
+        self.world_history = WorldHistoryEngine()
+        self.continuity = GenerationalContinuityEngine()
+        self.historian = WorldHistorian(self)
         self.simulation = AutonomousSimulationEngine(self)
         self._initialize_world_state()
 
@@ -138,6 +145,22 @@ class WorldServer:
         # 3c. Fase 7: Inicializar árbol genealógico real y vínculos familiares base
         self.kinship.initialize_from_catalog(self.npcs, self.locations)
         self.social_bonds.initialize_family_bonds(self.kinship)
+
+        # 3d. v2 Bloque 2: Inicializar instituciones de época y eventos fundacionales del escenario
+        self.continuity.initialize_from_era(
+            self.era_package,
+            world_history=self.world_history,
+            calendar_year=self.chronos.calendar_year,
+        )
+        for init_ev in getattr(self.scenario, "initial_events", []) or []:
+            self.world_history.record_event(
+                event_type=init_ev.get("event_type", "founding"),
+                tick=0,
+                calendar_year=self.chronos.calendar_year,
+                location_id=init_ev.get("location_id", init_ev.get("region", "world")),
+                region=init_ev.get("region", "global"),
+                action_summary=init_ev.get("summary", f"Fundación de {self.scenario.name}."),
+            )
 
         # Sincronizar la ubicación inicial de cada NPC según el horario circadiano actual
         cur_hour = self.chronos.hour
@@ -214,6 +237,16 @@ class WorldServer:
                 compatibility_mode=compat.get("mode", "transition_rule"),
             )
             self.migrations.append(rec)
+            if hasattr(self, "world_history"):
+                self.world_history.record_event(
+                    event_type="era_transition",
+                    tick=self.chronos.tick,
+                    calendar_year=self.chronos.calendar_year,
+                    location_id="world",
+                    region="global",
+                    action_summary=f"Transición de época '{old_era_id}' -> '{target_era.era_id}' ({reason}); {remapped} habitantes migrados sin pérdida de historia.",
+                    metadata={"migration_id": rec.migration_id, "from_era": old_era_id, "to_era": target_era.era_id},
+                )
             return {
                 "success": True,
                 "migration": rec.to_dict(),
