@@ -236,8 +236,9 @@ class WorldServer:
         if from_location_id and from_location_id in self.locations:
             from_loc = self.locations[from_location_id]
             if from_loc.region != loc.region:
+                resilience = float(self.era_package.get_travel_profile().get("weather_resilience", 0.0))
                 route_res = SpatialTopologyNetwork.find_travel_route(
-                    from_loc.region, loc.region, self.chronos.biome_weathers
+                    from_loc.region, loc.region, self.chronos.biome_weathers, weather_resilience=resilience
                 )
                 if not route_res.get("can_travel", True):
                     return {

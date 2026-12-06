@@ -217,3 +217,120 @@ def test_v2_web_panel_and_new_api_routes():
         ctx, {"process_type": "fermentacion", "inputs": {"agua": 3.0, "trigo": 5.0}, "ambient_temp_c": 24.0}
     )
     assert s3 == 200 and proc_p["valid"] is True
+
+
+def test_real_2b_4b_dual_router_and_open_ended_science_and_era_resilience():
+    import http.client
+    import json
+    import threading
+    from http.server import ThreadingHTTPServer
+    import server as api_server
+    from core.llm_client import LMBionicClient
+    from core.spatial_topology import SpatialTopologyNetwork
+
+    # 1. Enrutamiento real 2B (fast) vs 4B (primary) en LMBionicClient
+    llm = LMBionicClient(
+        model_name="google/gemma-4-e4b",
+        fast_model_name="google/gemma-4-e2b",
+        routing_mode="dual_forced",
+        enable_local_llm=True,
+    )
+    llm._server_online = True
+    m_fast, tier_fast = llm.resolve_model_for_task("science_classify")
+    m_prim, tier_prim = llm.resolve_model_for_task("science_hypothesis")
+    m_des, tier_des = llm.resolve_model_for_task("science_invention_design")
+    assert tier_fast == "fast" and m_fast == "google/gemma-4-e2b"
+    assert tier_prim == "primary" and m_prim == "google/gemma-4-e4b"
+    assert tier_des == "primary" and m_des == "google/gemma-4-e4b"
+
+    # 2. ScienceAutonomyDriver invoca realmente request_structured_json y valida diseños abiertos LLM deterministamente
+    ws = WorldServer(enable_local_llm=False, era_id="future_2500")
+    recorded_tasks = []
+
+    def _fake_structured_json(prompt, system_prompt=None, max_tokens=200, timeout_sec=20.0, task_type="structured_json"):
+        recorded_tasks.append(task_type)
+        if task_type == "science_invention_design":
+            return {
+                "name": "Destilador Orbital de Cobre",
+                "description": "Propuesta abierta sintetizada por 4B.",
+                "problem_solved": "purificacion_agua_orbital",
+                "energy_source_id": "red_electrica",
+                "operating_temp_c": 110.0,
+                "components": [
+                    {"component_id": "alamb", "mechanism_id": "recipiente_destilacion", "material_id": "cobre", "quantity": 1},
+                ],
+                "connections": [],
+                "product_name": "Agua Ultrapura Orbital",
+            }
+        return {"statement": "Hipótesis falsable generada vía router dual 2B/4B sobre conductividad térmica."}
+
+    ws.llm_client.enable_local_llm = True
+    ws.llm_client._server_online = True
+    ws.llm_client.request_structured_json = _fake_structured_json
+
+    lead = next(iter(ws.npcs.keys()))
+    loc_id = ws.npcs[lead]["current_location"]
+    framed = ws.simulation.science_driver._optional_llm_frame_hypothesis(ws, "generate_competing_hypotheses", "base")
+    assert "router dual 2B/4B" in framed
+    assert "science_hypothesis" in recorded_tasks
+    assert ws.simulation.science_driver.llm_routed_calls["science_hypothesis"] == 1
+
+    open_res = ws.simulation.science_driver.propose_open_ended_invention_via_llm(ws, lead, loc_id, tick=40)
+    assert open_res is not None and open_res["success"] is True
+    assert "science_invention_design" in recorded_tasks
+    assert ws.simulation.science_driver.open_ended_explorations_count >= 1
+
+    # 3. Exploración combinatoria abierta (offline) más allá de las 3 sondas base
+    ws.llm_client.enable_local_llm = False
+    ws.simulation.science_driver._probe_cursor = 99
+    combo_evs = ws.simulation.science_driver._run_open_ended_combinatorial_exploration(ws, lead, loc_id, cur_tick=80, time_str="08:00")
+    assert len(combo_evs) == 1 and combo_evs[0]["type"] == "open_ended_combinatorial_invention"
+
+    # 4. Resiliencia climática de transporte por época (bloqueo en 1200 vs tránsito abierto en 2026 y 2500)
+    storm_weathers = {b: "tormenta" for b in SpatialTopologyNetwork.BIOMES}
+    r_med = SpatialTopologyNetwork.find_travel_route("valle", "cantera", storm_weathers, weather_resilience=0.25)
+    r_2026 = SpatialTopologyNetwork.find_travel_route("valle", "cantera", storm_weathers, weather_resilience=0.75)
+    r_2500 = SpatialTopologyNetwork.find_travel_route("anillo_biodomo", "sector_ciencia", {"anillo_biodomo": "tormenta", "sector_ciencia": "tormenta"}, weather_resilience=0.90)
+    assert r_med["can_travel"] is False
+    assert r_2026["can_travel"] is True and r_2026.get("infrastructure_resilient") is True
+    assert r_2500["can_travel"] is True and r_2500.get("infrastructure_resilient") is True
+
+    # 5. Agente hidratado en future_2500 no arrastra "Aethelgard" ni en skills, knowledge ni despertar
+    ag_f = ws.get_or_create_full_agent(lead)
+    assert ag_f.world_name == "Estación Helios"
+    assert all("Aethelgard" not in sk.mastery_narrative for sk in ag_f.sheet.skills.values())
+
+    # 6. Prueba E2E real sobre servidor HTTP live (v2_panel.js + /api/v2/* GET & POST)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), api_server.NPCWorldAPIHandler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    try:
+        for path, mime in (
+            ("/v2_panel.js", "javascript"),
+            ("/api/v2/era", "application/json"),
+            ("/api/v2/science", "application/json"),
+            ("/api/v2/societies", "application/json"),
+            ("/api/v2/chronicle?level=global", "application/json"),
+            ("/api/v2/rules", "application/json"),
+        ):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("GET", path)
+            r = conn.getresponse()
+            body = r.read().decode("utf-8")
+            ctype = (r.getheader("Content-Type") or "").lower()
+            conn.close()
+            assert r.status == 200, f"GET {path} -> {r.status}"
+            assert mime in ctype
+            assert len(body) > 20
+
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        payload = json.dumps({"process_type": "circuito_electrico", "inputs": {"cobre": 2.0}, "energy_source_id": "red_electrica"})
+        conn.request("POST", "/api/v2/science/process", body=payload, headers={"Content-Type": "application/json"})
+        r = conn.getresponse()
+        resp = json.loads(r.read().decode("utf-8"))
+        conn.close()
+        assert r.status == 200 and resp["valid"] is True
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

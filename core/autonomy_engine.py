@@ -321,7 +321,7 @@ class UtilityGOAPPlanner:
             work_score *= 0.35
         scores["WORK_CRAFT"] = round(work_score, 3)
         targets["WORK_CRAFT"] = work_id
-        rationales["WORK_CRAFT"] = f"Jornada={in_work_window}, plata={silver_coins:.1f} MP"
+        rationales["WORK_CRAFT"] = f"Jornada={in_work_window}, fondos={silver_coins:.1f}"
 
         # 3. SOCIALIZE_LEISURE: déficit social + hambre/sustento en posada, salón nocturno o plaza
         social_deficit = 1.0 - social_need

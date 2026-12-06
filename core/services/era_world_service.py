@@ -144,8 +144,10 @@ def get_spatial_map(ws: Any) -> Dict[str, Any]:
                 if edge in seen_edges or nb not in active_biomes:
                     continue
                 seen_edges.add(edge)
+                resilience = float(ws.era_package.get_travel_profile().get("weather_resilience", 0.0))
                 blocked = (
-                    ws.chronos.biome_weathers.get(b_id) == "tormenta"
+                    resilience < 0.70
+                    and ws.chronos.biome_weathers.get(b_id) == "tormenta"
                     and ws.chronos.biome_weathers.get(nb) == "tormenta"
                 )
                 passes.append({

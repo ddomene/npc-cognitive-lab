@@ -68,6 +68,8 @@ class LMBionicClient:
         "book_ingestion",
         "tom_nli",
         "background_summary",
+        "science_classify",
+        "science_variation",
     }
 
     PRIMARY_TASK_TYPES = {
@@ -78,6 +80,9 @@ class LMBionicClient:
         "system2_deep",
         "dreaming",
         "benchmark_test",
+        "science_hypothesis",
+        "science_contradiction",
+        "science_invention_design",
     }
 
     def __init__(self, endpoint_url: str = "http://localhost:1234/v1",

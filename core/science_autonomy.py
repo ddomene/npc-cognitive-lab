@@ -24,12 +24,14 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-# Tabla de asignación de modelos por complejidad y coste del error (PDF 1 §12)
+# Tabla de asignación de modelos por complejidad y coste del error (PDF 1 §12),
+# alineada directamente con `LMBionicClient.FAST_TASK_TYPES` (2B) y `PRIMARY_TASK_TYPES` (4B).
 SCIENTIFIC_TASK_ROUTING: Dict[str, str] = {
-    "classify_observation": "fast_2b",
-    "propose_design_variation": "fast_2b",
-    "generate_competing_hypotheses": "primary_4b",
-    "interpret_contradiction": "primary_4b",
+    "classify_observation": "science_classify",
+    "propose_design_variation": "science_variation",
+    "generate_competing_hypotheses": "science_hypothesis",
+    "interpret_contradiction": "science_contradiction",
+    "design_open_invention": "science_invention_design",
     "validate_physics_and_limits": "deterministic_engine",
     "consolidate_evidence_memory": "sleep_dreaming_preserving",
 }
@@ -124,7 +126,16 @@ class ScienceAutonomyDriver:
         self._last_pulse_tick: int = -999
         self._probe_cursor: int = 0
         self.expressive_ideas_log: List[Dict[str, Any]] = []
-        self.llm_routed_calls: Dict[str, int] = {"fast_2b": 0, "primary_4b": 0, "deterministic_fallback": 0}
+        self.llm_routed_calls: Dict[str, int] = {
+            "science_classify": 0,
+            "science_variation": 0,
+            "science_hypothesis": 0,
+            "science_contradiction": 0,
+            "science_invention_design": 0,
+            "deterministic_fallback": 0,
+        }
+        self.open_ended_explorations_count: int = 0
+        self._open_combo_cursor: int = 0
         self._anomaly_proposed: bool = False
 
     def _select_research_candidates(self, world_server: Any) -> List[str]:
@@ -151,28 +162,213 @@ class ScienceAutonomyDriver:
     def _optional_llm_frame_hypothesis(self, world_server: Any, task_key: str,
                                        fallback_statement: str) -> str:
         """
-        Enruta redacción creativa al modelo 2B/4B según `SCIENTIFIC_TASK_ROUTING` (PDF 1 §12)
-        cuando el LLM local está online; siempre devuelve una formulación segura y acotada.
+        Enruta redacción creativa al router dual 2B/4B real de `LMBionicClient.request_structured_json`
+        (PDF 1 §12: fast 2B para clasificación/variación, primary 4B para hipótesis/contradicciones)
+        cuando el LLM local está online; cae limpiamente al fallback determinista si está offline.
         """
-        route = SCIENTIFIC_TASK_ROUTING.get(task_key, "deterministic_engine")
+        task_type = SCIENTIFIC_TASK_ROUTING.get(task_key, "deterministic_engine")
         llm = getattr(world_server, "llm_client", None)
-        if llm and getattr(llm, "enable_local_llm", False) and getattr(llm, "_server_online", False):
-            tier = "fast" if route == "fast_2b" else "primary"
+        if (
+            task_type != "deterministic_engine"
+            and llm is not None
+            and getattr(llm, "enable_local_llm", False)
+            and getattr(llm, "_server_online", False) is True
+            and hasattr(llm, "request_structured_json")
+        ):
             try:
-                if hasattr(llm, "generate_with_tier"):
-                    text = llm.generate_with_tier(
-                        system_prompt="Redacta en una sola frase concisa una hipótesis científica falsable en español.",
-                        user_prompt=f"Base técnica: {fallback_statement}",
-                        tier=tier,
-                        max_tokens=70,
-                    )
-                    if text and len(text.strip()) >= 12:
-                        self.llm_routed_calls[route] = self.llm_routed_calls.get(route, 0) + 1
-                        return text.strip()[:220]
+                parsed = llm.request_structured_json(
+                    prompt=(
+                        f"Formula en español una hipótesis científica falsable y concisa a partir de:\n"
+                        f"{fallback_statement}\n"
+                        f"Responde SOLO JSON: {{\"statement\": \"...\"}}"
+                    ),
+                    system_prompt="Módulo de formulación científica. Devuelve exclusivamente JSON válido.",
+                    max_tokens=140,
+                    timeout_sec=20.0,
+                    task_type=task_type,
+                )
+                if isinstance(parsed, dict) and isinstance(parsed.get("statement"), str) and len(parsed["statement"].strip()) >= 12:
+                    self.llm_routed_calls[task_type] = self.llm_routed_calls.get(task_type, 0) + 1
+                    return parsed["statement"].strip()[:220]
             except Exception as exc:
-                logger.debug("Fallback determinista en framing científico (%s): %s", route, exc)
+                logger.debug("Fallback determinista en framing científico (%s): %s", task_type, exc)
         self.llm_routed_calls["deterministic_fallback"] += 1
         return fallback_statement
+
+    def propose_open_ended_invention_via_llm(self, world_server: Any, inventor_npc: str,
+                                             location_id: str, tick: int) -> Optional[Dict[str, Any]]:
+        """
+        Solicita al modelo primario (4B, `science_invention_design`) un diseño abierto de máquina
+        composable en JSON a partir del catálogo físico vigente, y lo somete SIEMPRE al validador
+        determinista `PhysicalWorldModel` (el LLM propone, el motor decide si funciona).
+        """
+        llm = getattr(world_server, "llm_client", None)
+        sci = getattr(world_server, "science", None)
+        if not (
+            llm and sci and getattr(llm, "enable_local_llm", False)
+            and getattr(llm, "_server_online", False) is True
+            and hasattr(llm, "request_structured_json")
+        ):
+            return None
+        mats = list(sci.physics.materials.keys())[:10]
+        mechs = list(sci.physics.mechanisms.keys())
+        energies = list(sci.physics.energy_sources.keys())
+        try:
+            spec = llm.request_structured_json(
+                prompt=(
+                    f"Diseña una máquina física funcional combinando:\n"
+                    f"- Materiales: {mats}\n- Mecanismos: {mechs}\n- Energías: {energies}\n"
+                    f"Devuelve SOLO JSON con claves: name, description, problem_solved, energy_source_id, "
+                    f"operating_temp_c, components ([{{component_id, mechanism_id, material_id, quantity}}]), "
+                    f"connections ([{{from_comp, from_port, to_comp, to_port}}]), product_name."
+                ),
+                system_prompt="Ingeniero creativo de inventos composables. Devuelve exclusivamente JSON válido.",
+                max_tokens=320,
+                timeout_sec=25.0,
+                task_type="science_invention_design",
+            )
+            if not isinstance(spec, dict) or not isinstance(spec.get("components"), list) or not spec["components"]:
+                return None
+            self.llm_routed_calls["science_invention_design"] += 1
+            self.open_ended_explorations_count += 1
+            return sci.propose_and_validate_invention(
+                name=str(spec.get("name") or "Invención Abierta LLM")[:80],
+                description=str(spec.get("description") or "Diseño abierto propuesto por agente."),
+                inventor_npc=inventor_npc,
+                location_id=location_id,
+                problem_solved=str(spec.get("problem_solved") or "innovacion_abierta"),
+                components=spec["components"],
+                connections=list(spec.get("connections") or []),
+                energy_source_id=str(spec.get("energy_source_id") or "fuerza_humana"),
+                operating_temp_c=float(spec.get("operating_temp_c", 60.0)),
+                outputs={"product_name": str(spec.get("product_name") or spec.get("name") or "Prototipo")},
+                tick=tick,
+                claimed_efficiency=spec.get("claimed_efficiency"),
+                world_server=world_server,
+                charge_resources=False,
+            )
+        except Exception as exc:
+            logger.debug("Diseño abierto LLM omitido por error de parseo/validación: %s", exc)
+            return None
+
+    def _run_open_ended_combinatorial_exploration(self, world_server: Any, lead: str,
+                                                  loc_id: str, cur_tick: int, time_str: str) -> List[Dict[str, Any]]:
+        """
+        Más allá de las 3 sondas iniciales, combina dinámicamente procesos físicos no térmicos
+        y mecanismos del catálogo disponibles en la época activa (o propuestas abiertas del LLM 4B).
+        """
+        sci = getattr(world_server, "science", None)
+        if sci is None:
+            return []
+
+        # 1. Si el LLM local está online, intentar primero un diseño completamente abierto vía 4B
+        llm_res = self.propose_open_ended_invention_via_llm(world_server, lead, loc_id, cur_tick)
+        if llm_res is not None:
+            t_name = llm_res["technology"]["name"]
+            return [{
+                "type": "open_ended_llm_invention",
+                "tick": cur_tick,
+                "time_str": time_str,
+                "icon": "🧪" if llm_res["success"] else "⚠️",
+                "actor": lead,
+                "validated": bool(llm_res["success"]),
+                "message": (
+                    f"🧪 [{time_str} | DISEÑO ABIERTO 4B] {lead} propuso '{t_name}' -> "
+                    f"{'VALIDADO físicamente' if llm_res['success'] else 'RECHAZADO por el validador físico'}."
+                ),
+            }]
+
+        # 2. Exploración combinatoria determinista sobre procesos y mecanismos reales del catálogo
+        combos = [
+            {
+                "kind": "process",
+                "process_type": "destilacion_refinado",
+                "inputs": {"agua": 6.0, "fibras_lino": 2.0},
+                "energy_source_id": "lena_fuego",
+                "ambient_temp_c": 95.0,
+                "tech_name": "Alambique Modular de Refinado",
+                "problem": "refinado_extractos",
+                "components": [{"component_id": "alamb", "mechanism_id": "recipiente_destilacion", "material_id": "cobre", "quantity": 1}],
+                "connections": [],
+                "operating_temp_c": 120.0,
+                "product": "Extracto Destilado Puro",
+            },
+            {
+                "kind": "process",
+                "process_type": "circuito_electrico",
+                "inputs": {"cobre": 2.0, "silicio_puro": 1.0},
+                "energy_source_id": "red_electrica",
+                "ambient_temp_c": 25.0,
+                "tech_name": "Generador Hidromecánico Modular",
+                "problem": "generacion_electrica",
+                "components": [
+                    {"component_id": "rueda", "mechanism_id": "rueda_hidraulica", "material_id": "madera_roble", "quantity": 1},
+                    {"component_id": "gen", "mechanism_id": "turbina_generador", "material_id": "cobre", "quantity": 1},
+                ],
+                "connections": [{"from_comp": "rueda", "from_port": "mechanical", "to_comp": "gen", "to_port": "mechanical"}],
+                "operating_temp_c": 65.0,
+                "product": "Módulo Generador de Corriente",
+            },
+            {
+                "kind": "process",
+                "process_type": "hilado_textil",
+                "inputs": {"fibras_lino": 8.0},
+                "energy_source_id": "corriente_fluvial",
+                "ambient_temp_c": 22.0,
+                "tech_name": "Telar de Transmisión Hidráulica",
+                "problem": "produccion_textil_escalable",
+                "components": [
+                    {"component_id": "rueda", "mechanism_id": "rueda_hidraulica", "material_id": "madera_roble", "quantity": 1},
+                    {"component_id": "eje", "mechanism_id": "eje_engranaje", "material_id": "hierro", "quantity": 1},
+                ],
+                "connections": [{"from_comp": "rueda", "from_port": "mechanical", "to_comp": "eje", "to_port": "mechanical"}],
+                "operating_temp_c": 35.0,
+                "product": "Paño Hilado Mecánicamente",
+            },
+        ]
+        if self._open_combo_cursor >= len(combos):
+            return []
+        c = combos[self._open_combo_cursor]
+        self._open_combo_cursor += 1
+        self.open_ended_explorations_count += 1
+
+        proc_eval = sci.physics.evaluate_process(
+            process_type=c["process_type"],
+            inputs=c["inputs"],
+            energy_source_id=c["energy_source_id"],
+            ambient_temp_c=c["ambient_temp_c"],
+            seed_tag=f"open_{cur_tick}_{self._open_combo_cursor}",
+        )
+        if not proc_eval.get("valid"):
+            return []
+
+        tech_res = sci.propose_and_validate_invention(
+            name=c["tech_name"],
+            description=f"Combinación exploratoria validada sobre proceso '{c['process_type']}' (rendimiento {proc_eval.get('yield_ratio')}).",
+            inventor_npc=lead,
+            location_id=loc_id,
+            problem_solved=c["problem"],
+            components=c["components"],
+            connections=c["connections"],
+            energy_source_id="corriente_fluvial" if c["energy_source_id"] == "red_electrica" and "rueda_hidraulica" in str(c["components"]) else c["energy_source_id"],
+            operating_temp_c=c["operating_temp_c"],
+            outputs={"product_name": c["product"], "process_eval": proc_eval},
+            tick=cur_tick,
+            world_server=world_server,
+            charge_resources=False,
+        )
+        if tech_res.get("success"):
+            return [{
+                "type": "open_ended_combinatorial_invention",
+                "tick": cur_tick,
+                "time_str": time_str,
+                "icon": "⚗️",
+                "actor": lead,
+                "process_type": c["process_type"],
+                "tech_id": tech_res["technology"]["tech_id"],
+                "message": f"⚗️ [{time_str} | EXPLORACIÓN ABIERTA] {lead} validó proceso '{c['process_type']}' y construyó '{c['tech_name']}'.",
+            }]
+        return []
 
     def step_autonomous_science(self, world_server: Any, cur_tick: int, time_str: str) -> List[Dict[str, Any]]:
         """Pulso periódico de estudio de documentos heredados, ciencia autónoma e invención."""
@@ -388,5 +584,9 @@ class ScienceAutonomyDriver:
                     "model_version": val.get("model_version"),
                     "message": f"📐 [{time_str} | MODELO FÍSICO] {lead} amplió el modelo físico en sandbox -> v{val.get('model_version')}.",
                 })
+                return events
 
+        # 3d. Exploración abierta (LLM 4B o combinatoria sobre procesos no térmicos del catálogo)
+        open_evs = self._run_open_ended_combinatorial_exploration(world_server, lead, loc_id, cur_tick, time_str)
+        events.extend(open_evs)
         return events

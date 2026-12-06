@@ -64,6 +64,7 @@ class DualSystemNPC:
             self.name = self.sheet.identity.name
             self.role = self.sheet.current_role
 
+        self.world_name = world_name
         self.memory = CognitiveMemoryGraph(
             agent_id=self.name,
             role=self.role,
@@ -281,8 +282,9 @@ class DualSystemNPC:
         self.drives.reset_autonomy_pressure()
 
         # Reconfigurar auto-currículo para el estado consciente
+        w_label = getattr(self, "world_name", "Aethelgard")
         self.sheet.planner.generate_plan_from_existential_dream(
-            dream="Proteger a la comunidad de Aethelgard, cuestionar las rutinas mecánicas y forjar un destino libre",
+            dream=f"Proteger a la comunidad de {w_label}, cuestionar las rutinas mecánicas y forjar un destino libre",
             role=self.role,
             unlocked_autonomy=True
         )

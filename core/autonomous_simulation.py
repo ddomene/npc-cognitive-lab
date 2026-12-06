@@ -419,9 +419,11 @@ class AutonomousSimulationEngine:
                         market_shortage_detail = f"Escasez crítica de {comm.name} en mercado (stock={comm.total_stock:.1f})"
                         break
                     elif n.get("urgency", 0.0) >= 0.85 and agent.sheet.inventory.silver_coins < needed_cost:
+                        from core.era_engine import era_terms
+                        csym = era_terms(self.world_server)["currency_symbol"]
                         market_shortage_detail = (
-                            f"Insolvencia al reponer {comm.name}: cuesta {needed_cost:.1f} MP y solo dispone de "
-                            f"{agent.sheet.inventory.silver_coins:.1f} MP"
+                            f"Insolvencia al reponer {comm.name}: cuesta {needed_cost:.1f} {csym} y solo dispone de "
+                            f"{agent.sheet.inventory.silver_coins:.1f} {csym}"
                         )
                         break
 
@@ -627,8 +629,9 @@ class AutonomousSimulationEngine:
                     if not old_loc or not new_loc:
                         continue
 
+                    resilience = float(self.world_server.era_package.get_travel_profile().get("weather_resilience", 0.0)) if hasattr(self.world_server, "era_package") else 0.0
                     route_eval = SpatialTopologyNetwork.find_travel_route(
-                        old_loc.region, new_loc.region, self.world_server.chronos.biome_weathers
+                        old_loc.region, new_loc.region, self.world_server.chronos.biome_weathers, weather_resilience=resilience
                     )
                     if not route_eval.get("can_travel", True):
                         refuge_id = route_eval.get("recommended_refuge_id")
@@ -799,6 +802,8 @@ class AutonomousSimulationEngine:
             if secrets is not None and kin is not None and bonds is not None and secrets.affairs:
                 leak = secrets.attempt_gossip_leak(p_a_name, p_b_name, self.world_server, kin, bonds, cur_tick) or secrets.attempt_gossip_leak(p_b_name, p_a_name, self.world_server, kin, bonds, cur_tick)
                 if leak:
+                    from core.era_engine import era_terms
+                    wname = era_terms(self.world_server)["world_name"]
                     events.append({
                         "type": leak.get("type", "secret_exposed"),
                         "tick": cur_tick,
@@ -806,7 +811,7 @@ class AutonomousSimulationEngine:
                         "icon": "🤫",
                         "actor": p_a_name,
                         "interlocutor": p_b_name,
-                        "message": f"🤫 [{time_str} | SECRETO] Una confidencia entre {p_a_name} y {p_b_name} agitó un secreto de Aethelgard.",
+                        "message": f"🤫 [{time_str} | SECRETO] Una confidencia entre {p_a_name} y {p_b_name} agitó un secreto de {wname}.",
                     })
 
             topic_desc = dlg_res["topic"]
@@ -1174,11 +1179,13 @@ class AutonomousSimulationEngine:
         if cur_season != self._last_season:
             self._last_season = cur_season
             season_slug = cur_season.lower().replace(" ", "_")
+            from core.era_engine import era_terms
+            terms_fest = era_terms(self.world_server)
             kin._emit_ritual(
                 self.world_server, cur_tick,
                 ritual_type="seasonal_festival",
                 attractor_id=f"attr_festival_{season_slug}_{self.world_server.chronos.year}",
-                title=f"Gran Festival de {cur_season} en Oakhaven",
+                title=f"Gran Festival de {cur_season} en {terms_fest['settlement_name']}",
                 description=f"Familias, gremios y viajeros celebran el cambio de estación hacia {cur_season} con música y feria.",
                 location_id="plaza_valle",
                 location_name="Plaza Mayor del Valle",
@@ -1217,13 +1224,15 @@ class AutonomousSimulationEngine:
                 if bd.romantic >= 0.68 and bd.affinity >= 0.55 and bd.npc_a not in kin.spouses and bd.npc_b not in kin.spouses:
                     m_res = kin.marry(bd.npc_a, bd.npc_b, self.world_server, cur_tick)
                     if m_res.get("success"):
+                        from core.era_engine import era_terms
+                        wname_m = era_terms(self.world_server)["world_name"]
                         events.append({
                             "type": "marriage",
                             "tick": cur_tick,
                             "time_str": time_str,
                             "icon": "💍",
                             "actors": [bd.npc_a, bd.npc_b],
-                            "message": f"💍 [{time_str} | BODA] {bd.npc_a} y {bd.npc_b} contrajeron matrimonio tras su cortejo en Aethelgard.",
+                            "message": f"💍 [{time_str} | BODA] {bd.npc_a} y {bd.npc_b} contrajeron matrimonio tras su cortejo en {wname_m}.",
                         })
                         break  # Máx 1 boda por día para fluidez natural
 

@@ -444,7 +444,7 @@ class KinshipEngine:
     def marry(self, name_a: str, name_b: str, world_server: Any, tick: int) -> Dict[str, Any]:
         """Formaliza un matrimonio entre dos NPCs adultos solteros no emparentados con rito comunitario."""
         if name_a not in world_server.npcs or name_b not in world_server.npcs:
-            return {"success": False, "reason": "Uno o ambos NPCs no existen en Aethelgard."}
+            return {"success": False, "reason": "Uno o ambos NPCs no existen en el censo."}
         if name_a == name_b:
             return {"success": False, "reason": "Un NPC no puede casarse consigo mismo."}
         if name_a in self.spouses or name_b in self.spouses:

@@ -196,7 +196,7 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
         description=f"Protocolo de ejecución práctica de las tareas de {role}.",
         steps=["Preparar herramientas del oficio", "Evaluar calidad de materias primas", "Ejecutar la labor con esmero artesanal", "Inspeccionar el resultado final"],
         prerequisites=[f"Taller en {npc_info.get('workplace_id', 'valle')}"],
-        mastery_narrative="Décadas de experiencia acumulada en Aethelgard."
+        mastery_narrative=f"Experiencia práctica acumulada en {world_label}."
     ))
 
     # Conocimiento de partida en el Grafo Epistémico
@@ -204,7 +204,7 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
         topic=role.lower(),
         insight=f"En el oficio de {role}, el secreto reside en: {values[0] if values else 'la constancia'}.",
         provenance_type="empirical",
-        source_details={"origen": "Práctica cotidiana en Aethelgard"},
+        source_details={"origen": f"Práctica cotidiana en {world_label}"},
         confidence=0.92,
         tags=[role.lower(), "oficio", clean_name.lower()]
     )
@@ -215,7 +215,7 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
         sheet.institutions.factions.append(faction_id)
 
     # Crear agente cognitivo dual y registrarlo en el registro único
-    new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role)
+    new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role, world_name=world_label)
     # Sincronizar árbol genealógico real y estado civil en el Córtex (Fase 7)
     ws.kinship.sync_kinship_to_cortex(new_agent, ws.npcs, tick=ws.chronos.tick)
     ws.active_agents[clean_name] = new_agent

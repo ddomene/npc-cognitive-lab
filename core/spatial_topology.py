@@ -438,11 +438,13 @@ class SpatialTopologyNetwork:
         }
 
     @classmethod
-    def find_travel_route(cls, from_biome: str, to_biome: str, biome_weathers: Dict[str, str]) -> Dict[str, Any]:
+    def find_travel_route(cls, from_biome: str, to_biome: str, biome_weathers: Dict[str, str],
+                          weather_resilience: float = 0.0) -> Dict[str, Any]:
         """
         Determina si un NPC o jugador puede viajar entre dos biomas.
         Si from_biome == to_biome, el movimiento local DENTRO del bioma está SIEMPRE permitido.
-        Si no, busca una ruta válida en el grafo que no tenga ningún paso cortado.
+        Si `weather_resilience >= 0.70` (épocas con transporte urbano/ferroviario/orbital moderno),
+        la infraestructura supera temporales ordinarios y mantiene el tránsito abierto.
         """
         if from_biome == to_biome:
             return {
@@ -450,6 +452,38 @@ class SpatialTopologyNetwork:
                 "is_local": True,
                 "route": [from_biome],
                 "message": "Desplazamiento local permitido dentro del mismo bioma."
+            }
+
+        if weather_resilience >= 0.70:
+            return {
+                "can_travel": True,
+                "is_local": False,
+                "infrastructure_resilient": True,
+                "route": [from_biome, to_biome],
+                "steps_count": 1,
+                "message": f"Tránsito garantizado por infraestructura de alta resiliencia climática ({int(weather_resilience * 100)}%).",
+            }
+
+        # Si el escenario utiliza biomas personalizados fuera del catálogo Aethelgard, evaluar ambos extremos
+        if from_biome not in cls.BIOMES or to_biome not in cls.BIOMES:
+            w_from = biome_weathers.get(from_biome, "despejado")
+            w_to = biome_weathers.get(to_biome, "despejado")
+            if w_from == "tormenta" and w_to == "tormenta":
+                return {
+                    "can_travel": False,
+                    "is_local": False,
+                    "route": None,
+                    "blocked_reason": "Tormenta severa simultánea en origen y destino.",
+                    "recommended_refuge_id": None,
+                    "recommended_refuge_name": from_biome,
+                    "message": "⛔ VIAJE IMPOSIBLE: Tormenta severa simultánea en origen y destino.",
+                }
+            return {
+                "can_travel": True,
+                "is_local": False,
+                "route": [from_biome, to_biome],
+                "steps_count": 1,
+                "message": f"Ruta despejada entre {from_biome} y {to_biome}.",
             }
 
         # Búsqueda en anchura (BFS) del camino más corto con pasos abiertos
