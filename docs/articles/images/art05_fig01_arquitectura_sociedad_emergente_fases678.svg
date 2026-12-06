@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 710" width="1260" height="710" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/></marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/></marker>
+  </defs>
+  <rect width="1260" height="710" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1232" height="682" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="36" y="48" fill="#e2e8f0" font-size="19.5" font-weight="700">Figura 1 — Arquitectura Macro de Sociedad Emergente (Fases 6–8): Cuatro Pilares Institucionales Acoplados</text>
+  <text x="36" y="70" fill="#94a3b8" font-size="12.2">Interacción causal entre territorio, mercado, gobernanza, genealogía 3G, secretos ToM de 2.º orden, salud y justicia sobre el Córtex Bi-Temporal y SQLite</text>
+  <line x1="36" y1="82" x2="1224" y2="82" stroke="#1e293b" stroke-width="1"/>
+
+<rect x="36" y="98" width="582" height="224" rx="11" fill="#111827" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="36" y="98" width="582" height="30" rx="11" fill="#f59e0b" fill-opacity="0.16"/>
+  <rect x="36" y="118" width="582" height="10" fill="#f59e0b" fill-opacity="0.16"/>
+  <text x="50" y="118" fill="#f59e0b" font-size="10.8" font-weight="700">PILAR 1 · FASE 6A — ECONOMÍA TERRITORIAL Y AGENCIA</text>
+  <text x="50" y="146" fill="#e2e8f0" font-size="13.2" font-weight="700">Clima→Pasos→Mercado, Comercio Bilateral, Crédito y Obras</text>
+  <text x="50" y="166" fill="#cbd5e1" font-size="11">• SpatialTopologyNetwork (30 pasos) → cortes reducen caravanas al 15 %</text>
+  <text x="50" y="183.5" fill="#cbd5e1" font-size="11">• CityResourceMarket: precios elásticos por escasez + 5 materias base</text>
+  <text x="50" y="201.0" fill="#cbd5e1" font-size="11">• NPCAgencyToolbox: comercio NPC↔NPC (TRADES_WITH) + impuestos</text>
+  <text x="50" y="218.5" fill="#cbd5e1" font-size="11">• Contratos formales + Préstamos (0 % familia vs 10 % comercial + mora)</text>
+  <text x="50" y="236.0" fill="#cbd5e1" font-size="11">• SocialReputationEngine: 5 niveles (0,80× a 0,0× veto) + difusión gremial</text>
+  <text x="50" y="253.5" fill="#cbd5e1" font-size="11">• Patrocinio autónomo de 100 solares edificables (+12 mad., +10 pied.)</text>
+  <text x="50" y="271.0" fill="#cbd5e1" font-size="11">• Módulos: resource_market.py · agency_tools.py · reputation_commerce.py</text>
+<rect x="642" y="98" width="582" height="224" rx="11" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="642" y="98" width="582" height="30" rx="11" fill="#38bdf8" fill-opacity="0.16"/>
+  <rect x="642" y="118" width="582" height="10" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="656" y="118" fill="#38bdf8" font-size="10.8" font-weight="700">PILAR 2 · FASE 6B — GOBERNANZA Y FACCIONES</text>
+  <text x="656" y="146" fill="#e2e8f0" font-size="13.2" font-weight="700">4 Facciones (205 NPCs), Asambleas Racionales y Leyes Bi-Temporales</text>
+  <text x="656" y="166" fill="#cbd5e1" font-size="11">• 4 facciones: Artesanos (148), Mercantil (27), Guardia (18), Erudito (12)</text>
+  <text x="656" y="183.5" fill="#cbd5e1" font-size="11">• 6 mociones contextuales: impuestos, subsidio, tope 2×, obra, boicot</text>
+  <text x="656" y="201.0" fill="#cbd5e1" font-size="11">• Voto racional auditable: facción + liquidez + valores + ToM + nepotismo</text>
+  <text x="656" y="218.5" fill="#cbd5e1" font-size="11">• Tesorería Comunal real: impuestos + diezmo + multas − subsidios − obras</text>
+  <text x="656" y="236.0" fill="#cbd5e1" font-size="11">• Embargo oficial GUILD_BOYCOTT bloquea comercio en toda Aethelgard</text>
+  <text x="656" y="253.5" fill="#cbd5e1" font-size="11">• Historial legislativo as_of(tick) + ley_vigente en BiTemporalStore</text>
+  <text x="656" y="271.0" fill="#cbd5e1" font-size="11">• Módulo: governance_engine.py + economy_politics_service.py</text>
+
+  <rect x="36" y="348" width="1188" height="74" rx="11" fill="#172554" stroke="#818cf8" stroke-width="1.6"/>
+  <text x="630" y="372" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">SUSTRATO COGNITIVO Y PERSISTENCIA COMÚN (FUENTE ÚNICA DE VERDAD)</text>
+  <text x="630" y="393" fill="#e2e8f0" font-size="11.2" text-anchor="middle">VanguardCognitiveCortex (BiTemporalStore as_of + Grafo de Entidades) · TheoryOfMindEngine (2.º orden) · MoralLedger</text>
+  <text x="630" y="411" fill="#94a3b8" font-size="10.6" text-anchor="middle">NarrativeFieldManager (atractores dinámicos de crisis, boda, escándalo y brote) · Persistencia SQLite (data/aethelgard.db)</text>
+
+<rect x="36" y="448" width="582" height="212" rx="11" fill="#111827" stroke="#22c55e" stroke-width="1.6"/>
+  <rect x="36" y="448" width="582" height="30" rx="11" fill="#22c55e" fill-opacity="0.16"/>
+  <rect x="36" y="468" width="582" height="10" fill="#22c55e" fill-opacity="0.16"/>
+  <text x="50" y="468" fill="#22c55e" font-size="10.8" font-weight="700">PILAR 3 · FASE 7 — PARENTESCO 3G, VÍNCULOS Y SECRETOS ToM</text>
+  <text x="50" y="496" fill="#e2e8f0" font-size="13.2" font-weight="700">Genealogía, Demografía Viva, Mentoría y Secretos de 2.º Orden</text>
+  <text x="50" y="516" fill="#cbd5e1" font-size="11">• KinshipEngine: inferencia 3G (padres, abuelos, tíos, primos, políticos)</text>
+  <text x="50" y="533.5" fill="#cbd5e1" font-size="11">• Bloqueo anti-consanguinidad (8 códigos) + bodas y divorcios as_of</text>
+  <text x="50" y="551.0" fill="#cbd5e1" font-size="11">• Demografía lab/realistic: nacimientos dinámicos, etapas y herencia</text>
+  <text x="50" y="568.5" fill="#cbd5e1" font-size="11">• SocialBondsEngine: vector 5D, 8 etapas, nepotismo (+0,28 a −0,55)</text>
+  <text x="50" y="586.0" fill="#cbd5e1" font-size="11">• Mentoría Voyager: clona ExecutableSkill al 65 % (vs 45 % difusión)</text>
+  <text x="50" y="603.5" fill="#cbd5e1" font-size="11">• SecretsAndDramaEngine: falsa creencia Sally-Anne, testigos y chisme</text>
+  <text x="50" y="621.0" fill="#cbd5e1" font-size="11">• Módulos: kinship_engine.py · social_bonds_engine.py · secrets_and_drama_engine.py</text>
+<rect x="642" y="448" width="582" height="212" rx="11" fill="#111827" stroke="#f43f5e" stroke-width="1.6"/>
+  <rect x="642" y="448" width="582" height="30" rx="11" fill="#f43f5e" fill-opacity="0.16"/>
+  <rect x="642" y="468" width="582" height="10" fill="#f43f5e" fill-opacity="0.16"/>
+  <text x="656" y="468" fill="#f43f5e" font-size="10.8" font-weight="700">PILAR 4 · FASE 8 — SALUD COMUNITARIA Y JUSTICIA COMARCAL</text>
+  <text x="656" y="496" fill="#e2e8f0" font-size="13.2" font-weight="700">Curanderas/Boticarias (6), Guardia Comarcal (18) y Rumores</text>
+  <text x="656" y="516" fill="#cbd5e1" font-size="11">• 3 dolencias reales: fiebre_estacional, agotamiento_temporal, catarro</text>
+  <text x="656" y="533.5" fill="#cbd5e1" font-size="11">• Drenaje energético cada 8 ticks + brote sanitario (&gt;=3 enfermos)</text>
+  <text x="656" y="551.0" fill="#cbd5e1" font-size="11">• Tarifa justa: 6 MP + impuesto (solvente) vs 0 MP solidario (familia/pobre)</text>
+  <text x="656" y="568.5" fill="#cbd5e1" font-size="11">• 3 delitos: hurto_desesperado (10 MP), altercado (12 MP), fraude (22 MP)</text>
+  <text x="656" y="586.0" fill="#cbd5e1" font-size="11">• Guardia recauda multas a Tesorería + detención temporal por insolvencia</text>
+  <text x="656" y="603.5" fill="#cbd5e1" font-size="11">• RumorEpidemicEngine: exageración por pánico PAD + filtro escéptico</text>
+  <text x="656" y="621.0" fill="#cbd5e1" font-size="11">• Módulos: health_justice_engine.py · epidemic_rumors.py · social_diffusion.py</text>
+<line x1="618" y1="210" x2="640" y2="210" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+<line x1="640" y1="226" x2="618" y2="226" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrCyan)"/>
+<line x1="618" y1="554" x2="640" y2="554" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+<line x1="640" y1="570" x2="618" y2="570" stroke="#f43f5e" stroke-width="2.2" marker-end="url(#arrRose)"/>
+<line x1="320" y1="322" x2="320" y2="346" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrCyan)"/>
+<line x1="940" y1="322" x2="940" y2="346" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+<line x1="320" y1="448" x2="320" y2="424" stroke="#22c55e" stroke-width="2" marker-end="url(#arrGreen)"/>
+<line x1="940" y1="448" x2="940" y2="424" stroke="#f43f5e" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <text x="36" y="688" fill="#64748b" font-size="10.4">Arquitectura auditada sobre governance_engine, agency_tools, kinship_engine, social_bonds_engine, secrets_and_drama y health_justice.</text>
+  <text x="1224" y="688" fill="#64748b" font-size="10.4" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artículo 05</text>
+</svg>

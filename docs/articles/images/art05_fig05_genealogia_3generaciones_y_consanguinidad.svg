@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 720" width="1260" height="720" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/></marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/></marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/></marker>
+  </defs>
+  <rect width="1260" height="720" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1232" height="692" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="36" y="48" fill="#e2e8f0" font-size="19.5" font-weight="700">Figura 5 — Grafo Genealógico de 3 Generaciones (Familia Thorne), Censo de 205 NPCs y Cortafuegos Anti-Consanguinidad</text>
+  <text x="36" y="70" fill="#94a3b8" font-size="12.2">Inferencia matemática exacta de 12 códigos de parentesco desde aristas atómicas (PARENT_OF, SPOUSE_OF, EX_SPOUSE_OF) en core/kinship_engine.py</text>
+  <line x1="36" y1="82" x2="1224" y2="82" stroke="#1e293b" stroke-width="1"/>
+
+<rect x="36" y="98" width="694" height="578" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="54" y="124" fill="#22c55e" font-size="13.2" font-weight="700">A. Árbol Genealógico Real en 3 Generaciones (Familia Thorne + Alianza Miller)</text>
+<rect x="50" y="144" width="666" height="134" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+<text x="62" y="164" fill="#f59e0b" font-size="10.2" font-weight="700">GEN 1 (Abuelos)</text>
+<rect x="50" y="312" width="666" height="134" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+<text x="62" y="332" fill="#38bdf8" font-size="10.2" font-weight="700">GEN 2 (Padres / Tíos)</text>
+<rect x="50" y="492" width="666" height="134" rx="9" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+<text x="62" y="512" fill="#22c55e" font-size="10.2" font-weight="700">GEN 3 (Nietos / Primos)</text>
+<rect x="202.0" y="186.0" width="136" height="56" rx="9" fill="#111827" stroke="#f59e0b" stroke-width="1.6"/><text x="270.0" y="210.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Ronald Thorne</text><text x="270.0" y="228.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">62M · Patriarca</text>
+<rect x="402.0" y="186.0" width="136" height="56" rx="9" fill="#111827" stroke="#f59e0b" stroke-width="1.6"/><text x="470.0" y="210.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Remedios Thorne</text><text x="470.0" y="228.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">50F · Matriarca</text>
+<line x1="338" y1="214" x2="402" y2="214" stroke="#ec4899" stroke-width="2.5"/>
+<text x="370" y="206" fill="#ec4899" font-size="9.2" font-weight="700" text-anchor="middle">SPOUSE_OF</text>
+<rect x="82.0" y="356.0" width="136" height="56" rx="9" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/><text x="150.0" y="380.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Jarek Thorne</text><text x="150.0" y="398.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">39M · Primogénito</text>
+<rect x="242.0" y="356.0" width="136" height="56" rx="9" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/><text x="310.0" y="380.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Braulio Thorne</text><text x="310.0" y="398.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">27M · Tío</text>
+<rect x="402.0" y="356.0" width="136" height="56" rx="9" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/><text x="470.0" y="380.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Nalia Thorne</text><text x="470.0" y="398.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">31F · Tía / Madre</text>
+<rect x="567.0" y="356.0" width="136" height="56" rx="9" fill="#111827" stroke="#818cf8" stroke-width="1.6" stroke-dasharray="5 3"/><text x="635.0" y="380.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Gervasio Miller</text><text x="635.0" y="398.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">23M · Yerno / Cuñado</text>
+<line x1="538" y1="384" x2="567" y2="384" stroke="#ec4899" stroke-width="2.4" stroke-dasharray="4 2"/>
+<text x="552" y="376" fill="#ec4899" font-size="8.5" font-weight="700" text-anchor="middle">Boda</text>
+<line x1="370" y1="214" x2="370" y2="288" stroke="#f59e0b" stroke-width="1.8"/>
+<line x1="150" y1="288" x2="470" y2="288" stroke="#f59e0b" stroke-width="1.8"/>
+<line x1="150" y1="288" x2="150" y2="354" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrAmber)"/>
+<line x1="310" y1="288" x2="310" y2="354" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrAmber)"/>
+<line x1="470" y1="288" x2="470" y2="354" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrAmber)"/>
+<rect x="67.0" y="532.0" width="136" height="56" rx="9" fill="#111827" stroke="#22c55e" stroke-width="1.6"/><text x="135.0" y="556.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Aurelia Thorne</text><text x="135.0" y="574.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">22F · Nieta</text>
+<rect x="227.0" y="532.0" width="136" height="56" rx="9" fill="#111827" stroke="#22c55e" stroke-width="1.6"/><text x="295.0" y="556.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Cosme Thorne</text><text x="295.0" y="574.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">19M · Nieto</text>
+<rect x="484.0" y="532.0" width="136" height="56" rx="9" fill="#111827" stroke="#14b8a6" stroke-width="1.6" stroke-dasharray="5 3"/><text x="552.0" y="556.0" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">Brisa (Dinámica)</text><text x="552.0" y="574.0" fill="#94a3b8" font-size="9.5" text-anchor="middle">0F → Aprendiz · Prima</text>
+<line x1="150" y1="412" x2="150" y2="466" stroke="#38bdf8" stroke-width="1.8"/>
+<line x1="135" y1="466" x2="295" y2="466" stroke="#38bdf8" stroke-width="1.8"/>
+<line x1="135" y1="466" x2="135" y2="530" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+<line x1="295" y1="466" x2="295" y2="530" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+<line x1="552" y1="384" x2="552" y2="530" stroke="#14b8a6" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrTeal)"/>
+<path d="M 203 586 C 320 622, 430 622, 484 586" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="4 3"/>
+<rect x="278" y="600" width="144" height="19" rx="5" fill="#111827" stroke="#a855f7" stroke-width="1"/>
+<text x="350" y="613" fill="#a855f7" font-size="9.5" font-weight="700" text-anchor="middle">Inferido: cousin (grado 4)</text>
+<text x="56" y="660" fill="#94a3b8" font-size="10">Líneas sólidas = catálogo T-0 · Discontinuas = boda + parto dinámico en simulación (205 → 206 NPCs, Benchmark #17).</text>
+<rect x="748" y="98" width="476" height="274" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="764" y="124" fill="#38bdf8" font-size="13" font-weight="700">B. Censo Genealógico Inicial (T=0 · 205 NPCs)</text>
+<text x="764" y="142" fill="#94a3b8" font-size="10.4">92 grupos · 14 clanes de sangre · Edades 18–68 años (media 38.0)</text>
+<text x="764" y="176" fill="#cbd5e1" font-size="10.8" font-weight="600">Padre/Madre ↔ Hijo/a</text>
+<rect x="934" y="164" width="224" height="18" rx="4" fill="#0f172a"/>
+<rect x="934" y="164" width="210.6" height="18" rx="4" fill="#22c55e"/>
+<text x="1166" y="177" fill="#22c55e" font-size="11" font-weight="700">47 pares</text>
+<text x="764" y="214" fill="#cbd5e1" font-size="10.8" font-weight="600">Hermanos (sibling)</text>
+<rect x="934" y="202" width="224" height="18" rx="4" fill="#0f172a"/>
+<rect x="934" y="202" width="89.6" height="18" rx="4" fill="#38bdf8"/>
+<text x="1166" y="215" fill="#38bdf8" font-size="11" font-weight="700">20 pares</text>
+<text x="764" y="252" fill="#cbd5e1" font-size="10.8" font-weight="600">Matrimonios (spouse)</text>
+<rect x="934" y="240" width="224" height="18" rx="4" fill="#0f172a"/>
+<rect x="934" y="240" width="49.3" height="18" rx="4" fill="#ec4899"/>
+<text x="1166" y="253" fill="#ec4899" font-size="11" font-weight="700">11 pares</text>
+<text x="764" y="290" fill="#cbd5e1" font-size="10.8" font-weight="600">Abuelo/a ↔ Nieto/a</text>
+<rect x="934" y="278" width="224" height="18" rx="4" fill="#0f172a"/>
+<rect x="934" y="278" width="22.4" height="18" rx="4" fill="#f59e0b"/>
+<text x="1166" y="291" fill="#f59e0b" font-size="11" font-weight="700">5 pares</text>
+<text x="764" y="328" fill="#cbd5e1" font-size="10.8" font-weight="600">Tío/a ↔ Sobrino/a</text>
+<rect x="934" y="316" width="224" height="18" rx="4" fill="#0f172a"/>
+<rect x="934" y="316" width="22.4" height="18" rx="4" fill="#a855f7"/>
+<text x="1166" y="329" fill="#a855f7" font-size="11" font-weight="700">5 pares</text>
+<rect x="748" y="388" width="476" height="288" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="764" y="414" fill="#f43f5e" font-size="13" font-weight="700">C. Cortafuegos Anti-Consanguinidad (CLOSE_BLOOD_CODES)</text>
+<text x="764" y="431" fill="#94a3b8" font-size="10.2">Bloquea 8 códigos sanguíneos cercanos en matrimonio, romance y concepción</text>
+<rect x="762" y="444" width="448" height="36" rx="7" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
+<text x="772" y="459" fill="#e2e8f0" font-size="10.6" font-weight="700">Jarek + Nalia</text>
+<text x="904" y="459" fill="#94a3b8" font-size="9.8">sibling (grado 2)</text>
+<text x="772" y="474" fill="#cbd5e1" font-size="9.2">Matrimonio prohibido por consanguinidad (hermano).</text>
+<rect x="1124" y="452" width="78" height="20" rx="5" fill="#f43f5e" fill-opacity="0.22"/>
+<text x="1163" y="465.5" fill="#f43f5e" font-size="9" font-weight="700" text-anchor="middle">BLOQUEADO ✗</text>
+<rect x="762" y="487" width="448" height="36" rx="7" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
+<text x="772" y="502" fill="#e2e8f0" font-size="10.6" font-weight="700">Ronald + Nalia</text>
+<text x="904" y="502" fill="#94a3b8" font-size="9.8">parent (grado 1)</text>
+<text x="772" y="517" fill="#cbd5e1" font-size="9.2">Al menos uno de los dos ya está casado.</text>
+<rect x="1124" y="495" width="78" height="20" rx="5" fill="#f43f5e" fill-opacity="0.22"/>
+<text x="1163" y="508.5" fill="#f43f5e" font-size="9" font-weight="700" text-anchor="middle">BLOQUEADO ✗</text>
+<rect x="762" y="530" width="448" height="36" rx="7" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
+<text x="772" y="545" fill="#e2e8f0" font-size="10.6" font-weight="700">Ronald + Aurelia</text>
+<text x="904" y="545" fill="#94a3b8" font-size="9.8">grandparent (grado 2)</text>
+<text x="772" y="560" fill="#cbd5e1" font-size="9.2">Al menos uno de los dos ya está casado.</text>
+<rect x="1124" y="538" width="78" height="20" rx="5" fill="#f43f5e" fill-opacity="0.22"/>
+<text x="1163" y="551.5" fill="#f43f5e" font-size="9" font-weight="700" text-anchor="middle">BLOQUEADO ✗</text>
+<rect x="762" y="573" width="448" height="36" rx="7" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
+<text x="772" y="588" fill="#e2e8f0" font-size="10.6" font-weight="700">Nalia + Aurelia</text>
+<text x="904" y="588" fill="#94a3b8" font-size="9.8">uncle_aunt (grado 3)</text>
+<text x="772" y="603" fill="#cbd5e1" font-size="9.2">Matrimonio prohibido por consanguinidad (tía).</text>
+<rect x="1124" y="581" width="78" height="20" rx="5" fill="#f43f5e" fill-opacity="0.22"/>
+<text x="1163" y="594.5" fill="#f43f5e" font-size="9" font-weight="700" text-anchor="middle">BLOQUEADO ✗</text>
+<rect x="762" y="616" width="448" height="36" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="1"/>
+<text x="772" y="631" fill="#e2e8f0" font-size="10.6" font-weight="700">Nalia + Gervasio</text>
+<text x="904" y="631" fill="#94a3b8" font-size="9.8">none (grado 99)</text>
+<text x="772" y="646" fill="#cbd5e1" font-size="9.2">Matrimonio autorizado</text>
+<rect x="1124" y="624" width="78" height="20" rx="5" fill="#22c55e" fill-opacity="0.22"/>
+<text x="1163" y="637.5" fill="#22c55e" font-size="9" font-weight="700" text-anchor="middle">PERMITIDO ✓</text>
+  <text x="36" y="698" fill="#64748b" font-size="10.4">Censo verificado directamente sobre WorldServer().kinship (T-0) y pruebas reales de KinshipEngine.marry() / are_closely_related().</text>
+  <text x="1224" y="698" fill="#64748b" font-size="10.4" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artículo 05</text>
+</svg>

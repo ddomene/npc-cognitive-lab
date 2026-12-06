@@ -10,7 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Pytest-64%2F64%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Wissenschaftliche%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
-[![Artikel](https://img.shields.io/badge/Wissenschaftliche%20Artikel-Reihe%20(4%2F6)-f59e0b)](docs/articles/README.md)
+[![Artikel](https://img.shields.io/badge/Wissenschaftliche%20Artikel-Reihe%20(5%2F6)-f59e0b)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/Lokales%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -88,8 +88,8 @@ Tiefgehende wissenschaftliche Dokumentation des Projekts (auf Spanisch verfasst)
 | **02** | [**6-Modaler Gedächtnis-Kortex, Bitemporaler Speicher, Core Memory & Hybride 5-Kanal-RRF-Suche**](docs/articles/02_cortex_6modal_bitemporal_core_memory_rrf.md) | `VanguardCognitiveCortex`, `as_of(tick)`, `<memory_ops>` (Letta), ONNX 384d + BM25 + Spreading Activation + A-MEM, *Dreaming*, 5-Seed-Ablation (`0,9038`) & LongMemEval (`19/20`) + 34 Referenzen. | ✅ Veröffentlicht |
 | **03** | [**Fast Decision Gating (<1 ms), System 1/System 2 & Lokales Dual-LLM-Routing**](docs/articles/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) | `FastDecisionGate` (`p50=0,045 ms`, `0 Tok`), *lock-free* HTTP-I/O, `reasoning_effort="none"`, 90-Tage-Simulation (Run 1 vs. Run 2 vs. Ohne LLM) & Live-Test `Gemma 4` (`4/4` vs. `0/4`) + 27 Referenzen. | ✅ Veröffentlicht |
 | **04** | [**D2A-Triebautonomie, Utility GOAP, HTN, ExpeL/Reflexion, Dreaming & CogLOD-Skalierung**](docs/articles/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) | 9 D2A-Triebe (`72h`), 9 GOAP-Ziele + 7 Phobie-Archetypen, HTN (`5/5`), Studium→Markt→Anti-Inflation (`12T`), *Dreaming* (`30T`) & `CogLOD` + Memoization (`78,43%`, **`19,54×`**) + 8 SVGs, 4 Mermaid & 34 Referenzen. | ✅ Veröffentlicht |
-| **05** | *Emergente Gesellschaft: Klima→Markt, Governance, Verwandtschaft, ToM-Geheimnisse & Ordnung* | Fraktionen, Versammlungen, 3G-Genealogie, *Voyager*-Mentoring, ToM 2. Ordnung, Gesundheit & Justiz. | 🔜 Demnächst |
-| **06** | *91-Tage-Evaluation, 20 Wissenschaftliche Benchmarks, Profiling & Reproduzierbarkeit* | Benchmark-Protokoll, LongMemEval/LoCoMo (20Q), `cProfile`/`tracemalloc`-Profiling und SQLite-Persistenz. | 🔜 Geplant |
+| **05** | [**Emergente Gesellschaft: Territorialökonomie, Governance, 3G-Verwandtschaft, ToM-Geheimnisse 2. Ordnung & Gesundheit/Justiz**](docs/articles/05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md) | Klima→Markt (`7T`, `−29,7%` Peak), 4 Fraktionen + `6×8`-Parlament, 5-Stufen-Reputation + `0%`/`10%`-Kredite, 3G-Genealogie + `3J`-Demografie, 5D-Bindungen (`78→603`), Nepotismus, *Voyager*-Mentoring (`65%`), *Sally–Anne*-ToM, Heilerinnen (`6`) & Wachen (`18`) · `8/8` PASS + 10 SVGs, 5 Mermaid & 36 Referenzen. | ✅ Veröffentlicht |
+| **06** | *91-Tage-Evaluation, 20 Wissenschaftliche Benchmarks, Profiling & Reproduzierbarkeit* | Benchmark-Protokoll, LongMemEval/LoCoMo (20Q), `cProfile`/`tracemalloc`-Profiling und SQLite-Persistenz. | 🔜 Demnächst |
 
 ---
 

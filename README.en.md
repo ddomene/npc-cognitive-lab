@@ -10,7 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Pytest-64%2F64%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Scientific%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
-[![Articles](https://img.shields.io/badge/Scientific%20Articles-Series%20(4%2F6)-f59e0b)](docs/articles/README.md)
+[![Articles](https://img.shields.io/badge/Scientific%20Articles-Series%20(5%2F6)-f59e0b)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -88,8 +88,8 @@ In-depth scientific documentation of the project (written in Spanish), complete 
 | **02** | [**6-Modal Memory Cortex, Bi-Temporal Store, Core Memory & 5-Channel Hybrid RRF Retrieval**](docs/articles/02_cortex_6modal_bitemporal_core_memory_rrf.md) | `VanguardCognitiveCortex`, `as_of(tick)`, `<memory_ops>` (Letta), ONNX 384d + BM25 + Spreading Activation + A-MEM, *Dreaming*, 5-seed ablation (`0.9038`) & LongMemEval (`19/20`) + 34 references. | ✅ Published |
 | **03** | [**Sub-Millisecond Fast Decision Gating, System 1/System 2 & Local Dual-LLM Routing**](docs/articles/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) | `FastDecisionGate` (`p50=0.045 ms`, `0 tok`), lock-free HTTP I/O, `reasoning_effort="none"`, 90-day paired simulation (Run 1 vs. Run 2 vs. Heuristic) & live `Gemma 4` proof (`4/4` vs. `0/4`) + 27 references. | ✅ Published |
 | **04** | [**D2A Desire-Driven Autonomy, Utility GOAP, HTN, ExpeL/Reflexion, Dreaming & CogLOD Scaling**](docs/articles/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) | 9 D2A drives (`72h`), 9 GOAP goals + 7 phobic archetypes, HTN (`5/5`), study→market→anti-inflation mastery (`12d`), *Dreaming* (`30d`) & `CogLOD` + memoization (`78.43%`, **`19.54×`**) + 8 SVGs, 4 Mermaid & 34 references. | ✅ Published |
-| **05** | *Emergent Society: Climate→Market Economy, Governance, Kinship, 2nd-Order ToM Secrets & Civic Order* | Factions, assemblies, 3-generation genealogy, *Voyager* mentorship, 2nd-order ToM affairs, health & justice. | 🔜 Next |
-| **06** | *91-Day Experimental Evaluation, 20 Scientific Benchmarks, Profiling & Reproducibility* | Benchmark suite protocol, LongMemEval/LoCoMo (20Q), `cProfile`/`tracemalloc` profiling & SQLite persistence. | 🔜 Planned |
+| **05** | [**Emergent Society: Territorial Economy, Governance, 3G Kinship, 2nd-Order ToM Secrets & Health/Justice**](docs/articles/05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md) | Climate→market (`7d`, `−29.7%` peak), 4 factions + `6×8` parliament, 5-tier reputation + `0%`/`10%` loans, 3G genealogy + `3yr` demography, 5D bonds (`78→603`), nepotism, *Voyager* mentorship (`65%`), *Sally–Anne* ToM, healers (`6`) & guards (`18`) · `8/8` PASS + 10 SVGs, 5 Mermaid & 36 references. | ✅ Published |
+| **06** | *91-Day Experimental Evaluation, 20 Scientific Benchmarks, Profiling & Reproducibility* | Benchmark suite protocol, LongMemEval/LoCoMo (20Q), `cProfile`/`tracemalloc` profiling & SQLite persistence. | 🔜 Next |
 
 ---
 
