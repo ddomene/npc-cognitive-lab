@@ -36,6 +36,10 @@ from core.social_bonds_engine import SocialBondsEngine
 from core.secrets_and_drama_engine import SecretsAndDramaEngine
 from core.health_justice_engine import HealthAndJusticeEngine
 from core.reputation_commerce import SocialReputationEngine
+from core.era_engine import (
+    ENGINE_VERSION, SCHEMA_VERSION, EraPackage, Scenario, MigrationRecord,
+    EraRegistry, build_locations_and_plots_from_scenario,
+)
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
@@ -47,8 +51,24 @@ from core.services import agent_brain_service as _agent_brain_service
 from core.services import economy_politics_service as _economy_politics_service
 
 class WorldServer:
-    def __init__(self, enable_local_llm: bool = True, llm_endpoint: str = "http://localhost:1234/v1"):
+    def __init__(self, enable_local_llm: bool = True,
+                 llm_endpoint: str = "http://localhost:1234/v1",
+                 era_id: str = "aethelgard_medieval",
+                 scenario_id: Optional[str] = None,
+                 era_package: Optional[EraPackage] = None,
+                 scenario: Optional[Scenario] = None,
+                 demography_mode: Optional[str] = None):
         self.state_lock = threading.RLock()
+        self.engine_version: str = ENGINE_VERSION
+        self.schema_version: int = SCHEMA_VERSION
+        self.era_package: EraPackage = era_package if era_package is not None else EraRegistry.get_era(era_id)
+        self.scenario: Scenario = (
+            scenario
+            if scenario is not None
+            else EraRegistry.get_scenario(scenario_id=scenario_id, era_id=self.era_package.era_id)
+        )
+        self.migrations: List[MigrationRecord] = []
+
         self.locations: Dict[str, LocationSpace] = {}
         self.buildable_plots: Dict[str, BuildablePlot] = {}
         self.npcs: Dict[str, Dict[str, Any]] = {}
@@ -62,10 +82,28 @@ class WorldServer:
         emb.enable_remote_embeddings = enable_local_llm
         self.location_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
         self.whisper_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
-        self.chronos = ChronosWeatherEngine()
-        self.governance = GovernanceEngine()
+
+        start_year = self.scenario.start_year if self.scenario.start_year is not None else self.era_package.calendar.start_year
+        custom_biomes = self.scenario.biomes if (not self.scenario.use_default_aethelgard_catalog and self.scenario.biomes) else None
+        self.chronos = ChronosWeatherEngine(
+            start_tick=0,
+            start_year=start_year,
+            year_suffix=self.era_package.calendar.year_suffix,
+            custom_biomes=custom_biomes,
+        )
+        self.governance = GovernanceEngine(
+            factions_catalog=self.era_package.factions,
+            era_package=self.era_package,
+        )
         self.agency_toolbox = NPCAgencyToolbox()
-        self.kinship = KinshipEngine(DemographyConfig(mode="lab", mortality_enabled=False, max_population=260))
+        eff_demo_mode = demography_mode or self.scenario.demography_mode or "lab"
+        self.kinship = KinshipEngine(
+            DemographyConfig(
+                mode=eff_demo_mode,
+                mortality_enabled=(eff_demo_mode == "realistic"),
+                max_population=260,
+            )
+        )
         self.social_bonds = SocialBondsEngine()
         self.secrets_drama = SecretsAndDramaEngine()
         self.health_justice = HealthAndJusticeEngine()
@@ -73,19 +111,28 @@ class WorldServer:
         self._initialize_world_state()
 
     def _initialize_world_state(self):
-        # 1. Cargar las 160 Ubicaciones en los 20 Biomas desde world_catalog
-        for loc in get_all_locations():
-            self.locations[loc.id] = loc
+        if self.scenario.use_default_aethelgard_catalog:
+            # 1. Cargar las 162 Ubicaciones en los 20 Biomas desde world_catalog
+            for loc in get_all_locations():
+                self.locations[loc.id] = loc
 
-        # 2. Cargar los 100 Solares Edificables en los 20 Biomas
-        for p in get_all_plots():
-            self.buildable_plots[p.id] = p
+            # 2. Cargar los 100 Solares Edificables en los 20 Biomas
+            for p in get_all_plots():
+                self.buildable_plots[p.id] = p
 
-        # 3. Cargar el Censo Completo de los 205 NPCs con Clanes y Familias
-        for n in get_all_npcs():
-            self.npcs[n["name"]] = n
+            # 3. Cargar el Censo Completo de los 205 NPCs con Clanes y Familias
+            for n in get_all_npcs():
+                self.npcs[n["name"]] = n
+        else:
+            locs, plots = build_locations_and_plots_from_scenario(self.scenario)
+            for loc in locs:
+                self.locations[loc.id] = loc
+            for p in plots:
+                self.buildable_plots[p.id] = p
+            for n in self.scenario.npcs:
+                self.npcs[n["name"]] = dict(n)
 
-        # 3b. Fase 6: Asignar facciones / gremios reales a los 205 habitantes
+        # 3b. Fase 6: Asignar facciones / gremios reales según el EraPackage vigente
         self.governance.register_population_factions(self.npcs, self.locations)
 
         # 3c. Fase 7: Inicializar árbol genealógico real y vínculos familiares base
@@ -102,6 +149,78 @@ class WorldServer:
             if loc and npc["name"] not in loc.occupants:
                 loc.occupants.append(npc["name"])
 
+    def get_era_status(self) -> Dict[str, Any]:
+        """Devuelve el estado auditable del paquete de época, escenario y migraciones aplicadas."""
+        return {
+            "engine_version": self.engine_version,
+            "schema_version": self.schema_version,
+            "era_id": self.era_package.era_id,
+            "era_name": self.era_package.name,
+            "era_version": self.era_package.version,
+            "scenario_id": self.scenario.scenario_id,
+            "scenario_name": self.scenario.name,
+            "mode": self.scenario.mode,
+            "calendar_year": self.chronos.calendar_year,
+            "formatted_calendar_year": self.chronos.formatted_calendar_year,
+            "currency": asdict(self.era_package.currency),
+            "factions_count": len(self.era_package.factions),
+            "institutions_count": len(self.era_package.institutions),
+            "locations_count": len(self.locations),
+            "npcs_count": len(self.npcs),
+            "migrations": [m.to_dict() for m in self.migrations],
+            "available_eras": EraRegistry.list_eras_summary(),
+        }
+
+    def switch_era(self, target_era_id: str, force: bool = False, reason: str = "evolucion_continua") -> Dict[str, Any]:
+        """
+        Migra el mundo vivo a otro EraPackage conservando NPCs, familias, relaciones,
+        memorias y cronología (PDF 2 §8.2: cambiar de época sin borrar la identidad del mundo).
+        """
+        with self.state_lock:
+            target_era = EraRegistry.get_era(target_era_id)
+            compat = EraRegistry.evaluate_compatibility(self.era_package, target_era)
+            if not compat["compatible"] and not force:
+                return {
+                    "success": False,
+                    "error": f"Transición directa '{self.era_package.era_id}' -> '{target_era_id}' requiere regla explícita o force=True.",
+                    "compatibility": compat,
+                }
+            old_era_id = self.era_package.era_id
+            faction_map = compat.get("faction_map", {})
+            remapped = self.governance.remap_factions_for_era(
+                target_era, faction_map, self.npcs, self.locations
+            )
+            self.era_package = target_era
+            self.chronos.year_suffix = target_era.calendar.year_suffix
+            # Re-etiquetar facciones en agentes ya hidratados sin borrar su memoria ni vínculos
+            for aname, ag in self.active_agents.items():
+                if hasattr(ag.sheet, "institutions"):
+                    new_fid = self.governance.npc_factions.get(aname)
+                    if new_fid:
+                        ag.sheet.institutions.factions = [new_fid]
+
+            rec = MigrationRecord(
+                migration_id=f"mig_{self.chronos.tick}_{len(self.migrations) + 1:03d}",
+                from_engine_version=self.engine_version,
+                to_engine_version=self.engine_version,
+                from_era_id=old_era_id,
+                to_era_id=target_era.era_id,
+                applied_tick=self.chronos.tick,
+                changes=[
+                    f"Paquete de época actualizado: {old_era_id} -> {target_era.era_id} ({reason})",
+                    f"Facciones remapeadas para {remapped} habitantes sin pérdida de memoria ni genealogía.",
+                    f"Moneda operativa: {target_era.currency.name} ({target_era.currency.symbol}).",
+                ],
+                compatibility_mode=compat.get("mode", "transition_rule"),
+            )
+            self.migrations.append(rec)
+            return {
+                "success": True,
+                "migration": rec.to_dict(),
+                "remapped_npcs": remapped,
+                "era_status": self.get_era_status(),
+            }
+
     # --- ENDPOINTS Y MÉTODOS DEL SERVIDOR ---
 
 
@@ -112,8 +231,14 @@ class WorldServer:
         - Las 30 Conexiones / Pasos inter-bioma con estado en tiempo real (abierto / cortado).
         - Las 160 Ubicaciones situadas en sus biomas correspondientes con sus ocupantes.
         """
+        active_biomes = (
+            self.scenario.biomes
+            if (not self.scenario.use_default_aethelgard_catalog and self.scenario.biomes)
+            else SpatialTopologyNetwork.BIOMES
+        )
+        default_biome_id = next(iter(active_biomes.keys()))
         biomes_dict = {}
-        for b_id, b_node in SpatialTopologyNetwork.BIOMES.items():
+        for b_id, b_node in active_biomes.items():
             w_obj = self.chronos.get_weather_for_biome(b_id)
             temp = self.chronos.calculate_temperature(b_id)
             biomes_dict[b_id] = {
@@ -138,7 +263,32 @@ class WorldServer:
                 }
             }
 
-        transit_info = SpatialTopologyNetwork.evaluate_transit_matrix(self.chronos.biome_weathers)
+        if self.scenario.use_default_aethelgard_catalog:
+            transit_info = SpatialTopologyNetwork.evaluate_transit_matrix(self.chronos.biome_weathers)
+        else:
+            passes = []
+            seen_edges = set()
+            for b_id, b_node in active_biomes.items():
+                for nb in getattr(b_node, "neighbors", []):
+                    edge = tuple(sorted((b_id, nb)))
+                    if edge in seen_edges or nb not in active_biomes:
+                        continue
+                    seen_edges.add(edge)
+                    blocked = self.chronos.biome_weathers.get(b_id) == "tormenta" and self.chronos.biome_weathers.get(nb) == "tormenta"
+                    passes.append({
+                        "id": f"pass_{edge[0]}_{edge[1]}",
+                        "from_biome": edge[0],
+                        "to_biome": edge[1],
+                        "is_open": not blocked,
+                        "status": "blocked" if blocked else "open",
+                    })
+            open_cnt = sum(1 for p in passes if p["is_open"])
+            transit_info = {
+                "passes": passes,
+                "total_passes": len(passes),
+                "open_passes": open_cnt,
+                "blocked_passes": len(passes) - open_cnt,
+            }
 
         # Distribuir ubicaciones con coordenadas relativas dentro de su bioma para el renderizado 2D
         locations_data = []
@@ -147,8 +297,9 @@ class WorldServer:
             locs_by_biome.setdefault(loc.region, []).append(loc)
 
         import math
+        fallback_biome = active_biomes[default_biome_id]
         for b_id, loc_list in locs_by_biome.items():
-            b_coords = SpatialTopologyNetwork.BIOMES.get(b_id, SpatialTopologyNetwork.BIOMES["valle"]).coords_2d
+            b_coords = active_biomes.get(b_id, fallback_biome).coords_2d
             radius = 65
             for idx, loc in enumerate(loc_list):
                 angle = (idx / max(1, len(loc_list))) * 2 * math.pi
@@ -167,6 +318,8 @@ class WorldServer:
                 })
 
         return {
+            "era_id": self.era_package.era_id,
+            "scenario_id": self.scenario.scenario_id,
             "biomes": biomes_dict,
             "passes": transit_info["passes"],
             "total_passes": transit_info["total_passes"],
@@ -174,14 +327,21 @@ class WorldServer:
             "blocked_passes": transit_info["blocked_passes"],
             "locations": locations_data,
             "total_locations": len(locations_data),
-            "chronos": self.chronos.get_atmospheric_state("valle")
+            "chronos": self.chronos.get_atmospheric_state(default_biome_id)
         }
 
     def get_world_map(self) -> Dict[str, Any]:
         """Devuelve la topología de regiones, lugares y parcelas de construcción."""
+        world_title = (
+            "Aethelgard (Mundo Vivo Orgánico a Gran Escala)"
+            if self.scenario.use_default_aethelgard_catalog
+            else f"{self.scenario.name} [{self.era_package.name}]"
+        )
         return {
-            "world_name": "Aethelgard (Mundo Vivo Orgánico a Gran Escala)",
-            "regions": REGIONS,
+            "world_name": world_title,
+            "era_id": self.era_package.era_id,
+            "scenario_id": self.scenario.scenario_id,
+            "regions": REGIONS if self.scenario.use_default_aethelgard_catalog else {bid: b.name for bid, b in self.scenario.biomes.items()},
             "locations": [asdict(loc) for loc in self.locations.values()],
             "buildable_plots": [asdict(p) for p in self.buildable_plots.values()],
             "total_locations": len(self.locations),

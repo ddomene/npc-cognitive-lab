@@ -1,0 +1,264 @@
+{
+  "era_id": "antiquity_100ce",
+  "version": "1.0.0",
+  "name": "Mare Internum — Antigüedad Clásica (100 d. C.)",
+  "description": "Polis portuaria mediterránea con senado patricio, colegios artesanales de cerámica y bronce, navieros marítimos y escuela filosófica.",
+  "currency": {
+    "name": "Denarios",
+    "symbol": "DN",
+    "unit_label": "denarios",
+    "exchange_scale_vs_silver": 1.0
+  },
+  "calendar": {
+    "ticks_per_day": 96,
+    "days_per_year": 365,
+    "start_year": 100,
+    "year_suffix": "d. C.",
+    "era_label": "Antigüedad Clásica"
+  },
+  "factions": {
+    "colegio_artesanos": {
+      "id": "colegio_artesanos",
+      "name": "Collegium de Alfareros y Fundidores",
+      "icon": "🏺",
+      "priorities": [
+        "precios_justos",
+        "impuestos_bajos",
+        "subsidio_escasez",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.1,
+      "role_keywords": [
+        "alfarer",
+        "bronc",
+        "canter",
+        "panader",
+        "tejedor",
+        "olivar",
+        "campesin",
+        "carpinter"
+      ],
+      "is_default": true
+    },
+    "mercaderes_maritimos": {
+      "id": "mercaderes_maritimos",
+      "name": "Consorcio de Navieros y Ánforas",
+      "icon": "⛵",
+      "priorities": [
+        "libre_precio",
+        "tesoreria_solida",
+        "aranceles",
+        "contratos"
+      ],
+      "preferred_tax_max": 0.15,
+      "role_keywords": [
+        "navier",
+        "mercader",
+        "cambist",
+        "aduan",
+        "estibador",
+        "armador"
+      ],
+      "biome_defaults": [
+        "puerto_antiguo"
+      ]
+    },
+    "senado_patricio": {
+      "id": "senado_patricio",
+      "name": "Senado Local y Cohorte Urbana",
+      "icon": "🏛️",
+      "priorities": [
+        "orden",
+        "tesoreria_solida",
+        "boicot_estafadores",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.16,
+      "role_keywords": [
+        "senador",
+        "magistrad",
+        "edil",
+        "legion",
+        "centuri",
+        "vigil"
+      ]
+    },
+    "escuela_filosofica": {
+      "id": "escuela_filosofica",
+      "name": "Pórtico Filosófico y Biblioteca de Papiros",
+      "icon": "📜",
+      "priorities": [
+        "solidaridad",
+        "subsidio_escasez",
+        "libertad",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.12,
+      "role_keywords": [
+        "filósof",
+        "filosof",
+        "médic",
+        "medic",
+        "bibliotec",
+        "escrib",
+        "retóric",
+        "retoric",
+        "astrón",
+        "astron"
+      ]
+    }
+  },
+  "institutions": [
+    {
+      "id": "inst_biblioteca_papiros",
+      "name": "Biblioteca de Papiros del Pórtico",
+      "kind": "archive",
+      "location_id": "biblioteca_papiros"
+    },
+    {
+      "id": "inst_collegium_alfareros",
+      "name": "Collegium de Alfareros del Foro",
+      "kind": "guild",
+      "location_id": "taller_anforas"
+    },
+    {
+      "id": "inst_curia_senado",
+      "name": "Curia del Senado de Ostia Nova",
+      "kind": "council",
+      "location_id": "curia_foro"
+    }
+  ],
+  "professions": [
+    {
+      "id": "alfarero",
+      "name": "Maestro Alfarero de Ánforas",
+      "base_income": 9.0
+    },
+    {
+      "id": "fundidor_bronce",
+      "name": "Fundidor de Bronce",
+      "base_income": 11.0
+    },
+    {
+      "id": "naviero",
+      "name": "Naviero del Mare Internum",
+      "base_income": 14.0
+    },
+    {
+      "id": "filosofo",
+      "name": "Filósofo Natural y Escriba",
+      "base_income": 8.0
+    },
+    {
+      "id": "medico",
+      "name": "Médico Galénico",
+      "base_income": 10.0
+    }
+  ],
+  "starting_technologies": {
+    "materials": [
+      "arcilla",
+      "arena_silice",
+      "piedra_caliza",
+      "marmol",
+      "cobre",
+      "estano",
+      "madera_cedro",
+      "agua",
+      "cal",
+      "papiro"
+    ],
+    "energy_sources": [
+      "lena_fuego",
+      "fuerza_humana",
+      "traccion_animal",
+      "viento_velas"
+    ],
+    "mechanisms": [
+      "palanca",
+      "torno_alfarero",
+      "polea",
+      "horno_barro",
+      "tornillo_hidraulico"
+    ],
+    "processes": [
+      "moldear",
+      "cocer_horno",
+      "fundir_baja_temp",
+      "prensar_aceite",
+      "tallar_piedra",
+      "mezclar"
+    ]
+  },
+  "communication_mobility": {
+    "channels": [
+      "oral",
+      "heraldo_foro",
+      "rollo_papiro",
+      "correo_maritimo"
+    ],
+    "modes": [
+      "a_pie",
+      "carro_bueyes",
+      "trirreme_mercante"
+    ],
+    "diffusion_speed_multiplier": 0.85
+  },
+  "social_norms": {
+    "property_regime": "patrimonio_familiar_y_colegios",
+    "governance_form": "senado_y_asamblea_civica",
+    "apprenticeship_required": true
+  },
+  "lexicon": {
+    "world_name": "Ostia Nova",
+    "settlement_name": "Foro de Ostia Nova",
+    "assembly_label": "Asamblea de la Curia",
+    "courtesy_titles": [
+      "Dominus",
+      "Domina",
+      "Magister"
+    ],
+    "document_medium": "rollo de papiro"
+  },
+  "environmental_risks": {
+    "severe_weathers": [
+      "tormenta",
+      "viento_fuerte",
+      "ola_calor"
+    ],
+    "endemic_ailments": [
+      "fiebre_veraniega",
+      "agotamiento_maritimo"
+    ]
+  },
+  "compatible_transitions": {
+    "aethelgard_medieval": {
+      "mode": "automatic",
+      "requires_conditions": [
+        "technical_capacity",
+        "institutional_capacity"
+      ],
+      "faction_map": {
+        "colegio_artesanos": "gremio_artesanos",
+        "mercaderes_maritimos": "camara_mercantil",
+        "senado_patricio": "guardia_comarcal",
+        "escuela_filosofica": "circulo_erudito"
+      }
+    },
+    "contemporary_2026": {
+      "mode": "transition_rule",
+      "requires_conditions": [
+        "technical_capacity",
+        "economic_capacity",
+        "institutional_capacity",
+        "diffusion_reach"
+      ],
+      "faction_map": {
+        "colegio_artesanos": "sindicato_tecnico",
+        "mercaderes_maritimos": "camara_empresarial",
+        "senado_patricio": "ayuntamiento_civico",
+        "escuela_filosofica": "consorcio_academico"
+      }
+    }
+  }
+}

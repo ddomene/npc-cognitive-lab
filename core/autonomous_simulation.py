@@ -147,9 +147,15 @@ class AutonomousSimulationEngine:
         res_id = npc.get("residence_id", "plaza_valle")
         work_loc = self.world_server.locations.get(work_id)
         region = work_loc.region if work_loc else "valle"
-        b_node = SpatialTopologyNetwork.BIOMES.get(region)
-        refuge_id = b_node.refuge_location_id if b_node else res_id
-        leisure_id = self.LEISURE_SPOTS.get(region, res_id)
+        custom_biomes = getattr(getattr(self.world_server, "scenario", None), "biomes", None)
+        if custom_biomes and region in custom_biomes:
+            b_node = custom_biomes[region]
+            refuge_id = b_node.refuge_location_id
+            leisure_id = b_node.leisure_location_id or refuge_id
+        else:
+            b_node = SpatialTopologyNetwork.BIOMES.get(region)
+            refuge_id = b_node.refuge_location_id if b_node else res_id
+            leisure_id = self.LEISURE_SPOTS.get(region, res_id)
 
         agent_obj = self.world_server.active_agents.get(npc_name)
         biome_weather = self.world_server.chronos.biome_weathers.get(region, weather_id)

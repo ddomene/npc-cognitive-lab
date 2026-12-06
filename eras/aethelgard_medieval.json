@@ -1,0 +1,283 @@
+{
+  "era_id": "aethelgard_medieval",
+  "version": "1.0.0",
+  "name": "Aethelgard — Plena Edad Media Gremial",
+  "description": "Sociedad preindustrial de 20 biomas con gremios artesanales, cámara mercantil, guardia comarcal y círculo erudito.",
+  "currency": {
+    "name": "Monedas de Plata",
+    "symbol": "MP",
+    "unit_label": "plata",
+    "exchange_scale_vs_silver": 1.0
+  },
+  "calendar": {
+    "ticks_per_day": 96,
+    "days_per_year": 365,
+    "start_year": 1200,
+    "year_suffix": "d. C.",
+    "era_label": "Edad Media Gremial"
+  },
+  "factions": {
+    "gremio_artesanos": {
+      "id": "gremio_artesanos",
+      "name": "Gremio de Artesanos y Obradores del Valle",
+      "icon": "🔨",
+      "priorities": [
+        "precios_justos",
+        "impuestos_bajos",
+        "subsidio_escasez",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.1,
+      "role_keywords": [],
+      "is_default": true
+    },
+    "camara_mercantil": {
+      "id": "camara_mercantil",
+      "name": "Cámara Mercantil y Aduanas de Bahiagris",
+      "icon": "⚖️",
+      "priorities": [
+        "libre_precio",
+        "tesoreria_solida",
+        "aranceles",
+        "contratos"
+      ],
+      "preferred_tax_max": 0.16,
+      "role_keywords": [
+        "tasador",
+        "aduan",
+        "banquer",
+        "mercader",
+        "comerc",
+        "notari",
+        "marin",
+        "naveg",
+        "flet",
+        "barquer",
+        "cambist",
+        "prestam"
+      ],
+      "biome_defaults": [
+        "costa",
+        "isla",
+        "fiordos"
+      ],
+      "biome_exclude_role_keywords": [
+        "pesc",
+        "panad"
+      ]
+    },
+    "guardia_comarcal": {
+      "id": "guardia_comarcal",
+      "name": "Guardia Comarcal y Patrulla de Pasos",
+      "icon": "🛡️",
+      "priorities": [
+        "orden",
+        "tesoreria_solida",
+        "boicot_estafadores",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.15,
+      "role_keywords": [
+        "guardia",
+        "sargento",
+        "capitán",
+        "capitan",
+        "rondador",
+        "centinela",
+        "vigía",
+        "vigia",
+        "patrull",
+        "explor",
+        "cazad",
+        "milici"
+      ]
+    },
+    "circulo_erudito": {
+      "id": "circulo_erudito",
+      "name": "Círculo Erudito y Sacerdotal del Alba",
+      "icon": "📜",
+      "priorities": [
+        "solidaridad",
+        "subsidio_escasez",
+        "libertad",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.12,
+      "role_keywords": [
+        "erudit",
+        "cronist",
+        "maestro de letras",
+        "maestra de",
+        "escuela",
+        "sacerd",
+        "curand",
+        "botic",
+        "herbor",
+        "alquim",
+        "sanad",
+        "astrón",
+        "astron",
+        "bibliotec",
+        "archiv",
+        "agente libre",
+        "despierto",
+        "filósof",
+        "sabio",
+        "académ",
+        "academ",
+        "estudios"
+      ]
+    }
+  },
+  "institutions": [
+    {
+      "id": "inst_gremio_obradores",
+      "name": "Gremio de Obradores de Oakhaven",
+      "kind": "guild",
+      "location_id": "plaza_valle"
+    },
+    {
+      "id": "inst_academia_valle",
+      "name": "Academia de Gramática y Tratados",
+      "kind": "school",
+      "location_id": "academia_gramatica"
+    },
+    {
+      "id": "inst_archivo_templo",
+      "name": "Archivo del Templo del Alba",
+      "kind": "archive",
+      "location_id": "templo_del_alba"
+    },
+    {
+      "id": "inst_camara_bahiagris",
+      "name": "Cámara Mercantil de Bahiagris",
+      "kind": "chamber",
+      "location_id": "almacenes_aduaneros"
+    }
+  ],
+  "professions": [
+    {
+      "id": "panadero",
+      "name": "Maestro Panadero",
+      "base_income": 10.0
+    },
+    {
+      "id": "herrero",
+      "name": "Herrero Forjador",
+      "base_income": 10.0
+    },
+    {
+      "id": "boticaria",
+      "name": "Boticaria / Herbolaria",
+      "base_income": 9.0
+    },
+    {
+      "id": "posadera",
+      "name": "Posadera y Tabernera Mayor",
+      "base_income": 9.0
+    },
+    {
+      "id": "tasador",
+      "name": "Tasador y Gerente de Aduanas",
+      "base_income": 14.0
+    }
+  ],
+  "starting_technologies": {
+    "materials": [
+      "arcilla",
+      "madera_roble",
+      "piedra_granito",
+      "cobre",
+      "hierro",
+      "carbon_vegetal",
+      "arena_silice",
+      "agua",
+      "cal",
+      "fibras_lino"
+    ],
+    "energy_sources": [
+      "lena_fuego",
+      "fuerza_humana",
+      "corriente_fluvial",
+      "viento_velas"
+    ],
+    "mechanisms": [
+      "palanca",
+      "eje_rueda",
+      "polea",
+      "horno_barro",
+      "fuelle_manual",
+      "molino_piedra"
+    ],
+    "processes": [
+      "cortar",
+      "moler",
+      "cocer_horno",
+      "fundir_baja_temp",
+      "fermentar",
+      "tejer",
+      "mezclar"
+    ]
+  },
+  "communication_mobility": {
+    "channels": [
+      "oral",
+      "mensajero_a_pie",
+      "correo_a_caballo",
+      "pergamino_manuscrito"
+    ],
+    "modes": [
+      "a_pie",
+      "carreta",
+      "caballo",
+      "goleta_costera"
+    ],
+    "diffusion_speed_multiplier": 1.0
+  },
+  "social_norms": {
+    "property_regime": "talleres_gremiales_y_tierras_comunales",
+    "governance_form": "asamblea_comunal_gremial",
+    "apprenticeship_required": true
+  },
+  "lexicon": {
+    "world_name": "Aethelgard",
+    "settlement_name": "Oakhaven",
+    "assembly_label": "Asamblea Comunal",
+    "courtesy_titles": [
+      "Maese",
+      "Doña",
+      "Don",
+      "Madame"
+    ],
+    "document_medium": "pergamino"
+  },
+  "environmental_risks": {
+    "severe_weathers": [
+      "tormenta",
+      "nieve",
+      "viento_fuerte"
+    ],
+    "endemic_ailments": [
+      "fiebre_pantano",
+      "agotamiento_invernal",
+      "herida_taller"
+    ]
+  },
+  "compatible_transitions": {
+    "contemporary_2026": {
+      "mode": "transition_rule",
+      "requires_conditions": [
+        "technical_capacity",
+        "economic_capacity",
+        "institutional_capacity",
+        "diffusion_reach"
+      ],
+      "faction_map": {
+        "gremio_artesanos": "sindicato_tecnico",
+        "camara_mercantil": "camara_empresarial",
+        "guardia_comarcal": "ayuntamiento_civico",
+        "circulo_erudito": "consorcio_academico"
+      }
+    }
+  }
+}

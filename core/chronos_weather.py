@@ -86,14 +86,19 @@ class ChronosWeatherEngine:
         "selva": {"lluvia_suave": 40, "tormenta": 30, "parcial_nublado": 20, "despejado": 10}
     }
 
-    def __init__(self, start_tick: int = 0):
+    def __init__(self, start_tick: int = 0, start_year: int = 1200,
+                 year_suffix: str = "d. C.",
+                 custom_biomes: Optional[Dict[str, Any]] = None):
         self.tick = start_tick
+        self.start_year = int(start_year)
+        self.year_suffix = year_suffix
+        self.custom_biomes: Optional[Dict[str, Any]] = custom_biomes
         self.biome_weathers: Dict[str, str] = {}
         self.biome_durations: Dict[str, int] = {}
         self._initialize_spatial_microclimates()
 
     def _initialize_spatial_microclimates(self):
-        """Inicializa microclimas coherentes e independientes para cada uno de los 20 biomas."""
+        """Inicializa microclimas coherentes e independientes para los biomas del escenario activo."""
         initial_setup = {
             "valle": "despejado",
             "granja": "despejado",
@@ -108,15 +113,29 @@ class ChronosWeatherEngine:
             "volcan": "nublado",
             "subterraneo": "despejado"
         }
-        for b_id in SpatialTopologyNetwork.BIOMES:
+        biome_keys = list(self.custom_biomes.keys()) if self.custom_biomes else list(SpatialTopologyNetwork.BIOMES.keys())
+        for b_id in biome_keys:
             init_w = initial_setup.get(b_id, "despejado")
             self.biome_weathers[b_id] = init_w
             self.biome_durations[b_id] = random.randint(12, 32)
 
     @property
     def current_weather_id(self) -> str:
-        """Devuelve el clima del Valle de Oakhaven como referencia general."""
-        return self.biome_weathers.get("valle", "despejado")
+        """Devuelve el clima del bioma principal de referencia."""
+        if "valle" in self.biome_weathers:
+            return self.biome_weathers["valle"]
+        if self.biome_weathers:
+            return next(iter(self.biome_weathers.values()))
+        return "despejado"
+
+    @property
+    def calendar_year(self) -> int:
+        """Año histórico de calendario de la época configurada (p. ej. 100 d. C., 1200, 2026)."""
+        return self.start_year + (self.year - 1)
+
+    @property
+    def formatted_calendar_year(self) -> str:
+        return f"{self.calendar_year} {self.year_suffix}".strip()
 
     @property
     def total_days(self) -> int:
@@ -327,9 +346,10 @@ class ChronosWeatherEngine:
         temp = self.calculate_temperature(biome_id)
         phase = self.time_phase
 
-        # Construir matriz de climas de todos los 20 biomas
+        # Construir matriz de climas de todos los biomas activos (escenario personalizado o Aethelgard)
         all_biomes_state: Dict[str, Any] = {}
-        for b_id, b_node in SpatialTopologyNetwork.BIOMES.items():
+        active_biomes = self.custom_biomes if self.custom_biomes else SpatialTopologyNetwork.BIOMES
+        for b_id, b_node in active_biomes.items():
             b_w = self.get_weather_for_biome(b_id)
             b_temp = self.calculate_temperature(b_id)
             all_biomes_state[b_id] = {
@@ -358,6 +378,8 @@ class ChronosWeatherEngine:
             "minute": self.minute,
             "day": self.total_days,
             "year": self.year,
+            "calendar_year": self.calendar_year,
+            "formatted_calendar_year": self.formatted_calendar_year,
             "season": {
                 "id": self.season["id"],
                 "name": self.season["name"],

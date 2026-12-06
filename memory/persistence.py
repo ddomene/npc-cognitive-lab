@@ -22,6 +22,7 @@ from memory.skill_library import ExecutableSkill, SkillStep
 from core.resource_market import MarketCommodity
 from core.social_institutions import SocialContract, MoralDebtEntry
 from core.theory_of_mind import MentalModelOfOther
+from core.era_engine import ENGINE_VERSION, SCHEMA_VERSION, EraPackage, MigrationRecord
 
 
 DEFAULT_DB_PATH = os.path.join(
@@ -181,10 +182,22 @@ class SQLiteStateStore:
         }
 
         with self._connect() as conn:
-            # 1. Metadatos del mundo (chronos, plots, ubicaciones de los 205 NPCs, historiales)
+            # 1. Metadatos del mundo (engine_version, era_package, scenario, migraciones, chronos, plots, NPCs)
             world_blobs = {
+                "engine_metadata": {
+                    "engine_version": getattr(world_server, "engine_version", ENGINE_VERSION),
+                    "schema_version": getattr(world_server, "schema_version", SCHEMA_VERSION),
+                    "era_id": getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval"),
+                    "scenario_id": getattr(getattr(world_server, "scenario", None), "scenario_id", "aethelgard_oakhaven_1200"),
+                    "start_year": getattr(world_server.chronos, "start_year", 1200),
+                    "year_suffix": getattr(world_server.chronos, "year_suffix", "d. C."),
+                    "era_package": world_server.era_package.to_dict() if hasattr(world_server, "era_package") else None,
+                    "migrations": [m.to_dict() for m in getattr(world_server, "migrations", [])],
+                },
                 "chronos": {
                     "tick": world_server.chronos.tick,
+                    "start_year": getattr(world_server.chronos, "start_year", 1200),
+                    "year_suffix": getattr(world_server.chronos, "year_suffix", "d. C."),
                     "biome_weathers": world_server.chronos.biome_weathers,
                     "biome_durations": world_server.chronos.biome_durations,
                 },
@@ -485,7 +498,35 @@ class SQLiteStateStore:
                             origin_biome=cdata.get("origin_biome"),
                         )
 
-            # 5b. Restaurar gobernanza emergente y caja de herramientas de agencia (Fase 6)
+            # 5b. Restaurar metadatos de motor/época y migraciones versionadas (v2 Bloque 1)
+            if "engine_metadata" in ws_rows:
+                em = ws_rows["engine_metadata"]
+                if em.get("era_package") and hasattr(world_server, "era_package"):
+                    restored_era = EraPackage.from_dict(em["era_package"])
+                    world_server.era_package = restored_era
+                    if hasattr(world_server, "governance"):
+                        world_server.governance.era_package = restored_era
+                        world_server.governance.factions_catalog = dict(restored_era.factions)
+                if em.get("start_year") is not None:
+                    world_server.chronos.start_year = int(em["start_year"])
+                if em.get("year_suffix") is not None:
+                    world_server.chronos.year_suffix = em["year_suffix"]
+                if hasattr(world_server, "migrations"):
+                    world_server.migrations = [MigrationRecord(**m) for m in em.get("migrations", [])]
+            elif hasattr(world_server, "migrations"):
+                # Base de datos legacy v1 -> registrar migración automática no destructiva a esquema v2
+                world_server.migrations.append(MigrationRecord(
+                    migration_id=f"schema_v1_to_v2_{world_server.chronos.tick}",
+                    from_engine_version="1.0.0",
+                    to_engine_version=ENGINE_VERSION,
+                    from_era_id="aethelgard_medieval",
+                    to_era_id=getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval"),
+                    applied_tick=world_server.chronos.tick,
+                    changes=["Migración automática no destructiva de esquema SQLite v1 -> v2."],
+                    compatibility_mode="schema_upgrade",
+                ))
+
+            # 5c. Restaurar gobernanza emergente y caja de herramientas de agencia (Fase 6)
             if "governance_state" in ws_rows and hasattr(world_server, "governance"):
                 world_server.governance.load_dict(ws_rows["governance_state"])
             if "agency_toolbox_state" in ws_rows and hasattr(world_server, "agency_toolbox"):

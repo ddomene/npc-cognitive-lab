@@ -102,9 +102,16 @@ class PoliticalMotion:
 
 
 class GovernanceEngine:
-    """Motor institucional de facciones, política fiscal, tesorería, votaciones y embargos de Aethelgard."""
+    """Motor institucional universal de facciones, política fiscal, tesorería, votaciones y embargos."""
 
-    def __init__(self):
+    def __init__(self, factions_catalog: Optional[Dict[str, Dict[str, Any]]] = None,
+                 era_package: Optional[Any] = None):
+        self.era_package = era_package
+        self.factions_catalog: Dict[str, Dict[str, Any]] = (
+            dict(factions_catalog)
+            if factions_catalog
+            else (dict(era_package.factions) if era_package is not None else dict(FACTIONS_CATALOG))
+        )
         self.treasury_silver: float = 120.0
         self.sales_tax_rate: float = 0.08           # 8% inicial sobre ventas
         self.caravan_tariff_rate: float = 0.05      # 5% inicial sobre aranceles
@@ -121,19 +128,56 @@ class GovernanceEngine:
         self.total_subsidies_paid: float = 0.0
         self.total_communal_grants_paid: float = 0.0
 
+    def _faction_priorities(self, faction_id: str) -> List[str]:
+        meta = self.factions_catalog.get(faction_id, {})
+        return list(meta.get("priorities", []))
+
+    def _resolve_faction_id(self, role: str, biome_id: str = "valle") -> str:
+        if self.era_package is not None and hasattr(self.era_package, "assign_faction_for_role"):
+            return self.era_package.assign_faction_for_role(role, biome_id)
+        if set(self.factions_catalog.keys()) == set(FACTIONS_CATALOG.keys()):
+            return assign_faction_for_npc(role, biome_id)
+        r_low = (role or "").lower()
+        for fid, fmeta in self.factions_catalog.items():
+            if any(k.lower() in r_low for k in fmeta.get("role_keywords", [])):
+                return fid
+        for fid, fmeta in self.factions_catalog.items():
+            if fmeta.get("is_default"):
+                return fid
+        return next(iter(self.factions_catalog.keys()))
+
     def register_population_factions(self, npcs: Dict[str, Dict[str, Any]], locations: Dict[str, Any]):
-        """Asigna a todos los NPCs de Aethelgard su facción gremial/política real."""
+        """Asigna a todos los habitantes su facción política/gremial según el EraPackage vigente."""
         for name, npc in npcs.items():
             w_loc = locations.get(npc.get("workplace_id", ""))
             biome = w_loc.region if w_loc else "valle"
-            fid = assign_faction_for_npc(npc.get("role", ""), biome)
+            fid = self._resolve_faction_id(npc.get("role", ""), biome)
             self.npc_factions[name] = fid
             npc["faction_id"] = fid
-            npc["faction_name"] = FACTIONS_CATALOG[fid]["name"]
+            npc["faction_name"] = self.factions_catalog[fid]["name"]
+
+    def remap_factions_for_era(self, new_era_package: Any, faction_map: Dict[str, str],
+                               npcs: Dict[str, Dict[str, Any]], locations: Dict[str, Any]) -> int:
+        """Migra facciones existentes al cambiar de EraPackage sin perder población ni historial."""
+        self.era_package = new_era_package
+        self.factions_catalog = dict(new_era_package.factions)
+        remapped = 0
+        for name, npc in npcs.items():
+            old_fid = self.npc_factions.get(name) or npc.get("faction_id", "")
+            new_fid = faction_map.get(old_fid)
+            if not new_fid or new_fid not in self.factions_catalog:
+                w_loc = locations.get(npc.get("workplace_id", ""))
+                biome = w_loc.region if w_loc else ""
+                new_fid = self._resolve_faction_id(npc.get("role", ""), biome)
+            self.npc_factions[name] = new_fid
+            npc["faction_id"] = new_fid
+            npc["faction_name"] = self.factions_catalog[new_fid]["name"]
+            remapped += 1
+        return remapped
 
     def get_faction(self, npc_name: str, role: str = "", biome_id: str = "valle") -> str:
-        if npc_name not in self.npc_factions:
-            self.npc_factions[npc_name] = assign_faction_for_npc(role, biome_id)
+        if npc_name not in self.npc_factions or self.npc_factions[npc_name] not in self.factions_catalog:
+            self.npc_factions[npc_name] = self._resolve_faction_id(role, biome_id)
         return self.npc_factions[npc_name]
 
     def collect_tax(self, gross_silver: float, reason: str = "venta") -> float:
@@ -235,24 +279,26 @@ class GovernanceEngine:
                 elif high_food_price and self.price_cap_multiplier > 2.2:
                     m_type = "SOLIDARITY_PRICE_CAP"
 
-            # 3. ¿Tesorería baja y el proponente es Cámara/Guardia? -> Subir impuestos
-            if not m_type and self.treasury_silver < 65.0 and p_faction in ("camara_mercantil", "guardia_comarcal") and self.sales_tax_rate < 0.18:
+            p_prios = self._faction_priorities(p_faction)
+
+            # 3. ¿Tesorería baja y el proponente prioriza solvencia fiscal? -> Subir impuestos
+            if not m_type and self.treasury_silver < 65.0 and "tesoreria_solida" in p_prios and self.sales_tax_rate < 0.18:
                 m_type = "RAISE_TAXES"
 
-            # 4. ¿Impuestos altos o proponente con poca plata? -> Bajar impuestos
+            # 4. ¿Impuestos altos o proponente con poca liquidez? -> Bajar impuestos
             if not m_type and (self.sales_tax_rate >= 0.10 or proposer_agent.sheet.inventory.silver_coins < 20.0) and self.sales_tax_rate > 0.04:
                 m_type = "LOWER_TAXES"
 
-            # 5. ¿Tesorería abundante (>= 110 MP) y solares sin construir? -> Financiar obra comunal
+            # 5. ¿Tesorería abundante (>= 110) y solares sin construir? -> Financiar obra comunal
             if not m_type and self.treasury_silver >= 110.0:
                 unbuilt = [p for p in world_server.buildable_plots.values() if not p.is_constructed]
                 if unbuilt:
                     m_type = "COMMUNAL_BUILD_GRANT"
                     t_ent = unbuilt[0].id
 
-            # 6. Fallback racional según facción
+            # 6. Fallback racional según prioridades de facción
             if not m_type:
-                m_type = "LOWER_TAXES" if p_faction == "gremio_artesanos" else "RAISE_TAXES"
+                m_type = "LOWER_TAXES" if "impuestos_bajos" in p_prios else "RAISE_TAXES"
 
         self._motion_counter += 1
         mid = f"law_{current_tick}_{self._motion_counter:03d}"
@@ -313,43 +359,45 @@ class GovernanceEngine:
         score = 0.0
         reasons: List[str] = []
 
-        # 1. Interés económico y de facción según tipo de moción
+        # 1. Interés económico y prioridades declarativas de facción (agnóstico a la época)
+        v_prios = self._faction_priorities(v_faction)
+        cur_sym = self.era_package.currency.symbol if self.era_package is not None else "MP"
         mt = motion.motion_type
         if mt == "LOWER_TAXES":
-            if v_faction in ("gremio_artesanos", "circulo_erudito"):
+            if "impuestos_bajos" in v_prios or "solidaridad" in v_prios:
                 score += 0.35
                 reasons.append("defiende márgenes artesanales")
             if silver < 35.0:
                 score += 0.35
-                reasons.append(f"poca liquidez ({silver:.1f} MP)")
-            if v_faction in ("camara_mercantil", "guardia_comarcal") and self.treasury_silver < 90.0:
+                reasons.append(f"poca liquidez ({silver:.1f} {cur_sym})")
+            if "tesoreria_solida" in v_prios and self.treasury_silver < 90.0:
                 score -= 0.45
                 reasons.append("teme desfinanciar tesorería")
         elif mt == "RAISE_TAXES":
-            if v_faction in ("camara_mercantil", "guardia_comarcal"):
+            if "tesoreria_solida" in v_prios:
                 score += 0.35
                 reasons.append("prioriza solvencia fiscal")
             if self.treasury_silver < 75.0:
                 score += 0.30
                 reasons.append("tesorería baja")
-            if v_faction == "gremio_artesanos" or silver < 25.0:
+            if "impuestos_bajos" in v_prios or silver < 25.0:
                 score -= 0.45
                 reasons.append("carga excesiva sobre el obrador")
         elif mt == "EMERGENCY_SUBSIDY":
-            if v_faction in ("gremio_artesanos", "circulo_erudito", "guardia_comarcal"):
+            if "subsidio_escasez" in v_prios or "orden" in v_prios:
                 score += 0.40
                 reasons.append("protege el sustento comunal")
             if any(k in vals_blob for k in ("solidar", "hospital", "just", "comun")):
                 score += 0.25
                 reasons.append("valores solidarios")
-            if v_faction == "camara_mercantil" and self.treasury_silver < 80.0:
+            if "libre_precio" in v_prios and self.treasury_silver < 80.0:
                 score -= 0.30
                 reasons.append("cautela presupuestaria")
         elif mt == "SOLIDARITY_PRICE_CAP":
-            if v_faction in ("gremio_artesanos", "circulo_erudito"):
+            if "precios_justos" in v_prios or "solidaridad" in v_prios:
                 score += 0.45
                 reasons.append("frena especulación en insumos")
-            elif v_faction == "camara_mercantil":
+            elif "libre_precio" in v_prios:
                 score -= 0.45
                 reasons.append("defiende precios libres de aduanas")
             else:
@@ -447,8 +495,9 @@ class GovernanceEngine:
             if not cortex:
                 continue
             if passed:
+                world_subj = self.era_package.lexicon.get("world_name", "Aethelgard") if self.era_package else "Aethelgard"
                 cortex.bi_temporal.assert_fact(
-                    subject="Aethelgard",
+                    subject=world_subj,
                     predicate=f"ley_vigente:{motion.motion_type.lower()}",
                     object_value=f"{motion.title} ({enacted_effect})",
                     tick=current_tick,
@@ -571,7 +620,7 @@ class GovernanceEngine:
         return "Resolución registrada en actas."
 
     def get_policy_snapshot(self) -> Dict[str, Any]:
-        faction_counts: Dict[str, int] = {fid: 0 for fid in FACTIONS_CATALOG}
+        faction_counts: Dict[str, int] = {fid: 0 for fid in self.factions_catalog}
         for fid in self.npc_factions.values():
             faction_counts[fid] = faction_counts.get(fid, 0) + 1
 
@@ -588,7 +637,7 @@ class GovernanceEngine:
             "total_communal_grants_paid": round(self.total_communal_grants_paid, 2),
             "factions": [
                 {**meta, "members_count": faction_counts.get(fid, 0)}
-                for fid, meta in FACTIONS_CATALOG.items()
+                for fid, meta in self.factions_catalog.items()
             ],
             "policy_history_count": len(self.policy_history),
             "recent_policy_changes": [asdict(r) for r in self.policy_history[-10:]],
