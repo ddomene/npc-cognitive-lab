@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 750" width="1260" height="750" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="750" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1232" height="722" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="36" y="48" fill="#e2e8f0" font-size="20" font-weight="700">Figura 7 — Escalabilidad Poblacional CogLOD (Tiers 1–3), Memoización Sin Pérdida y Metas en 205 NPCs</text>
+  <text x="36" y="70" fill="#94a3b8" font-size="12.5">Estratificación topológica en 3 biomas focales, aceleración real de 19,54× frente a simulación plana y distribución de 59.794 decisiones en 5 días</text>
+  <line x1="36" y1="82" x2="1224" y2="82" stroke="#1e293b" stroke-width="1"/>
+
+<rect x="36" y="98" width="580" height="294" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="54" y="124" fill="#14b8a6" font-size="13.5" font-weight="700">A. Estratificación CogLOD por Foco del Jugador (205 NPCs)</text>
+<text x="54" y="142" fill="#94a3b8" font-size="10.6">Tier 1 (≤30m bioma focal) · Tier 2 (≤100m adyacentes) · Tier 3 (&gt;100m fondo O(1))</text>
+<text x="54" y="181" fill="#e2e8f0" font-size="11.2" font-weight="700">Valle (Oakhaven)</text>
+<text x="54" y="196" fill="#94a3b8" font-size="9.5">4 biomas ady.</text>
+<rect x="198" y="170" width="52.2" height="28" rx="4" fill="#38bdf8"/>
+<rect x="250.2" y="170" width="131.4" height="28" fill="#f59e0b"/>
+<rect x="381.5" y="170" width="212.5" height="28" rx="4" fill="#818cf8"/>
+<text x="224.1" y="188" fill="#0b1120" font-size="10" font-weight="700" text-anchor="middle">T1: 27</text>
+<text x="315.8" y="188" fill="#0b1120" font-size="10" font-weight="700" text-anchor="middle">T2: 68 (33%)</text>
+<text x="487.8" y="188" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">T3: 110 (53.7%)</text>
+<text x="54" y="245" fill="#e2e8f0" font-size="11.2" font-weight="700">Costa (Bahiagris)</text>
+<text x="54" y="260" fill="#94a3b8" font-size="9.5">4 biomas ady.</text>
+<rect x="198" y="234" width="38.6" height="28" rx="4" fill="#38bdf8"/>
+<rect x="236.6" y="234" width="83.1" height="28" fill="#f59e0b"/>
+<rect x="319.7" y="234" width="274.3" height="28" rx="4" fill="#818cf8"/>
+<text x="217.3" y="252" fill="#0b1120" font-size="10" font-weight="700" text-anchor="middle">T1: 20</text>
+<text x="278.2" y="252" fill="#0b1120" font-size="10" font-weight="700" text-anchor="middle">T2: 43 (21%)</text>
+<text x="456.8" y="252" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">T3: 142 (69.3%)</text>
+<text x="54" y="309" fill="#e2e8f0" font-size="11.2" font-weight="700">Montaña (Vientofrío)</text>
+<text x="54" y="324" fill="#94a3b8" font-size="9.5">3 biomas ady.</text>
+<rect x="198" y="298" width="27.0" height="28" rx="4" fill="#38bdf8"/>
+<rect x="225.0" y="298" width="73.4" height="28" fill="#f59e0b"/>
+<rect x="298.4" y="298" width="295.6" height="28" rx="4" fill="#818cf8"/>
+<text x="211.5" y="316" fill="#0b1120" font-size="10" font-weight="700" text-anchor="middle">T1: 14</text>
+<text x="261.7" y="316" fill="#0b1120" font-size="10" font-weight="700" text-anchor="middle">T2: 38 (19%)</text>
+<text x="446.2" y="316" fill="#ffffff" font-size="10.2" font-weight="700" text-anchor="middle">T3: 153 (74.6%)</text>
+
+  <g transform="translate(54, 366)">
+    <rect x="0" y="-8" width="11" height="11" rx="2" fill="#38bdf8"/><text x="16" y="1" fill="#cbd5e1" font-size="10">Tier 1 (Foco activo, cada tick)</text>
+    <rect x="182" y="-8" width="11" height="11" rx="2" fill="#f59e0b"/><text x="198" y="1" fill="#cbd5e1" font-size="10">Tier 2 (Adyacentes, S1+GOAP)</text>
+    <rect x="366" y="-8" width="11" height="11" rx="2" fill="#818cf8"/><text x="382" y="1" fill="#cbd5e1" font-size="10">Tier 3 (Fondo, 1/4 ticks)</text>
+  </g>
+
+<rect x="634" y="98" width="590" height="294" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="652" y="124" fill="#f59e0b" font-size="13.5" font-weight="700">B. Coste Real por Tick (205 NPCs) y Caché Sin Pérdida</text>
+<text x="652" y="142" fill="#94a3b8" font-size="10.5">Comparativa ceteris paribus (480 ticks = 5 días) vs. 205 agentes hidratados en Tier 1 plano</text>
+<text x="652" y="177" fill="#cbd5e1" font-size="10.6" font-weight="600">Flat 205 NPCs Tier 1 (sin CogLOD)</text>
+<rect x="858" y="165" width="216" height="18" rx="4" fill="#0f172a"/>
+<rect x="858" y="165" width="198.0" height="18" rx="4" fill="#f43f5e"/>
+<text x="1082" y="177.5" fill="#f43f5e" font-size="10.4" font-weight="700">146.64 ms (1,0×)</text>
+<text x="652" y="215" fill="#cbd5e1" font-size="10.6" font-weight="600">CogLOD T1–3 (sin Memoización)</text>
+<rect x="858" y="203" width="216" height="18" rx="4" fill="#0f172a"/>
+<rect x="858" y="203" width="12.5" height="18" rx="4" fill="#f59e0b"/>
+<text x="1082" y="215.5" fill="#f59e0b" font-size="10.4" font-weight="700">9.29 ms (15.8×)</text>
+<text x="652" y="253" fill="#cbd5e1" font-size="10.6" font-weight="600">CogLOD T1–3 + Memoización</text>
+<rect x="858" y="241" width="216" height="18" rx="4" fill="#0f172a"/>
+<rect x="858" y="241" width="10.1" height="18" rx="4" fill="#22c55e"/>
+<text x="1082" y="253.5" fill="#22c55e" font-size="10.4" font-weight="700">7.50 ms (19.54×)</text>
+<text x="652" y="291" fill="#cbd5e1" font-size="10.6" font-weight="600">Benchmark #6 (24 ticks, 0 hidr.)</text>
+<rect x="858" y="279" width="216" height="18" rx="4" fill="#0f172a"/>
+<rect x="858" y="279" width="6.0" height="18" rx="4" fill="#38bdf8"/>
+<text x="1082" y="291.5" fill="#38bdf8" font-size="10.4" font-weight="700">2.44 ms (60.1×)</text>
+<rect x="652" y="320" width="554" height="58" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="1.2"/>
+<text x="664" y="340" fill="#22c55e" font-size="11.4" font-weight="700">Tasa de Aciertos de _unhydrated_decision_cache: 78.43 % (45,660 / 58,216 llamadas)</text>
+<text x="664" y="360" fill="#cbd5e1" font-size="10.3">Agrupa horas por régimen circadiano + microclima + umbrales PAD: +24 % velocidad extra con 0 % divergencia.</text>
+<rect x="36" y="408" width="1188" height="298" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1.2"/>
+<text x="54" y="434" fill="#38bdf8" font-size="13.5" font-weight="700">C. Distribución Real de Metas en 5 Días (480 ticks): Población Total (59.794 decisiones) vs. 4 Agentes Hidratados (1.578)</text>
+<rect x="98" y="462" width="1094" height="186" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
+<line x1="98" y1="642.0" x2="1192" y2="642.0" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="90" y="645.5" fill="#94a3b8" font-size="9.8" text-anchor="end">0%</text>
+<line x1="98" y1="598.5" x2="1192" y2="598.5" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="90" y="602.0" fill="#94a3b8" font-size="9.8" text-anchor="end">10%</text>
+<line x1="98" y1="555.0" x2="1192" y2="555.0" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="90" y="558.5" fill="#94a3b8" font-size="9.8" text-anchor="end">20%</text>
+<line x1="98" y1="511.5" x2="1192" y2="511.5" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="90" y="515.0" fill="#94a3b8" font-size="9.8" text-anchor="end">30%</text>
+<line x1="98" y1="468.0" x2="1192" y2="468.0" stroke="#1e293b" stroke-width="0.7" stroke-dasharray="3 3"/>
+<text x="90" y="471.5" fill="#94a3b8" font-size="9.8" text-anchor="end">40%</text>
+<rect x="121.8" y="489.0" width="34" height="153.0" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="138.8" y="485.0" fill="#94a3b8" font-size="9" text-anchor="middle">35.2%</text>
+<rect x="161.8" y="567.0" width="34" height="75.0" rx="3" fill="#6366f1"/>
+<text x="178.8" y="563.0" fill="#6366f1" font-size="9.2" font-weight="700" text-anchor="middle">17.2%</text>
+<text x="158.8" y="664" fill="#6366f1" font-size="9.8" font-weight="700" text-anchor="middle">REST</text>
+<rect x="243.3" y="504.3" width="34" height="137.7" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="260.3" y="500.3" fill="#94a3b8" font-size="9" text-anchor="middle">31.7%</text>
+<rect x="283.3" y="530.4" width="34" height="111.6" rx="3" fill="#38bdf8"/>
+<text x="300.3" y="526.4" fill="#38bdf8" font-size="9.2" font-weight="700" text-anchor="middle">25.7%</text>
+<text x="280.3" y="664" fill="#38bdf8" font-size="9.8" font-weight="700" text-anchor="middle">WORK</text>
+<rect x="364.9" y="577.0" width="34" height="65.0" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="381.9" y="573.0" fill="#94a3b8" font-size="9" text-anchor="middle">14.9%</text>
+<rect x="404.9" y="630.7" width="34" height="11.3" rx="3" fill="#14b8a6"/>
+<text x="421.9" y="626.7" fill="#14b8a6" font-size="9.2" font-weight="700" text-anchor="middle">2.6%</text>
+<text x="401.9" y="664" fill="#14b8a6" font-size="9.8" font-weight="700" text-anchor="middle">SOCIAL</text>
+<rect x="486.4" y="580.4" width="34" height="61.6" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="503.4" y="576.4" fill="#94a3b8" font-size="9" text-anchor="middle">14.2%</text>
+<rect x="526.4" y="584.9" width="34" height="57.1" rx="3" fill="#f43f5e"/>
+<text x="543.4" y="580.9" fill="#f43f5e" font-size="9.2" font-weight="700" text-anchor="middle">13.1%</text>
+<text x="523.4" y="664" fill="#f43f5e" font-size="9.8" font-weight="700" text-anchor="middle">SHELTER</text>
+<rect x="608.0" y="638.5" width="34" height="3.5" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="625.0" y="634.5" fill="#94a3b8" font-size="9" text-anchor="middle">0.8%</text>
+<rect x="648.0" y="510.5" width="34" height="131.5" rx="3" fill="#f59e0b"/>
+<text x="665.0" y="506.5" fill="#f59e0b" font-size="9.2" font-weight="700" text-anchor="middle">30.2%</text>
+<text x="645.0" y="664" fill="#f59e0b" font-size="9.8" font-weight="700" text-anchor="middle">ATTRACTOR</text>
+<rect x="729.6" y="640.0" width="34" height="2.0" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="746.6" y="636.0" fill="#94a3b8" font-size="9" text-anchor="middle">0.0%</text>
+<rect x="769.6" y="638.1" width="34" height="3.9" rx="3" fill="#22c55e"/>
+<text x="786.6" y="634.1" fill="#22c55e" font-size="9.2" font-weight="700" text-anchor="middle">0.9%</text>
+<text x="766.6" y="664" fill="#22c55e" font-size="9.8" font-weight="700" text-anchor="middle">HTN</text>
+<rect x="851.1" y="628.4" width="34" height="13.6" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="868.1" y="624.4" fill="#94a3b8" font-size="9" text-anchor="middle">3.1%</text>
+<rect x="891.1" y="616.1" width="34" height="25.9" rx="3" fill="#ec4899"/>
+<text x="908.1" y="612.1" fill="#ec4899" font-size="9.2" font-weight="700" text-anchor="middle">6.0%</text>
+<text x="888.1" y="664" fill="#ec4899" font-size="9.8" font-weight="700" text-anchor="middle">HOBBY</text>
+<rect x="972.7" y="640.0" width="34" height="2.0" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="989.7" y="636.0" fill="#94a3b8" font-size="9" text-anchor="middle">0.1%</text>
+<rect x="1012.7" y="628.8" width="34" height="13.2" rx="3" fill="#a855f7"/>
+<text x="1029.7" y="624.8" fill="#a855f7" font-size="9.2" font-weight="700" text-anchor="middle">3.0%</text>
+<text x="1009.7" y="664" fill="#a855f7" font-size="9.8" font-weight="700" text-anchor="middle">ASPIRAT.</text>
+<rect x="1094.2" y="640.0" width="34" height="2.0" rx="3" fill="#cbd5e1" fill-opacity="0.55"/>
+<text x="1111.2" y="636.0" fill="#94a3b8" font-size="9" text-anchor="middle">0.0%</text>
+<rect x="1134.2" y="636.5" width="34" height="5.5" rx="3" fill="#fb923c"/>
+<text x="1151.2" y="632.5" fill="#fb923c" font-size="9.2" font-weight="700" text-anchor="middle">1.3%</text>
+<text x="1131.2" y="664" fill="#fb923c" font-size="9.8" font-weight="700" text-anchor="middle">STUDY</text>
+<rect x="98" y="676" width="14" height="10" rx="2" fill="#cbd5e1" fill-opacity="0.55"/><text x="118" y="685" fill="#94a3b8" font-size="10.5">Población completa 205 NPCs (N = 59,794 evaluaciones, mayoría fondo no hidratado)</text>
+<rect x="618" y="676" width="14" height="10" rx="2" fill="#f59e0b"/><text x="638" y="685" fill="#cbd5e1" font-size="10.5">4 Agentes Hidratados (N = 1,578 evaluaciones: activan atractores, HTN, estudio y aspiraciones)</text>
+  <text x="36" y="728" fill="#64748b" font-size="10.5">Medición en vivo sobre core/autonomous_simulation.py (480 ticks, seed=42). Los 4 agentes hidratados despliegan las 9 metas mientras el fondo de 201 NPCs opera con 78,43 % aciertos en caché.</text>
+  <text x="1224" y="728" fill="#64748b" font-size="10.5" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artículo 04</text>
+</svg>

@@ -10,7 +10,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Pytest-64%2F64%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks%20Scientifiques-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
-[![Articles](https://img.shields.io/badge/Articles%20Scientifiques-S%C3%A9rie%20(3%2F6)-f59e0b)](docs/articles/README.md)
+[![Articles](https://img.shields.io/badge/Articles%20Scientifiques-S%C3%A9rie%20(4%2F6)-f59e0b)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/LLM%20Local-Routeur%20Dual%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
@@ -74,7 +74,7 @@ Comparaison reproductible sur 12 requêtes transversales (rappel épisodique lon
 ### Performances et Qualité d'Ingénierie
 * **Simulation 205 PNJ (480 ticks = 5 jours) :** `1,14 ms/tick` en population de base et **`4,7–5,8 ms/tick`** avec agents hydratés + marché territorial + Phases 1–8 actives (~42 Mo RAM).
 * **Concurrence HTTP non bloquante :** les E/S réseau vers le LLM local s'exécutent hors du `state_lock` global, gardant les lectures web fluides pendant les générations longues.
-* **Vérification automatisée :** **61/61 tests `pytest` validés** et **20/20 benchmarks scientifiques PASS**.
+* **Vérification automatisée :** **64/64 tests `pytest` validés** et **20/20 benchmarks scientifiques PASS**.
 
 ---
 
@@ -87,8 +87,8 @@ Documentation scientifique approfondie du projet (rédigée en espagnol), accomp
 | **01** | [**Introduction : Architecture Cognitive Découplée pour Mondes Vivants à Grande Échelle (Aethelgard v40)**](docs/articles/01_introduccion_arquitectura_cognitiva_desacoplada.md) | Problème de l'amnésie stochastique, vue d'ensemble en 5 couches, topologie 20 biomes / 205 PNJ, résultats empiriques à 91 jours (98,9 % d'économie de jetons), optimisation et ingénierie modulaire + 30 références scientifiques. | ✅ Publié |
 | **02** | [**Cortex 6-Modal, Stockage Bi-Temporel, Core Memory et Recherche Hybride RRF à 5 Canaux**](docs/articles/02_cortex_6modal_bitemporal_core_memory_rrf.md) | `VanguardCognitiveCortex`, `as_of(tick)`, `<memory_ops>` (Letta), ONNX 384d + BM25 + Spreading Activation + A-MEM, *Dreaming*, ablation 5-graines (`0,9038`) et LongMemEval (`19/20`) + 34 références. | ✅ Publié |
 | **03** | [**Fast Decision Gating (<1 ms), Système 1/Système 2 et Routage Dual de LLM Local**](docs/articles/03_fast_decision_gating_sistema12_enrutador_dual_llm.md) | `FastDecisionGate` (`p50=0,045 ms`, `0 tok`), E/S *lock-free*, `reasoning_effort="none"`, simulation appariée 90 jours (Run 1 vs. Run 2 vs. Sans LLM) et test en direct `Gemma 4` (`4/4` vs. `0/4`) + 27 références. | ✅ Publié |
-| **04** | *Autonomie D2A, Utility GOAP, ExpeL/Reflexion, Dreaming et Passage à l'Échelle CogLOD* | 9 pulsions concurrentes, psyché/phobies, consolidation nocturne et ingestion de traités en 4 couches. | 🔜 Prochain |
-| **05** | *Société Émergente : Climat→Marché, Gouvernance, Parenté, Secrets ToM et Ordre Civique* | Factions, assemblées, généalogie 3G, mentorat *Voyager*, ToM du 2ᵉ ordre, santé et justice. | 🔜 Planifié |
+| **04** | [**Autonomie D2A, Utility GOAP, HTN, ExpeL/Reflexion, Dreaming et Passage à l'Échelle CogLOD**](docs/articles/04_autonomia_d2a_goap_htn_expel_dreaming_coglod.md) | 9 pulsions D2A (`72h`), 9 objectifs GOAP + 7 archétypes phobiques, HTN (`5/5`), étude→marché→maîtrise anti-inflation (`12j`), *Dreaming* (`30j`) et `CogLOD` + cache (`78,43%`, **`19,54×`**) + 8 SVG, 4 Mermaid et 34 références. | ✅ Publié |
+| **05** | *Société Émergente : Climat→Marché, Gouvernance, Parenté, Secrets ToM et Ordre Civique* | Factions, assemblées, généalogie 3G, mentorat *Voyager*, ToM du 2ᵉ ordre, santé et justice. | 🔜 Prochain |
 | **06** | *Évaluation Expérimentale à 91 Jours, 20 Benchmarks Scientifiques, Profilage et Reproductibilité* | Protocole des 20 benchmarks, LongMemEval/LoCoMo (20Q), profilage `cProfile`/`tracemalloc` et SQLite. | 🔜 Planifié |
 
 ---

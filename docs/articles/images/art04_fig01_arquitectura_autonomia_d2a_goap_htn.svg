@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 700" width="1260" height="700" font-family="Inter, Segoe UI, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14b8a6"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="700" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1232" height="672" rx="14" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <text x="36" y="48" fill="#e2e8f0" font-size="20" font-weight="700">Figura 1 — Bucle Cerrado de Autonomía Intrínseca (D2A + Utility GOAP + HTN + ExpeL + Dreaming + CogLOD)</text>
+  <text x="36" y="70" fill="#94a3b8" font-size="12.5">Flujo completo de decisión, planificación jerárquica, aprendizaje no paramétrico y consolidación nocturna sin invocar el LLM por tick</text>
+  <line x1="36" y1="82" x2="1224" y2="82" stroke="#1e293b" stroke-width="1"/>
+
+
+  <rect x="36" y="96" width="1188" height="552" rx="14" fill="#0d1526" stroke="#14b8a6" stroke-width="1.3" stroke-dasharray="7 5"/>
+  <rect x="52" y="86" width="465" height="22" rx="6" fill="#0b1120"/>
+  <text x="62" y="101" fill="#14b8a6" font-size="11.5" font-weight="700">ENVOLTORIO DE ESCALABILIDAD: CognitiveLODManager (Tiers 1–3 · 205 NPCs · 19,54×)</text>
+
+<rect x="56" y="122" width="360" height="210" rx="11" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="56" y="122" width="360" height="32" rx="11" fill="#38bdf8" fill-opacity="0.16"/>
+  <rect x="56" y="144" width="360" height="10" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="70" y="143" fill="#38bdf8" font-size="11" font-weight="700">FASE 1 · MOTOR DE DESEOS (D2A + PSIQUE)</text>
+  <text x="70" y="172" fill="#e2e8f0" font-size="13.5" font-weight="700">Homeostasis, Psique, PAD y Atractores</text>
+  <text x="70" y="192" fill="#cbd5e1" font-size="11.2">• HomeostaticDrive (9 pulsiones continuas):</text>
+  <text x="70" y="209" fill="#cbd5e1" font-size="11.2">•   energy, social, sustenance, curiosity, autonomy,</text>
+  <text x="70" y="226" fill="#cbd5e1" font-size="11.2">•   surprise, recreation, self_actualization, epistemic</text>
+  <text x="70" y="243" fill="#cbd5e1" font-size="11.2">• PsycheProfile: anhelo único + 7 arquetipos fóbicos</text>
+  <text x="70" y="260" fill="#cbd5e1" font-size="11.2">• EmotionalState PAD: Placer, Arousal, Dominancia</text>
+  <text x="70" y="277" fill="#cbd5e1" font-size="11.2">• NarrativeFieldManager: 3 estáticos + ≤10 dinámicos</text>
+  <text x="70" y="294" fill="#cbd5e1" font-size="11.2">• Módulos: homeostasis.py · psyche.py · emotions.py</text>
+<rect x="452" y="122" width="360" height="210" rx="11" fill="#111827" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="452" y="122" width="360" height="32" rx="11" fill="#f59e0b" fill-opacity="0.16"/>
+  <rect x="452" y="144" width="360" height="10" fill="#f59e0b" fill-opacity="0.16"/>
+  <text x="466" y="143" fill="#f59e0b" font-size="11" font-weight="700">FASE 2 · EVALUACIÓN DE UTILIDAD (GOAP)</text>
+  <text x="466" y="172" fill="#e2e8f0" font-size="13.5" font-weight="700">UtilityGOAPPlanner — 9 Metas Competitivas</text>
+  <text x="466" y="192" fill="#cbd5e1" font-size="11.2">• 1. REST_AT_HOME       6. EXECUTE_HTN_STEP</text>
+  <text x="466" y="209" fill="#cbd5e1" font-size="11.2">• 2. WORK_CRAFT         7. PURSUE_HOBBY</text>
+  <text x="466" y="226" fill="#cbd5e1" font-size="11.2">• 3. SOCIALIZE_LEISURE  8. PURSUE_ASPIRATION</text>
+  <text x="466" y="243" fill="#cbd5e1" font-size="11.2">• 4. SEEK_SHELTER       9. STUDY_SELF_DIRECTED</text>
+  <text x="466" y="260" fill="#cbd5e1" font-size="11.2">• 5. INVESTIGATE_ATTRACTOR</text>
+  <text x="466" y="277" fill="#cbd5e1" font-size="11.2">• Modulación ExpeL: +0,14 a SEEK_SHELTER en tormenta</text>
+  <text x="466" y="294" fill="#cbd5e1" font-size="11.2">• Aversión fóbica causal: −0,45 · intensidad (destino)</text>
+<rect x="848" y="122" width="356" height="210" rx="11" fill="#111827" stroke="#22c55e" stroke-width="1.6"/>
+  <rect x="848" y="122" width="356" height="32" rx="11" fill="#22c55e" fill-opacity="0.16"/>
+  <rect x="848" y="144" width="356" height="10" fill="#22c55e" fill-opacity="0.16"/>
+  <text x="862" y="143" fill="#22c55e" font-size="11" font-weight="700">FASE 3 · PLANIFICACIÓN Y EJECUCIÓN FÍSICA</text>
+  <text x="862" y="172" fill="#e2e8f0" font-size="13.5" font-weight="700">AutoCurriculum HTN + Mundo Vivo Causal</text>
+  <text x="862" y="192" fill="#cbd5e1" font-size="11.2">• HierarchicalPlan → Milestones → AtomicActions</text>
+  <text x="862" y="209" fill="#cbd5e1" font-size="11.2">• Cooldown anti-bucle HTN: 480 ticks (5 días)</text>
+  <text x="862" y="226" fill="#cbd5e1" font-size="11.2">• Recuperación ante fallos: corr_* insertado en idx 0</text>
+  <text x="862" y="243" fill="#cbd5e1" font-size="11.2">• SpatialTopologyNetwork: BFS 20 biomas / 30 pasos</text>
+  <text x="862" y="260" fill="#cbd5e1" font-size="11.2">• Bloqueo climático → desvío a refugio + Reflexion</text>
+  <text x="862" y="277" fill="#cbd5e1" font-size="11.2">• STUDY → 4-capas → SkillLibrary → CityResourceMarket</text>
+  <text x="862" y="294" fill="#cbd5e1" font-size="11.2">• WORK_CRAFT → lotes artesanales (&lt;6 uds) + salarios</text>
+<rect x="848" y="396" width="356" height="224" rx="11" fill="#111827" stroke="#f43f5e" stroke-width="1.6"/>
+  <rect x="848" y="396" width="356" height="32" rx="11" fill="#f43f5e" fill-opacity="0.16"/>
+  <rect x="848" y="418" width="356" height="10" fill="#f43f5e" fill-opacity="0.16"/>
+  <text x="862" y="417" fill="#f43f5e" font-size="11" font-weight="700">FASE 4 · APRENDIZAJE NO PARAMÉTRICO</text>
+  <text x="862" y="446" fill="#e2e8f0" font-size="13.5" font-weight="700">ExperientialLearningEngine (ExpeL / Reflexion)</text>
+  <text x="862" y="466" fill="#cbd5e1" font-size="11.2">• Ante fallo (Reflexion): regla en BiTemporalStore</text>
+  <text x="862" y="483" fill="#cbd5e1" font-size="11.2">•   + eleva surprise (+0,55) y epistemic_hunger (+0,28)</text>
+  <text x="862" y="500" fill="#cbd5e1" font-size="11.2">• Cooldown por dominio: 96 ticks (evita spam ONNX)</text>
+  <text x="862" y="517" fill="#cbd5e1" font-size="11.2">• Ante éxito (ExpeL): hitos espaciados (2, 5, 10, 20)</text>
+  <text x="862" y="534" fill="#cbd5e1" font-size="11.2">•   +0,04 maestría dirigida solo al skill practicado</text>
+  <text x="862" y="551" fill="#cbd5e1" font-size="11.2">• Actualiza &lt;scratchpad&gt; + landmark protegido único</text>
+  <text x="862" y="568" fill="#cbd5e1" font-size="11.2">• Dual LLM opcional (lfm3-1.7b) o heurística 0 tok</text>
+<rect x="452" y="396" width="360" height="224" rx="11" fill="#111827" stroke="#a855f7" stroke-width="1.6"/>
+  <rect x="452" y="396" width="360" height="32" rx="11" fill="#a855f7" fill-opacity="0.16"/>
+  <rect x="452" y="418" width="360" height="10" fill="#a855f7" fill-opacity="0.16"/>
+  <text x="466" y="417" fill="#a855f7" font-size="11" font-weight="700">FASE 5 · CONSOLIDACIÓN SINÁPTICA EN REPOSO</text>
+  <text x="466" y="446" fill="#e2e8f0" font-size="13.5" font-weight="700">SleepTimeDreamingEngine (Ciclo de Sueño)</text>
+  <text x="466" y="466" fill="#cbd5e1" font-size="11.2">• Poda Ebbinghaus: ruido &lt;0,30; &gt;2d &lt;0,68; &gt;7d &lt;0,75</text>
+  <text x="466" y="483" fill="#cbd5e1" font-size="11.2">• Dedup sin timestamps (T-XXXX) + techos fisiológicos:</text>
+  <text x="466" y="500" fill="#cbd5e1" font-size="11.2">•   MAX_EPISODIC=110 · MAX_REF=14 · ARCHIVE=120</text>
+  <text x="466" y="517" fill="#cbd5e1" font-size="11.2">• Síntesis reflexiva (gemma-4-e2b o clúster temático)</text>
+  <text x="466" y="534" fill="#cbd5e1" font-size="11.2">• Ensayo sináptico anti-inflación (+0,08 si practicado,</text>
+  <text x="466" y="551" fill="#cbd5e1" font-size="11.2">•   +0,05 inicial; 0,00 si sin práctica desde último sueño)</text>
+  <text x="466" y="568" fill="#cbd5e1" font-size="11.2">• Restauración: energy=1,0 · arousal=base · P→25% base</text>
+<rect x="56" y="396" width="360" height="224" rx="11" fill="#111827" stroke="#14b8a6" stroke-width="1.6"/>
+  <rect x="56" y="396" width="360" height="32" rx="11" fill="#14b8a6" fill-opacity="0.16"/>
+  <rect x="56" y="418" width="360" height="10" fill="#14b8a6" fill-opacity="0.16"/>
+  <text x="70" y="417" fill="#14b8a6" font-size="11" font-weight="700">FASE 6 · ESCALABILIDAD POBLACIONAL (205 NPCs)</text>
+  <text x="70" y="446" fill="#e2e8f0" font-size="13.5" font-weight="700">CogLOD Tiers 1–3 y Memoización Sin Pérdida</text>
+  <text x="70" y="466" fill="#cbd5e1" font-size="11.2">• Tier 1 (≤30m · mismo bioma): full tick, ToM, HTN</text>
+  <text x="70" y="483" fill="#cbd5e1" font-size="11.2">• Tier 2 (≤100m · adyacentes): S1 reactivo + GOAP</text>
+  <text x="70" y="500" fill="#cbd5e1" font-size="11.2">• Tier 3 (&gt;100m · lejanos): eval cada 4 ticks +</text>
+  <text x="70" y="517" fill="#cbd5e1" font-size="11.2">•   economía O(1) en simulate_background_tick()</text>
+  <text x="70" y="534" fill="#cbd5e1" font-size="11.2">• Caché _unhydrated_decision_cache por régimen horario:</text>
+  <text x="70" y="551" fill="#cbd5e1" font-size="11.2">•   78,43 % aciertos (45.660 / 58.216 llamadas en 5d)</text>
+  <text x="70" y="568" fill="#cbd5e1" font-size="11.2">• Latencia real: 146,64 → 7,51 ms/tick (19,54×)</text>
+<line x1="416" y1="227" x2="448" y2="227" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrowCyan)"/>
+<line x1="812" y1="227" x2="844" y2="227" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#arrowAmber)"/>
+<line x1="1026" y1="332" x2="1026" y2="392" stroke="#22c55e" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+<rect x="938" y="348" width="178" height="22" rx="6" fill="#0f172a" stroke="#22c55e" stroke-width="1"/>
+<text x="1027" y="363" fill="#22c55e" font-size="10.5" font-weight="700" text-anchor="middle">Trayectorias éxito / fallo</text>
+<line x1="848" y1="508" x2="816" y2="508" stroke="#f43f5e" stroke-width="2.4" marker-end="url(#arrowRose)"/>
+<path d="M 848 424 C 822 372, 740 368, 692 336" fill="none" stroke="#f43f5e" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrowRose)"/>
+<rect x="708" y="346" width="176" height="22" rx="6" fill="#0f172a" stroke="#f43f5e" stroke-width="1"/>
+<text x="796" y="361" fill="#f43f5e" font-size="10.2" font-weight="700" text-anchor="middle">Lecciones ExpeL → GOAP</text>
+<path d="M 555 396 C 540 356, 300 368, 250 336" fill="none" stroke="#a855f7" stroke-width="2.2" marker-end="url(#arrowPurple)"/>
+<rect x="330" y="346" width="222" height="22" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+<text x="441" y="361" fill="#a855f7" font-size="10.2" font-weight="700" text-anchor="middle">Energía=1,0 · PAD · Core Memory</text>
+<line x1="416" y1="508" x2="448" y2="508" stroke="#14b8a6" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrowTeal)"/>
+<path d="M 160 396 L 160 336" fill="none" stroke="#14b8a6" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrowTeal)"/>
+<rect x="76" y="352" width="168" height="22" rx="6" fill="#0f172a" stroke="#14b8a6" stroke-width="1"/>
+<text x="160" y="367" fill="#14b8a6" font-size="10.2" font-weight="700" text-anchor="middle">Gating Tier 1/2/3 &amp; Caché</text>
+  <text x="36" y="678" fill="#64748b" font-size="10.5">Fuente: auditoría estructural de core/homeostasis.py, core/autonomy_engine.py, core/planner.py, core/experiential_learning.py, memory/dreaming.py y core/cog_lod.py.</text>
+  <text x="1224" y="678" fill="#64748b" font-size="10.5" text-anchor="end">NPC Cognitive Lab · Aethelgard v40 · Artículo 04</text>
+</svg>
