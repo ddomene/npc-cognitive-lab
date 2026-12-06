@@ -1,0 +1,691 @@
+"""
+Motor de Simulación Multiescala y Transiciones de Época No Deterministas
+(`core/multiscale_engine.py`) — v2 Bloque 4.
+
+Implementa el Documento Conceptual *Motor Multiépoca, Historia Emergente y Evolución
+de Sociedades a través de Generaciones* (§§5, 6, 7, 15 y 16):
+  - Simulación multiescala continua: `tick` (15 min), `day` (96 ticks), `month` (30d),
+    `year` (365d), `decade` (10 años) y `century` (100 años).
+  - Registro auditable de cada intervalo comprimido (`CompressionIntervalLog`) con
+    natalidad, mortalidad con herencia en 7 capas (`GenerationalContinuityEngine`),
+    matrimonios no consanguíneos, deriva cultural e interrupciones por eventos críticos.
+  - Evaluador no determinista de transiciones de época (`EraTransitionEvaluator`, PDF 2 §6.1):
+    evalúa 6 condiciones estructurales (capacidad técnica, económica, institucional,
+    presión/demanda, alcance de difusión y continuidad histórica) sin fechas obligatorias,
+    permitiendo a la sociedad adoptar, debatir o resistir el cambio.
+"""
+from dataclasses import dataclass, field, asdict
+from typing import Any, Dict, List, Optional
+import random
+import time
+
+from core.kinship_engine import CLOSE_BLOOD_CODES
+
+
+TIME_SCALES_TICKS: Dict[str, int] = {
+    "tick": 1,
+    "day": 96,
+    "month": 30 * 96,
+    "year": 365 * 96,
+    "decade": 10 * 365 * 96,
+    "century": 100 * 365 * 96,
+}
+
+
+@dataclass
+class CompressionIntervalLog:
+    """Registro trazable de un intervalo ejecutado en modo comprimido (PDF 2 §5)."""
+    interval_id: str
+    scale: str
+    requested_steps: int
+    executed_years: float
+    start_tick: int
+    end_tick: int
+    start_calendar_year: int
+    end_calendar_year: int
+    population_start: int
+    population_end: int
+    births_count: int = 0
+    deaths_count: int = 0
+    marriages_count: int = 0
+    legacies_processed: int = 0
+    lost_skills_count: int = 0
+    cultural_shifts_count: int = 0
+    interrupted: bool = False
+    interrupt_reasons: List[str] = field(default_factory=list)
+    historical_event_ids: List[str] = field(default_factory=list)
+    elapsed_wall_ms: float = 0.0
+    summary: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+class EraTransitionEvaluator:
+    """
+    Evalúa las 6 condiciones estructurales no deterministas de transición de época (PDF 2 §6.1).
+    Ninguna fecha de calendario fuerza una transición; solo habilita la posibilidad social.
+    """
+
+    @staticmethod
+    def evaluate_transition_readiness(world_server: Any, target_era_id: str) -> Dict[str, Any]:
+        science = getattr(world_server, "science", None)
+        continuity = getattr(world_server, "continuity", None)
+        wh = getattr(world_server, "world_history", None)
+        gov = getattr(world_server, "governance", None)
+        market = getattr(world_server, "city_market", None)
+
+        all_techs = list(science.technologies.values()) if science else []
+        validated_techs = [
+            t for t in all_techs
+            if t.maturity in ("validated", "reproducible", "industrializable", "diffused")
+        ]
+        emergent_mats = [m for m in science.physics.materials.values() if m.is_emergent] if science else []
+        total_adopters = sum(len(t.adopters) for t in validated_techs)
+        solved_problems = {t.problem_solved for t in validated_techs}
+
+        active_institutions = (
+            [i for i in continuity.institutions.values() if i.status == "active"]
+            if continuity else []
+        )
+        docs_count = len(continuity.documents) if continuity else 0
+        commodities_count = len(market.commodities) if (market and hasattr(market, "commodities")) else 0
+        avg_wealth = 0.0
+        if world_server.active_agents:
+            avg_wealth = sum(
+                float(ag.sheet.inventory.silver_coins) for ag in world_server.active_agents.values()
+            ) / len(world_server.active_agents)
+        motions_count = len(getattr(gov, "motions_history", [])) if gov else 0
+        history_events = len(wh.events) if wh else 0
+        pop_count = len(world_server.npcs)
+
+        # 6 condiciones estructurales (PDF 2 §6.1)
+        tech_score = min(1.0, (len(validated_techs) * 0.45) + (len(emergent_mats) * 0.35))
+        econ_score = min(1.0, (commodities_count / 6.0) * 0.5 + (min(avg_wealth, 120.0) / 120.0) * 0.5)
+        inst_score = min(1.0, len(active_institutions) / 3.0)
+        demand_score = min(1.0, (min(pop_count, 60) / 60.0) * 0.4 + (len(solved_problems) * 0.35) + (motions_count * 0.15))
+        diffusion_score = min(1.0, (total_adopters / 4.0) * 0.65 + (docs_count / 2.0) * 0.35)
+        stability_score = min(1.0, (history_events / 8.0) * 0.6 + (1.0 if pop_count >= 12 else pop_count / 12.0) * 0.4)
+
+        conditions = {
+            "technical_capacity": {
+                "met": (len(validated_techs) >= 1 and (len(validated_techs) + len(emergent_mats)) >= 2),
+                "score": round(tech_score, 3),
+                "detail": f"{len(validated_techs)} tecnologías validadas, {len(emergent_mats)} materiales emergentes.",
+            },
+            "economic_capacity": {
+                "met": (commodities_count >= 5 or avg_wealth >= 60.0),
+                "score": round(econ_score, 3),
+                "detail": f"{commodities_count} bienes en mercado, liquidez media {avg_wealth:.1f}.",
+            },
+            "institutional_capacity": {
+                "met": len(active_institutions) >= 2,
+                "score": round(inst_score, 3),
+                "detail": f"{len(active_institutions)} instituciones activas.",
+            },
+            "demand_pressure": {
+                "met": (len(solved_problems) >= 1 or motions_count >= 1),
+                "score": round(demand_score, 3),
+                "detail": f"{len(solved_problems)} problemas resueltos, {motions_count} mociones, población {pop_count}.",
+            },
+            "diffusion_reach": {
+                "met": (total_adopters >= 2 or docs_count >= 1),
+                "score": round(diffusion_score, 3),
+                "detail": f"{total_adopters} adoptantes totales, {docs_count} documentos técnicos archivados.",
+            },
+            "stability_or_pressure": {
+                "met": (history_events >= 3 and pop_count >= 8),
+                "score": round(stability_score, 3),
+                "detail": f"{history_events} eventos históricos trazables, población viva {pop_count}.",
+            },
+        }
+
+        met_count = sum(1 for c in conditions.values() if c["met"])
+        overall = round(sum(c["score"] for c in conditions.values()) / len(conditions), 3)
+        eligible = bool(conditions["technical_capacity"]["met"] and met_count >= 4)
+
+        return {
+            "current_era_id": world_server.era_package.era_id,
+            "target_era_id": target_era_id,
+            "calendar_year": world_server.chronos.calendar_year,
+            "conditions": conditions,
+            "conditions_met_count": met_count,
+            "conditions_total": len(conditions),
+            "overall_readiness": overall,
+            "eligible": eligible,
+            "forced_by_calendar": False,
+            "non_deterministic_note": (
+                "Ninguna fecha de calendario obliga a cambiar de época: la transición solo se habilita "
+                "cuando confluyen capacidades técnicas, económicas, institucionales y sociales, y la "
+                "sociedad puede adoptarla, debatirla o resistirse."
+            ),
+        }
+
+    @staticmethod
+    def enact_or_defer_transition(world_server: Any, target_era_id: str,
+                                  societal_choice: str = "adopt",
+                                  reason: str = "decision_social_emergente",
+                                  force_override: bool = False) -> Dict[str, Any]:
+        """
+        Resuelve socialmente una posible transición de época:
+          - `adopt`: ejecuta `world_server.switch_era` si las condiciones estructurales se cumplen (o `force_override`).
+          - `debate`: pospone la transición y registra el debate institucional en `WorldHistory`.
+          - `resist`: rechaza/bloquea la transición por resistencia gremial o cultural sin perder historia.
+        """
+        readiness = EraTransitionEvaluator.evaluate_transition_readiness(world_server, target_era_id)
+        wh = getattr(world_server, "world_history", None)
+        tick = world_server.chronos.tick
+        cal_year = world_server.chronos.calendar_year
+
+        if societal_choice == "resist":
+            if wh is not None:
+                wh.record_event(
+                    event_type="political_decision",
+                    tick=tick,
+                    calendar_year=cal_year,
+                    location_id="world",
+                    region="global",
+                    action_summary=(
+                        f"La sociedad rechaza/resiste la transición hacia '{target_era_id}' "
+                        f"(preparación {int(readiness['overall_readiness']*100)}%; motivo: {reason})."
+                    ),
+                    metadata={"target_era_id": target_era_id, "societal_choice": "resist"},
+                )
+            return {
+                "success": True,
+                "transitioned": False,
+                "societal_choice": "resist",
+                "current_era_id": world_server.era_package.era_id,
+                "readiness": readiness,
+            }
+
+        if societal_choice == "debate":
+            if wh is not None:
+                wh.record_event(
+                    event_type="political_decision",
+                    tick=tick,
+                    calendar_year=cal_year,
+                    location_id="world",
+                    region="global",
+                    action_summary=(
+                        f"Asambleas e instituciones debaten la posible transición hacia '{target_era_id}' "
+                        f"sin acuerdo vinculante todavía ({reason})."
+                    ),
+                    metadata={"target_era_id": target_era_id, "societal_choice": "debate"},
+                )
+            return {
+                "success": True,
+                "transitioned": False,
+                "societal_choice": "debate",
+                "current_era_id": world_server.era_package.era_id,
+                "readiness": readiness,
+            }
+
+        if not readiness["eligible"] and not force_override:
+            return {
+                "success": False,
+                "transitioned": False,
+                "error": (
+                    f"Condiciones estructurales insuficientes para migrar a '{target_era_id}' "
+                    f"({readiness['conditions_met_count']}/6 cumplidas; capacidad técnica={readiness['conditions']['technical_capacity']['met']})."
+                ),
+                "readiness": readiness,
+            }
+
+        sw = world_server.switch_era(target_era_id, force=True, reason=reason)
+        return {
+            "success": bool(sw.get("success")),
+            "transitioned": bool(sw.get("success")),
+            "societal_choice": "adopt",
+            "switch_result": sw,
+            "readiness": readiness,
+        }
+
+
+class MultiscaleSimulationEngine:
+    """
+    Orquestador de simulación multiescala (`tick`, `day`, `month`, `year`, `decade`, `century`)
+    con continuidad generacional real, trazabilidad por intervalos e interrupciones por relevancia.
+    """
+
+    def __init__(self):
+        self.active_scale: str = "tick"
+        self.compression_logs: List[CompressionIntervalLog] = []
+        self.total_compressed_years: float = 0.0
+        self.total_births: int = 0
+        self.total_deaths: int = 0
+        self.total_marriages: int = 0
+        self.total_interrupts: int = 0
+        self._interval_counter: int = 0
+
+    def advance_compressed(self,
+                           world_server: Any,
+                           steps: int = 1,
+                           scale: str = "year",
+                           stop_on_critical_event: bool = False,
+                           enable_mortality: Optional[bool] = None,
+                           seed: Optional[int] = None) -> Dict[str, Any]:
+        """
+        Avanza el mundo vivo `steps` unidades de la escala `scale`.
+        - En `tick`, ejecuta `world_server.advance_simulation(steps)` en micro-resolución.
+        - En `day`/`month`/`year`/`decade`/`century`, ejecuta compresión demográfica,
+          genealógica, patrimonial (7 capas), cultural e histórica con rendimiento de segundos.
+        """
+        if scale not in TIME_SCALES_TICKS:
+            return {"success": False, "error": f"Escala temporal desconocida: '{scale}'. Válidas: {list(TIME_SCALES_TICKS.keys())}"}
+
+        steps = max(1, int(steps))
+        self.active_scale = scale
+
+        if scale == "tick":
+            sim_res = world_server.advance_simulation(steps)
+            return {"success": True, "scale": "tick", "steps": steps, "simulation": sim_res}
+
+        t0 = time.perf_counter()
+        rng = random.Random(seed if seed is not None else (world_server.chronos.tick + steps * 31 + len(scale)))
+        start_tick = world_server.chronos.tick
+        start_cal_year = world_server.chronos.calendar_year
+        pop_start = len(world_server.npcs)
+
+        total_ticks = steps * TIME_SCALES_TICKS[scale]
+        # Determinar si se activa mortalidad natural en este avance
+        kin = world_server.kinship
+        mortality_active = (
+            enable_mortality
+            if enable_mortality is not None
+            else (kin.config.mortality_enabled or scale in ("year", "decade", "century"))
+        )
+
+        # Dividir en pulsos anuales si el horizonte >= 1 año, o en un pulso sub-anual si day/month
+        ticks_per_year = TIME_SCALES_TICKS["year"]
+        full_years = total_ticks // ticks_per_year
+        rem_ticks = total_ticks % ticks_per_year
+
+        births_count = 0
+        deaths_count = 0
+        marriages_count = 0
+        legacies_processed = 0
+        lost_skills_count = 0
+        cultural_shifts_count = 0
+        interrupted = False
+        interrupt_reasons: List[str] = []
+        hist_event_ids: List[str] = []
+        executed_ticks = 0
+
+        # Pulsos anuales completos
+        for y_idx in range(full_years):
+            world_server.chronos.tick += ticks_per_year
+            executed_ticks += ticks_per_year
+            cur_tick = world_server.chronos.tick
+            cur_year = world_server.chronos.calendar_year
+
+            yr_stats = self._run_annual_macro_pulse(
+                world_server=world_server,
+                tick=cur_tick,
+                calendar_year=cur_year,
+                mortality_active=mortality_active,
+                rng=rng,
+                year_index=y_idx + 1,
+            )
+            births_count += yr_stats["births"]
+            deaths_count += yr_stats["deaths"]
+            marriages_count += yr_stats["marriages"]
+            legacies_processed += yr_stats["legacies"]
+            lost_skills_count += yr_stats["lost_skills"]
+            cultural_shifts_count += yr_stats["cultural_shifts"]
+            hist_event_ids.extend(yr_stats["event_ids"])
+
+            if stop_on_critical_event and yr_stats["critical_triggers"]:
+                interrupted = True
+                interrupt_reasons.extend(yr_stats["critical_triggers"])
+                self.total_interrupts += 1
+                break
+
+        # Resto sub-anual (si no hubo interrupción crítica)
+        if not interrupted and rem_ticks > 0:
+            world_server.chronos.tick += rem_ticks
+            executed_ticks += rem_ticks
+            # Actualizar partos pendientes si corresponden
+            for b in kin.deliver_due_births(world_server, world_server.chronos.tick):
+                births_count += 1
+            # Avanzar clima al nuevo tick
+            world_server.chronos.advance_ticks(0)
+
+        # Mantener coherente el reloj anual interno de KinshipEngine
+        kin._last_aged_year = world_server.chronos.year
+
+        executed_years = round(executed_ticks / ticks_per_year, 3)
+        end_tick = world_server.chronos.tick
+        end_cal_year = world_server.chronos.calendar_year
+        pop_end = len(world_server.npcs)
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        self._interval_counter += 1
+        interval_id = f"cmp_{start_tick}_{self._interval_counter:04d}"
+        summary = (
+            f"Compresión {scale} x{steps} ({start_cal_year}->{end_cal_year}, {executed_years:.2f} años): "
+            f"población {pop_start}->{pop_end}, +{births_count} nacimientos, -{deaths_count} fallecimientos "
+            f"({legacies_processed} legados en 7 capas), {marriages_count} matrimonios, "
+            f"{lost_skills_count} técnicas perdidas, {cultural_shifts_count} reinterpretaciones culturales."
+        )
+
+        # Registrar hito agregado en WorldHistory para trazabilidad macro-histórica
+        if executed_years >= 1.0 and hasattr(world_server, "world_history"):
+            ev = world_server.world_history.record_event(
+                event_type="demographic_shift",
+                tick=end_tick,
+                calendar_year=end_cal_year,
+                location_id="world",
+                region="global",
+                action_summary=summary,
+                metadata={
+                    "interval_id": interval_id,
+                    "scale": scale,
+                    "births": births_count,
+                    "deaths": deaths_count,
+                    "marriages": marriages_count,
+                    "population_end": pop_end,
+                },
+            )
+            hist_event_ids.append(ev.event_id)
+
+        log = CompressionIntervalLog(
+            interval_id=interval_id,
+            scale=scale,
+            requested_steps=steps,
+            executed_years=executed_years,
+            start_tick=start_tick,
+            end_tick=end_tick,
+            start_calendar_year=start_cal_year,
+            end_calendar_year=end_cal_year,
+            population_start=pop_start,
+            population_end=pop_end,
+            births_count=births_count,
+            deaths_count=deaths_count,
+            marriages_count=marriages_count,
+            legacies_processed=legacies_processed,
+            lost_skills_count=lost_skills_count,
+            cultural_shifts_count=cultural_shifts_count,
+            interrupted=interrupted,
+            interrupt_reasons=interrupt_reasons,
+            historical_event_ids=hist_event_ids[-30:],
+            elapsed_wall_ms=elapsed_ms,
+            summary=summary,
+        )
+        self.compression_logs.append(log)
+        self.total_compressed_years = round(self.total_compressed_years + executed_years, 3)
+        self.total_births += births_count
+        self.total_deaths += deaths_count
+        self.total_marriages += marriages_count
+
+        return {
+            "success": True,
+            "interval": log.to_dict(),
+            "current_calendar_year": end_cal_year,
+            "population": pop_end,
+        }
+
+    def _run_annual_macro_pulse(self, world_server: Any, tick: int, calendar_year: int,
+                                mortality_active: bool, rng: random.Random,
+                                year_index: int) -> Dict[str, Any]:
+        kin = world_server.kinship
+        cont = getattr(world_server, "continuity", None)
+        wh = getattr(world_server, "world_history", None)
+
+        births = 0
+        deaths = 0
+        marriages = 0
+        legacies = 0
+        lost_skills = 0
+        cultural_shifts = 0
+        event_ids: List[str] = []
+        critical_triggers: List[str] = []
+
+        # 1. Envejecimiento anual + transiciones de etapa vital
+        for name, npc in list(world_server.npcs.items()):
+            new_age = int(npc.get("age", 30)) + 1
+            npc["age"] = new_age
+            old_stage = npc.get("life_stage", kin._stage_from_age(max(0, new_age - 1)))
+            new_stage = kin._stage_from_age(new_age)
+            npc["life_stage"] = new_stage
+            if old_stage != new_stage:
+                if new_stage == "aprendiz":
+                    npc["role"] = f"Aprendiz de {npc.get('inherited_role_potential', 'Oficio Local')}"
+                    npc["workplace_id"] = npc.get("parent_workplace_id", npc.get("residence_id"))
+                elif new_stage == "adulto":
+                    npc["role"] = npc.get("inherited_role_potential", npc.get("role", "Ciudadano"))
+                    npc["workplace_id"] = npc.get("parent_workplace_id", npc.get("residence_id"))
+
+        # 2. Mortalidad natural con herencia real en 7 capas (PDF 2 §§12–13)
+        if mortality_active:
+            for name in list(world_server.npcs.keys()):
+                npc = world_server.npcs.get(name)
+                if not npc:
+                    continue
+                age = int(npc.get("age", 30))
+                if age < 68:
+                    continue
+                death_prob = 1.0 if age >= 96 else min(0.65, 0.07 + (age - 68) * 0.025)
+                if rng.random() < death_prob:
+                    # Ejecutar legado en 7 capas ANTES de retirar al NPC del censo activo
+                    if cont is not None:
+                        leg_res = cont.process_npc_death_legacy(
+                            world_server=world_server,
+                            deceased_name=name,
+                            tick=tick,
+                            cause_of_death="vejez",
+                        )
+                        if leg_res.get("success"):
+                            legacies += 1
+                            lost_skills += len(leg_res.get("lost_undocumented_skills", []))
+                            if leg_res.get("history_event_id"):
+                                event_ids.append(leg_res["history_event_id"])
+                    # Retirar del censo vivo y actualizar viudez en KinshipEngine
+                    self._remove_deceased_from_active_world(world_server, name, tick)
+                    deaths += 1
+
+        # 3. Matrimonios orgánicos no consanguíneos entre adultos solteros (20..44 años)
+        singles_m = [
+            n for n, d in world_server.npcs.items()
+            if d.get("gender") == "Masculino" and 20 <= int(d.get("age", 30)) <= 44 and n not in kin.spouses
+        ]
+        singles_f = [
+            n for n, d in world_server.npcs.items()
+            if d.get("gender") == "Femenino" and 20 <= int(d.get("age", 30)) <= 44 and n not in kin.spouses
+        ]
+        rng.shuffle(singles_m)
+        rng.shuffle(singles_f)
+        max_new_marriages = max(1, min(4, len(singles_m) // 5 + 1))
+        for ma in singles_m[:max_new_marriages]:
+            if not singles_f:
+                break
+            partner = None
+            for fe in singles_f:
+                rel = kin.get_relationship(ma, fe, world_server.npcs)
+                if rel["code"] not in CLOSE_BLOOD_CODES:
+                    partner = fe
+                    break
+            if partner and rng.random() < 0.45:
+                singles_f.remove(partner)
+                loc_id = world_server.npcs[ma].get("residence_id", next(iter(world_server.locations.keys())))
+                kin._link_spouses_raw(ma, partner, tick=tick, location_id=loc_id)
+                world_server.npcs[ma]["marital_status"] = "casado"
+                world_server.npcs[ma]["spouse_name"] = partner
+                world_server.npcs[partner]["marital_status"] = "casado"
+                world_server.npcs[partner]["spouse_name"] = ma
+                marriages += 1
+
+        # 4. Nacimientos orgánicos en parejas casadas (manteniendo la población viable en siglos)
+        seen_pairs = set()
+        pop_cap = max(40, int(kin.config.max_population))
+        for a, b in list(kin.spouses.items()):
+            pair = tuple(sorted((a, b)))
+            if pair in seen_pairs or len(world_server.npcs) >= pop_cap:
+                continue
+            seen_pairs.add(pair)
+            na = world_server.npcs.get(a)
+            nb = world_server.npcs.get(b)
+            if not na or not nb:
+                continue
+            # Identificar madre y padre (o progenitor A/B si el escenario no define género binario)
+            mother, father = (a, b) if na.get("gender") == "Femenino" else (b, a)
+            m_dict = world_server.npcs[mother]
+            f_dict = world_server.npcs[father]
+            m_age = int(m_dict.get("age", 30))
+            if not (20 <= m_age <= 42):
+                continue
+            existing_kids = len(kin.get_children(mother))
+            if existing_kids >= 4:
+                continue
+            birth_prob = 0.24 if existing_kids < 2 else 0.11
+            if rng.random() < birth_prob:
+                child_name = self._spawn_compressed_child(world_server, mother, father, tick, rng)
+                if child_name:
+                    births += 1
+                    if wh is not None and births <= 2:
+                        ev = wh.record_event(
+                            event_type="birth",
+                            tick=tick,
+                            calendar_year=calendar_year,
+                            location_id=m_dict.get("residence_id", "world"),
+                            region="global",
+                            action_summary=f"Nace {child_name}, descendiente de {mother} y {father} ({m_dict.get('family', 'Comunidad')}).",
+                            participants=[mother, father, child_name],
+                        )
+                        event_ids.append(ev.event_id)
+
+        # 5. Deriva y reinterpretación cultural cada ~25 años (1 generación)
+        if cont is not None and year_index % 25 == 0:
+            gen_num = max(2, 1 + (year_index // 25))
+            for pid, pr in list(cont.cultural_practices.items()):
+                if not pr.is_extinct:
+                    new_m = f"{pr.original_meaning} (reinterpretado en generación {gen_num}, año {calendar_year})"
+                    if cont.reinterpret_practice(pid, new_m, generation=gen_num, tick=tick, world_history=wh, calendar_year=calendar_year):
+                        cultural_shifts += 1
+
+        # 6. Evaluar disparadores de interrupción crítica (PDF 2 §5)
+        if lost_skills >= 3:
+            critical_triggers.append(f"perdida_critica_conocimiento:{lost_skills}_tecnicas_año_{calendar_year}")
+        if len(world_server.npcs) < 12:
+            critical_triggers.append(f"crisis_demografica:poblacion_{len(world_server.npcs)}_año_{calendar_year}")
+
+        return {
+            "births": births,
+            "deaths": deaths,
+            "marriages": marriages,
+            "legacies": legacies,
+            "lost_skills": lost_skills,
+            "cultural_shifts": cultural_shifts,
+            "event_ids": event_ids,
+            "critical_triggers": critical_triggers,
+        }
+
+    @staticmethod
+    def _remove_deceased_from_active_world(world_server: Any, npc_name: str, tick: int):
+        kin = world_server.kinship
+        world_server.npcs.pop(npc_name, None)
+        world_server.active_agents.pop(npc_name, None)
+        for loc in world_server.locations.values():
+            if npc_name in loc.occupants:
+                loc.occupants.remove(npc_name)
+        sp = kin.spouses.pop(npc_name, None)
+        if sp:
+            kin.spouses.pop(sp, None)
+            if sp in world_server.npcs:
+                world_server.npcs[sp]["marital_status"] = "viudo"
+                world_server.npcs[sp]["spouse_name"] = None
+            for m in reversed(kin.marriages):
+                if m.status == "active" and {m.spouse_a, m.spouse_b} == {npc_name, sp}:
+                    m.status = "widowed"
+                    m.ended_tick = tick
+                    m.end_reason = f"Fallecimiento de {npc_name}"
+                    break
+
+    @staticmethod
+    def _spawn_compressed_child(world_server: Any, mother: str, father: str, tick: int, rng: random.Random) -> Optional[str]:
+        kin = world_server.kinship
+        m_npc = world_server.npcs.get(mother)
+        f_npc = world_server.npcs.get(father)
+        if not m_npc or not f_npc:
+            return None
+        gender = "Femenino" if rng.random() < 0.5 else "Masculino"
+        child_name = kin._pick_unique_baby_name(gender, set(world_server.npcs.keys()) | set(kin.deceased_npcs.keys()))
+        family_name = m_npc.get("family") or f_npc.get("family") or f"Familia {mother}"
+        home_id = m_npc.get("residence_id") or next(iter(world_server.locations.keys()))
+        parent_work_id = m_npc.get("workplace_id") or f_npc.get("workplace_id") or home_id
+        inherited_role = f_npc.get("role") or m_npc.get("role") or "Artesano"
+
+        new_npc = {
+            "name": child_name,
+            "family": family_name,
+            "age": 0,
+            "gender": gender,
+            "role": f"Infante de {family_name}",
+            "inherited_role_potential": inherited_role,
+            "residence_id": home_id,
+            "workplace_id": home_id,
+            "parent_workplace_id": parent_work_id,
+            "current_location": home_id,
+            "hobby": m_npc.get("hobby") or "Aprender relatos familiares",
+            "pad": {"pleasure": 0.35, "arousal": 0.25, "dominance": 0.20},
+            "values": list(dict.fromkeys((m_npc.get("values") or ["Familia"])[:1] + (f_npc.get("values") or ["Oficio"])[:1])),
+            "dialogue_tone": "Curioso y en crecimiento",
+            "existential_longing": f"Forjar su propio camino a partir del legado de {mother} y {father}",
+            "shift_type": "diurnal",
+            "life_stage": "infante",
+            "marital_status": "soltero",
+            "spouse_name": None,
+            "origin": "born_in_multiscale",
+            "born_tick": tick,
+            "birth_parents": [mother, father],
+        }
+        world_server.npcs[child_name] = new_npc
+        kin.dynamic_npcs[child_name] = new_npc
+        loc = world_server.locations.get(home_id)
+        if loc and child_name not in loc.occupants:
+            loc.occupants.append(child_name)
+        if hasattr(world_server, "governance"):
+            w_loc = world_server.locations.get(parent_work_id)
+            biome = w_loc.region if w_loc else "valle"
+            new_npc["faction_id"] = world_server.governance.get_faction(child_name, inherited_role, biome)
+        kin._add_parent_child(mother, child_name)
+        kin._add_parent_child(father, child_name)
+        return child_name
+
+    def get_summary(self) -> Dict[str, Any]:
+        return {
+            "active_scale": self.active_scale,
+            "total_compressed_years": self.total_compressed_years,
+            "total_births": self.total_births,
+            "total_deaths": self.total_deaths,
+            "total_marriages": self.total_marriages,
+            "total_interrupts": self.total_interrupts,
+            "intervals_count": len(self.compression_logs),
+            "recent_intervals": [l.to_dict() for l in self.compression_logs[-10:]],
+        }
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "active_scale": self.active_scale,
+            "total_compressed_years": self.total_compressed_years,
+            "total_births": self.total_births,
+            "total_deaths": self.total_deaths,
+            "total_marriages": self.total_marriages,
+            "total_interrupts": self.total_interrupts,
+            "_interval_counter": self._interval_counter,
+            "compression_logs": [l.to_dict() for l in self.compression_logs[-100:]],
+        }
+
+    def load_dict(self, data: Dict[str, Any]):
+        if not isinstance(data, dict):
+            return
+        self.active_scale = data.get("active_scale", "tick")
+        self.total_compressed_years = float(data.get("total_compressed_years", 0.0))
+        self.total_births = int(data.get("total_births", 0))
+        self.total_deaths = int(data.get("total_deaths", 0))
+        self.total_marriages = int(data.get("total_marriages", 0))
+        self.total_interrupts = int(data.get("total_interrupts", 0))
+        self._interval_counter = int(data.get("_interval_counter", 0))
+        self.compression_logs = [
+            CompressionIntervalLog(**item) for item in data.get("compression_logs", [])
+        ]
