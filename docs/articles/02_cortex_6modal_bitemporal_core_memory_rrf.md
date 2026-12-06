@@ -1,6 +1,6 @@
 # Artículo 02 — Córtex de Memoria 6-Modal, Almacén Bi-Temporal, Core Memory Auto-Editable y Recuperación Híbrida RRF 5-Canales
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 01: Introducción](01_introduccion_arquitectura_cognitiva_desacoplada.md)
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie](README.md) · ◀️ [Artículo 01: Introducción](01_introduccion_arquitectura_cognitiva_desacoplada.md) · ▶️ [Artículo 03: FastDecisionGate y Enrutador Dual LLM](03_fast_decision_gating_sistema12_enrutador_dual_llm.md)
 >
 > **Serie:** NPC Cognitive Lab — Documentación Científica Integral (Artículo 02 de 06)  
 > **Módulos auditados:** [`memory/cognitive_cortex.py`](../../memory/cognitive_cortex.py), [`memory/bi_temporal.py`](../../memory/bi_temporal.py), [`memory/core_memory.py`](../../memory/core_memory.py), [`memory/memory_tools.py`](../../memory/memory_tools.py), [`memory/embeddings.py`](../../memory/embeddings.py), [`memory/skill_library.py`](../../memory/skill_library.py), [`memory/knowledge_ingestion.py`](../../memory/knowledge_ingestion.py), [`memory/dreaming.py`](../../memory/dreaming.py), [`memory/cognitive_seeding.py`](../../memory/cognitive_seeding.py), [`memory/persistence.py`](../../memory/persistence.py)  

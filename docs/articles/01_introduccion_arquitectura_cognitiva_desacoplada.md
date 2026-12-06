@@ -252,7 +252,7 @@ Los hitos clave de calidad de ingeniería verificados en el repositorio son:
 
 Este Artículo 01 establece el marco general. Los cinco artículos siguientes diseccionarán cada subsistema a nivel de algoritmo, estructura de datos, trazas reales y evaluación estadística:
 * **[Artículo 02](02_cortex_6modal_bitemporal_core_memory_rrf.md):** Córtex 6-Modal, Memoria Bi-Temporal, Core Memory (Letta), RRF 5-Canales (ONNX 384d + BM25 + Spreading Activation + A-MEM) y estudio de ablación multi-semilla. *(Publicado)*
-* **Artículo 03:** *Fast Decision Gating* en submilisegundos, arquitectura dual Sistema 1 / Sistema 2 y Enrutador Dual LLM (`Gemma 4 E2B` + `LFM3 1.7B`).
+* **[Artículo 03](03_fast_decision_gating_sistema12_enrutador_dual_llm.md):** *Fast Decision Gating* en submilisegundos, arquitectura dual Sistema 1 / Sistema 2 y Enrutador Dual LLM (`Gemma 4 E2B` + `LFM3 1.7B`). *(Publicado)*
 * **Artículo 04:** Autonomía D2A + Utility GOAP + HTN + ExpeL/Reflexion, consolidación en reposo (*Dreaming*), ingesta documental en 4 capas y Cognitive LOD.
 * **Artículo 05:** Sociedad emergente: economía clima→mercado, gobernanza y asambleas, genealogía de 3 generaciones, demografía viva, secretos ToM de 2.º orden, salud y justicia.
 * **Artículo 06:** Evaluación comparativa a 91 días, batería completa de 20 benchmarks científicos, perfilado CPU/RAM (`cProfile`/`tracemalloc`) y protocolo de reproducibilidad.

@@ -49,6 +49,7 @@ class LMBionicClient:
 
     DEFAULT_CATALOG = [
         {"id": "google/gemma-4-e2b", "name": "Google Gemma 4 E2B (Primario S2/Diálogo)", "size": "2B", "tier": "primary", "context_window": 8192, "recommended": True},
+        {"id": "qwen3.5-2b", "name": "Qwen 3.5 2B (Primario/Rápido Multilingüe)", "size": "2B", "tier": "primary", "context_window": 8192, "recommended": True},
         {"id": "liquid/lfm3-1.7b", "name": "Liquid LFM3 1.7B (Rápido JSON/Secundario)", "size": "1.7B", "tier": "fast", "context_window": 8192, "recommended": True},
         {"id": "lfm3-1.7b", "name": "LFM3 1.7B (Alias Rápido)", "size": "1.7B", "tier": "fast", "context_window": 8192, "recommended": True},
         {"id": "google/gemma-4-e4b", "name": "Google Gemma 4 E4B", "size": "4B", "tier": "primary", "context_window": 8192, "recommended": True},
