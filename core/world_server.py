@@ -43,6 +43,7 @@ from core.era_engine import (
 from core.world_history import WorldHistoryEngine
 from core.generational_continuity import GenerationalContinuityEngine
 from core.world_historian import WorldHistorian
+from core.science_invention_engine import ScienceAndInventionEngine
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
@@ -114,6 +115,8 @@ class WorldServer:
         self.world_history = WorldHistoryEngine()
         self.continuity = GenerationalContinuityEngine()
         self.historian = WorldHistorian(self)
+        # v2 Bloque 3: Ciencia, invención composable y validación física determinista
+        self.science = ScienceAndInventionEngine(era_id=self.era_package.era_id)
         self.simulation = AutonomousSimulationEngine(self)
         self._initialize_world_state()
 

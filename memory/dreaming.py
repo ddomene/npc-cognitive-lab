@@ -68,8 +68,14 @@ class SleepTimeDreamingEngine:
         unprotected_reflections = []
 
         for item in ordered_active:
-            # Hitos protegidos (gratitud, estafa, tratados, primera lección ExpeL) y BACKGROUND/FACT/SKILL sobreviven meses
-            if item.metadata.get("protected_landmark") or item.modality in ("BACKGROUND", "FACT", "SKILL"):
+            # Hitos protegidos (gratitud, estafa, tratados, primera lección ExpeL),
+            # evidencia científica/hipótesis (v2 Bloque 3 PDF 1 §10.3) y BACKGROUND/FACT/SKILL sobreviven meses
+            if (
+                item.metadata.get("protected_landmark")
+                or item.metadata.get("preserve_evidence")
+                or item.provenance_type in ("experiment", "hypothesis", "scientific_observation")
+                or item.modality in ("BACKGROUND", "FACT", "SKILL")
+            ):
                 continue
 
             age_ticks = max(0, current_tick - item.tick)
@@ -125,7 +131,10 @@ class SleepTimeDreamingEngine:
         # 1g. Compactación de archivo inactivo antiguo (evita crecimiento infinito de RAM y SQLite tras meses/años)
         inactive_evictable = [
             m for m in cortex.items.values()
-            if (not m.is_active) and (not m.metadata.get("protected_landmark"))
+            if (not m.is_active)
+            and (not m.metadata.get("protected_landmark"))
+            and (not m.metadata.get("preserve_evidence"))
+            and m.provenance_type not in ("experiment", "hypothesis", "scientific_observation")
             and m.modality in ("EVENT", "DIALOGUE", "REFLECTION")
         ]
         if len(inactive_evictable) > cls.MAX_INACTIVE_ARCHIVE:
