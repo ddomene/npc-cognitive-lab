@@ -27,21 +27,21 @@ from memory.memory_graph import CognitiveMemoryGraph
 from memory.consolidation import SleepConsolidationEngine
 
 
-def _build_default_aethelgard_sheet(name: str, role: str) -> CharacterSheet:
-    """Crea una hoja de personaje basal de Aethelgard si no se pasa una explícita."""
+def _build_default_aethelgard_sheet(name: str, role: str, world_name: str = "Aethelgard") -> CharacterSheet:
+    """Crea una hoja de personaje basal adaptada al mundo/época activa si no se pasa una explícita."""
     identity = FixedIdentity(
         name=name,
         age=32,
         gender="No especificado",
-        cognitive_style="Observador, trabajador y apegado a la comunidad de Aethelgard",
-        core_values=["Honradez gremial", "Solidaridad vecinal", "Respeto por la palabra"]
+        cognitive_style=f"Observador, trabajador y apegado a la comunidad de {world_name}",
+        core_values=["Honradez", "Solidaridad vecinal", "Respeto por la palabra"]
     )
     psyche = PsycheProfile(
-        dreams_and_hopes=[f"Perfeccionar su oficio de {role} en Aethelgard"],
-        rational_fears=["Escasez invernal y abusos aduaneros"],
-        passions=["Oficio cotidiano", "Tertulias en el valle"],
+        dreams_and_hopes=[f"Perfeccionar su oficio de {role} en {world_name}"],
+        rational_fears=["Escasez y conflictos sociales"],
+        passions=["Oficio cotidiano", "Tertulias comunitarias"],
         aversiones=["Engaños comerciales", "Violencia gratuita"],
-        existential_longing="Vivir con dignidad y elegir su propio destino en Aethelgard"
+        existential_longing=f"Vivir con dignidad y elegir su propio destino en {world_name}"
     )
     return CharacterSheet(
         fixed_identity=identity,
@@ -53,13 +53,14 @@ def _build_default_aethelgard_sheet(name: str, role: str) -> CharacterSheet:
 
 class DualSystemNPC:
     def __init__(self, character_sheet: Optional[CharacterSheet] = None,
-                 name: str = "Bruno", role: str = "Maestro Panadero"):
+                 name: str = "Bruno", role: str = "Maestro Panadero",
+                 world_name: str = "Aethelgard"):
         if character_sheet is not None:
             self.sheet = character_sheet
             self.name = character_sheet.identity.name
             self.role = character_sheet.current_role
         else:
-            self.sheet = _build_default_aethelgard_sheet(name=name, role=role)
+            self.sheet = _build_default_aethelgard_sheet(name=name, role=role, world_name=world_name)
             self.name = self.sheet.identity.name
             self.role = self.sheet.current_role
 

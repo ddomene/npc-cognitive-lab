@@ -279,7 +279,8 @@ class GenerationalContinuityEngine:
         return True
 
     def process_npc_death_legacy(self, world_server: Any, deceased_name: str,
-                                 tick: int, cause_of_death: str = "vejez") -> Dict[str, Any]:
+                                 tick: int, cause_of_death: str = "vejez",
+                                 transfer_silver: bool = True) -> Dict[str, Any]:
         """
         Ejecuta la continuidad en 7 capas al fallecer un NPC (PDF 2 §§12–13):
         - Hereda propiedades, saldo, deudas, reputación familiar, contactos y documentos físicos.
@@ -300,6 +301,9 @@ class GenerationalContinuityEngine:
         heirs: List[str] = []
         if kin is not None:
             candidates: List[str] = list(kin.children_of.get(deceased_name, []))
+            for ward in getattr(kin, "adopted_children_of", {}).get(deceased_name, []):
+                if ward not in candidates:
+                    candidates.append(ward)
             sp = kin.spouses.get(deceased_name)
             if sp:
                 candidates.append(sp)
@@ -327,7 +331,7 @@ class GenerationalContinuityEngine:
         agent = world_server.active_agents.get(deceased_name)
         estate_silver = float(agent.sheet.inventory.silver_coins) if agent else 25.0
         inherited_workplace = npc.get("workplace_id")
-        if primary_heir and estate_silver > 0.0:
+        if transfer_silver and primary_heir and estate_silver > 0.0:
             heir_agent = world_server.active_agents.get(primary_heir)
             if heir_agent:
                 heir_agent.sheet.inventory.silver_coins = round(heir_agent.sheet.inventory.silver_coins + estate_silver, 2)

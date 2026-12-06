@@ -361,6 +361,15 @@ def _get_v2_rules(ctx: APIContext, params: Dict[str, Any]):
     }, 200
 
 
+def _get_v2_societies(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.multi_society.get_overview(), 200
+
+
+def _get_v2_experiments(ctx: APIContext, params: Dict[str, Any]):
+    from experiments.v2_experiments import V2ComparativeExperimentSuite
+    return V2ComparativeExperimentSuite.run_all_v2_experiments(), 200
+
+
 GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/status": _get_status,
     "/api/simulation/status": _get_simulation_status,
@@ -402,6 +411,8 @@ GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
     "/api/v2/science": _get_v2_science,
     "/api/v2/multiscale": _get_v2_multiscale,
     "/api/v2/rules": _get_v2_rules,
+    "/api/v2/societies": _get_v2_societies,
+    "/api/v2/experiments/run": _get_v2_experiments,
 }
 
 
@@ -859,6 +870,24 @@ def _post_v2_rules_propose(ctx: APIContext, data: Dict[str, Any]):
     return {"success": True, "rule": rule.to_dict()}, 200
 
 
+def _post_v2_societies_step(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    years = int(data.get("years", 5))
+    return ws.multi_society.step_inter_society_cycle(world_server=ws, years=years, tick=ws.chronos.tick), 200
+
+
+def _post_v2_science_process(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    res = ws.science.physics.evaluate_process(
+        process_type=str(data.get("process_type", "fermentacion")),
+        inputs=dict(data.get("inputs") or {}),
+        energy_source_id=data.get("energy_source_id"),
+        ambient_temp_c=float(data.get("ambient_temp_c", 24.0)),
+        duration_ticks=int(data.get("duration_ticks", 8)),
+    )
+    return res, (200 if res.get("valid") else 400)
+
+
 POST_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/entry": _post_entry,
     "/api/build": _post_build,
@@ -897,4 +926,6 @@ POST_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] 
     "/api/v2/science/invent": _post_v2_science_invent,
     "/api/v2/multiscale/advance": _post_v2_multiscale_advance,
     "/api/v2/rules/propose": _post_v2_rules_propose,
+    "/api/v2/societies/step": _post_v2_societies_step,
+    "/api/v2/science/process": _post_v2_science_process,
 }

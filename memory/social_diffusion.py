@@ -36,13 +36,20 @@ class SocialKnowledgeDiffusionEngine:
     def diffuse_knowledge_in_location(cls, location_id: str,
                                      present_agents: List[Any],
                                      current_tick: int,
-                                     diffusion_probability: float = 0.35) -> List[SocialDiffusionEvent]:
+                                     diffusion_probability: float = 0.35,
+                                     era_package: Optional[Any] = None) -> List[SocialDiffusionEvent]:
         """
         Evalúa y ejecuta intercambios espontáneos de conocimiento entre NPCs en la misma estancia.
+        Si se pasa `era_package`, escala la probabilidad efectiva según `communication_mobility`.
         """
         events: List[SocialDiffusionEvent] = []
         if len(present_agents) < 2:
             return events
+
+        eff_prob = diffusion_probability
+        if era_package is not None and hasattr(era_package, "get_communication_profile"):
+            cp = era_package.get_communication_profile()
+            eff_prob = min(0.95, diffusion_probability * max(0.5, float(cp.get("speed_multiplier", 1.0))))
 
         # Evaluar pares de NPCs presentes
         for i in range(len(present_agents)):
@@ -64,7 +71,7 @@ class SocialKnowledgeDiffusionEngine:
                         break
 
                 # Solo interactúan si no hay hostilidad abierta y supera el filtro probabilístico
-                if affinity > 0.3 and random.random() <= diffusion_probability:
+                if affinity > 0.3 and random.random() <= eff_prob:
                     # Determinar quién tiene conocimientos o alertas urgentes para compartir
                     def _has_rep(cx):
                         if not hasattr(cx, "bi_temporal"):
@@ -274,4 +281,90 @@ class SocialKnowledgeDiffusionEngine:
                             )
                             events.append(ev)
 
+        return events
+
+    @classmethod
+    def diffuse_cross_region_via_era_media(cls, world_server: Any, current_tick: int,
+                                           max_broadcasts: int = 4) -> List[SocialDiffusionEvent]:
+        """
+        Difusión inter-regional habilitada por los medios de comunicación del `EraPackage`
+        (imprenta/prensa, red digital o red cuántica — PDF 2 §§3–4).
+        En épocas puramente orales (`cross_region_enabled=False`) no produce difusión a distancia.
+        """
+        ep = getattr(world_server, "era_package", None)
+        if ep is None or not hasattr(ep, "get_communication_profile"):
+            return []
+        cp = ep.get_communication_profile()
+        if not cp.get("cross_region_enabled", False):
+            return []
+
+        agents = list(getattr(world_server, "active_agents", {}).values())
+        if len(agents) < 2:
+            return []
+
+        channels_label = ", ".join(cp.get("channels", ["medio_epoca"])[:2])
+        fidelity = float(cp.get("fidelity", 0.90))
+        events: List[SocialDiffusionEvent] = []
+
+        for sender_ag in agents:
+            if len(events) >= max_broadcasts:
+                break
+            scx = getattr(sender_ag.memory, "cortex", None)
+            if not scx or not hasattr(scx, "bi_temporal"):
+                continue
+            s_facts = scx.bi_temporal.query_current_facts()
+            if not s_facts:
+                continue
+            s_loc = world_server.npcs.get(sender_ag.name, {}).get("current_location", "")
+            fact = s_facts[-1]
+            for recv_ag in agents:
+                if len(events) >= max_broadcasts:
+                    break
+                if recv_ag.name == sender_ag.name:
+                    continue
+                r_loc = world_server.npcs.get(recv_ag.name, {}).get("current_location", "")
+                if r_loc == s_loc:
+                    continue
+                rcx = getattr(recv_ag.memory, "cortex", None)
+                if not rcx or not hasattr(rcx, "bi_temporal"):
+                    continue
+                existing = {
+                    (f.subject.lower(), f.predicate.lower(), f.object_value.lower())
+                    for f in rcx.bi_temporal.query_current_facts()
+                }
+                key = (fact.subject.lower(), fact.predicate.lower(), fact.object_value.lower())
+                if key in existing:
+                    continue
+                rcx.bi_temporal.assert_fact(
+                    subject=fact.subject,
+                    predicate=fact.predicate,
+                    object_value=fact.object_value,
+                    tick=current_tick,
+                    source_type="era_media_broadcast",
+                    source_agent=sender_ag.name,
+                    confidence=round(fact.confidence * fidelity, 3),
+                    tags=list(set(fact.tags + ["era_media", "cross_region"])),
+                )
+                rcx.record_memory(
+                    modality="FACT",
+                    content=f"Difusión vía {channels_label} desde {sender_ag.name}: {fact.subject} {fact.predicate} {fact.object_value}.",
+                    tick=current_tick,
+                    importance=0.64,
+                    valence=0.05,
+                    provenance="social_transmission",
+                    source_agent=sender_ag.name,
+                    entities=[recv_ag.name, sender_ag.name, fact.subject],
+                    lazy_embed=True,
+                )
+                events.append(SocialDiffusionEvent(
+                    sender_npc=sender_ag.name,
+                    receiver_npc=recv_ag.name,
+                    location_id=f"cross_region:{channels_label}",
+                    knowledge_type="FACT",
+                    content=f"{fact.subject} {fact.predicate} {fact.object_value}",
+                    tick=current_tick,
+                    affinity_score=0.75,
+                    success=True,
+                    summary=f"{sender_ag.name} difundió a distancia vía {channels_label} hacia {recv_ag.name}: {fact.subject} {fact.predicate} {fact.object_value}.",
+                ))
         return events

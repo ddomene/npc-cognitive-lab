@@ -241,6 +241,8 @@ class SQLiteStateStore:
                 world_blobs["multiscale_state"] = world_server.multiscale.to_dict()
             if hasattr(world_server, "rule_extensions"):
                 world_blobs["rule_extensions_state"] = world_server.rule_extensions.to_dict()
+            if hasattr(world_server, "multi_society"):
+                world_blobs["multi_society_state"] = world_server.multi_society.to_dict()
             # Persistir contratos bilaterales y libros morales de agentes hidratados (Fase 6)
             inst_map = {}
             for aname, ag in world_server.active_agents.items():
@@ -551,6 +553,8 @@ class SQLiteStateStore:
                 world_server.multiscale.load_dict(ws_rows["multiscale_state"])
             if "rule_extensions_state" in ws_rows and hasattr(world_server, "rule_extensions"):
                 world_server.rule_extensions.load_dict(ws_rows["rule_extensions_state"])
+            if "multi_society_state" in ws_rows and hasattr(world_server, "multi_society"):
+                world_server.multi_society.load_dict(ws_rows["multi_society_state"])
             saved_inst_map = ws_rows.get("agent_institutions", {})
 
             # 6. Restaurar agentes instanciados y sus córtex completos

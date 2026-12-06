@@ -51,10 +51,12 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
     # Respetar el anhelo existencial ÚNICO del catálogo de Aethelgard (sin sobrescribir con plantilla genérica)
     catalog_longing = str(npc_info.get("existential_longing") or "").strip()
     longing = catalog_longing or f"Ser reconocido como alguien justo y diestro en su oficio de {role}."
+    from core.era_engine import era_terms
+    world_label = era_terms(ws)["world_name"]
     dreams = [
         longing,
         f"Dedicar tiempo sereno a su afición personal: {hobby}",
-        f"Honrar sus principios ({values[0]}) junto a los vecinos de Aethelgard" if values else "Vivir en una comunidad justa y próspera",
+        f"Honrar sus principios ({values[0]}) junto a los vecinos de {world_label}" if values else "Vivir en una comunidad justa y próspera",
     ]
 
     # Fobias y miedos racionales diferenciados según oficio y bioma (en vez de clonar la misma fobia a los 205 NPCs)

@@ -1,0 +1,224 @@
+{
+  "era_id": "future_2500",
+  "version": "1.0.0",
+  "name": "Estación Helios — Era Orbital (2500)",
+  "description": "Hábitat cívico-científico de 2500 con microrredes de fusión, biodomos hidropónicos y redes cuánticas.",
+  "currency": {
+    "name": "Créditos Solares",
+    "symbol": "CS",
+    "unit_label": "créditos",
+    "exchange_scale_vs_silver": 50.0
+  },
+  "calendar": {
+    "ticks_per_day": 96,
+    "days_per_year": 365,
+    "start_year": 2500,
+    "year_suffix": "E.O.",
+    "era_label": "Era Orbital"
+  },
+  "factions": {
+    "cuerpo_ingenieria_orbital": {
+      "id": "cuerpo_ingenieria_orbital",
+      "name": "Cuerpo de Ingeniería de Soporte Vital y Fusión",
+      "icon": "⚙️",
+      "priorities": [
+        "precios_justos",
+        "impuestos_bajos",
+        "subsidio_escasez",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.12,
+      "role_keywords": [
+        "ingenier",
+        "soporte",
+        "fusión",
+        "fusion",
+        "técnic",
+        "tecnic",
+        "hidropón",
+        "hidropon",
+        "reactor"
+      ],
+      "is_default": true
+    },
+    "consorcio_suministros_solares": {
+      "id": "consorcio_suministros_solares",
+      "name": "Consorcio de Rutas y Suministros Solares",
+      "icon": "🛰️",
+      "priorities": [
+        "libre_precio",
+        "tesoreria_solida",
+        "aranceles",
+        "contratos"
+      ],
+      "preferred_tax_max": 0.16,
+      "role_keywords": [
+        "piloto",
+        "logístic",
+        "logistic",
+        "comerc",
+        "minero",
+        "asteroide",
+        "suministro"
+      ],
+      "biome_defaults": [
+        "muelle_orbital"
+      ]
+    },
+    "asamblea_estacion_helios": {
+      "id": "asamblea_estacion_helios",
+      "name": "Asamblea Cívica y Seguridad de Estación Helios",
+      "icon": "🌐",
+      "priorities": [
+        "orden",
+        "tesoreria_solida",
+        "boicot_estafadores",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.18,
+      "role_keywords": [
+        "delegad",
+        "comandant",
+        "seguridad",
+        "mediador",
+        "coordinador",
+        "protección"
+      ]
+    },
+    "instituto_ciencia_abierta": {
+      "id": "instituto_ciencia_abierta",
+      "name": "Instituto de Ciencia Abierta y Bioética",
+      "icon": "🧬",
+      "priorities": [
+        "solidaridad",
+        "subsidio_escasez",
+        "libertad",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.14,
+      "role_keywords": [
+        "científ",
+        "cientif",
+        "físic",
+        "fisic",
+        "biólog",
+        "biolog",
+        "médic",
+        "medic",
+        "archiv",
+        "historiad"
+      ]
+    }
+  },
+  "institutions": [
+    {
+      "id": "inst_lab_fusion",
+      "name": "Laboratorio de Materiales y Fusión Helios",
+      "kind": "research_center",
+      "location_id": "modulo_laboratorio"
+    },
+    {
+      "id": "inst_archivo_cuantico",
+      "name": "Archivo Histórico Cuántico",
+      "kind": "archive",
+      "location_id": "agora_biodomo"
+    },
+    {
+      "id": "inst_asamblea_helios",
+      "name": "Asamblea Cívica de Estación Helios",
+      "kind": "council",
+      "location_id": "agora_biodomo"
+    }
+  ],
+  "professions": [
+    {
+      "id": "ingeniera_fusion",
+      "name": "Ingeniera de Soporte Vital y Fusión",
+      "base_income": 25.0
+    },
+    {
+      "id": "biologa_biodomo",
+      "name": "Bióloga de Biodomos Hidropónicos",
+      "base_income": 22.0
+    },
+    {
+      "id": "piloto_logistica",
+      "name": "Piloto de Lanzadera Logística",
+      "base_income": 24.0
+    },
+    {
+      "id": "archivista_cuantica",
+      "name": "Archivista Histórica Cuántica",
+      "base_income": 20.0
+    }
+  ],
+  "starting_technologies": {
+    "materials": [
+      "acero_inoxidable",
+      "silicio_puro",
+      "grafito",
+      "cobre",
+      "arena_silice",
+      "agua"
+    ],
+    "energy_sources": [
+      "red_electrica",
+      "corriente_fluvial"
+    ],
+    "mechanisms": [
+      "horno_induccion",
+      "turbina_generador",
+      "revestimiento_termico",
+      "eje_engranaje"
+    ],
+    "processes": [
+      "sinterizar",
+      "ensamblar_circuito",
+      "destilar_fraccionado",
+      "analizar_espectro"
+    ]
+  },
+  "communication_mobility": {
+    "channels": [
+      "oral",
+      "red_cuantica_estacion",
+      "repositorio_abierto_orbital"
+    ],
+    "modes": [
+      "capsula_maglev",
+      "lanzadera_orbital"
+    ],
+    "diffusion_speed_multiplier": 4.0
+  },
+  "social_norms": {
+    "property_regime": "bienes_comunes_y_licencias_abiertas",
+    "governance_form": "asamblea_participativa_digital",
+    "apprenticeship_required": false
+  },
+  "lexicon": {
+    "world_name": "Estación Helios",
+    "settlement_name": "Anillo Biodomo Alfa",
+    "assembly_label": "Asamblea de Estación",
+    "social_hub_label": "Ágora del Biodomo",
+    "guild_label": "cuerpo técnico",
+    "courtesy_titles": [
+      "Dra.",
+      "Dr.",
+      "Ing.",
+      "Cdte."
+    ],
+    "document_medium": "registro cuántico inmutable"
+  },
+  "environmental_risks": {
+    "severe_weathers": [
+      "tormenta",
+      "ola_calor",
+      "viento_fuerte"
+    ],
+    "endemic_ailments": [
+      "fatiga_microgravedad",
+      "estres_termico_domo"
+    ]
+  },
+  "compatible_transitions": {}
+}

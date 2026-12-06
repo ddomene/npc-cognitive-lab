@@ -46,6 +46,7 @@ from core.world_historian import WorldHistorian
 from core.science_invention_engine import ScienceAndInventionEngine
 from core.multiscale_engine import MultiscaleSimulationEngine, EraTransitionEvaluator
 from core.world_rules_dsl import WorldRuleExtensionEngine
+from core.multi_society_engine import MultiSocietyEngine
 from memory.knowledge_ingestion import KnowledgeIngestionEngine
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 from memory.cognitive_seeding import CognitiveSeedingEngine
@@ -120,10 +121,11 @@ class WorldServer:
         self.historian = WorldHistorian(self)
         # v2 Bloque 3: Ciencia, invención composable y validación física determinista
         self.science = ScienceAndInventionEngine(era_id=self.era_package.era_id)
-        # v2 Bloque 4: Simulación multiescala, transiciones no deterministas y DSL seguro de reglas
+        # v2 Bloque 4: Simulación multiescala, transiciones no deterministas, DSL de reglas y multi-sociedad
         self.multiscale = MultiscaleSimulationEngine()
         self.era_transitions = EraTransitionEvaluator()
         self.rule_extensions = WorldRuleExtensionEngine()
+        self.multi_society = MultiSocietyEngine(base_era_id=self.era_package.era_id)
         self.simulation = AutonomousSimulationEngine(self)
         self._initialize_world_state()
 
@@ -337,9 +339,13 @@ class WorldServer:
                     evs = SocialKnowledgeDiffusionEngine.diffuse_knowledge_in_location(
                         location_id=loc.id,
                         present_agents=valid_agents,
-                        current_tick=self.chronos.tick
+                        current_tick=self.chronos.tick,
+                        era_package=self.era_package,
                     )
                     all_events.extend([asdict(e) for e in evs])
+        if location_id is None:
+            cr_evs = SocialKnowledgeDiffusionEngine.diffuse_cross_region_via_era_media(self, self.chronos.tick)
+            all_events.extend([asdict(e) for e in cr_evs])
         return all_events
 
 

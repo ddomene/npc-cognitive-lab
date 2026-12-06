@@ -20,6 +20,7 @@ from core.narrative_attractors import NarrativeFieldManager
 from core.npc_dialogue_engine import EmergentNPCDialogueEngine
 from core.spatial_topology import SpatialTopologyNetwork
 from core.world_books import WORLD_TREATISES, select_book_for_npc
+from core.science_autonomy import ScienceAutonomyDriver
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 
 
@@ -66,9 +67,10 @@ class AutonomousSimulationEngine:
         self._last_season: str = s0.get("name", str(s0)) if isinstance(s0, dict) else str(s0)
         self._step_counter = 0
 
-        # Motores de Fase 2–4 integrados en la simulación poblacional
+        # Motores de Fase 2–4 y v2 integrados en la simulación poblacional
         self.lod_manager = CognitiveLODManager()
         self.narrative_fields = NarrativeFieldManager()
+        self.science_driver = ScienceAutonomyDriver(regime="scientific_autonomous", pulse_interval_ticks=96)
         self.player_focus_location: str = "plaza_valle"
         self.last_decisions: Dict[str, Dict[str, Any]] = {}
         self._valid_location_ids: Set[str] = set()
@@ -296,6 +298,11 @@ class AutonomousSimulationEngine:
             if hasattr(self.world_server, "health_justice"):
                 hj_events = self.world_server.health_justice.tick_health_and_justice(self.world_server, cur_tick, time_str)
                 new_events.extend(hj_events)
+
+            # Fase v2: Ciencia autónoma, estudio de cuadernos heredados e invención en bucle vivo
+            if cur_tick >= self.science_driver.pulse_interval_ticks:
+                sci_events = self.science_driver.step_autonomous_science(self.world_server, cur_tick, time_str)
+                new_events.extend(sci_events)
 
         self.autonomous_events_log.extend(new_events)
         if len(self.autonomous_events_log) > 150:
@@ -749,7 +756,8 @@ class AutonomousSimulationEngine:
             diffused_summary = None
             if ag_a and ag_b:
                 diff_evs = SocialKnowledgeDiffusionEngine.diffuse_knowledge_in_location(
-                    location_id=loc.id, present_agents=[ag_a, ag_b], current_tick=cur_tick, diffusion_probability=0.55
+                    location_id=loc.id, present_agents=[ag_a, ag_b], current_tick=cur_tick,
+                    diffusion_probability=0.55, era_package=getattr(self.world_server, "era_package", None),
                 )
                 if diff_evs:
                     diffused_summary = diff_evs[0]
@@ -930,6 +938,9 @@ class AutonomousSimulationEngine:
                 ),
             })
 
+        from core.era_engine import era_terms
+        terms = era_terms(self.world_server)
+        csym = terms["currency_symbol"]
         for ev in toolbox.settle_due_loans(active_agents, gov, cur_tick):
             events.append({
                 "type": ev["type"],
@@ -939,7 +950,7 @@ class AutonomousSimulationEngine:
                 "actor": ev.get("borrower", ""),
                 "message": (
                     f"💰 [{time_str} | PRÉSTAMO] {ev['borrower']} "
-                    f"{'saldó' if ev['type'] == 'loan_repaid' else 'impagó'} {ev['amount']:.2f} MP con {ev['lender']}."
+                    f"{'saldó' if ev['type'] == 'loan_repaid' else 'impagó'} {ev['amount']:.2f} {csym} con {ev['lender']}."
                 ),
             })
 
@@ -981,7 +992,7 @@ class AutonomousSimulationEngine:
                             "tax_paid": tx_res["tax_paid"],
                             "message": (
                                 f"🤝 [{time_str} | COMERCIO NPC↔NPC] {buyer.name} compró 1x {tx_res['commodity_name']} "
-                                f"a {seller.name} por {tx_res['gross_cost']:.2f} MP (tasa fiscal: {tx_res['tax_paid']:.2f} MP)."
+                                f"a {seller.name} por {tx_res['gross_cost']:.2f} {csym} (tasa fiscal: {tx_res['tax_paid']:.2f} {csym})."
                             ),
                         })
 
@@ -1008,7 +1019,7 @@ class AutonomousSimulationEngine:
                         "time_str": time_str,
                         "icon": "🏦",
                         "actor": borrower.name,
-                        "message": f"🏦 [{time_str} | PRÉSTAMO] {borrower.name} obtuvo {ln['principal']:.0f} MP de {ln['lender']} (vence T-{ln['due_tick']}).",
+                        "message": f"🏦 [{time_str} | PRÉSTAMO] {borrower.name} obtuvo {ln['principal']:.0f} {csym} de {ln['lender']} (vence T-{ln['due_tick']}).",
                     })
 
             # 2c. Patrocinio autónomo de solares edificables por NPCs con excedente (> 48 MP)
@@ -1029,7 +1040,7 @@ class AutonomousSimulationEngine:
                         "plot_id": b_res["plot_id"],
                         "completed": b_res["completed"],
                         "message": (
-                            f"🏗️ [{time_str} | OBRA COMUNAL] {patrons[0].name} aportó madera y piedra (-12 MP) "
+                            f"🏗️ [{time_str} | OBRA COMUNAL] {patrons[0].name} aportó madera y piedra (-12 {csym}) "
                             f"al solar '{b_res['plot_name']}'{' [¡INAUGURADO!]' if b_res['completed'] else ''}."
                         ),
                     })
@@ -1058,7 +1069,7 @@ class AutonomousSimulationEngine:
                             "icon": "🖋️",
                             "actor": init_ag.name,
                             "interlocutor": cp_ag.name,
-                            "message": f"🖋️ [{time_str} | CONTRATO] {init_ag.name} y {cp_ag.name} firmaron suministro gremial por 10 MP.",
+                            "message": f"🖋️ [{time_str} | CONTRATO] {init_ag.name} y {cp_ag.name} firmaron suministro por 10 {csym}.",
                         })
 
         # 4. Asambleas legislativas emergentes (ante crisis aguda cada >= 384 ticks, o quincenal cada 1.344 ticks)

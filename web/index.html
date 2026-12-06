@@ -76,6 +76,7 @@
     <button class="tab-btn" onclick="switchTab('config-tab')">⚡ Modelos LM Bionic & Benchmarks</button>
     <button class="tab-btn" onclick="switchTab('tester-tab')">🧪 Consola en Vivo LM Bionic</button>
     <button class="tab-btn" onclick="switchTab('lab-tab')" style="color:#34d399; font-weight:600;">🔬 Lab Científico (GOAP, RRF, Política & Benchmarks)</button>
+    <button class="tab-btn" onclick="switchTab('v2-tab'); refreshV2Dashboard();" style="color:#fbbf24; font-weight:600;">🌍 Motor v2 (Multiépoca · Ciencia · Historia)</button>
   </nav>
 
   <!-- Main Content Area -->
@@ -1277,6 +1278,73 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
       </div>
     </section>
 
+    <!-- TAB V2: MOTOR MULTIÉPOCA, HISTORIA CAUSAL, CIENCIA AUTÓNOMA, MULTIESCALA Y MULTI-SOCIEDAD -->
+    <section id="v2-tab" class="tab-content">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:1rem;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🌍 Época Activa, Transiciones y Compresión Multiescala</span>
+            <button class="btn btn-secondary btn-sm" onclick="refreshV2Dashboard()">↻ Actualizar</button>
+          </div>
+          <div id="v2-era-summary" style="font-size:0.82rem; margin-bottom:0.75rem;">Pulsa Actualizar para cargar el estado v2...</div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+            <select id="v2-target-era-select" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+              <option value="antiquity_100ce">Antigüedad (100 d. C.)</option>
+              <option value="aethelgard_medieval">Edad Media (1200 d. C.)</option>
+              <option value="contemporary_2026" selected>Contemporánea (2026)</option>
+              <option value="future_2500">Orbital (2500)</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="v2SwitchEra('adopt')">Adoptar</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('debate')">Debatir</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('resist')">Resistir</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('')">Forzar Cambio</button>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+            <input id="v2-ms-steps" type="number" value="1" min="1" max="50" style="width:62px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.78rem;">
+            <select id="v2-ms-scale" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+              <option value="day">Días</option>
+              <option value="month">Meses</option>
+              <option value="year">Años</option>
+              <option value="decade" selected>Décadas</option>
+              <option value="century">Siglos</option>
+            </select>
+            <button class="btn btn-gold btn-sm" onclick="v2AdvanceMultiscale()">⏩ Comprimir Tiempo</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2StepSocieties()">🌐 +5a Multi-Sociedad</button>
+          </div>
+          <div id="v2-multiscale-output" style="margin-top:0.65rem; font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1; background:#080c14; padding:0.55rem; border-radius:4px; border:1px solid var(--border-color);">Listo para avance multiescala.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔬 Ciencia Autónoma, Invenciones y Reglas DSL Sandbox</span>
+          </div>
+          <div id="v2-science-summary" style="font-size:0.8rem; margin-bottom:0.75rem;">—</div>
+          <div id="v2-rules-summary" style="font-size:0.78rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">—</div>
+          <div id="v2-societies-summary" style="font-size:0.78rem; margin-top:0.65rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">—</div>
+        </div>
+
+        <div class="card" style="grid-column:1 / -1;">
+          <div class="card-header">
+            <span class="card-title">📜 El Historiador del Mundo (6 Niveles) & Suite Experimental v2</span>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <select id="v2-chronicle-level" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.76rem;">
+                <option value="global">Historia Global</option>
+                <option value="technological">Historia Tecnológica</option>
+                <option value="biography">Biografía NPC</option>
+                <option value="family">Historia Familiar</option>
+                <option value="local">Historia Local</option>
+                <option value="institutional">Historia Institucional</option>
+              </select>
+              <input id="v2-chronicle-subject" type="text" placeholder="Sujeto opcional (NPC / familia / región)..." style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem 0.5rem; border-radius:4px; font-size:0.76rem; min-width:210px;">
+              <button class="btn btn-primary btn-sm" onclick="v2LoadChronicle()">📜 Generar Crónica</button>
+              <button class="btn btn-secondary btn-sm" onclick="v2RunExperiments()">🧪 Ejecutar Experimentos v2</button>
+            </div>
+          </div>
+          <pre id="v2-chronicle-output" style="background:#080c14; border:1px solid var(--border-color); border-radius:4px; padding:0.75rem; font-size:0.74rem; max-height:300px; overflow:auto; color:#e2e8f0; white-space:pre-wrap;">Selecciona un nivel del Historiador o ejecuta la batería experimental comparativa v2.</pre>
+        </div>
+      </div>
+    </section>
+
 
   <!-- MODAL DE INSPECCIÓN DEL CEREBRO DEL NPC (CENSO CON GRAFOS INTERACTIVOS) -->
   <div id="brain-modal" class="modal-backdrop">
@@ -1789,5 +1857,6 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
   <script src="brain_modal.js"></script>
   <script src="lab_ui.js"></script>
   <script src="cartography_engine.js"></script>
+  <script src="v2_panel.js"></script>
 </body>
 </html>

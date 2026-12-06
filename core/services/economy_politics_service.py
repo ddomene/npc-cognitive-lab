@@ -97,6 +97,8 @@ def ingest_treatise_and_update_offer(ws, npc_name: str, book_title: str, author:
         llm_client=ws.llm_client,
     )
 
+    from core.era_engine import era_terms
+    csym = era_terms(ws)["currency_symbol"]
     market_products_added: List[Dict[str, Any]] = []
     if getattr(cortex, "skill_library", None):
         for sid, sk in cortex.skill_library.skills.items():
@@ -122,7 +124,7 @@ def ingest_treatise_and_update_offer(ws, npc_name: str, book_title: str, author:
             cortex.bi_temporal.assert_fact(
                 subject=agent.name,
                 predicate="oferta_comercial",
-                object_value=f"{sk.produced_item_name} ({sk.market_value_silver:.0f} MP, aprendido de '{book_title}')",
+                object_value=f"{sk.produced_item_name} ({sk.market_value_silver:.0f} {csym}, aprendido de '{book_title}')",
                 tick=cur_tick,
                 source_type="direct_observation",
                 source_agent=agent.name,
@@ -132,7 +134,7 @@ def ingest_treatise_and_update_offer(ws, npc_name: str, book_title: str, author:
             ev_item = cortex.record_event(
                 event_text=(
                     f"Nueva oferta comercial (T-{cur_tick}): tras estudiar '{book_title}', incorporé "
-                    f"'{sk.produced_item_name}' a mi catálogo artesanal a {sk.market_value_silver:.0f} MP."
+                    f"'{sk.produced_item_name}' a mi catálogo a {sk.market_value_silver:.0f} {csym}."
                 ),
                 tick=cur_tick,
                 importance=0.90,
@@ -171,6 +173,13 @@ def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
     cortex = agent.memory.cortex
     policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
 
+    from core.era_engine import era_terms
+    terms = era_terms(ws)
+    csym = terms["currency_symbol"]
+    cname = terms["currency_name"]
+    wname = terms["world_name"]
+    alabel = terms["assembly_label"]
+
     if ws.governance.is_boycotted(player_name):
         return {
             "success": False,
@@ -180,8 +189,8 @@ def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
             "interlocutor": player_name,
             "policy": policy.to_dict(),
             "npc_speech": (
-                f"Lo siento, {player_name}, pero pesa sobre ti un embargo gremial oficial aprobado en Asamblea de Aethelgard. "
-                f"Ningún puesto del valle puede venderte hasta que se levante el boicot."
+                f"Lo siento, {player_name}, pero pesa sobre ti un embargo oficial aprobado en {alabel} de {wname}. "
+                f"Ningún comercio local puede venderte hasta que se levante el boicot."
             ),
         }
 
@@ -219,7 +228,7 @@ def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
     cortex.record_event(
         event_text=(
             f"Venta comercial (T-{ws.chronos.tick}): vendió {quantity:g}x '{tx['commodity_name']}' a "
-            f"{player_name} por {tx['total_cost']:.2f} MP (neto {net_to_npc:.2f} MP, tasa {tax_paid:.2f} MP | política {policy.tier})."
+            f"{player_name} por {tx['total_cost']:.2f} {csym} (neto {net_to_npc:.2f} {csym}, tasa {tax_paid:.2f} {csym} | política {policy.tier})."
         ),
         tick=ws.chronos.tick,
         importance=0.68,
@@ -232,15 +241,15 @@ def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
     if policy.tier == "TRUSTED_BENEFACTOR":
         speech = (
             f"Aquí tienes {quantity:g}x {tx['commodity_name']}, {player_name}. "
-            f"Con mi descuento de gratitud del 20% son solo {tx['total_cost']:.2f} MP (precio normal {tx['base_unit_price'] * quantity:.2f} MP)."
+            f"Con mi descuento de gratitud del 20% son solo {tx['total_cost']:.2f} {csym} (precio normal {tx['base_unit_price'] * quantity:.2f} {csym})."
         )
     elif policy.tier == "SUSPICIOUS":
         speech = (
-            f"Te entrego {quantity:g}x {tx['commodity_name']}, pero muerdo y peso cada moneda primero por los avisos que corren. "
-            f"Son {tx['total_cost']:.2f} MP con el recargo de caución (+30%)."
+            f"Te entrego {quantity:g}x {tx['commodity_name']}, pero verifico el pago primero por los avisos que corren. "
+            f"Son {tx['total_cost']:.2f} {csym} con el recargo de caución (+30%)."
         )
     else:
-        speech = f"Trato hecho, {player_name}: {quantity:g}x {tx['commodity_name']} por {tx['total_cost']:.2f} Monedas de Plata."
+        speech = f"Trato hecho, {player_name}: {quantity:g}x {tx['commodity_name']} por {tx['total_cost']:.2f} {cname}."
 
     return {
         "success": True,

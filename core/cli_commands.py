@@ -1075,6 +1075,33 @@ def _cmd_rules(cli: Any, args: str) -> bool:
     return True
 
 
+def _cmd_societies(cli: Any, args: str) -> bool:
+    ws = cli.world_server
+    parts = args.split()
+    if parts and parts[0].lower() == "step":
+        yrs = int(parts[1]) if (len(parts) > 1 and parts[1].isdigit()) else 5
+        res = ws.multi_society.step_inter_society_cycle(world_server=ws, years=yrs, tick=ws.chronos.tick)
+        print(f"🌍 Evolución multi-sociedad ({yrs} años): épocas={res['era_spread']} | desfase={res['has_asynchronous_era_lag']} | eventos={len(res['events'])}")
+        return True
+    ov = ws.multi_society.get_overview()
+    print(f"\n=== Panorama Multi-Sociedad (Desfase de épocas={ov['has_asynchronous_era_lag']}) ===")
+    for s in ov["societies"]:
+        print(f"  • {s['name']} [{s['era_id']}] | Pob={s['population']} | Apertura={s['openness']} | Espec={s['specializations']} | Techs={s['known_tech_ids']}")
+    return True
+
+
+def _cmd_v2_benchmark(cli: Any, args: str) -> bool:
+    from experiments.v2_experiments import V2ComparativeExperimentSuite
+    rep = V2ComparativeExperimentSuite.run_all_v2_experiments()
+    print(f"\n=== Suite Experimental Comparativa v2: {rep['experiments_passed']}/{rep['experiments_total']} PASS (all_passed={rep['all_passed']}) ===")
+    for rname, rdata in rep["science_4_regimes"]["regimes"].items():
+        m = rdata["metrics"]
+        print(f"  • Régimen {rname:<22}: techs={m['novelty_emergent_technologies']} mats={m['novelty_emergent_materials']} ideas_expr={rdata['expressive_ideas_count']} ({rdata['elapsed_ms']} ms)")
+    mg = rep["multi_era_and_generations"]
+    print(f"  • Multiépoca 4 eras={list(mg['eras_checked'].keys())} | Gemelos divergen={mg['twin_worlds_diverged']} | Redescubrimiento={mg['rediscovery_success']} | Desfase={mg['multi_society_asynchronous_lag']} | SQLite={mg['sqlite_pause_resume_invariant']}")
+    return True
+
+
 CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/exit": _cmd_exit, "exit": _cmd_exit, "quit": _cmd_exit,
     "/help": _cmd_help, "help": _cmd_help,
@@ -1162,4 +1189,6 @@ CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/science": _cmd_science,
     "/timeskip": _cmd_timeskip,
     "/rules": _cmd_rules,
+    "/societies": _cmd_societies,
+    "/v2_benchmark": _cmd_v2_benchmark,
 }

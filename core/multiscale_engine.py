@@ -554,7 +554,9 @@ class MultiscaleSimulationEngine:
                         )
                         event_ids.append(ev.event_id)
 
-        # 5. Deriva y reinterpretación cultural cada ~25 años (1 generación)
+        # 5. Deriva y reinterpretación cultural cada ~25 años (1 generación) + evolución multi-sociedad cada 5 años
+        if hasattr(world_server, "multi_society") and year_index % 5 == 0:
+            world_server.multi_society.step_inter_society_cycle(world_server=world_server, years=5, tick=tick)
         if cont is not None and year_index % 25 == 0:
             gen_num = max(2, 1 + (year_index // 25))
             for pid, pr in list(cont.cultural_practices.items()):

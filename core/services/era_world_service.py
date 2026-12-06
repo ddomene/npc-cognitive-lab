@@ -25,6 +25,8 @@ def get_era_status(ws: Any) -> Dict[str, Any]:
         "calendar_year": ws.chronos.calendar_year,
         "formatted_calendar_year": ws.chronos.formatted_calendar_year,
         "currency": asdict(ws.era_package.currency),
+        "communication_profile": ws.era_package.get_communication_profile(),
+        "travel_profile": ws.era_package.get_travel_profile(),
         "factions_count": len(ws.era_package.factions),
         "institutions_count": len(ws.era_package.institutions),
         "locations_count": len(ws.locations),
@@ -189,6 +191,8 @@ def get_spatial_map(ws: Any) -> Dict[str, Any]:
     return {
         "era_id": ws.era_package.era_id,
         "scenario_id": ws.scenario.scenario_id,
+        "travel_profile": ws.era_package.get_travel_profile(),
+        "communication_profile": ws.era_package.get_communication_profile(),
         "biomes": biomes_dict,
         "passes": transit_info["passes"],
         "total_passes": transit_info["total_passes"],

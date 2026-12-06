@@ -475,6 +475,98 @@ class PhysicalWorldModel:
             },
         }
 
+    def evaluate_process(self, process_type: str, inputs: Dict[str, float],
+                         energy_source_id: Optional[str] = None,
+                         ambient_temp_c: float = 24.0,
+                         duration_ticks: int = 8,
+                         seed_tag: str = "proc") -> Dict[str, Any]:
+        """
+        Evalúa procesos físicos/químicos/biológicos/eléctricos generales con balance de masas,
+        rendimiento y generación de residuos (PDF 1 §§5–6).
+        Soporta: `fermentacion`, `hilado_textil`, `destilacion_refinado`, `riego_agricola`, `circuito_electrico`.
+        """
+        if not inputs or sum(max(0.0, float(v)) for v in inputs.values()) <= 0.0:
+            return {"valid": False, "error": "Entradas vacías para el proceso."}
+        total_in = sum(max(0.0, float(v)) for v in inputs.values())
+        jitter = self._deterministic_jitter(f"{seed_tag}|{process_type}|{sorted(inputs.items())}|{ambient_temp_c}", 0.025)
+
+        if process_type == "fermentacion":
+            if "agua" not in inputs:
+                return {"valid": False, "error": "La fermentación requiere agua como medio reactivo."}
+            if not (8.0 <= ambient_temp_c <= 45.0):
+                return {"valid": False, "error": f"Temperatura inviable para fermentación ({ambient_temp_c} °C fuera de [8, 45] °C)."}
+            temp_opt = max(0.35, 1.0 - abs(ambient_temp_c - 26.0) / 28.0)
+            yield_ratio = round(min(0.88, max(0.15, 0.72 * temp_opt * min(1.0, duration_ticks / 8.0) * (1.0 + jitter))), 3)
+            out_mass = round(total_in * yield_ratio, 3)
+            waste_mass = round(max(0.0, total_in - out_mass), 3)
+            return {
+                "valid": True, "process_type": process_type,
+                "yield_ratio": yield_ratio, "output_mass": out_mass, "waste_mass": waste_mass,
+                "waste_type": "residuo_organico_y_co2", "quality": round(min(0.98, 0.65 + 0.3 * temp_opt), 3),
+            }
+
+        if process_type == "hilado_textil":
+            if "fibras_lino" not in inputs:
+                return {"valid": False, "error": "El hilado textil requiere fibras vegetales (ej. 'fibras_lino')."}
+            mat = self.materials["fibras_lino"]
+            energy = self.energy_sources.get(energy_source_id or "fuerza_humana")
+            eff = energy.efficiency if energy else 0.65
+            yield_ratio = round(min(0.94, max(0.30, (0.75 + 0.15 * mat.elasticity) * (0.7 + 0.3 * eff) * (1.0 + jitter))), 3)
+            out_mass = round(total_in * yield_ratio, 3)
+            waste_mass = round(max(0.0, total_in - out_mass), 3)
+            return {
+                "valid": True, "process_type": process_type,
+                "yield_ratio": yield_ratio, "output_mass": out_mass, "waste_mass": waste_mass,
+                "waste_type": "borra_y_fibra_corta", "quality": round(min(0.97, 0.60 + 0.35 * eff), 3),
+            }
+
+        if process_type == "destilacion_refinado":
+            energy = self.energy_sources.get(energy_source_id or "lena_fuego")
+            if not energy or energy.energy_type not in ("thermal", "electrical"):
+                return {"valid": False, "error": "La destilación requiere una fuente térmica o eléctrica válida."}
+            if ambient_temp_c < 78.0:
+                return {"valid": False, "error": f"Temperatura ({ambient_temp_c} °C) insuficiente para evaporación/destilación (>= 78 °C)."}
+            yield_ratio = round(min(0.85, max(0.20, 0.68 * energy.efficiency * (1.0 + jitter))), 3)
+            out_mass = round(total_in * yield_ratio, 3)
+            waste_mass = round(max(0.0, total_in - out_mass), 3)
+            return {
+                "valid": True, "process_type": process_type,
+                "yield_ratio": yield_ratio, "output_mass": out_mass, "waste_mass": waste_mass,
+                "waste_type": "residuo_destilacion_y_vapor", "purity": round(min(0.99, 0.72 + 0.25 * energy.efficiency), 3),
+            }
+
+        if process_type == "riego_agricola":
+            if "agua" not in inputs:
+                return {"valid": False, "error": "El riego agrícola requiere aporte de 'agua'."}
+            energy = self.energy_sources.get(energy_source_id or "corriente_fluvial")
+            eff = energy.efficiency if energy else 0.60
+            evap_loss = min(0.45, max(0.05, (ambient_temp_c - 10.0) / 80.0))
+            yield_ratio = round(min(0.95, max(0.25, (1.0 - evap_loss) * (0.75 + 0.25 * eff))), 3)
+            return {
+                "valid": True, "process_type": process_type,
+                "yield_ratio": yield_ratio, "output_mass": round(total_in * yield_ratio, 3),
+                "waste_mass": round(total_in * (1.0 - yield_ratio), 3),
+                "waste_type": "evaporacion_y_escorrentia", "crop_yield_multiplier": round(1.0 + 0.55 * yield_ratio, 3),
+            }
+
+        if process_type == "circuito_electrico":
+            energy = self.energy_sources.get(energy_source_id or "red_electrica")
+            if not energy or energy.energy_type != "electrical":
+                return {"valid": False, "error": "Un circuito eléctrico requiere una fuente de energía eléctrica."}
+            conds = [self.materials[m].conductivity for m in inputs if m in self.materials]
+            if not conds or max(conds) < 0.35:
+                return {"valid": False, "error": "Ningún material conductor válido (conductividad >= 0.35) en el circuito."}
+            max_cond = max(conds)
+            net_eff = round(min(0.96, energy.efficiency * max_cond), 3)
+            return {
+                "valid": True, "process_type": process_type,
+                "yield_ratio": net_eff, "delivered_power": round(energy.power_output * net_eff, 2),
+                "waste_heat_power": round(energy.power_output * (1.0 - net_eff), 2),
+                "waste_type": "perdida_joule_calor",
+            }
+
+        return {"valid": False, "error": f"Tipo de proceso desconocido: '{process_type}'."}
+
 
 class ScienceAndInventionEngine:
     """
@@ -490,7 +582,22 @@ class ScienceAndInventionEngine:
         self.technologies: Dict[str, TechnologyRecord] = {}
         # Epistemología separada por NPC: npc -> tech_id/material_id -> epistemic_level
         self.npc_knowledge: Dict[str, Dict[str, str]] = {}
+        # Presupuesto de investigación por agente (PDF 1 §14: evita explosión combinatoria)
+        self.max_experiments_per_window: int = 3
+        self.budget_window_ticks: int = 96
+        self.experiment_history_ticks: Dict[str, List[int]] = {}
+        self.lost_technologies: List[Dict[str, Any]] = []
         self._counters: Dict[str, int] = {"inv": 0, "hyp": 0, "trl": 0, "tech": 0}
+
+    def check_and_consume_research_budget(self, npc_name: str, tick: int, enforce: bool = True) -> bool:
+        """Verifica si el NPC tiene presupuesto experimental disponible en la ventana actual (PDF 1 §14)."""
+        hist = [t for t in self.experiment_history_ticks.get(npc_name, []) if (tick - t) < self.budget_window_ticks]
+        if enforce and len(hist) >= self.max_experiments_per_window:
+            self.experiment_history_ticks[npc_name] = hist
+            return False
+        hist.append(tick)
+        self.experiment_history_ticks[npc_name] = hist
+        return True
 
     def _next_id(self, prefix: str, tick: int) -> str:
         self._counters[prefix] = self._counters.get(prefix, 0) + 1
@@ -702,10 +809,12 @@ class ScienceAndInventionEngine:
                                        investigation_id: Optional[str] = None,
                                        claimed_efficiency: Optional[float] = None,
                                        secret_guild_id: Optional[str] = None,
-                                       world_server: Optional[Any] = None) -> Dict[str, Any]:
+                                       world_server: Optional[Any] = None,
+                                       charge_resources: bool = False) -> Dict[str, Any]:
         """
         Crea un prototipo de invención y lo somete al validador físico determinista.
         Una invención imposible queda rechazada en estado `concept` (nunca `validated`).
+        Si `charge_resources=True`, descuenta el coste de prototipado del inventario real del inventor.
         """
         tech_id = self._next_id("tech", tick)
         validation = self.physics.validate_machine_graph(
@@ -715,6 +824,20 @@ class ScienceAndInventionEngine:
             operating_temp_c=operating_temp_c,
             claimed_efficiency=claimed_efficiency,
         )
+        prototype_cost = round(float(validation.get("performance", {}).get("manufacturing_cost", 12.0)) * 0.25, 2)
+        if charge_resources and world_server is not None:
+            ag_inv = world_server.active_agents.get(inventor_npc)
+            if ag_inv is not None:
+                if float(ag_inv.sheet.inventory.silver_coins) < prototype_cost:
+                    validation = {
+                        "valid": False,
+                        "errors": list(validation.get("errors", [])) + [
+                            f"Fondos insuficientes para fabricar el prototipo ({ag_inv.sheet.inventory.silver_coins:.2f} < {prototype_cost:.2f})."
+                        ],
+                        "performance": validation.get("performance", {}),
+                    }
+                else:
+                    ag_inv.sheet.inventory.silver_coins = round(float(ag_inv.sheet.inventory.silver_coins) - prototype_cost, 2)
         causal_chain: List[str] = []
         if investigation_id and investigation_id in self.investigations:
             causal_chain.extend(self.investigations[investigation_id].causal_event_ids)
@@ -888,6 +1011,83 @@ class ScienceAndInventionEngine:
             )
         return True
 
+    def mark_technology_lost(self, tech_id: str, reason: str, tick: int,
+                             world_server: Optional[Any] = None) -> Dict[str, Any]:
+        """Registra la pérdida histórica de una tecnología (desaparición de especialistas/archivos — PDF 1 §11.2)."""
+        rec = self.technologies.get(tech_id)
+        if not rec:
+            return {"success": False, "error": f"Tecnología '{tech_id}' no encontrada."}
+        rec.maturity = "obsolete"
+        rec.limits["lost"] = True
+        rec.limits["lost_reason"] = reason
+        rec.limits["lost_tick"] = tick
+        loss_ev_id = None
+        if world_server is not None and hasattr(world_server, "world_history"):
+            ev = world_server.world_history.record_event(
+                event_type="knowledge_loss",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=rec.location_id,
+                region="global",
+                action_summary=f"Se pierde la tecnología '{rec.name}' ({tech_id}) por {reason}.",
+                causes=rec.causal_chain[-1:] if rec.causal_chain else [],
+                metadata={"tech_id": tech_id, "reason": reason},
+            )
+            loss_ev_id = ev.event_id
+            rec.causal_chain.append(loss_ev_id)
+        entry = {
+            "tech_id": tech_id,
+            "name": rec.name,
+            "reason": reason,
+            "lost_tick": tick,
+            "loss_event_id": loss_ev_id,
+            "rediscovered_by_tech_id": None,
+        }
+        self.lost_technologies.append(entry)
+        return {"success": True, "lost_record": entry}
+
+    def rediscover_technology(self, lost_tech_id: str, rediscoverer_npc: str, location_id: str,
+                              tick: int, variant_name: Optional[str] = None,
+                              world_server: Optional[Any] = None) -> Dict[str, Any]:
+        """Redescubrimiento posterior de una tecnología perdida, re-validada físicamente (PDF 1 §11.2)."""
+        old = self.technologies.get(lost_tech_id)
+        if not old or not old.limits.get("lost"):
+            return {"success": False, "error": f"'{lost_tech_id}' no figura como tecnología perdida."}
+        res = self.propose_and_validate_invention(
+            name=variant_name or f"{old.name} (Redescubierta)",
+            description=f"Redescubrimiento funcional de '{old.name}' por {rediscoverer_npc}. {old.description}",
+            inventor_npc=rediscoverer_npc,
+            location_id=location_id,
+            problem_solved=old.problem_solved,
+            components=old.components,
+            connections=old.connections,
+            energy_source_id=old.inputs.get("energy_source", "fuerza_humana"),
+            operating_temp_c=float(old.inputs.get("operating_temp_c", 100.0)),
+            outputs=dict(old.outputs),
+            tick=tick,
+            parent_tech_id=lost_tech_id,
+            world_server=world_server,
+        )
+        if res.get("success"):
+            new_tid = res["technology"]["tech_id"]
+            self.technologies[new_tid].limits["rediscovered_from"] = lost_tech_id
+            for lt in self.lost_technologies:
+                if lt["tech_id"] == lost_tech_id:
+                    lt["rediscovered_by_tech_id"] = new_tid
+            if world_server is not None and hasattr(world_server, "world_history"):
+                world_server.world_history.record_event(
+                    event_type="rediscovery",
+                    tick=tick,
+                    calendar_year=world_server.chronos.calendar_year,
+                    location_id=location_id,
+                    region="global",
+                    action_summary=f"{rediscoverer_npc} redescubre y valida '{self.technologies[new_tid].name}' tras la pérdida previa de '{old.name}'.",
+                    participants=[rediscoverer_npc],
+                    causes=old.causal_chain[-1:] if old.causal_chain else [],
+                    metadata={"tech_id": new_tid, "rediscovered_from": lost_tech_id},
+                )
+        return res
+
     def _deploy_technology_to_npc_and_market(self, world_server: Any, npc_name: str,
                                              rec: TechnologyRecord, tick: int) -> Optional[ExecutableSkill]:
         """Convierte una invención validada en habilidad ejecutable real y producto en el mercado."""
@@ -1014,6 +1214,8 @@ class ScienceAndInventionEngine:
             "trials": {k: asdict(v) for k, v in self.trials.items()},
             "technologies": {k: v.to_dict() for k, v in self.technologies.items()},
             "npc_knowledge": dict(self.npc_knowledge),
+            "lost_technologies": list(self.lost_technologies),
+            "experiment_history_ticks": {k: list(v) for k, v in self.experiment_history_ticks.items()},
         }
 
     def load_dict(self, data: Dict[str, Any]):
@@ -1029,3 +1231,5 @@ class ScienceAndInventionEngine:
         self.trials = {k: ExperimentTrial(**v) for k, v in data.get("trials", {}).items()}
         self.technologies = {k: TechnologyRecord(**v) for k, v in data.get("technologies", {}).items()}
         self.npc_knowledge = dict(data.get("npc_knowledge", {}))
+        self.lost_technologies = list(data.get("lost_technologies", []))
+        self.experiment_history_ticks = {k: list(v) for k, v in data.get("experiment_history_ticks", {}).items()}

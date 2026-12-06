@@ -239,5 +239,21 @@
       "estres_termico_urbano"
     ]
   },
-  "compatible_transitions": {}
+  "compatible_transitions": {
+    "future_2500": {
+      "mode": "transition_rule",
+      "requires_conditions": [
+        "technical_capacity",
+        "economic_capacity",
+        "institutional_capacity",
+        "diffusion_reach"
+      ],
+      "faction_map": {
+        "sindicato_tecnico": "cuerpo_ingenieria_orbital",
+        "camara_empresarial": "consorcio_suministros_solares",
+        "ayuntamiento_civico": "asamblea_estacion_helios",
+        "consorcio_academico": "instituto_ciencia_abierta"
+      }
+    }
+  }
 }

@@ -130,6 +130,41 @@ class EraPackage:
     def format_currency(self, amount: float) -> str:
         return f"{amount:g} {self.currency.symbol}"
 
+    def get_lexicon_term(self, key: str, default: str = "") -> str:
+        return str((self.lexicon or {}).get(key) or default)
+
+    def get_communication_profile(self) -> Dict[str, Any]:
+        """Perfil operativo de comunicación para difusión social y noticias (PDF 2 §§3–4)."""
+        cm = self.communication_mobility or {}
+        channels = [str(c).lower() for c in cm.get("channels", ["oral"])]
+        speed = float(cm.get("diffusion_speed_multiplier", 1.0))
+        has_quantum_or_digital = any(k in c for c in channels for k in ("digital", "cuantic", "orbital", "internet", "red_"))
+        has_print = any(k in c for c in channels for k in ("prensa", "imprenta", "publicacion"))
+        cross_region = has_quantum_or_digital or has_print
+        fidelity = 0.96 if has_quantum_or_digital else (0.88 if has_print else 0.78)
+        return {
+            "channels": channels,
+            "speed_multiplier": speed,
+            "cross_region_enabled": cross_region,
+            "max_hops_per_pulse": 4 if has_quantum_or_digital else (2 if has_print else 1),
+            "fidelity": fidelity,
+        }
+
+    def get_travel_profile(self) -> Dict[str, Any]:
+        """Perfil operativo de movilidad por época (velocidad, coste y resistencia climática)."""
+        cm = self.communication_mobility or {}
+        modes = [str(m).lower() for m in cm.get("modes", ["a_pie"])]
+        has_orbital = any(k in m for m in modes for k in ("lanzadera", "maglev", "capsula", "orbital"))
+        has_motor = any(k in m for m in modes for k in ("metro", "electrico", "ferrocarril", "vehiculo", "buque"))
+        has_animal_sail = any(k in m for m in modes for k in ("caballo", "carreta", "barco", "galera", "calzada"))
+        if has_orbital:
+            return {"modes": modes, "speed_multiplier": 6.0, "cost_factor": 0.35, "weather_resilience": 0.90}
+        if has_motor:
+            return {"modes": modes, "speed_multiplier": 3.0, "cost_factor": 0.55, "weather_resilience": 0.75}
+        if has_animal_sail:
+            return {"modes": modes, "speed_multiplier": 1.2, "cost_factor": 1.0, "weather_resilience": 0.25}
+        return {"modes": modes, "speed_multiplier": 1.0, "cost_factor": 1.2, "weather_resilience": 0.10}
+
 
 @dataclass
 class Scenario:
@@ -475,7 +510,176 @@ def _build_contemporary_2026_era() -> EraPackage:
             "severe_weathers": ["tormenta", "ola_calor", "viento_fuerte"],
             "endemic_ailments": ["gripe_estacional", "estres_termico_urbano"],
         },
+        compatible_transitions={
+            "future_2500": {
+                "mode": "transition_rule",
+                "requires_conditions": ["technical_capacity", "economic_capacity", "institutional_capacity", "diffusion_reach"],
+                "faction_map": {
+                    "sindicato_tecnico": "cuerpo_ingenieria_orbital",
+                    "camara_empresarial": "consorcio_suministros_solares",
+                    "ayuntamiento_civico": "asamblea_estacion_helios",
+                    "consorcio_academico": "instituto_ciencia_abierta",
+                },
+            },
+        },
+    )
+
+
+def _build_future_2500_era() -> EraPackage:
+    """Paquete de época #4: Hábitat Orbital y Biodomos (Año 2500, Créditos Solares — PDF 2 §4.1)."""
+    return EraPackage(
+        era_id="future_2500",
+        version="1.0.0",
+        name="Estación Helios — Era Orbital (2500)",
+        description="Hábitat cívico-científico de 2500 con microrredes de fusión, biodomos hidropónicos y redes cuánticas.",
+        currency=CurrencySpec(name="Créditos Solares", symbol="CS", unit_label="créditos", exchange_scale_vs_silver=50.0),
+        calendar=CalendarSpec(ticks_per_day=96, days_per_year=365, start_year=2500, year_suffix="E.O.", era_label="Era Orbital"),
+        factions={
+            "cuerpo_ingenieria_orbital": {
+                "id": "cuerpo_ingenieria_orbital",
+                "name": "Cuerpo de Ingeniería de Soporte Vital y Fusión",
+                "icon": "⚙️",
+                "priorities": ["precios_justos", "impuestos_bajos", "subsidio_escasez", "obras_comunales"],
+                "preferred_tax_max": 0.12,
+                "role_keywords": ["ingenier", "soporte", "fusión", "fusion", "técnic", "tecnic", "hidropón", "hidropon", "reactor"],
+                "is_default": True,
+            },
+            "consorcio_suministros_solares": {
+                "id": "consorcio_suministros_solares",
+                "name": "Consorcio de Rutas y Suministros Solares",
+                "icon": "🛰️",
+                "priorities": ["libre_precio", "tesoreria_solida", "aranceles", "contratos"],
+                "preferred_tax_max": 0.16,
+                "role_keywords": ["piloto", "logístic", "logistic", "comerc", "minero", "asteroide", "suministro"],
+                "biome_defaults": ["muelle_orbital"],
+            },
+            "asamblea_estacion_helios": {
+                "id": "asamblea_estacion_helios",
+                "name": "Asamblea Cívica y Seguridad de Estación Helios",
+                "icon": "🌐",
+                "priorities": ["orden", "tesoreria_solida", "boicot_estafadores", "obras_comunales"],
+                "preferred_tax_max": 0.18,
+                "role_keywords": ["delegad", "comandant", "seguridad", "mediador", "coordinador", "protección"],
+            },
+            "instituto_ciencia_abierta": {
+                "id": "instituto_ciencia_abierta",
+                "name": "Instituto de Ciencia Abierta y Bioética",
+                "icon": "🧬",
+                "priorities": ["solidaridad", "subsidio_escasez", "libertad", "obras_comunales"],
+                "preferred_tax_max": 0.14,
+                "role_keywords": ["científ", "cientif", "físic", "fisic", "biólog", "biolog", "médic", "medic", "archiv", "historiad"],
+            },
+        },
+        institutions=[
+            {"id": "inst_lab_fusion", "name": "Laboratorio de Materiales y Fusión Helios", "kind": "research_center", "location_id": "modulo_laboratorio"},
+            {"id": "inst_archivo_cuantico", "name": "Archivo Histórico Cuántico", "kind": "archive", "location_id": "agora_biodomo"},
+            {"id": "inst_asamblea_helios", "name": "Asamblea Cívica de Estación Helios", "kind": "council", "location_id": "agora_biodomo"},
+        ],
+        professions=[
+            {"id": "ingeniera_fusion", "name": "Ingeniera de Soporte Vital y Fusión", "base_income": 25.0},
+            {"id": "biologa_biodomo", "name": "Bióloga de Biodomos Hidropónicos", "base_income": 22.0},
+            {"id": "piloto_logistica", "name": "Piloto de Lanzadera Logística", "base_income": 24.0},
+            {"id": "archivista_cuantica", "name": "Archivista Histórica Cuántica", "base_income": 20.0},
+        ],
+        starting_technologies={
+            "materials": ["acero_inoxidable", "silicio_puro", "grafito", "cobre", "arena_silice", "agua"],
+            "energy_sources": ["red_electrica", "corriente_fluvial"],
+            "mechanisms": ["horno_induccion", "turbina_generador", "revestimiento_termico", "eje_engranaje"],
+            "processes": ["sinterizar", "ensamblar_circuito", "destilar_fraccionado", "analizar_espectro"],
+        },
+        communication_mobility={
+            "channels": ["oral", "red_cuantica_estacion", "repositorio_abierto_orbital"],
+            "modes": ["capsula_maglev", "lanzadera_orbital"],
+            "diffusion_speed_multiplier": 4.0,
+        },
+        social_norms={
+            "property_regime": "bienes_comunes_y_licencias_abiertas",
+            "governance_form": "asamblea_participativa_digital",
+            "apprenticeship_required": False,
+        },
+        lexicon={
+            "world_name": "Estación Helios",
+            "settlement_name": "Anillo Biodomo Alfa",
+            "assembly_label": "Asamblea de Estación",
+            "social_hub_label": "Ágora del Biodomo",
+            "guild_label": "cuerpo técnico",
+            "courtesy_titles": ["Dra.", "Dr.", "Ing.", "Cdte."],
+            "document_medium": "registro cuántico inmutable",
+        },
+        environmental_risks={
+            "severe_weathers": ["tormenta", "ola_calor", "viento_fuerte"],
+            "endemic_ailments": ["fatiga_microgravedad", "estres_termico_domo"],
+        },
         compatible_transitions={},
+    )
+
+
+def _build_future_scenario() -> Scenario:
+    """Escenario independiente Año 2500: Estación Helios (3 sectores, 6 módulos, 8 NPCs)."""
+    biomes = {
+        "anillo_biodomo": BiomeSpec(
+            id="anillo_biodomo", name="Anillo Biodomo Alfa", short_name="Biodomo", icon="🌿",
+            coords_2d={"x": 420, "y": 300}, color="#10b981",
+            description="Jardines hidropónicos, ágora cívica y residencias presurizadas.",
+            refuge_location_id="agora_biodomo", refuge_name="Ágora del Biodomo Alfa",
+            leisure_location_id="agora_biodomo", terrain_type="urbano",
+            neighbors=["sector_ciencia", "muelle_orbital"],
+        ),
+        "sector_ciencia": BiomeSpec(
+            id="sector_ciencia", name="Sector de Ciencia y Fusión", short_name="Ciencia", icon="⚛️",
+            coords_2d={"x": 680, "y": 240}, color="#6366f1",
+            description="Laboratorios de materiales avanzados, reactores y banco experimental.",
+            refuge_location_id="modulo_laboratorio", refuge_name="Laboratorio de Fusión Helios",
+            leisure_location_id="agora_biodomo", terrain_type="industrial",
+            neighbors=["anillo_biodomo", "muelle_orbital"],
+        ),
+        "muelle_orbital": BiomeSpec(
+            id="muelle_orbital", name="Muelle de Lanzaderas", short_name="Muelle", icon="🛰️",
+            coords_2d={"x": 220, "y": 360}, color="#0ea5e9",
+            description="Atraque de cargueros interplanetarios y almacenes de regolito.",
+            refuge_location_id="hangar_logistico", refuge_name="Hangar Logístico Orbital",
+            leisure_location_id="agora_biodomo", terrain_type="costa",
+            neighbors=["anillo_biodomo", "sector_ciencia"],
+        ),
+    }
+    locations = [
+        {"id": "agora_biodomo", "name": "Ágora del Biodomo Alfa", "region": "anillo_biodomo", "space_type": "public", "owner_npc": "Delegada Lyra Chen", "description": "Centro cívico, archivo cuántico y punto de encuentro.", "capacity": 40},
+        {"id": "habitaculos_alfa", "name": "Módulos Residenciales Alfa", "region": "anillo_biodomo", "space_type": "private", "owner_npc": "Delegada Lyra Chen", "description": "Alojamientos familiares presurizados.", "capacity": 24},
+        {"id": "clinica_biodomo", "name": "Clínica Biomédica Helios", "region": "anillo_biodomo", "space_type": "commercial", "owner_npc": "Dra. Amina Okafor", "description": "Soporte médico y adaptación biológica.", "capacity": 20},
+        {"id": "modulo_laboratorio", "name": "Laboratorio de Fusión Helios", "region": "sector_ciencia", "space_type": "commercial", "owner_npc": "Dr. Mateo Silva", "description": "Investigación física, nuevos materiales y reactores.", "capacity": 25},
+        {"id": "taller_soporte_vital", "name": "Taller de Soporte Vital", "region": "sector_ciencia", "space_type": "commercial", "owner_npc": "Ing. Sora Takahashi", "description": "Fabricación aditiva y mantenimiento térmico.", "capacity": 20},
+        {"id": "hangar_logistico", "name": "Hangar Logístico Orbital", "region": "muelle_orbital", "space_type": "commercial", "owner_npc": "Piloto Kael Vance", "description": "Tráfico de materias primas y enlaces entre colonias.", "capacity": 25},
+    ]
+    plots = [
+        {"id": "solar_domo_beta", "name": "Anillo de Expansión Biodomo Beta", "region": "anillo_biodomo", "area_m2": 200, "required_wood": 20, "required_stone": 60},
+    ]
+    npcs = [
+        {"name": "Dr. Mateo Silva", "age": 42, "gender": "Masculino", "role": "Físico de Materiales e Investigador", "residence_id": "habitaculos_alfa", "workplace_id": "modulo_laboratorio", "hobby": "Analizar anomalías térmicas", "shift_type": "diurnal", "pad": {"pleasure": 0.45, "arousal": 0.45, "dominance": 0.68}, "family_name": "Silva"},
+        {"name": "Ing. Sora Takahashi", "age": 35, "gender": "Femenino", "role": "Ingeniera de Soporte Vital y Fusión", "residence_id": "habitaculos_alfa", "workplace_id": "taller_soporte_vital", "hobby": "Diseñar mecanismos resilientes", "shift_type": "diurnal", "pad": {"pleasure": 0.42, "arousal": 0.48, "dominance": 0.64}, "family_name": "Takahashi"},
+        {"name": "Delegada Lyra Chen", "age": 48, "gender": "Femenino", "role": "Delegada de Asamblea y Mediadora", "residence_id": "habitaculos_alfa", "workplace_id": "agora_biodomo", "hobby": "Historia comparada de civilizaciones", "shift_type": "diurnal", "pad": {"pleasure": 0.40, "arousal": 0.40, "dominance": 0.78}, "family_name": "Chen"},
+        {"name": "Dra. Amina Okafor", "age": 39, "gender": "Femenino", "role": "Médica y Bióloga de Biodomos", "residence_id": "habitaculos_alfa", "workplace_id": "clinica_biodomo", "hobby": "Cultivo hidropónico y medicina preventiva", "shift_type": "diurnal", "pad": {"pleasure": 0.46, "arousal": 0.38, "dominance": 0.65}, "family_name": "Okafor"},
+        {"name": "Piloto Kael Vance", "age": 34, "gender": "Masculino", "role": "Piloto de Lanzadera Logística", "residence_id": "habitaculos_alfa", "workplace_id": "hangar_logistico", "hobby": "Cartografía orbital", "shift_type": "nocturnal", "pad": {"pleasure": 0.44, "arousal": 0.54, "dominance": 0.62}, "family_name": "Vance"},
+        {"name": "Nora Silva", "age": 22, "gender": "Femenino", "role": "Archivista Histórica Cuántica", "residence_id": "habitaculos_alfa", "workplace_id": "agora_biodomo", "hobby": "Preservar crónicas y ensayos", "shift_type": "diurnal", "pad": {"pleasure": 0.50, "arousal": 0.44, "dominance": 0.52}, "family_name": "Silva"},
+        {"name": "Comandante Erik Lind", "age": 46, "gender": "Masculino", "role": "Comandante de Seguridad de Estación", "residence_id": "habitaculos_alfa", "workplace_id": "hangar_logistico", "hobby": "Protocolos de emergencia", "shift_type": "nocturnal", "pad": {"pleasure": 0.30, "arousal": 0.50, "dominance": 0.76}, "family_name": "Lind"},
+        {"name": "Tomasz Kowalski", "age": 31, "gender": "Masculino", "role": "Técnico de Suministros y Minería", "residence_id": "habitaculos_alfa", "workplace_id": "taller_soporte_vital", "hobby": "Refinado de minerales espaciales", "shift_type": "diurnal", "pad": {"pleasure": 0.38, "arousal": 0.46, "dominance": 0.58}, "family_name": "Kowalski"},
+    ]
+    return Scenario(
+        scenario_id="estacion_helios_2500",
+        era_id="future_2500",
+        name="Estación Helios (Año 2500)",
+        description="Escenario futurista orbital independiente con biodomos, laboratorios de fusión y redes cuánticas.",
+        mode="independent",
+        start_year=2500,
+        seed=42,
+        demography_mode="lab",
+        use_default_aethelgard_catalog=False,
+        biomes=biomes,
+        locations=locations,
+        plots=plots,
+        npcs=npcs,
+        initial_events=[
+            {"event_type": "founding", "summary": "Inicio del ciclo orbital 2500 en la Estación Helios.", "region": "anillo_biodomo"},
+        ],
     )
 
 
@@ -673,16 +877,19 @@ class EraRegistry:
         "aethelgard_medieval": _build_aethelgard_medieval_era,
         "antiquity_100ce": _build_antiquity_100ce_era,
         "contemporary_2026": _build_contemporary_2026_era,
+        "future_2500": _build_future_2500_era,
     }
     _BUILTINS_SCENARIOS = {
         "aethelgard_oakhaven_1200": _build_aethelgard_default_scenario,
         "ostia_nova_100ce": _build_antiquity_scenario,
         "metropolis_nova_2026": _build_contemporary_scenario,
+        "estacion_helios_2500": _build_future_scenario,
     }
     _DEFAULT_SCENARIO_BY_ERA = {
         "aethelgard_medieval": "aethelgard_oakhaven_1200",
         "antiquity_100ce": "ostia_nova_100ce",
         "contemporary_2026": "metropolis_nova_2026",
+        "future_2500": "estacion_helios_2500",
     }
 
     @classmethod
@@ -762,6 +969,30 @@ class EraRegistry:
             "faction_map": {},
             "requires_conditions": ["explicit_transition_rule"],
         }
+
+
+def era_terms(world_server: Optional[Any]) -> Dict[str, str]:
+    """Devuelve léxico y moneda operativos del EraPackage activo (retrocompatible con Aethelgard/MP)."""
+    ep = getattr(world_server, "era_package", None)
+    if ep is None:
+        return {
+            "world_name": "Aethelgard",
+            "settlement_name": "Oakhaven",
+            "currency_symbol": "MP",
+            "currency_name": "Monedas de Plata",
+            "assembly_label": "Asamblea Comunal",
+            "social_hub_label": "Taberna El Roble",
+            "guild_label": "gremio",
+        }
+    return {
+        "world_name": ep.get_lexicon_term("world_name", ep.name),
+        "settlement_name": ep.get_lexicon_term("settlement_name", ep.name),
+        "currency_symbol": ep.currency.symbol,
+        "currency_name": ep.currency.name,
+        "assembly_label": ep.get_lexicon_term("assembly_label", "Asamblea"),
+        "social_hub_label": ep.get_lexicon_term("social_hub_label", "Centro Cívico"),
+        "guild_label": ep.get_lexicon_term("guild_label", "institución"),
+    }
 
 
 def build_locations_and_plots_from_scenario(scenario: Scenario) -> Tuple[List[LocationSpace], List[BuildablePlot]]:
