@@ -18,3 +18,18 @@ Esta serie documenta de forma exhaustiva, reproducible y cuantitativamente verif
 ---
 
 > 🏆 **Serie 01–06 Completa (`6/6`):** más de `57.000` palabras técnicas, `51` figuras editoriales y vectoriales SVG, `23` diagramas Mermaid y `205` citas bibliográficas verificadas en el repositorio.
+
+---
+
+## 🌹 Subserie Avanzada · Casos de Estudio con *Cognitive Seeding* a 90 Días: El Salón de las Rosas (`6/6`)
+
+> 📖 [**Abrir índice completo de la subserie El Salón de las Rosas**](salon_de_las_rosas/README.md) · Presets permanentes en [`memory/cognitive_seeding.py`](../../memory/cognitive_seeding.py#L342-L862) · Reporte empírico pareado (`8.640` ticks × 2 ramas + 30 inferencias en vivo `Gemma 4 E2B`): [`data/salon_de_las_rosas_90d_report.json`](../../data/salon_de_las_rosas_90d_report.json).
+
+| # | Artículo de Caso de Estudio | Alcance Empírico (90 Días · `seed=42` · Dual LLM vs. Heurístico) | Estado |
+|---:|---|---|---|
+| **00** | [**El Salón de las Rosas (`casa_meretrices`): Ecosistema Nocturno, Cognitive Seeding de 8 Capas y Estudio Pareado a 90 Días**](salon_de_las_rosas/00_salon_de_las_rosas_ecosistema_arquitectura_y_estudio_90dias.md) | **Estudio Maestro de Sala:** régimen nocturno (`0,00` de 08–13h vs. `2,69` pico 18h), Asamblea D45 (`11 SÍ / 2 NO / 1 ABST`), polinización Voyager (`5→38` artes), duelo vivo `Gemma 4` (`15/15` sem. vs. `4/15`, **`-73,0 %`** tokens) y auditoría honesta de 4 anomalías v40 + **1 PNG, 6 SVG, 3 Mermaid**. | ✅ Publicado |
+| **01** | [**Madame Margot: Crónica de la Regente, Diplomacia y Comportamiento Empírico a 90 Días**](salon_de_las_rosas/01_madame_margot_regente_diplomacia_y_cronica_90dias.md) | `salon_madame_margot` · `85,0→582,09 MP`, `292/412` mems, `1→9` habilidades, proponente Asamblea D45, deliberación S2 D75, auditoría `FastDecisionGate` y `3/3` sem. en `Gemma 4` + **1 PNG, 3 SVG, 2 Mermaid**. | ✅ Publicado |
+| **02** | [**Rosalía: Crónica Canónica, Tratado del Corte Real (21) y Comportamiento Empírico a 90 Días**](salon_de_las_rosas/02_rosalia_dama_de_naipes_tratado_azar_y_cronica_90dias.md) | `salon_rosalia_naipes` · Baraja `40` hojas, *Corte Real (21)*, *Mano del Forastero (18)*, pagarés `150 MP`, `60,0→586,85 MP`, mentorías (Margot/Bruno/Valia), límite ético D15 ante Julian y `3/3` sem. vs. alucinación *"Mano de Tréboles"* de 4K + **1 PNG, 3 SVG, 2 Mermaid**. | ✅ Publicado |
+| **03** | [**Celina: Retórica Galante, Divergencia Emergente Itinerante y Comportamiento Empírico a 90 Días**](salon_de_las_rosas/03_celina_dama_de_galanteria_retorica_y_cronica_90dias.md) | `salon_celina_galanteria` · Divergencia GOAP no guionizada (`85,2 %` El Roble, `10,2 %` Puerto/Aduanas, `5.424` ticks `INVESTIGATE_ATTRACTOR`), `42,0→25,21 MP`, récord de **`61` hechos BT**, `Lyra +0,90` y `3/3` sem. vs. pico `57,2 s` de 4K + **1 PNG, 3 SVG, 2 Mermaid**. | ✅ Publicado |
+| **04** | [**Viviana: Cantora del Laúd, Sincronía Acústica y Comportamiento Empírico a 90 Días**](salon_de_las_rosas/04_viviana_cantora_laud_sincronia_y_cronica_90dias.md) | `salon_viviana_laud` · Escudo acústico en modo menor, *Copla de la Balanza Torcida*, difusión real D75 (`Viviana→Margot`), `38,0→577,93 MP`, `309` int. con Mirabel y `3/3` sem. vs. colapso en bucle `0/3` de 4K + **1 PNG, 3 SVG, 2 Mermaid**. | ✅ Publicado |
+| **05** | [**Mirabel: Danza de Velos, Té de Jazmín y Comportamiento Empírico a 90 Días**](salon_de_las_rosas/05_mirabel_danza_confidencias_y_cronica_90dias.md) | `salon_mirabel_confidencias` · Fórmula jazmín/melisa (`Elena`), récord de saldo (**`588,36 MP`**), récord de memoria activa (**`338/458`**), puente cultural de 2 saltos y `3/3` (`8/8` keywords exactas) en `Gemma 4` + **1 PNG, 3 SVG, 2 Mermaid**. | ✅ Publicado |
