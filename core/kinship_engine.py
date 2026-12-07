@@ -1046,11 +1046,17 @@ class KinshipEngine:
         self._last_aged_year = int(data.get("_last_aged_year", 1))
         self._initialized_catalog = True
 
-        # Restaurar NPCs dinámicos nacidos y retirar fallecidos en world_server
+        # Restaurar NPCs dinámicos nacidos (solo vivos) y retirar fallecidos en world_server
         if world_server is not None:
             for d_name in self.deceased_npcs:
                 world_server.npcs.pop(d_name, None)
+                world_server.active_agents.pop(d_name, None)
+                for loc in world_server.locations.values():
+                    if d_name in loc.occupants:
+                        loc.occupants.remove(d_name)
             for cname, cdict in self.dynamic_npcs.items():
+                if cname in self.deceased_npcs or not cdict.get("alive", True):
+                    continue
                 world_server.npcs[cname] = cdict
                 loc_id = cdict.get("current_location") or cdict.get("residence_id")
                 loc = world_server.locations.get(loc_id)

@@ -226,3 +226,103 @@ def get_world_map(ws: Any) -> Dict[str, Any]:
         "chronos": ws.chronos.get_atmospheric_state(),
         "simulation_events_count": len(ws.simulation.autonomous_events_log),
     }
+
+
+def build_era_and_tech_briefing(ws: Any, npc_name: str, query: str = "") -> Dict[str, Any]:
+    """
+    Construye un briefing compacto y grounded de época, historia reciente e invenciones
+    emergentes conocidas por el NPC (para inyectar en el prompt LLM y en respuestas contextuales).
+    """
+    era = getattr(ws, "era_package", None)
+    chronos = getattr(ws, "chronos", None)
+    sci = getattr(ws, "science", None)
+    wh = getattr(ws, "world_history", None)
+
+    era_name = era.name if era else "Aethelgard"
+    cur_symbol = era.currency.symbol if era and getattr(era, "currency", None) else "MP"
+    cur_name = era.currency.name if era and getattr(era, "currency", None) else "Monedas"
+    year_str = getattr(chronos, "formatted_calendar_year", "") if chronos else ""
+
+    q_tokens = {tok.strip(".,;:!?¿¡()\"'").lower() for tok in (query or "").split() if len(tok) >= 4}
+    known_techs: List[Dict[str, Any]] = []
+    own_techs: List[str] = []
+    community_techs: List[str] = []
+    rumored_techs: List[str] = []
+
+    if sci is not None and getattr(sci, "technologies", None):
+        npc_ep = sci.npc_knowledge.get(npc_name, {})
+        active_techs = [
+            t for t in sci.technologies.values()
+            if t.maturity in ("validated", "reproducible", "industrializable", "diffused")
+        ]
+        # Ordenar por relevancia a la consulta, vínculo personal y madurez/versión
+        def _rank_tech(t):
+            t_txt = f"{t.name} {t.problem_solved} {t.outputs.get('product_name', '')}".lower()
+            q_hit = sum(1 for tok in q_tokens if tok in t_txt)
+            is_own = 2 if (t.inventor_npc == npc_name or npc_name in t.adopters) else 0
+            is_rumor = 1 if t.tech_id in npc_ep else 0
+            return (q_hit, is_own, is_rumor, t.version, len(t.adopters), t.created_tick)
+
+        ranked = sorted(active_techs, key=_rank_tech, reverse=True)
+        for t in ranked[:5]:
+            rel = (
+                "inventor" if t.inventor_npc == npc_name
+                else ("adoptante" if npc_name in t.adopters
+                      else ("rumor" if npc_ep.get(t.tech_id) == "rumor" else "comunidad"))
+            )
+            prod = str(t.outputs.get("product_name") or t.name)
+            entry = {
+                "tech_id": t.tech_id,
+                "name": t.name,
+                "version": t.version,
+                "maturity": t.maturity,
+                "inventor_npc": t.inventor_npc,
+                "product_name": prod,
+                "problem_solved": t.problem_solved,
+                "relation": rel,
+            }
+            known_techs.append(entry)
+            tag = f"{t.name} (v{t.version}, {t.maturity}, produce: {prod})"
+            if rel in ("inventor", "adoptante"):
+                own_techs.append(f"{tag} [{rel}]")
+            elif rel == "rumor":
+                rumored_techs.append(f"{tag} [oído en rumores sobre {t.inventor_npc}]")
+            else:
+                community_techs.append(f"{tag} [de {t.inventor_npc}]")
+
+    em_mats: List[str] = []
+    if sci is not None and getattr(sci, "physics", None):
+        em_mats = [m.name for m in list(sci.physics.materials.values()) if m.is_emergent][-3:]
+
+    hist_notes: List[str] = []
+    if wh is not None and getattr(wh, "events", None):
+        recent_evs = list(wh.events.values())[-12:]
+        relevant_evs = [
+            e for e in reversed(recent_evs)
+            if e.event_type in ("invention", "discovery", "innovation", "era_transition", "rediscovery", "knowledge_transmission")
+            or npc_name in (e.participants or [])
+        ]
+        for e in relevant_evs[:2]:
+            hist_notes.append(f"Año {e.calendar_year}: {e.action_summary}")
+
+    lines: List[str] = [f"[ÉPOCA Y CONOCIMIENTO DEL MUNDO: {era_name} · {year_str} · Moneda: {cur_name} ({cur_symbol})]"]
+    if own_techs:
+        lines.append("- Tecnologías propias/adoptadas que dominas: " + "; ".join(own_techs[:3]))
+    if rumored_techs:
+        lines.append("- Inventos recientes de los que has oído hablar: " + "; ".join(rumored_techs[:2]))
+    if community_techs:
+        lines.append("- Avances tecnológicos conocidos en tu comunidad: " + "; ".join(community_techs[:3]))
+    if em_mats:
+        lines.append("- Materiales nuevos descubiertos en tu época: " + ", ".join(em_mats))
+    if hist_notes:
+        lines.append("- Hitos históricos recientes: " + " | ".join(hist_notes))
+
+    briefing_text = "\n".join(lines) if (own_techs or rumored_techs or community_techs or em_mats or hist_notes or era is not None) else ""
+    return {
+        "briefing_text": briefing_text,
+        "known_technologies": known_techs,
+        "emergent_materials": em_mats,
+        "era_name": era_name,
+        "year_str": year_str,
+        "currency_symbol": cur_symbol,
+    }

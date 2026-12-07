@@ -399,15 +399,64 @@ class OpenMaterialSynthesizer:
         if peer_npc and peer_npc != lead_npc:
             sci.run_material_experiment(h_cand.hypothesis_id, peer_npc, tick=tick, world_server=world_server)
 
-        # Nombre emergente no prefijado derivado de la propiedad dominante y composición
-        gen_tag = "Compuesto Avanzado" if any(mats[m].is_emergent for m in norm) else (
-            "Refractario" if props["thermal_resistance_c"] >= 1150 else
-            ("Aleación" if props["conductivity"] >= 0.48 else "Compuesto")
-        )
-        short_parts = [mats[m].name.split()[0] for m in list(norm.keys())[:2]]
+        # Nombre emergente limpio derivado del linaje elemental real (evita tartamudeo "Compuesto-Compuesto")
+        def _trace_elemental_roots(mid: str, depth: int = 0, visited: Optional[set] = None) -> List[str]:
+            seen = set() if visited is None else visited
+            if mid in seen:
+                return []
+            seen.add(mid)
+            spec = mats.get(mid)
+            if not spec:
+                return [mid.capitalize()]
+            if not spec.is_emergent or depth >= 12 or not getattr(spec, "composition", None):
+                token = spec.name.split()[0].strip(",.;:()").capitalize()
+                return [token] if token else [mid.capitalize()]
+            roots: List[str] = []
+            for sub_id, _ratio in sorted(spec.composition.items(), key=lambda kv: kv[1], reverse=True):
+                if sub_id in mats and sub_id not in seen:
+                    roots.extend(_trace_elemental_roots(sub_id, depth + 1, seen))
+            return roots or [mid.capitalize()]
+
+        def _material_gen(mid: str, depth: int = 0, visited: Optional[set] = None) -> int:
+            seen = set() if visited is None else visited
+            if mid in seen:
+                return 0
+            seen.add(mid)
+            spec = mats.get(mid)
+            if not spec or not spec.is_emergent or depth >= 12 or not getattr(spec, "composition", None):
+                return 0
+            parent_gens = [_material_gen(sub_id, depth + 1, set(seen)) for sub_id in spec.composition if sub_id in mats and sub_id not in seen]
+            return 1 + (max(parent_gens) if parent_gens else 0)
+
+        max_parent_gen = max((_material_gen(m) for m in norm), default=0)
+        is_recursive = any(mats[m].is_emergent for m in norm)
+        gen_level = (max_parent_gen + 1) if is_recursive else 1
+
+        if is_recursive:
+            if props["thermal_resistance_c"] >= 1500:
+                gen_tag = "Cerámica Ultrarrefractaria"
+            elif props["conductivity"] >= 0.48:
+                gen_tag = "Superaleación"
+            elif props["elasticity"] >= 0.45:
+                gen_tag = "Laminado Compuesto"
+            else:
+                gen_tag = "Matriz Sinterizada"
+        else:
+            gen_tag = (
+                "Refractario" if props["thermal_resistance_c"] >= 1150 else
+                ("Aleación" if props["conductivity"] >= 0.48 else "Compuesto")
+            )
+
+        ordered_roots: List[str] = []
+        for m in norm.keys():
+            for r in _trace_elemental_roots(m):
+                if r not in ordered_roots:
+                    ordered_roots.append(r)
+        short_parts = ordered_roots[:3] if ordered_roots else [m.capitalize() for m in list(norm.keys())[:2]]
         emergent_idx = sum(1 for m in sci.physics.materials.values() if m.is_emergent) + 1
-        mat_name = f"{gen_tag} de {'-'.join(short_parts)} #{emergent_idx}"
-        mat_id = f"mat_{_slugify('_'.join(short_parts), 18)}_{emergent_idx:03d}"
+        gen_suffix = f" (Gen {gen_level})" if gen_level >= 2 else ""
+        mat_name = f"{gen_tag} de {'-'.join(short_parts)}{gen_suffix} #{emergent_idx}"
+        mat_id = f"mat_{_slugify('_'.join(short_parts[:2]), 18)}_{emergent_idx:03d}"
 
         reg = sci.register_discovered_material(
             investigation_id=inv.investigation_id,
@@ -473,10 +522,31 @@ class OpenMachineGraphSynthesizer:
             energy_id = rng.choice(pref_e or allowed_energies)
             e_spec = phys.energy_sources[energy_id]
 
-            # Mecanismos raíz que aceptan esta fuente de energía
+            # Mecanismos raíz que aceptan esta fuente de energía (con prerequisito realista para generación eléctrica)
+            ep = getattr(world_server, "era_package", None)
+            era_energies = set((ep.starting_technologies or {}).get("energy_sources", [])) if ep else set()
+            has_elec_era = any("electr" in e or "solar" in e or "bateria" in e for e in era_energies)
+            has_conductor_and_gears = (
+                any(m.is_emergent and m.conductivity >= 0.65 for m in phys.materials.values())
+                and any(
+                    t.maturity in ("validated", "reproducible", "industrializable", "diffused")
+                    and any(c.get("mechanism_id") in ("eje_engranaje", "rueda_hidraulica") for c in t.components)
+                    for t in sci.technologies.values()
+                )
+            )
+            invented_gen = any(
+                t.maturity in ("validated", "reproducible", "industrializable", "diffused")
+                and any(c.get("mechanism_id") == "turbina_generador" for c in t.components)
+                for t in sci.technologies.values()
+            )
+            allow_generator = has_elec_era or has_conductor_and_gears
+            allow_electric_load = has_elec_era or invented_gen
+
             root_mechs = [
                 m for m in phys.mechanisms.values()
                 if e_spec.energy_type in m.input_ports
+                and (allow_generator or m.mechanism_id != "turbina_generador")
+                and (allow_electric_load or m.mechanism_id != "horno_induccion")
             ]
             if not root_mechs:
                 continue
@@ -488,6 +558,10 @@ class OpenMachineGraphSynthesizer:
                 compat_ins = PORT_COMPAT_GRAPH.get(out_p, {out_p})
                 for cand_m in phys.mechanisms.values():
                     if cand_m.mechanism_id == root.mechanism_id:
+                        continue
+                    if not allow_generator and cand_m.mechanism_id == "turbina_generador":
+                        continue
+                    if not allow_electric_load and cand_m.mechanism_id == "horno_induccion":
                         continue
                     for in_p in cand_m.input_ports:
                         if in_p in compat_ins:

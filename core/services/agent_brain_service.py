@@ -220,6 +220,32 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
     ws.kinship.sync_kinship_to_cortex(new_agent, ws.npcs, tick=ws.chronos.tick)
     ws.active_agents[clean_name] = new_agent
     registry[clean_name] = new_agent
+
+    # Sincronizar tecnologías emergentes inventadas/adoptadas en modo comprimido hacia el Córtex (v2 Bloque 6)
+    sci = getattr(ws, "science", None)
+    if sci is not None and getattr(new_agent.memory, "cortex", None):
+        for tid, tech in sci.technologies.items():
+            if tech.maturity in ("validated", "reproducible", "industrializable", "diffused") and (
+                tech.inventor_npc == clean_name or clean_name in tech.adopters
+            ):
+                sid = f"skill_{tid}"
+                if sid not in new_agent.memory.cortex.skill_library.skills:
+                    sci._deploy_technology_to_npc_and_market(ws, clean_name, tech, tick=ws.chronos.tick)
+                new_agent.memory.cortex.record_memory(
+                    modality="FACT",
+                    content=(
+                        f"{'Inventé' if tech.inventor_npc == clean_name else 'Adopté'} la tecnología "
+                        f"'{tech.name}' (v{tech.version}, estado {tech.maturity}) para producir "
+                        f"{tech.outputs.get('product_name', tech.name)}."
+                    ),
+                    tick=tech.created_tick,
+                    importance=0.80,
+                    valence=0.25,
+                    provenance="experiment" if tech.inventor_npc == clean_name else "mentorship",
+                    source_agent=tech.inventor_npc,
+                    metadata={"tech_id": tid, "version": tech.version},
+                    lazy_embed=True,
+                )
     return new_agent
 
 

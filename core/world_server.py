@@ -538,17 +538,17 @@ class WorldServer:
         """Persiste el estado completo del mundo y agentes en SQLite."""
         from memory.persistence import SQLiteStateStore, DEFAULT_DB_PATH
         store = SQLiteStateStore(db_path=db_path or DEFAULT_DB_PATH)
-        return store.save_world(self, city_market=city_market)
+        return store.save_world(self, city_market=city_market if city_market is not None else self.city_market)
 
     def load_state(self, db_path: Optional[str] = None, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Restaura el estado del mundo y agentes desde SQLite."""
         from memory.persistence import SQLiteStateStore, DEFAULT_DB_PATH
         store = SQLiteStateStore(db_path=db_path or DEFAULT_DB_PATH)
-        return store.load_world(self, city_market=city_market)
+        return store.load_world(self, city_market=city_market if city_market is not None else self.city_market)
 
     def export_state_json(self, output_path: Optional[str] = None, db_path: Optional[str] = None,
                           city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Exporta un volcado científico JSON del estado actual."""
         from memory.persistence import SQLiteStateStore, DEFAULT_DB_PATH
         store = SQLiteStateStore(db_path=db_path or DEFAULT_DB_PATH)
-        return store.export_json(self, output_path=output_path, city_market=city_market)
+        return store.export_json(self, output_path=output_path, city_market=city_market if city_market is not None else self.city_market)

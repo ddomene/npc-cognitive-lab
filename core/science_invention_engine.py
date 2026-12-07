@@ -967,6 +967,9 @@ class ScienceAndInventionEngine:
                         metadata={"tech_id": tech_id, "parent_tech_id": parent_tech_id},
                     )
                     rec.causal_chain.append(ev.event_id)
+                    self._diffuse_invention_rumor(world_server, rec, inventor_npc, tick, event_id=ev.event_id)
+                else:
+                    self._diffuse_invention_rumor(world_server, rec, inventor_npc, tick, event_id=None)
 
         return {"success": validation["valid"], "technology": rec.to_dict(), "validation": validation}
 
@@ -1044,6 +1047,9 @@ class ScienceAndInventionEngine:
                     metadata={"tech_id": tech_id, "channel": channel, "maturity": rec.maturity},
                 )
                 rec.causal_chain.append(ev.event_id)
+                self._diffuse_invention_rumor(world_server, rec, adopter_npc, tick, event_id=ev.event_id)
+            else:
+                self._diffuse_invention_rumor(world_server, rec, adopter_npc, tick, event_id=None)
 
         return {"success": True, "tech_id": tech_id, "maturity": rec.maturity, "adopters_count": len(rec.adopters)}
 
@@ -1056,6 +1062,17 @@ class ScienceAndInventionEngine:
         rec.maturity = "obsolete"
         rec.limits["obsolete_reason"] = reason
         rec.limits["superseded_by"] = superseded_by_tech_id
+        # Destrucción creativa económica (v2 Bloque 6): cae la demanda y precio del producto obsoleto
+        if world_server is not None:
+            market = getattr(world_server, "city_market", None)
+            if market is not None and hasattr(market, "commodities"):
+                prod_id = f"techprod_{tech_id}"
+                comm = market.commodities.get(prod_id)
+                if comm is not None:
+                    comm.daily_consumption = max(0.15, round(comm.daily_consumption * 0.25, 3))
+                    comm.base_price = max(comm.min_price, round(comm.base_price * 0.55, 2))
+                    comm.origin_book = f"obsoleta_por:{superseded_by_tech_id or 'version_superior'}"
+                    comm.update_price_from_scarcity()
         if world_server is not None and hasattr(world_server, "world_history"):
             world_server.world_history.record_event(
                 event_type="innovation",
@@ -1149,9 +1166,12 @@ class ScienceAndInventionEngine:
     def _deploy_technology_to_npc_and_market(self, world_server: Any, npc_name: str,
                                              rec: TechnologyRecord, tick: int) -> Optional[ExecutableSkill]:
         """Convierte una invención validada en habilidad ejecutable real y producto en el mercado."""
-        agent = world_server.get_or_create_full_agent(npc_name)
-        if not agent:
-            return None
+        in_compressed = bool(getattr(world_server, "_in_compressed_mode", False))
+        agent = (
+            world_server.active_agents.get(npc_name)
+            if in_compressed
+            else world_server.get_or_create_full_agent(npc_name)
+        )
         prod_name = str(rec.outputs.get("product_name") or rec.name)
         prod_id = f"techprod_{rec.tech_id}"
         unit_cost = max(2.0, round(rec.manufacturing.get("cost", 12.0) * 0.45, 2))
@@ -1175,9 +1195,10 @@ class ScienceAndInventionEngine:
             mastery_level=0.72 if npc_name == rec.inventor_npc else 0.48,
             notes=f"Tecnología emergente validada {rec.tech_id} (v{rec.version}, madurez={rec.maturity}).",
         )
-        agent.memory.cortex.skill_library.register_skill(skill)
+        if agent and getattr(agent.memory, "cortex", None):
+            agent.memory.cortex.skill_library.register_skill(skill)
 
-        # Impacto real en el mercado si city_market está activo
+        # Impacto real en el mercado si city_market está activo (independiente de hidratación micro)
         market = getattr(world_server, "city_market", None)
         if market is not None and hasattr(market, "commodities"):
             if prod_id not in market.commodities:
@@ -1206,6 +1227,52 @@ class ScienceAndInventionEngine:
         old = cur.get(concept_id)
         if old is None or EPISTEMIC_LEVELS.index(level) >= EPISTEMIC_LEVELS.index(old):
             cur[concept_id] = level
+
+    def _diffuse_invention_rumor(self, world_server: Any, rec: TechnologyRecord,
+                                 source_npc: str, tick: int, event_id: Optional[str] = None):
+        """
+        Propaga socialmente la noticia de un invento a vecinos presentes o agentes hidratados
+        como rumor epistémico (con leve distorsión narrativa en WorldHistory y memoria episódica).
+        """
+        if world_server is None:
+            return
+        loc_id = world_server.npcs.get(source_npc, {}).get("current_location") or rec.location_id
+        loc = world_server.locations.get(loc_id)
+        listeners: List[str] = []
+        if loc and getattr(loc, "occupants", None):
+            for occ in loc.occupants:
+                if occ != source_npc and occ not in rec.adopters and occ in world_server.npcs:
+                    listeners.append(occ)
+        if len(listeners) < 2:
+            for aname in world_server.active_agents.keys():
+                if aname != source_npc and aname not in rec.adopters and aname not in listeners and aname in world_server.npcs:
+                    listeners.append(aname)
+                if len(listeners) >= 2:
+                    break
+        prod_name = str(rec.outputs.get("product_name") or rec.name)
+        wh = getattr(world_server, "world_history", None)
+        for listener in listeners[:2]:
+            self.set_npc_epistemic_level(listener, rec.tech_id, "rumor")
+            rumor_text = (
+                f"Se comenta en {loc.name if loc else 'la ciudad'} que {source_npc} puso en marcha "
+                f"'{rec.name}' (v{rec.version}) capaz de fabricar {prod_name} en gran cantidad."
+            )
+            if event_id and wh is not None and hasattr(wh, "record_perception"):
+                wh.record_perception(
+                    event_id=event_id,
+                    observer=listener,
+                    belief_text=rumor_text,
+                    tick=tick,
+                    distortion_type="rumor",
+                )
+            self._record_scientific_memory(
+                world_server,
+                listener,
+                content=rumor_text,
+                tick=tick,
+                provenance="rumor",
+                metadata={"tech_id": rec.tech_id, "source_npc": source_npc, "version": rec.version},
+            )
 
     @staticmethod
     def _record_scientific_memory(world_server: Optional[Any], npc_name: str,

@@ -427,7 +427,9 @@ class AutonomousSimulationEngine:
                         )
                         break
 
-            outcome_ok = (not severe_weather) and (not market_shortage_detail)
+            tech_bonuses = EmergentEconomyEngine.get_agent_emergent_tech_bonuses(agent)
+            weather_mitigated = severe_weather and tech_bonuses.get("weather_shield", 0.0) >= 0.25
+            outcome_ok = ((not severe_weather) or weather_mitigated) and (not market_shortage_detail)
             used_skill_id = None
             if produced:
                 detail = f"Produjo lote de {', '.join(p['commodity_name'] for p in produced)} en {loc.name} ({w_obj.name})"
@@ -436,7 +438,7 @@ class AutonomousSimulationEngine:
                     used_skill_id = getattr(p_comm, "source_skill_id", None) if p_comm else None
             elif market_shortage_detail:
                 detail = market_shortage_detail
-            elif severe_weather:
+            elif severe_weather and not weather_mitigated:
                 detail = f"El temporal ({w_obj.name}) dificultó las entregas y el trabajo en {loc.name}"
             else:
                 detail = f"Jornada regular de {agent.role} en {loc.name} con clima {w_obj.name.lower()}"
@@ -451,14 +453,36 @@ class AutonomousSimulationEngine:
                 skill_id=used_skill_id,
             )
             if outcome_ok:
-                wage = 3.2 if produced else 2.0
+                base_wage = 3.2 if produced else 2.0
+                wage = round(base_wage * tech_bonuses.get("wage_multiplier", 1.0), 2)
                 agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + wage, 2)
-                # Sumidero económico real: compra periódica de insumos del oficio en CityResourceMarket (cada ~48 ticks)
-                if city_market is not None and agent.sheet.inventory.silver_coins >= 14.0:
+                # Sumidero económico real: compra periódica de insumos y adopción de tecnologías emergentes (cada ~48 ticks)
+                if city_market is not None and agent.sheet.inventory.silver_coins >= 10.0:
                     last_buy = self._last_market_buy_tick.get(agent.name, -999)
                     if (cur_tick - last_buy) >= 48:
                         self._last_market_buy_tick[agent.name] = cur_tick
-                        EmergentEconomyEngine.execute_npc_market_decision(agent, city_market)
+                        if agent.sheet.inventory.silver_coins >= 14.0:
+                            EmergentEconomyEngine.execute_npc_market_decision(agent, city_market)
+                        tech_buy = EmergentEconomyEngine.execute_emergent_tech_adoption(
+                            agent, city_market, world_server=self.world_server,
+                            cur_tick=cur_tick, severe_weather=severe_weather,
+                        )
+                        if tech_buy:
+                            out_events.append({
+                                "type": "emergent_tech_adoption",
+                                "tick": cur_tick,
+                                "time_str": time_str,
+                                "icon": "⚙️",
+                                "actor": agent.name,
+                                "role": agent.role,
+                                "commodity_id": tech_buy["commodity_id"],
+                                "commodity_name": tech_buy["commodity_name"],
+                                "effect_domain": tech_buy["effect_domain"],
+                                "message": (
+                                    f"⚙️ [{time_str} | ADOPCIÓN TECNOLÓGICA] {agent.name} adquirió y aplicó "
+                                    f"'{tech_buy['commodity_name']}' ({tech_buy['effect_domain']})."
+                                ),
+                            })
             self._last_goal_action_tick[agent.name] = cur_tick
             if exp_res.get("lesson_extracted"):
                 out_events.append({

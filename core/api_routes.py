@@ -333,8 +333,10 @@ def _get_v2_continuity(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_v2_science(ctx: APIContext, params: Dict[str, Any]):
     sci = ctx.world_server.science
+    drv = getattr(getattr(ctx.world_server, "simulation", None), "science_driver", None)
     return {
         "metrics": sci.get_metrics(),
+        "autonomy_driver": drv.to_dict() if (drv is not None and hasattr(drv, "to_dict")) else {},
         "emergent_materials": [asdict(m) for m in sci.physics.materials.values() if m.is_emergent],
         "technologies": [t.to_dict() for t in sci.technologies.values()],
         "investigations_count": len(sci.investigations),
@@ -838,13 +840,41 @@ def _post_v2_science_invent(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_v2_multiscale_advance(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
+    scale = str(data.get("scale", "year")).strip().lower()
+    max_steps_by_scale = {
+        "tick": 500,
+        "day": 365,
+        "month": 240,
+        "year": 250,
+        "decade": 50,
+        "century": 10,
+    }
+    if scale not in max_steps_by_scale:
+        return {"success": False, "error": f"Escala temporal desconocida: '{scale}'. Válidas: {list(max_steps_by_scale.keys())}"}, 400
+    try:
+        steps = int(data.get("steps", 1))
+    except (TypeError, ValueError):
+        return {"success": False, "error": "Parámetro 'steps' debe ser un número entero positivo."}, 400
+    max_allowed = max_steps_by_scale[scale]
+    if steps < 1 or steps > max_allowed:
+        return {
+            "success": False,
+            "error": f"Parámetro 'steps' fuera de rango para escala '{scale}' (permitido: 1..{max_allowed}).",
+        }, 400
+    seed_raw = data.get("seed")
+    seed_val = None
+    if seed_raw is not None and seed_raw != "":
+        try:
+            seed_val = int(seed_raw)
+        except (TypeError, ValueError):
+            return {"success": False, "error": "Parámetro 'seed' debe ser un número entero."}, 400
     res = ws.multiscale.advance_compressed(
         world_server=ws,
-        steps=int(data.get("steps", 1)),
-        scale=str(data.get("scale", "year")).strip().lower(),
+        steps=steps,
+        scale=scale,
         stop_on_critical_event=bool(data.get("stop_on_critical_event", False)),
         enable_mortality=data.get("enable_mortality"),
-        seed=data.get("seed"),
+        seed=seed_val,
         enable_autonomous_science=bool(data.get("enable_autonomous_science", True)),
     )
     return res, (200 if res.get("success") else 400)

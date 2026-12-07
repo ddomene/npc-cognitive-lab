@@ -80,27 +80,37 @@ class ScienceAutonomyDriver:
             self._rng = random.Random(base_seed * 1009 + 17)
         return self._rng
 
-    def _select_research_candidates(self, world_server: Any) -> List[str]:
-        """Selecciona NPCs vivos con inclinación técnica/erudita/artesanal (respetando `mixed_society`)."""
-        active_names = [n for n in world_server.active_agents.keys() if n in world_server.npcs]
-        if len(active_names) < 2:
-            active_names = [
-                n for n, d in list(world_server.npcs.items())[:12]
-                if int(d.get("age", 30)) >= 14
-            ]
-        if not active_names:
+    def _select_research_candidates(self, world_server: Any, rng: Optional[random.Random] = None) -> List[str]:
+        """
+        Selecciona NPCs vivos elegibles de TODA la población (sin corte fijo [:12]),
+        priorizando roles técnicos/eruditos/artesanales y respetando `mixed_society`.
+        """
+        all_living = [
+            n for n, d in world_server.npcs.items()
+            if d.get("alive", True) and int(d.get("age", 30)) >= 14
+        ]
+        if not all_living:
             return []
 
         tech_kws = (
             "herrer", "artes", "ingenier", "científ", "cientif", "físic", "fisic",
             "erudit", "alquim", "técnic", "tecnic", "maestr", "panad", "botic",
             "médic", "medic", "archiv", "biólog", "biolog", "alfar", "carpint",
+            "agrim", "escrib", "arquitect", "analist", "herbol",
         )
         prioritized = [
-            n for n in active_names
+            n for n in all_living
             if any(k in (world_server.npcs.get(n, {}).get("role") or "").lower() for k in tech_kws)
         ]
-        pool = prioritized if len(prioritized) >= 2 else active_names
+        # Si estamos en bucle tick-a-tick (rng is None) con agentes ya hidratados, priorizar los activos
+        # sin excluir al resto de la población en rotaciones sucesivas
+        active_living = [n for n in world_server.active_agents.keys() if n in world_server.npcs and world_server.npcs[n].get("alive", True)]
+        if rng is None and len(active_living) >= 2:
+            active_tech = [n for n in active_living if n in prioritized]
+            pool = active_tech if len(active_tech) >= 2 else active_living
+        else:
+            pool = prioritized if len(prioritized) >= 2 else all_living
+
         if self.regime == "mixed_society":
             half = max(1, len(pool) // 2)
             return pool[:half]
@@ -520,7 +530,7 @@ class ScienceAutonomyDriver:
         """
         if self.regime == "control":
             return {"discoveries": 0, "inventions": 0, "iterations": 0, "obsoleted": 0, "rediscoveries": 0}
-        candidates = self._select_research_candidates(world_server)
+        candidates = self._select_research_candidates(world_server, rng=rng)
         if not candidates:
             return {"discoveries": 0, "inventions": 0, "iterations": 0, "obsoleted": 0, "rediscoveries": 0}
 
@@ -564,3 +574,38 @@ class ScienceAutonomyDriver:
             "obsoleted": self.autonomous_obsoleted_count - before_ob,
             "rediscoveries": self.autonomous_rediscoveries_count - before_rd,
         }
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "regime": self.regime,
+            "pulse_interval_ticks": self.pulse_interval_ticks,
+            "_last_pulse_tick": self._last_pulse_tick,
+            "_step_seq": self._step_seq,
+            "expressive_ideas_log": list(self.expressive_ideas_log[-50:]),
+            "llm_routed_calls": dict(self.llm_routed_calls),
+            "open_ended_explorations_count": self.open_ended_explorations_count,
+            "autonomous_discoveries_count": self.autonomous_discoveries_count,
+            "autonomous_inventions_count": self.autonomous_inventions_count,
+            "autonomous_iterations_v2_count": self.autonomous_iterations_v2_count,
+            "autonomous_obsoleted_count": self.autonomous_obsoleted_count,
+            "autonomous_rediscoveries_count": self.autonomous_rediscoveries_count,
+            "_anomaly_rules_proposed": self._anomaly_rules_proposed,
+        }
+
+    def load_dict(self, data: Dict[str, Any]):
+        if not data:
+            return
+        self.regime = str(data.get("regime", self.regime))
+        self.pulse_interval_ticks = max(8, int(data.get("pulse_interval_ticks", self.pulse_interval_ticks)))
+        self._last_pulse_tick = int(data.get("_last_pulse_tick", -999))
+        self._step_seq = int(data.get("_step_seq", 0))
+        self.expressive_ideas_log = list(data.get("expressive_ideas_log", []))
+        if isinstance(data.get("llm_routed_calls"), dict):
+            self.llm_routed_calls.update({k: int(v) for k, v in data["llm_routed_calls"].items()})
+        self.open_ended_explorations_count = int(data.get("open_ended_explorations_count", 0))
+        self.autonomous_discoveries_count = int(data.get("autonomous_discoveries_count", 0))
+        self.autonomous_inventions_count = int(data.get("autonomous_inventions_count", 0))
+        self.autonomous_iterations_v2_count = int(data.get("autonomous_iterations_v2_count", 0))
+        self.autonomous_obsoleted_count = int(data.get("autonomous_obsoleted_count", 0))
+        self.autonomous_rediscoveries_count = int(data.get("autonomous_rediscoveries_count", 0))
+        self._anomaly_rules_proposed = int(data.get("_anomaly_rules_proposed", 0))

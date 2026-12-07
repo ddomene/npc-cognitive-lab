@@ -73,6 +73,112 @@ class EraTransitionEvaluator:
     Ninguna fecha de calendario fuerza una transición; solo habilita la posibilidad social.
     """
 
+    ERA_PROGRESSION_ORDER: Dict[str, int] = {
+        "antiquity_100ce": 0,
+        "aethelgard_medieval": 1,
+        "contemporary_2026": 2,
+        "future_2500": 3,
+    }
+
+    @staticmethod
+    def _requirements_for_transition(current_era_id: str, target_era_id: str) -> Dict[str, Any]:
+        order = EraTransitionEvaluator.ERA_PROGRESSION_ORDER
+        cur_rank = order.get(current_era_id)
+        tgt_rank = order.get(target_era_id)
+        if cur_rank is not None and tgt_rank is not None:
+            era_distance = max(0, tgt_rank - cur_rank)
+        else:
+            era_distance = 0 if current_era_id == target_era_id else 1
+
+        if current_era_id == target_era_id:
+            return {
+                "era_distance": 0,
+                "same_era": True,
+                "min_techs": 999,
+                "min_mats": 999,
+                "min_v2_iterations": 999,
+                "min_adopters": 999,
+                "min_institutions": 999,
+                "min_events": 999,
+                "min_met": 6,
+                "require_high_energy": False,
+                "require_electric": False,
+            }
+
+        if era_distance >= 3:
+            # Salto de 3 épocas (p. ej. Antigüedad -> Estación Orbital 2500)
+            return {
+                "era_distance": era_distance,
+                "same_era": False,
+                "min_techs": 12,
+                "min_mats": 8,
+                "min_v2_iterations": 4,
+                "min_adopters": 18,
+                "min_institutions": 4,
+                "min_events": 60,
+                "min_met": 6,
+                "require_high_energy": True,
+                "require_electric": True,
+            }
+        if era_distance == 2:
+            # Salto de 2 épocas (p. ej. Antigüedad -> Contemporánea o Medieval -> Futuro 2500)
+            return {
+                "era_distance": era_distance,
+                "same_era": False,
+                "min_techs": 6,
+                "min_mats": 4,
+                "min_v2_iterations": 2,
+                "min_adopters": 8,
+                "min_institutions": 3,
+                "min_events": 25,
+                "min_met": 5,
+                "require_high_energy": True,
+                "require_electric": (target_era_id == "future_2500"),
+            }
+        # Salto de 1 época (o migración lateral/personalizada)
+        if target_era_id == "future_2500":
+            return {
+                "era_distance": max(1, era_distance),
+                "same_era": False,
+                "min_techs": 4,
+                "min_mats": 2,
+                "min_v2_iterations": 1,
+                "min_adopters": 4,
+                "min_institutions": 2,
+                "min_events": 10,
+                "min_met": 5,
+                "require_high_energy": True,
+                "require_electric": False,
+            }
+        if target_era_id == "aethelgard_medieval" and current_era_id == "antiquity_100ce":
+            return {
+                "era_distance": 1,
+                "same_era": False,
+                "min_techs": 3,
+                "min_mats": 2,
+                "min_v2_iterations": 0,
+                "min_adopters": 3,
+                "min_institutions": 2,
+                "min_events": 8,
+                "min_met": 4,
+                "require_high_energy": False,
+                "require_electric": False,
+            }
+        # Medieval -> Contemporánea (o era custom a distancia 1)
+        return {
+            "era_distance": max(1, era_distance),
+            "same_era": False,
+            "min_techs": 1,
+            "min_mats": 1,
+            "min_v2_iterations": 0,
+            "min_adopters": 3,
+            "min_institutions": 2,
+            "min_events": 5,
+            "min_met": 4,
+            "require_high_energy": False,
+            "require_electric": False,
+        }
+
     @staticmethod
     def evaluate_transition_readiness(world_server: Any, target_era_id: str) -> Dict[str, Any]:
         science = getattr(world_server, "science", None)
@@ -81,14 +187,30 @@ class EraTransitionEvaluator:
         gov = getattr(world_server, "governance", None)
         market = getattr(world_server, "city_market", None)
 
+        current_era_id = world_server.era_package.era_id
+        reqs = EraTransitionEvaluator._requirements_for_transition(current_era_id, target_era_id)
+
         all_techs = list(science.technologies.values()) if science else []
         validated_techs = [
             t for t in all_techs
             if t.maturity in ("validated", "reproducible", "industrializable", "diffused")
         ]
         emergent_mats = [m for m in science.physics.materials.values() if m.is_emergent] if science else []
+        v2_iterations = [t for t in all_techs if t.version >= 2 and t.parent_tech_id is not None]
         total_adopters = sum(len(t.adopters) for t in validated_techs)
         solved_problems = {t.problem_solved for t in validated_techs}
+
+        has_high_energy = any(
+            float(getattr(t, "operating_temp_c", 0.0)) >= 900.0
+            or getattr(t, "energy_source_id", "") in ("carbon_horno", "red_electrica", "vapor_caldera", "energia_solar", "fusion_compacta")
+            for t in validated_techs
+        ) or any(float(getattr(m, "thermal_resistance_c", 0.0)) >= 1300.0 for m in emergent_mats)
+
+        has_electric = any(
+            getattr(t, "energy_source_id", "") in ("red_electrica", "energia_solar", "fusion_compacta")
+            or any(kw in f"{t.name} {t.problem_solved}".lower() for kw in ("eléctric", "electric", "circuito", "generador", "inducci"))
+            for t in validated_techs
+        )
 
         active_institutions = (
             [i for i in continuity.institutions.values() if i.status == "active"]
@@ -105,54 +227,107 @@ class EraTransitionEvaluator:
         history_events = len(wh.events) if wh else 0
         pop_count = len(world_server.npcs)
 
-        # 6 condiciones estructurales (PDF 2 §6.1)
-        tech_score = min(1.0, (len(validated_techs) * 0.45) + (len(emergent_mats) * 0.35))
-        econ_score = min(1.0, (commodities_count / 6.0) * 0.5 + (min(avg_wealth, 120.0) / 120.0) * 0.5)
-        inst_score = min(1.0, len(active_institutions) / 3.0)
-        demand_score = min(1.0, (min(pop_count, 60) / 60.0) * 0.4 + (len(solved_problems) * 0.35) + (motions_count * 0.15))
-        diffusion_score = min(1.0, (total_adopters / 4.0) * 0.65 + (docs_count / 2.0) * 0.35)
-        stability_score = min(1.0, (history_events / 8.0) * 0.6 + (1.0 if pop_count >= 12 else pop_count / 12.0) * 0.4)
+        min_techs = max(1, int(reqs["min_techs"]))
+        min_mats = max(1, int(reqs["min_mats"]))
+        min_v2 = int(reqs["min_v2_iterations"])
+        min_adopters = max(1, int(reqs["min_adopters"]))
+        min_inst = max(1, int(reqs["min_institutions"]))
+        min_events = max(1, int(reqs["min_events"]))
+
+        # 6 condiciones estructurales escaladas por época destino y distancia evolutiva (PDF 2 §6.1)
+        tech_base_ok = (
+            not reqs["same_era"]
+            and len(validated_techs) >= min_techs
+            and len(emergent_mats) >= min_mats
+            and len(v2_iterations) >= min_v2
+            and (not reqs["require_high_energy"] or has_high_energy)
+            and (not reqs["require_electric"] or has_electric)
+        )
+        tech_score = min(
+            1.0,
+            (min(len(validated_techs) / float(min_techs), 1.0) * 0.45)
+            + (min(len(emergent_mats) / float(min_mats), 1.0) * 0.30)
+            + (1.0 if (min_v2 == 0 or len(v2_iterations) >= min_v2) else (len(v2_iterations) / float(min_v2))) * 0.15
+            + (0.10 if (not reqs["require_electric"] or has_electric) and (not reqs["require_high_energy"] or has_high_energy) else 0.0),
+        )
+        econ_target_items = 5 + max(0, reqs["era_distance"] - 1) * 4
+        econ_score = min(1.0, (commodities_count / float(max(6, econ_target_items))) * 0.55 + (min(avg_wealth, 120.0) / 120.0) * 0.45)
+        inst_score = min(1.0, len(active_institutions) / float(max(2, min_inst)))
+        demand_target_problems = max(1, reqs["era_distance"])
+        demand_score = min(
+            1.0,
+            (min(pop_count, 60) / 60.0) * 0.35
+            + min(len(solved_problems) / float(demand_target_problems), 1.0) * 0.50
+            + min(motions_count * 0.15, 0.15),
+        )
+        diffusion_score = min(
+            1.0,
+            min(total_adopters / float(max(2, min_adopters)), 1.0) * 0.65
+            + min(docs_count / float(max(2, reqs["era_distance"] * 2)), 1.0) * 0.35,
+        )
+        stability_score = min(
+            1.0,
+            min(history_events / float(max(6, min_events)), 1.0) * 0.65
+            + (1.0 if pop_count >= 10 else pop_count / 10.0) * 0.35,
+        )
+
+        energy_note = ""
+        if reqs["require_electric"] and not has_electric:
+            energy_note = " (falta capacidad eléctrica/generación avanzada)"
+        elif reqs["require_high_energy"] and not has_high_energy:
+            energy_note = " (falta alta energía/térmica ≥900 °C)"
 
         conditions = {
             "technical_capacity": {
-                "met": (len(validated_techs) >= 1 and (len(validated_techs) + len(emergent_mats)) >= 2),
+                "met": tech_base_ok,
                 "score": round(tech_score, 3),
-                "detail": f"{len(validated_techs)} tecnologías validadas, {len(emergent_mats)} materiales emergentes.",
+                "detail": (
+                    f"{len(validated_techs)}/{min_techs} tecnologías validadas, "
+                    f"{len(emergent_mats)}/{min_mats} materiales emergentes, "
+                    f"{len(v2_iterations)}/{min_v2} iteraciones v2+{energy_note}."
+                ),
             },
             "economic_capacity": {
-                "met": (commodities_count >= 5 or avg_wealth >= 60.0),
+                "met": (commodities_count >= econ_target_items or avg_wealth >= 60.0 * max(1, reqs["era_distance"])),
                 "score": round(econ_score, 3),
-                "detail": f"{commodities_count} bienes en mercado, liquidez media {avg_wealth:.1f}.",
+                "detail": f"{commodities_count}/{econ_target_items} bienes en mercado, liquidez media {avg_wealth:.1f}.",
             },
             "institutional_capacity": {
-                "met": len(active_institutions) >= 2,
+                "met": len(active_institutions) >= min_inst,
                 "score": round(inst_score, 3),
-                "detail": f"{len(active_institutions)} instituciones activas.",
+                "detail": f"{len(active_institutions)}/{min_inst} instituciones activas.",
             },
             "demand_pressure": {
-                "met": (len(solved_problems) >= 1 or motions_count >= 1),
+                "met": (len(solved_problems) >= demand_target_problems or motions_count >= demand_target_problems),
                 "score": round(demand_score, 3),
-                "detail": f"{len(solved_problems)} problemas resueltos, {motions_count} mociones, población {pop_count}.",
+                "detail": f"{len(solved_problems)}/{demand_target_problems} problemas resueltos, {motions_count} mociones, población {pop_count}.",
             },
             "diffusion_reach": {
-                "met": (total_adopters >= 2 or docs_count >= 1),
+                "met": (total_adopters >= min_adopters or (reqs["era_distance"] == 1 and docs_count >= 2 and total_adopters >= 2)),
                 "score": round(diffusion_score, 3),
-                "detail": f"{total_adopters} adoptantes totales, {docs_count} documentos técnicos archivados.",
+                "detail": f"{total_adopters}/{min_adopters} adoptantes totales, {docs_count} documentos técnicos archivados.",
             },
             "stability_or_pressure": {
-                "met": (history_events >= 3 and pop_count >= 8),
+                "met": (history_events >= min_events and pop_count >= 8),
                 "score": round(stability_score, 3),
-                "detail": f"{history_events} eventos históricos trazables, población viva {pop_count}.",
+                "detail": f"{history_events}/{min_events} eventos históricos trazables, población viva {pop_count}.",
             },
         }
 
         met_count = sum(1 for c in conditions.values() if c["met"])
         overall = round(sum(c["score"] for c in conditions.values()) / len(conditions), 3)
-        eligible = bool(conditions["technical_capacity"]["met"] and met_count >= 4)
+        eligible = bool(
+            (not reqs["same_era"])
+            and conditions["technical_capacity"]["met"]
+            and met_count >= int(reqs["min_met"])
+        )
 
         return {
-            "current_era_id": world_server.era_package.era_id,
+            "current_era_id": current_era_id,
             "target_era_id": target_era_id,
+            "era_distance": int(reqs["era_distance"]),
+            "target_requirements": reqs,
+            "v2_iterations_count": len(v2_iterations),
             "calendar_year": world_server.chronos.calendar_year,
             "conditions": conditions,
             "conditions_met_count": met_count,
@@ -162,8 +337,8 @@ class EraTransitionEvaluator:
             "forced_by_calendar": False,
             "non_deterministic_note": (
                 "Ninguna fecha de calendario obliga a cambiar de época: la transición solo se habilita "
-                "cuando confluyen capacidades técnicas, económicas, institucionales y sociales, y la "
-                "sociedad puede adoptarla, debatirla o resistirse."
+                "cuando confluyen capacidades técnicas, económicas, institucionales y sociales acordes "
+                "a la distancia evolutiva de la época destino, y la sociedad puede adoptarla, debatirla o resistirse."
             ),
         }
 
@@ -335,47 +510,53 @@ class MultiscaleSimulationEngine:
             next_era_target and EraTransitionEvaluator.evaluate_transition_readiness(world_server, next_era_target)["eligible"]
         )
 
-        # Pulsos anuales completos
-        for y_idx in range(full_years):
-            world_server.chronos.tick += ticks_per_year
-            executed_ticks += ticks_per_year
-            cur_tick = world_server.chronos.tick
-            cur_year = world_server.chronos.calendar_year
+        # Pulsos anuales completos (marcamos modo comprimido para evitar hidratación micro innecesaria)
+        prev_compressed = bool(getattr(world_server, "_in_compressed_mode", False))
+        world_server._in_compressed_mode = True
+        try:
+            for y_idx in range(full_years):
+                world_server.chronos.tick += ticks_per_year
+                executed_ticks += ticks_per_year
+                cur_tick = world_server.chronos.tick
+                cur_year = world_server.chronos.calendar_year
 
-            yr_stats = self._run_annual_macro_pulse(
-                world_server=world_server,
-                tick=cur_tick,
-                calendar_year=cur_year,
-                mortality_active=mortality_active,
-                rng=rng,
-                year_index=y_idx + 1,
-                enable_autonomous_science=enable_autonomous_science,
-            )
-            births_count += yr_stats["births"]
-            deaths_count += yr_stats["deaths"]
-            marriages_count += yr_stats["marriages"]
-            legacies_processed += yr_stats["legacies"]
-            lost_skills_count += yr_stats["lost_skills"]
-            cultural_shifts_count += yr_stats["cultural_shifts"]
-            discoveries_count += yr_stats["discoveries"]
-            inventions_count += yr_stats["inventions"]
-            iterations_v2_count += yr_stats["iterations"]
-            obsoleted_count += yr_stats["obsoleted"]
-            rediscoveries_count += yr_stats["rediscoveries"]
-            hist_event_ids.extend(yr_stats["event_ids"])
+                yr_stats = self._run_annual_macro_pulse(
+                    world_server=world_server,
+                    tick=cur_tick,
+                    calendar_year=cur_year,
+                    mortality_active=mortality_active,
+                    rng=rng,
+                    year_index=y_idx + 1,
+                    enable_autonomous_science=enable_autonomous_science,
+                    pop_baseline=pop_start,
+                )
+                births_count += yr_stats["births"]
+                deaths_count += yr_stats["deaths"]
+                marriages_count += yr_stats["marriages"]
+                legacies_processed += yr_stats["legacies"]
+                lost_skills_count += yr_stats["lost_skills"]
+                cultural_shifts_count += yr_stats["cultural_shifts"]
+                discoveries_count += yr_stats["discoveries"]
+                inventions_count += yr_stats["inventions"]
+                iterations_v2_count += yr_stats["iterations"]
+                obsoleted_count += yr_stats["obsoleted"]
+                rediscoveries_count += yr_stats["rediscoveries"]
+                hist_event_ids.extend(yr_stats["event_ids"])
 
-            if next_era_target and (not was_eligible_before) and (yr_stats["inventions"] > 0 or yr_stats["discoveries"] > 0):
-                if EraTransitionEvaluator.evaluate_transition_readiness(world_server, next_era_target)["eligible"]:
-                    was_eligible_before = True
-                    yr_stats["critical_triggers"].append(
-                        f"transicion_epoca_habilitada:{next_era_target}_año_{cur_year}"
-                    )
+                if next_era_target and (not was_eligible_before) and (yr_stats["inventions"] > 0 or yr_stats["discoveries"] > 0):
+                    if EraTransitionEvaluator.evaluate_transition_readiness(world_server, next_era_target)["eligible"]:
+                        was_eligible_before = True
+                        yr_stats["critical_triggers"].append(
+                            f"transicion_epoca_habilitada:{next_era_target}_año_{cur_year}"
+                        )
 
-            if stop_on_critical_event and yr_stats["critical_triggers"]:
-                interrupted = True
-                interrupt_reasons.extend(yr_stats["critical_triggers"])
-                self.total_interrupts += 1
-                break
+                if stop_on_critical_event and yr_stats["critical_triggers"]:
+                    interrupted = True
+                    interrupt_reasons.extend(yr_stats["critical_triggers"])
+                    self.total_interrupts += 1
+                    break
+        finally:
+            world_server._in_compressed_mode = prev_compressed
 
         # Resto sub-anual (si no hubo interrupción crítica)
         if not interrupted and rem_ticks > 0:
@@ -471,7 +652,8 @@ class MultiscaleSimulationEngine:
     def _run_annual_macro_pulse(self, world_server: Any, tick: int, calendar_year: int,
                                 mortality_active: bool, rng: random.Random,
                                 year_index: int,
-                                enable_autonomous_science: bool = True) -> Dict[str, Any]:
+                                enable_autonomous_science: bool = True,
+                                pop_baseline: int = 20) -> Dict[str, Any]:
         kin = world_server.kinship
         cont = getattr(world_server, "continuity", None)
         wh = getattr(world_server, "world_history", None)
@@ -533,18 +715,21 @@ class MultiscaleSimulationEngine:
                     self._remove_deceased_from_active_world(world_server, name, tick)
                     deaths += 1
 
-        # 3. Matrimonios orgánicos no consanguíneos entre adultos solteros (20..44 años)
+        # 3. Matrimonios orgánicos no consanguíneos entre adultos solteros (adaptativo en comunidades pequeñas)
+        small_colony = len(world_server.npcs) < 28
+        min_m_age, max_m_age = (18, 46) if small_colony else (20, 44)
         singles_m = [
             n for n, d in world_server.npcs.items()
-            if d.get("gender") == "Masculino" and 20 <= int(d.get("age", 30)) <= 44 and n not in kin.spouses
+            if d.get("gender") == "Masculino" and min_m_age <= int(d.get("age", 30)) <= max_m_age and n not in kin.spouses
         ]
         singles_f = [
             n for n, d in world_server.npcs.items()
-            if d.get("gender") == "Femenino" and 20 <= int(d.get("age", 30)) <= 44 and n not in kin.spouses
+            if d.get("gender") == "Femenino" and min_m_age <= int(d.get("age", 30)) <= max_m_age and n not in kin.spouses
         ]
         rng.shuffle(singles_m)
         rng.shuffle(singles_f)
         max_new_marriages = max(1, min(4, len(singles_m) // 5 + 1))
+        marriage_prob = 0.72 if small_colony else 0.45
         for ma in singles_m[:max_new_marriages]:
             if not singles_f:
                 break
@@ -554,7 +739,7 @@ class MultiscaleSimulationEngine:
                 if rel["code"] not in CLOSE_BLOOD_CODES:
                     partner = fe
                     break
-            if partner and rng.random() < 0.45:
+            if partner and rng.random() < marriage_prob:
                 singles_f.remove(partner)
                 loc_id = world_server.npcs[ma].get("residence_id", next(iter(world_server.locations.keys())))
                 kin._link_spouses_raw(ma, partner, tick=tick, location_id=loc_id)
@@ -581,12 +766,12 @@ class MultiscaleSimulationEngine:
             m_dict = world_server.npcs[mother]
             f_dict = world_server.npcs[father]
             m_age = int(m_dict.get("age", 30))
-            if not (20 <= m_age <= 42):
+            if not ((18 if small_colony else 20) <= m_age <= (44 if small_colony else 42)):
                 continue
             existing_kids = len(kin.get_children(mother))
-            if existing_kids >= 4:
+            if existing_kids >= (5 if small_colony else 4):
                 continue
-            birth_prob = 0.24 if existing_kids < 2 else 0.11
+            birth_prob = (0.36 if existing_kids < 3 else 0.18) if small_colony else (0.24 if existing_kids < 2 else 0.11)
             if rng.random() < birth_prob:
                 child_name = self._spawn_compressed_child(world_server, mother, father, tick, rng)
                 if child_name:
@@ -602,6 +787,35 @@ class MultiscaleSimulationEngine:
                             participants=[mother, father, child_name],
                         )
                         event_ids.append(ev.event_id)
+
+        # 4b. Inmigración / asentamiento orgánico desde sociedades vecinas cuando una comunidad pequeña
+        # corre riesgo de extinción demográfica (garantiza continuidad secular en eras compactas)
+        min_viable_pop = max(8, min(16, pop_baseline))
+        young_adults = sum(1 for d in world_server.npcs.values() if 18 <= int(d.get("age", 30)) <= 42)
+        if mortality_active and (len(world_server.npcs) < min_viable_pop or young_adults < 4):
+            needed = max(1, min(3, min_viable_pop - len(world_server.npcs) + (2 if young_adults < 4 else 0)))
+            settled_names: List[str] = []
+            for _ in range(needed):
+                m_cnt = sum(1 for d in world_server.npcs.values() if d.get("gender") == "Masculino" and 18 <= int(d.get("age", 30)) <= 44)
+                f_cnt = sum(1 for d in world_server.npcs.values() if d.get("gender") == "Femenino" and 18 <= int(d.get("age", 30)) <= 44)
+                pref_gender = "Femenino" if f_cnt <= m_cnt else "Masculino"
+                settler = self._spawn_regional_settler(world_server, tick, rng, pref_gender)
+                if settler:
+                    settled_names.append(settler)
+            if settled_names and wh is not None and year_index % 5 == 0:
+                ev = wh.record_event(
+                    event_type="demographic_shift",
+                    tick=tick,
+                    calendar_year=calendar_year,
+                    location_id="world",
+                    region="global",
+                    action_summary=(
+                        f"Llegada de colonos/migrantes desde comunidades vecinas ({', '.join(settled_names)}), "
+                        f"reforzando el relevo generacional de {world_server.era_package.name}."
+                    ),
+                    participants=settled_names,
+                )
+                event_ids.append(ev.event_id)
 
         # 5. Deriva y reinterpretación cultural cada ~25 años (1 generación) + evolución multi-sociedad cada 5 años
         if hasattr(world_server, "multi_society") and year_index % 5 == 0:
@@ -631,10 +845,11 @@ class MultiscaleSimulationEngine:
             obsoleted += sci_pulse.get("obsoleted", 0)
             rediscoveries += sci_pulse.get("rediscoveries", 0)
 
-        # 6. Evaluar disparadores de interrupción crítica (PDF 2 §5)
+        # 6. Evaluar disparadores de interrupción crítica (PDF 2 §5) — umbral relativo a la población inicial
         if lost_skills >= 3:
             critical_triggers.append(f"perdida_critica_conocimiento:{lost_skills}_tecnicas_año_{calendar_year}")
-        if len(world_server.npcs) < 12:
+        crisis_floor = max(4, min(12, int(pop_baseline * 0.55)))
+        if len(world_server.npcs) < crisis_floor and len(world_server.npcs) < pop_baseline:
             critical_triggers.append(f"crisis_demografica:poblacion_{len(world_server.npcs)}_año_{calendar_year}")
 
         return {
@@ -658,6 +873,12 @@ class MultiscaleSimulationEngine:
         kin = world_server.kinship
         world_server.npcs.pop(npc_name, None)
         world_server.active_agents.pop(npc_name, None)
+        if npc_name in kin.dynamic_npcs:
+            kin.dynamic_npcs[npc_name]["alive"] = False
+        kin.deceased_npcs.setdefault(
+            npc_name,
+            {"name": npc_name, "died_tick": tick, "cause": "vejez"},
+        )
         for loc in world_server.locations.values():
             if npc_name in loc.occupants:
                 loc.occupants.remove(npc_name)
@@ -673,6 +894,71 @@ class MultiscaleSimulationEngine:
                     m.ended_tick = tick
                     m.end_reason = f"Fallecimiento de {npc_name}"
                     break
+
+    @staticmethod
+    def _spawn_regional_settler(world_server: Any, tick: int, rng: random.Random, gender: str) -> Optional[str]:
+        """Incorpora un colono joven desde sociedades vecinas (`MultiSocietyEngine`) o hinterland regional."""
+        kin = world_server.kinship
+        loc_ids = list(world_server.locations.keys())
+        if not loc_ids:
+            return None
+        home_id = rng.choice(loc_ids)
+        work_id = rng.choice(loc_ids)
+        taken = set(world_server.npcs.keys()) | set(kin.deceased_npcs.keys())
+        name = kin._pick_unique_baby_name(gender, taken)
+
+        ms = getattr(world_server, "multi_society", None)
+        origin_soc = "Región Vecina"
+        if ms and getattr(ms, "societies", None):
+            soc_names = [s.name for s in ms.societies.values()]
+            if soc_names:
+                origin_soc = rng.choice(soc_names)
+
+        era_roles = {
+            "antiquity_100ce": ["Alfarero Viajero", "Herrero de Bronce", "Agrimensor", "Boticaria", "Escriba"],
+            "aethelgard_medieval": ["Herrero Errante", "Artesana Textil", "Carpintero", "Herbolaria", "Erudito"],
+            "contemporary_2026": ["Ingeniera de Sistemas", "Técnico Energético", "Investigadora Biomédica", "Arquitecto Urbano", "Analista de Datos"],
+            "future_2500": ["Ingeniero de Hábitat", "Física de Materiales", "Especialista Hidropónica", "Técnico Orbital", "Bióloga Sintética"],
+        }
+        roles_pool = era_roles.get(world_server.era_package.era_id, era_roles["aethelgard_medieval"])
+        role = rng.choice(roles_pool)
+        age = rng.randint(21, 29)
+        family_name = f"Casa de {origin_soc.split()[0]}"
+
+        settler_npc = {
+            "name": name,
+            "family": family_name,
+            "age": age,
+            "gender": gender,
+            "role": role,
+            "inherited_role_potential": role,
+            "residence_id": home_id,
+            "workplace_id": work_id,
+            "parent_workplace_id": work_id,
+            "current_location": home_id,
+            "hobby": "Explorar técnicas locales y comercio",
+            "pad": {"pleasure": 0.30, "arousal": 0.25, "dominance": 0.25},
+            "values": ["Cooperación", "Oficio"],
+            "dialogue_tone": "Pragmático y curioso",
+            "existential_longing": f"Prosperar tras migrar desde {origin_soc}",
+            "shift_type": "diurnal",
+            "life_stage": "adulto",
+            "marital_status": "soltero",
+            "spouse_name": None,
+            "alive": True,
+            "origin": f"settler_from_{origin_soc}",
+            "born_tick": tick,
+        }
+        world_server.npcs[name] = settler_npc
+        kin.dynamic_npcs[name] = settler_npc
+        loc = world_server.locations.get(home_id)
+        if loc and name not in loc.occupants:
+            loc.occupants.append(name)
+        if hasattr(world_server, "governance"):
+            w_loc = world_server.locations.get(work_id)
+            biome = w_loc.region if w_loc else "valle"
+            settler_npc["faction_id"] = world_server.governance.get_faction(name, role, biome)
+        return name
 
     @staticmethod
     def _spawn_compressed_child(world_server: Any, mother: str, father: str, tick: int, rng: random.Random) -> Optional[str]:

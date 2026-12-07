@@ -734,6 +734,55 @@ class ConversationalArbiter:
 
         p_label = primary_name or ("Valia" if name != "Valia" else "Tressa")
 
+        # --- CASO 0b: CONCIENCIA TECNOLÓGICA E HISTÓRICA EMERGENTE (v2 Bloque 6) ---
+        known_techs = location.get("known_technologies") or []
+        tech_query_kws = (
+            "invent", "tecnolog", "descubr", "ciencia", "experimento", "material",
+            "avance", "prototipo", "máquina", "maquina", "horno", "prensa", "molino",
+            "alambique", "turbina", "época", "epoca", "historia", "innovaci",
+        )
+        matched_tech = None
+        for t in known_techs:
+            t_words = [w for w in str(t.get("name", "")).lower().split() if len(w) >= 5]
+            if any(w in msg_lower for w in t_words):
+                matched_tech = t
+                break
+        if known_techs and (matched_tech is not None or any(k in msg_lower for k in tech_query_kws)):
+            chosen = matched_tech or known_techs[0]
+            rel = chosen.get("relation", "comunidad")
+            tname = chosen.get("name", "nuevo ingenio")
+            tver = chosen.get("version", 1)
+            tinv = chosen.get("inventor_npc", "nuestros artesanos")
+            tprod = chosen.get("product_name", tname)
+            era_lbl = location.get("era_name") or "nuestra comunidad"
+            year_lbl = location.get("year_str") or ""
+            if is_primary:
+                if rel == "inventor":
+                    stage_dir = "se endereza con brillo de orgullo técnico en la mirada mientras señala sus notas de taller"
+                    speech = (
+                        f"Precisamente fui yo quien desarrolló {tname} (v{tver}), {player_name}. "
+                        f"Nació de probar combinaciones reales hasta conseguir producir {tprod} de forma fiable aquí en {era_lbl}"
+                        + (f" ({year_lbl})" if year_lbl else "")
+                        + ". Ya circula entre los vecinos y sigue mejorando."
+                    )
+                elif rel == "adoptante":
+                    stage_dir = "asiente con entusiasmo práctico y muestra una pieza recién terminada"
+                    speech = (
+                        f"Sí, {player_name}: he replicado y adoptado {tname} (v{tver}), obra original de {tinv}. "
+                        f"Nos permite obtener {tprod} con mucho mejor rendimiento que los métodos antiguos."
+                    )
+                else:
+                    stage_dir = "inclina la cabeza haciendo memoria de lo que se comenta en plazas y talleres"
+                    speech = (
+                        f"En {era_lbl} no se habla de otra cosa, {player_name}: {tinv} sacó adelante {tname} (v{tver}), "
+                        f"con la que ya producen {tprod}. Quien la ha probado dice que marca un antes y un después."
+                    )
+                return {"stage_direction": stage_dir, "speech": speech}
+            else:
+                stage_dir = "interviene desde un lado asintiendo con curiosidad"
+                speech = f"Es cierto, {player_name}; ese avance de {tname} (v{tver}) ya se nota en el mercado local."
+                return {"stage_direction": stage_dir, "speech": speech}
+
         # --- CASO 0: RECONCILIACIÓN CAUTELOSA TRAS OFENSA (INERCIA EMOCIONAL PAD) ---
         has_prior_moral = False
         if conversation_history:

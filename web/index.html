@@ -1288,7 +1288,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
           <div id="v2-era-summary" style="font-size:0.82rem; margin-bottom:0.75rem;">Pulsa Actualizar para cargar el estado v2...</div>
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.65rem;">
-            <select id="v2-target-era-select" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+            <select id="v2-target-era-select" onchange="refreshV2Dashboard()" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
               <option value="antiquity_100ce">Antigüedad (100 d. C.)</option>
               <option value="aethelgard_medieval">Edad Media (1200 d. C.)</option>
               <option value="contemporary_2026" selected>Contemporánea (2026)</option>
@@ -1299,6 +1299,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
             <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('resist')">Resistir</button>
             <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('')">Forzar Cambio</button>
           </div>
+          <div id="v2-readiness-box" style="font-size:0.74rem; color:#cbd5e1; margin-bottom:0.65rem; background:rgba(15,23,42,0.55); padding:0.5rem; border-radius:4px; border:1px solid var(--border-color);">—</div>
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
             <input id="v2-ms-steps" type="number" value="1" min="1" max="50" style="width:62px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.78rem;">
             <select id="v2-ms-scale" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
@@ -1308,6 +1309,9 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
               <option value="decade" selected>Décadas</option>
               <option value="century">Siglos</option>
             </select>
+            <label style="font-size:0.74rem; color:#94a3b8; display:flex; align-items:center; gap:0.25rem; cursor:pointer;">
+              <input id="v2-ms-stop-crit" type="checkbox"> Hito crítico
+            </label>
             <button class="btn btn-gold btn-sm" onclick="v2AdvanceMultiscale()">⏩ Comprimir Tiempo</button>
             <button class="btn btn-secondary btn-sm" onclick="v2StepSocieties()">🌐 +5a Multi-Sociedad</button>
           </div>
@@ -1321,6 +1325,21 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           <div id="v2-science-summary" style="font-size:0.8rem; margin-bottom:0.75rem;">—</div>
           <div id="v2-rules-summary" style="font-size:0.78rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">—</div>
           <div id="v2-societies-summary" style="font-size:0.78rem; margin-top:0.65rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">—</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🧬 Linaje Tecnológico (v1 → v2 → v3) y Materiales Emergentes</span>
+          </div>
+          <div id="v2-tech-lineage" style="font-size:0.76rem; max-height:240px; overflow:auto; margin-bottom:0.65rem;">—</div>
+          <div id="v2-materials-grid" style="font-size:0.74rem; max-height:170px; overflow:auto; padding-top:0.55rem; border-top:1px solid var(--border-color);">—</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🕸️ Grafo Causal Histórico y Percepciones Recientes</span>
+          </div>
+          <div id="v2-causal-graph" style="font-size:0.75rem; max-height:420px; overflow:auto;">—</div>
         </div>
 
         <div class="card" style="grid-column:1 / -1;">

@@ -1,6 +1,6 @@
 // =============================================================================
 // Panel Interactivo Motor v2 (Multiépoca · Historia Causal · Ciencia · Multiescala · Multi-Sociedad)
-// Consume exclusivamente los endpoints REST /api/v2/*
+// Consume exclusivamente los endpoints REST /api/v2/* — Hardening XSS completo (Bloque 6)
 // =============================================================================
 
 async function _v2FetchJson(url, options) {
@@ -13,7 +13,98 @@ function _v2Esc(txt) {
   return String(txt == null ? "" : txt)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function _v2RenderTechLineage(techs) {
+  if (!techs || !techs.length) {
+    return `<div style="color:#64748b;">Aún no hay linajes tecnológicos emergentes registrados.</div>`;
+  }
+  const byId = {};
+  const childrenMap = {};
+  techs.forEach((t) => { byId[t.tech_id] = t; });
+  const roots = [];
+  techs.forEach((t) => {
+    if (t.parent_tech_id && byId[t.parent_tech_id]) {
+      if (!childrenMap[t.parent_tech_id]) childrenMap[t.parent_tech_id] = [];
+      childrenMap[t.parent_tech_id].push(t);
+    } else {
+      roots.push(t);
+    }
+  });
+
+  const badgeColor = (mat) => {
+    if (mat === "obsolete") return "#f87171";
+    if (mat === "diffused") return "#34d399";
+    if (mat === "industrializable" || mat === "reproducible") return "#38bdf8";
+    return "#fbbf24";
+  };
+
+  const renderNode = (t, depth) => {
+    const pad = Math.min(depth * 14, 42);
+    const arrow = depth > 0 ? "↳ " : "• ";
+    const col = badgeColor(t.maturity);
+    const strike = t.maturity === "obsolete" ? "text-decoration:line-through; opacity:0.72;" : "";
+    const prod = (t.outputs && t.outputs.product_name) ? ` → <em>${_v2Esc(t.outputs.product_name)}</em>` : "";
+    const kids = (childrenMap[t.tech_id] || []).map((k) => renderNode(k, depth + 1)).join("");
+    return (
+      `<div style="padding-left:${pad}px; margin:0.2rem 0; ${strike}">` +
+      `${arrow}<code style="color:${col};">[${_v2Esc(t.maturity)}]</code> ` +
+      `<strong>${_v2Esc(t.name)}</strong> <span style="color:#fbbf24;">v${Number(t.version || 1)}</span> ` +
+      `<span style="color:#94a3b8;">(${_v2Esc(t.inventor_npc)} · adopt: ${(t.adopters || []).length})</span>${prod}` +
+      `</div>${kids}`
+    );
+  };
+
+  return roots.slice(-12).reverse().map((r) => renderNode(r, 0)).join("");
+}
+
+function _v2RenderMaterials(materials) {
+  if (!materials || !materials.length) {
+    return `<div style="color:#64748b;">Aún no hay materiales emergentes descubiertos.</div>`;
+  }
+  const rows = materials.slice(-8).reverse().map((m) => {
+    const compKeys = Object.entries(m.composition || {})
+      .map(([k, v]) => `${_v2Esc(k)} ${Math.round(Number(v) * 100)}%`)
+      .join(" + ");
+    return (
+      `<div style="padding:0.22rem 0; border-bottom:1px dashed rgba(148,163,184,0.16);">` +
+      `<strong style="color:#a7f3d0;">${_v2Esc(m.name)}</strong> ` +
+      `<span style="color:#94a3b8;">(${Math.round(Number(m.thermal_resistance_c || 0))} °C · dureza ${Number(m.hardness || 0).toFixed(1)} · cond ${Number(m.conductivity || 0).toFixed(2)})</span>` +
+      (compKeys ? `<div style="font-size:0.7rem; color:#64748b;">Composición: ${compKeys}</div>` : "") +
+      `</div>`
+    );
+  }).join("");
+  return `<div style="font-weight:600; color:#cbd5e1; margin-bottom:0.25rem;">Materiales emergentes recientes (${materials.length}):</div>${rows}`;
+}
+
+function _v2RenderCausalHistory(histData) {
+  const evs = (histData && histData.events) || [];
+  const metrics = (histData && histData.metrics) || {};
+  if (!evs.length) {
+    return `<div style="color:#64748b;">Sin eventos causales registrados todavía.</div>`;
+  }
+  const header =
+    `<div style="margin-bottom:0.45rem; color:#94a3b8;">Eventos totales: <strong>${metrics.total_events || evs.length}</strong> · ` +
+    `Enlace causal: <strong>${Math.round(Number(metrics.causal_linked_ratio || 0) * 100)}%</strong> · ` +
+    `Con percepciones divergentes: <strong>${metrics.events_with_divergent_perceptions || 0}</strong></div>`;
+  const rows = evs.slice(-12).reverse().map((e) => {
+    const causesCnt = (e.causes || []).length;
+    const percCnt = Object.keys(e.perceptions || {}).length;
+    const metaBadges =
+      (causesCnt ? ` <span style="color:#38bdf8;">[←${causesCnt} causas]</span>` : "") +
+      (percCnt ? ` <span style="color:#c084fc;">[👁 ${percCnt} perc.]</span>` : "");
+    return (
+      `<div style="padding:0.25rem 0; border-bottom:1px dashed rgba(148,163,184,0.16);">` +
+      `<code style="color:#fbbf24;">Año ${Number(e.calendar_year || 0)}</code> ` +
+      `<code>[${_v2Esc(e.event_type)}]</code>${metaBadges} ` +
+      `<span>${_v2Esc(e.action_summary)}</span>` +
+      `</div>`
+    );
+  }).join("");
+  return header + rows;
 }
 
 async function refreshV2Dashboard() {
@@ -21,15 +112,23 @@ async function refreshV2Dashboard() {
   const sciEl = document.getElementById("v2-science-summary");
   const rulesEl = document.getElementById("v2-rules-summary");
   const socEl = document.getElementById("v2-societies-summary");
+  const lineageEl = document.getElementById("v2-tech-lineage");
+  const matsEl = document.getElementById("v2-materials-grid");
+  const causalEl = document.getElementById("v2-causal-graph");
+  const readinessEl = document.getElementById("v2-readiness-box");
   if (!statusEl) return;
 
+  const sel = document.getElementById("v2-target-era-select");
+  const targetEra = (sel && sel.value) || "contemporary_2026";
+
   try {
-    const [eraR, sciR, rulesR, socR, msR] = await Promise.all([
+    const [eraR, sciR, rulesR, socR, msR, histR] = await Promise.all([
       _v2FetchJson("/api/v2/era"),
       _v2FetchJson("/api/v2/science"),
       _v2FetchJson("/api/v2/rules"),
       _v2FetchJson("/api/v2/societies"),
-      _v2FetchJson("/api/v2/multiscale?target_era=contemporary_2026"),
+      _v2FetchJson(`/api/v2/multiscale?target_era=${encodeURIComponent(targetEra)}`),
+      _v2FetchJson("/api/v2/history?limit=15"),
     ]);
 
     if (eraR.ok) {
@@ -40,20 +139,28 @@ async function refreshV2Dashboard() {
         `<div><strong>${_v2Esc(e.era_name)}</strong> (<code>${_v2Esc(e.era_id)}</code> · Motor v${_v2Esc(e.engine_version)})</div>` +
         `<div style="margin-top:0.35rem; color:#94a3b8;">Año: <strong style="color:#fbbf24;">${_v2Esc(e.formatted_calendar_year)}</strong> · ` +
         `Moneda: <strong>${_v2Esc(e.currency && e.currency.name)} (${_v2Esc(e.currency && e.currency.symbol)})</strong> · ` +
-        `Población: <strong>${e.npcs_count}</strong> · Instituciones: <strong>${e.institutions_count}</strong> · Migraciones: <strong>${(e.migrations || []).length}</strong></div>` +
-        `<div style="margin-top:0.25rem; color:#94a3b8;">Difusión inter-regional: <strong>${cm.cross_region_enabled ? "Activa" : "Solo local/oral"}</strong> · Velocidad viaje: <strong>${tr.speed_multiplier || 1}x</strong></div>`;
+        `Población: <strong>${Number(e.npcs_count || 0)}</strong> · Instituciones: <strong>${Number(e.institutions_count || 0)}</strong> · Migraciones: <strong>${(e.migrations || []).length}</strong></div>` +
+        `<div style="margin-top:0.25rem; color:#94a3b8;">Difusión inter-regional: <strong>${cm.cross_region_enabled ? "Activa" : "Solo local/oral"}</strong> · Velocidad viaje: <strong>${Number(tr.speed_multiplier || 1)}x</strong></div>`;
     }
 
     if (sciR.ok && sciEl) {
       const m = sciR.data.metrics || {};
+      const drv = sciR.data.autonomy_driver || {};
       const techs = sciR.data.technologies || [];
+      const mats = sciR.data.emergent_materials || [];
       const listHtml = techs.slice(-5).map((t) =>
-        `<li><code>[${_v2Esc(t.maturity)}]</code> <strong>${_v2Esc(t.name)}</strong> v${t.version} (${_v2Esc(t.inventor_npc)}, adoptantes: ${(t.adopters || []).length})</li>`
+        `<li><code>[${_v2Esc(t.maturity)}]</code> <strong>${_v2Esc(t.name)}</strong> v${Number(t.version || 1)} (${_v2Esc(t.inventor_npc)}, adoptantes: ${(t.adopters || []).length})</li>`
       ).join("") || `<li style="color:#64748b;">Aún sin tecnologías emergentes registradas.</li>`;
       sciEl.innerHTML =
-        `<div>Investigaciones: <strong>${m.investigations_count || 0}</strong> · Hipótesis: <strong>${m.hypotheses_count || 0}</strong> (falsadas: ${m.hypotheses_falsified || 0}) · Ensayos: <strong>${m.trials_count || 0}</strong></div>` +
-        `<div style="margin-top:0.25rem; color:#34d399;">Materiales emergentes: <strong>${m.novelty_emergent_materials || 0}</strong> · Tecnologías: <strong>${m.novelty_emergent_technologies || 0}</strong> · Calibración: <strong>${Math.round((m.scientific_calibration_ratio || 1) * 100)}%</strong></div>` +
+        `<div>Investigaciones: <strong>${Number(m.investigations_count || 0)}</strong> · Hipótesis: <strong>${Number(m.hypotheses_count || 0)}</strong> (falsadas: ${Number(m.hypotheses_falsified || 0)}) · Ensayos: <strong>${Number(m.trials_count || 0)}</strong></div>` +
+        `<div style="margin-top:0.25rem; color:#34d399;">Materiales emergentes: <strong>${Number(m.novelty_emergent_materials || 0)}</strong> · Tecnologías: <strong>${Number(m.novelty_emergent_technologies || 0)}</strong> · Calibración: <strong>${Math.round(Number(m.scientific_calibration_ratio || 1) * 100)}%</strong></div>` +
+        `<div style="margin-top:0.25rem; color:#38bdf8; font-size:0.74rem;">Autonomía Bloque 5 [<code>${_v2Esc(drv.regime || "scientific_autonomous")}</code>]: ` +
+        `desc=${Number(drv.autonomous_discoveries_count || 0)} · inv=${Number(drv.autonomous_inventions_count || 0)} · ` +
+        `v2+=${Number(drv.autonomous_iterations_v2_count || 0)} · obsoletas=${Number(drv.autonomous_obsoleted_count || 0)} · ` +
+        `redesc=${Number(drv.autonomous_rediscoveries_count || 0)}</div>` +
         `<ul style="margin:0.45rem 0 0 1.1rem; font-size:0.75rem;">${listHtml}</ul>`;
+      if (lineageEl) lineageEl.innerHTML = _v2RenderTechLineage(techs);
+      if (matsEl) matsEl.innerHTML = _v2RenderMaterials(mats);
     }
 
     if (rulesR.ok && rulesEl) {
@@ -61,27 +168,41 @@ async function refreshV2Dashboard() {
       const anomCnt = Object.keys(st.anomalies || {}).length;
       const rulesList = Object.values(st.rules || {});
       rulesEl.innerHTML =
-        `<div>Modelo físico: <strong style="color:#38bdf8;">v${_v2Esc(rulesR.data.model_version)}</strong> · Modificadores activos: <strong>${rulesR.data.active_modifiers_count || 0}</strong> · Anomalías: <strong>${anomCnt}</strong></div>` +
+        `<div>Modelo físico: <strong style="color:#38bdf8;">v${_v2Esc(rulesR.data.model_version)}</strong> · Modificadores activos: <strong>${Number(rulesR.data.active_modifiers_count || 0)}</strong> · Anomalías: <strong>${anomCnt}</strong></div>` +
         `<div style="margin-top:0.3rem; color:#94a3b8;">Reglas propuestas: ${rulesList.length} (activas: ${rulesList.filter((r) => r.status === "active").length}, rechazadas: ${rulesList.filter((r) => r.status === "rejected").length})</div>`;
     }
 
     if (socR.ok && socEl) {
       const ov = socR.data;
       const rows = (ov.societies || []).map((s) =>
-        `<li><strong>${_v2Esc(s.name)}</strong> [<code>${_v2Esc(s.era_id)}</code>] · Pob: ${s.population} · Apertura: ${s.openness} · Espec: ${_v2Esc((s.specializations || []).join(", ") || "en desarrollo")}</li>`
+        `<li><strong>${_v2Esc(s.name)}</strong> [<code>${_v2Esc(s.era_id)}</code>] · Pob: ${Number(s.population || 0)} · Apertura: ${Number(s.openness || 0)} · Espec: ${_v2Esc((s.specializations || []).join(", ") || "en desarrollo")}</li>`
       ).join("");
       socEl.innerHTML =
         `<div>Desfase asíncrono de épocas: <strong style="color:${ov.has_asynchronous_era_lag ? "#fbbf24" : "#94a3b8"};">${ov.has_asynchronous_era_lag ? "SÍ (divergencia activa)" : "Alineadas"}</strong></div>` +
         `<ul style="margin:0.4rem 0 0 1.1rem; font-size:0.75rem;">${rows}</ul>`;
     }
 
+    if (histR.ok && causalEl) {
+      causalEl.innerHTML = _v2RenderCausalHistory(histR.data);
+    }
+
     if (msR.ok) {
+      const rd = msR.data.era_transition_readiness;
+      if (readinessEl && rd) {
+        const condPills = Object.entries(rd.conditions || {}).map(([k, c]) =>
+          `<span style="margin-right:0.45rem; color:${c.met ? "#34d399" : "#94a3b8"};">${c.met ? "✔" : "✖"} ${_v2Esc(k)}</span>`
+        ).join("");
+        readinessEl.innerHTML =
+          `<div>Preparación hacia <code>${_v2Esc(rd.target_era_id)}</code> (distancia ${Number(rd.era_distance || 0)}): ` +
+          `<strong style="color:${rd.eligible ? "#34d399" : "#fbbf24"};">${rd.eligible ? "ELEGIBLE" : "NO ELEGIBLE"}</strong> ` +
+          `(${Number(rd.conditions_met_count || 0)}/${Number(rd.conditions_total || 6)} · ${Math.round(Number(rd.overall_readiness || 0) * 100)}%)</div>` +
+          `<div style="margin-top:0.2rem; font-size:0.7rem;">${condPills}</div>`;
+      }
       const msOut = document.getElementById("v2-multiscale-output");
       if (msOut && !msOut.dataset.userRan) {
-        const rd = msR.data.era_transition_readiness;
         msOut.textContent =
           `Años comprimidos acumulados: ${msR.data.total_compressed_years} | Nacimientos: ${msR.data.total_births} | Fallecimientos: ${msR.data.total_deaths}` +
-          (rd ? ` | Preparación hacia 2026: ${rd.conditions_met_count}/${rd.conditions_total} (${rd.eligible ? "ELEGIBLE" : "no elegible"}, sin fecha obligatoria)` : "");
+          (rd ? ` | Preparación hacia ${rd.target_era_id}: ${rd.conditions_met_count}/${rd.conditions_total} (${rd.eligible ? "ELEGIBLE" : "no elegible"}, sin fecha obligatoria)` : "");
       }
     }
   } catch (err) {
@@ -117,19 +238,34 @@ async function v2SwitchEra(societalChoice) {
 async function v2AdvanceMultiscale() {
   const stepsEl = document.getElementById("v2-ms-steps");
   const scaleEl = document.getElementById("v2-ms-scale");
+  const stopEl = document.getElementById("v2-ms-stop-crit");
   const out = document.getElementById("v2-multiscale-output");
-  const steps = Math.max(1, parseInt((stepsEl && stepsEl.value) || "1", 10));
   const scale = (scaleEl && scaleEl.value) || "decade";
+  const maxByScale = { tick: 500, day: 365, month: 240, year: 250, decade: 50, century: 10 };
+  const rawSteps = parseInt((stepsEl && stepsEl.value) || "1", 10);
+  const maxAllowed = maxByScale[scale] || 50;
+  if (!Number.isFinite(rawSteps) || rawSteps < 1 || rawSteps > maxAllowed) {
+    if (out) {
+      out.dataset.userRan = "1";
+      out.textContent = `Valor de pasos inválido para '${scale}' (rango permitido: 1..${maxAllowed}).`;
+    }
+    return;
+  }
   const r = await _v2FetchJson("/api/v2/multiscale/advance", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ steps, scale }),
+    body: JSON.stringify({
+      steps: rawSteps,
+      scale,
+      stop_on_critical_event: Boolean(stopEl && stopEl.checked),
+    }),
   });
   if (out) {
     out.dataset.userRan = "1";
     out.textContent = r.ok && r.data.interval
-      ? `${r.data.interval.summary} (${r.data.interval.elapsed_wall_ms} ms)`
-      : `Resultado: ${JSON.stringify(r.data)}`;
+      ? `${r.data.interval.summary} (${r.data.interval.elapsed_wall_ms} ms)` +
+        (r.data.interval.interrupted ? ` | INTERRUMPIDO: ${(r.data.interval.interrupt_reasons || []).join(", ")}` : "")
+      : `Error (${r.status}): ${(r.data && r.data.error) || JSON.stringify(r.data)}`;
   }
   await refreshV2Dashboard();
 }

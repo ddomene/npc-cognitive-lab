@@ -10,6 +10,7 @@ import time
 from core.conversational_arbiter import ConversationalArbiter
 from core.decision_gating import FastDecisionGate
 from core.reputation_commerce import SocialReputationEngine
+from core.services import era_world_service as _era_world_service
 from core.world_catalog import LocationSpace
 from memory.memory_tools import MemoryToolExecutor
 
@@ -93,7 +94,16 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
             primary_profile = {**primary, "cortex": primary_cortex, "psyche": ag_primary.sheet.psyche if ag_primary else None}
             atmo_snap = ws.chronos.get_atmospheric_state(loc_region)
             cur_tick = ws.chronos.tick
-            primary_ctx_loc = {**loc_snapshot, "tick": cur_tick, "atmosphere": atmo_snap}
+            era_tech_p = _era_world_service.build_era_and_tech_briefing(ws, primary["name"], query=message)
+            primary_ctx_loc = {
+                **loc_snapshot,
+                "tick": cur_tick,
+                "atmosphere": atmo_snap,
+                "era_tech_context": era_tech_p["briefing_text"],
+                "known_technologies": era_tech_p["known_technologies"],
+                "era_name": era_tech_p["era_name"],
+                "year_str": era_tech_p["year_str"],
+            }
 
             # Evaluación previa por Fast Decision Gate (Hindsight & GARP style: 0ms, 0 tokens)
             gate_eval = FastDecisionGate.evaluate_request(
@@ -129,6 +139,8 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
                         )
                     except Exception as exc:
                         logger.warning("Error ensamblando briefing primario para %s: %s", primary["name"], exc)
+                if primary_ctx_loc.get("era_tech_context"):
+                    primary_briefing = (primary_briefing + "\n\n" + primary_ctx_loc["era_tech_context"]).strip()
 
     # FASE 2 (SIN lock): Llamada de red a LM Studio / fallback para primary_speaker
     if primary and primary_needs_llm:
@@ -223,7 +235,16 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
             npc_responses.append(primary_resp)
 
         if secondary:
-            secondary_ctx_loc = {**loc_snapshot, "tick": ws.chronos.tick, "atmosphere": ws.chronos.get_atmospheric_state(loc_region)}
+            era_tech_s = _era_world_service.build_era_and_tech_briefing(ws, secondary["name"], query=message)
+            secondary_ctx_loc = {
+                **loc_snapshot,
+                "tick": ws.chronos.tick,
+                "atmosphere": ws.chronos.get_atmospheric_state(loc_region),
+                "era_tech_context": era_tech_s["briefing_text"],
+                "known_technologies": era_tech_s["known_technologies"],
+                "era_name": era_tech_s["era_name"],
+                "year_str": era_tech_s["year_str"],
+            }
             if not primary_resolved_by_gate:
                 ag_sec = ws.get_or_create_full_agent(secondary["name"])
                 sec_cortex = getattr(ag_sec.memory, "cortex", None) if ag_sec else None
@@ -238,6 +259,8 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
                         )
                     except Exception as exc:
                         logger.warning("Error ensamblando briefing secundario para %s: %s", secondary["name"], exc)
+                if secondary_ctx_loc.get("era_tech_context"):
+                    secondary_briefing = (secondary_briefing + "\n\n" + secondary_ctx_loc["era_tech_context"]).strip()
 
     # FASE 4 (SIN lock): Inferencia secundaria sin bloquear el servidor
     secondary_resp: Optional[Dict[str, Any]] = None
@@ -387,7 +410,16 @@ def whisper_direct_npc_chat(ws, npc_name: str, player_name: str, message: str) -
         w_cortex = getattr(ag_w.memory, "cortex", None) if ag_w else None
         w_profile = {**npc_snap, "cortex": w_cortex, "psyche": ag_w.sheet.psyche if ag_w else None}
         cur_tick = ws.chronos.tick
-        ctx_loc_snap = {**loc_snap, "tick": cur_tick, "atmosphere": ws.chronos.get_atmospheric_state(loc.region)}
+        era_tech_w = _era_world_service.build_era_and_tech_briefing(ws, real_name, query=message)
+        ctx_loc_snap = {
+            **loc_snap,
+            "tick": cur_tick,
+            "atmosphere": ws.chronos.get_atmospheric_state(loc.region),
+            "era_tech_context": era_tech_w["briefing_text"],
+            "known_technologies": era_tech_w["known_technologies"],
+            "era_name": era_tech_w["era_name"],
+            "year_str": era_tech_w["year_str"],
+        }
 
         w_gate = FastDecisionGate.evaluate_request(
             npc_profile=w_profile,
@@ -423,6 +455,8 @@ def whisper_direct_npc_chat(ws, npc_name: str, player_name: str, message: str) -
                     )
                 except Exception as exc:
                     logger.warning("Error ensamblando briefing de susurro para %s: %s", real_name, exc)
+            if ctx_loc_snap.get("era_tech_context"):
+                w_briefing = (w_briefing + "\n\n" + ctx_loc_snap["era_tech_context"]).strip()
 
     # FASE 2 (SIN lock): Inferencia LLM local / fallback heurístico
     if needs_llm:
@@ -430,7 +464,7 @@ def whisper_direct_npc_chat(ws, npc_name: str, player_name: str, message: str) -
             ctx_res = ConversationalArbiter.generate_contextual_response(
                 npc=npc_snap,
                 user_message=message,
-                location=loc_snap,
+                location=ctx_loc_snap,
                 player_name=player_name,
                 is_primary=True,
                 domain="whisper_direct",
