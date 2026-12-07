@@ -452,6 +452,31 @@ class UtilityGOAPPlanner:
         targets["STUDY_SELF_DIRECTED"] = study_target
         rationales["STUDY_SELF_DIRECTED"] = study_reason
 
+        # 10. RESEARCH_AND_INVENT (Bloque 5 — Autonomía inventiva abierta dirigida por curiosidad/necesidad)
+        research_score = 0.0
+        research_target = work_id
+        research_reason = "Sin impulso científico activo"
+        if agent_obj is not None and energy >= 0.42 and not in_rest_window:
+            lab_candidates = ("laboratorio_campus", "modulo_laboratorio", "taller_soporte_vital", "academia_gramatica")
+            role_low = role.lower()
+            is_scholar_or_maker = any(
+                k in role_low for k in ("herrer", "artes", "ingenier", "científ", "cientif", "físic", "fisic", "alquim", "botic", "médic", "medic", "erudit", "técnic", "tecnic", "maestr", "panad")
+            )
+            if is_scholar_or_maker and (curiosity >= 0.58 or self_actualization >= 0.65 or epistemic_hunger >= 0.62):
+                for lc in lab_candidates:
+                    if lc in valid_location_ids and any(k in role_low for k in ("científ", "cientif", "físic", "fisic", "erudit", "ingenier")):
+                        research_target = lc
+                        break
+                research_score = (curiosity * 0.46) + (self_actualization * 0.30) + (epistemic_hunger * 0.22)
+                if in_work_window:
+                    research_score += 0.08
+                if is_severe:
+                    research_score *= 0.40
+                research_reason = f"Investigación e invención abierta en '{research_target}' (curiosidad={curiosity:.2f})"
+        scores["RESEARCH_AND_INVENT"] = round(research_score, 3)
+        targets["RESEARCH_AND_INVENT"] = research_target
+        rationales["RESEARCH_AND_INVENT"] = research_reason
+
         # Aplicar aversión causal por fobias/miedos irracionales solo si el agente hidratado declara fobias
         has_phobias = bool(
             agent_obj is not None

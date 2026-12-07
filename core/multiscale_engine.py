@@ -51,6 +51,12 @@ class CompressionIntervalLog:
     legacies_processed: int = 0
     lost_skills_count: int = 0
     cultural_shifts_count: int = 0
+    discoveries_count: int = 0
+    inventions_count: int = 0
+    iterations_v2_count: int = 0
+    obsoleted_count: int = 0
+    rediscoveries_count: int = 0
+    era_transition_eligible: bool = False
     interrupted: bool = False
     interrupt_reasons: List[str] = field(default_factory=list)
     historical_event_ids: List[str] = field(default_factory=list)
@@ -264,7 +270,8 @@ class MultiscaleSimulationEngine:
                            scale: str = "year",
                            stop_on_critical_event: bool = False,
                            enable_mortality: Optional[bool] = None,
-                           seed: Optional[int] = None) -> Dict[str, Any]:
+                           seed: Optional[int] = None,
+                           enable_autonomous_science: bool = True) -> Dict[str, Any]:
         """
         Avanza el mundo vivo `steps` unidades de la escala `scale`.
         - En `tick`, ejecuta `world_server.advance_simulation(steps)` en micro-resolución.
@@ -307,10 +314,26 @@ class MultiscaleSimulationEngine:
         legacies_processed = 0
         lost_skills_count = 0
         cultural_shifts_count = 0
+        discoveries_count = 0
+        inventions_count = 0
+        iterations_v2_count = 0
+        obsoleted_count = 0
+        rediscoveries_count = 0
         interrupted = False
         interrupt_reasons: List[str] = []
         hist_event_ids: List[str] = []
         executed_ticks = 0
+
+        # Determinar siguiente época candidata para comprobar elegibilidad orgánica sin calendario
+        next_era_map = {
+            "antiquity_100ce": "aethelgard_medieval",
+            "aethelgard_medieval": "contemporary_2026",
+            "contemporary_2026": "future_2500",
+        }
+        next_era_target = next_era_map.get(world_server.era_package.era_id)
+        was_eligible_before = bool(
+            next_era_target and EraTransitionEvaluator.evaluate_transition_readiness(world_server, next_era_target)["eligible"]
+        )
 
         # Pulsos anuales completos
         for y_idx in range(full_years):
@@ -326,6 +349,7 @@ class MultiscaleSimulationEngine:
                 mortality_active=mortality_active,
                 rng=rng,
                 year_index=y_idx + 1,
+                enable_autonomous_science=enable_autonomous_science,
             )
             births_count += yr_stats["births"]
             deaths_count += yr_stats["deaths"]
@@ -333,7 +357,19 @@ class MultiscaleSimulationEngine:
             legacies_processed += yr_stats["legacies"]
             lost_skills_count += yr_stats["lost_skills"]
             cultural_shifts_count += yr_stats["cultural_shifts"]
+            discoveries_count += yr_stats["discoveries"]
+            inventions_count += yr_stats["inventions"]
+            iterations_v2_count += yr_stats["iterations"]
+            obsoleted_count += yr_stats["obsoleted"]
+            rediscoveries_count += yr_stats["rediscoveries"]
             hist_event_ids.extend(yr_stats["event_ids"])
+
+            if next_era_target and (not was_eligible_before) and (yr_stats["inventions"] > 0 or yr_stats["discoveries"] > 0):
+                if EraTransitionEvaluator.evaluate_transition_readiness(world_server, next_era_target)["eligible"]:
+                    was_eligible_before = True
+                    yr_stats["critical_triggers"].append(
+                        f"transicion_epoca_habilitada:{next_era_target}_año_{cur_year}"
+                    )
 
             if stop_on_critical_event and yr_stats["critical_triggers"]:
                 interrupted = True
@@ -366,7 +402,8 @@ class MultiscaleSimulationEngine:
             f"Compresión {scale} x{steps} ({start_cal_year}->{end_cal_year}, {executed_years:.2f} años): "
             f"población {pop_start}->{pop_end}, +{births_count} nacimientos, -{deaths_count} fallecimientos "
             f"({legacies_processed} legados en 7 capas), {marriages_count} matrimonios, "
-            f"{lost_skills_count} técnicas perdidas, {cultural_shifts_count} reinterpretaciones culturales."
+            f"+{discoveries_count} materiales, +{inventions_count} invenciones ({iterations_v2_count} iteraciones v2+, "
+            f"{obsoleted_count} sustituidas), {lost_skills_count} técnicas perdidas, {cultural_shifts_count} reinterpretaciones."
         )
 
         # Registrar hito agregado en WorldHistory para trazabilidad macro-histórica
@@ -406,6 +443,12 @@ class MultiscaleSimulationEngine:
             legacies_processed=legacies_processed,
             lost_skills_count=lost_skills_count,
             cultural_shifts_count=cultural_shifts_count,
+            discoveries_count=discoveries_count,
+            inventions_count=inventions_count,
+            iterations_v2_count=iterations_v2_count,
+            obsoleted_count=obsoleted_count,
+            rediscoveries_count=rediscoveries_count,
+            era_transition_eligible=was_eligible_before,
             interrupted=interrupted,
             interrupt_reasons=interrupt_reasons,
             historical_event_ids=hist_event_ids[-30:],
@@ -427,7 +470,8 @@ class MultiscaleSimulationEngine:
 
     def _run_annual_macro_pulse(self, world_server: Any, tick: int, calendar_year: int,
                                 mortality_active: bool, rng: random.Random,
-                                year_index: int) -> Dict[str, Any]:
+                                year_index: int,
+                                enable_autonomous_science: bool = True) -> Dict[str, Any]:
         kin = world_server.kinship
         cont = getattr(world_server, "continuity", None)
         wh = getattr(world_server, "world_history", None)
@@ -438,6 +482,11 @@ class MultiscaleSimulationEngine:
         legacies = 0
         lost_skills = 0
         cultural_shifts = 0
+        discoveries = 0
+        inventions = 0
+        iterations = 0
+        obsoleted = 0
+        rediscoveries = 0
         event_ids: List[str] = []
         critical_triggers: List[str] = []
 
@@ -565,6 +614,23 @@ class MultiscaleSimulationEngine:
                     if cont.reinterpret_practice(pid, new_m, generation=gen_num, tick=tick, world_history=wh, calendar_year=calendar_year):
                         cultural_shifts += 1
 
+        # 5b. Ciencia e invención abierta autónoma de la generación viva (cada 3 años en compresión)
+        if (
+            enable_autonomous_science
+            and year_index % 3 == 0
+            and hasattr(world_server, "simulation")
+            and hasattr(world_server.simulation, "science_driver")
+            and world_server.simulation.science_driver.regime != "control"
+        ):
+            sci_pulse = world_server.simulation.science_driver.run_compressed_generation_pulse(
+                world_server=world_server, tick=tick, rng=rng
+            )
+            discoveries += sci_pulse.get("discoveries", 0)
+            inventions += sci_pulse.get("inventions", 0)
+            iterations += sci_pulse.get("iterations", 0)
+            obsoleted += sci_pulse.get("obsoleted", 0)
+            rediscoveries += sci_pulse.get("rediscoveries", 0)
+
         # 6. Evaluar disparadores de interrupción crítica (PDF 2 §5)
         if lost_skills >= 3:
             critical_triggers.append(f"perdida_critica_conocimiento:{lost_skills}_tecnicas_año_{calendar_year}")
@@ -578,6 +644,11 @@ class MultiscaleSimulationEngine:
             "legacies": legacies,
             "lost_skills": lost_skills,
             "cultural_shifts": cultural_shifts,
+            "discoveries": discoveries,
+            "inventions": inventions,
+            "iterations": iterations,
+            "obsoleted": obsoleted,
+            "rediscoveries": rediscoveries,
             "event_ids": event_ids,
             "critical_triggers": critical_triggers,
         }

@@ -301,6 +301,64 @@ class PhysicalWorldModel:
                 thermal_res += 90.0
                 synergies.append("carburacion_ferrosa_alta_temp")
 
+        # --- LEYES FÍSICAS GENERALES BASADAS EN PROPIEDADES (Bloque 5: composición abierta y recursiva) ---
+        mats_in_blend = [(mid, f, self.materials[mid]) for mid, f in norm.items() if f >= 0.05]
+        if len(mats_in_blend) >= 2:
+            # Ley A: Sinterización de matriz mineral/refractaria (cualquier mineral/emergente de alta temp + aglutinante)
+            minerals = [(mid, f, m) for mid, f, m in mats_in_blend if m.conductivity <= 0.35 and m.thermal_resistance_c >= 750.0]
+            if (
+                len(minerals) >= 2
+                and firing_temp_c >= 800.0
+                and any(m.thermal_resistance_c >= 1100.0 for _, _, m in minerals)
+                and "sinterizacion_refractaria_silice_arcilla" not in synergies
+            ):
+                s_fac = min(1.0, (firing_temp_c - 750.0) / 350.0) * min(1.0, duration_ticks / 6.0)
+                thermal_res += 195.0 * s_fac
+                hardness += 1.15 * s_fac
+                brittleness = max(0.14, brittleness - 0.12 * s_fac)
+                defect_rate = max(0.02, defect_rate - 0.06 * s_fac)
+                synergies.append("sinterizacion_matriz_refractaria")
+
+            # Ley B: Aleación metálica por solución sólida (dos metales conductores de distinta dureza/densidad a >= 850 °C)
+            metals = [(mid, f, m) for mid, f, m in mats_in_blend if m.conductivity >= 0.50 and m.density >= 6.5]
+            if (
+                len(metals) >= 2
+                and firing_temp_c >= 850.0
+                and "aleacion_metalica_cobre_estano" not in synergies
+            ):
+                h_spread = max(m.hardness for _, _, m in metals) - min(m.hardness for _, _, m in metals)
+                alloy_boost = min(1.85, 1.05 + 0.22 * h_spread)
+                hardness += alloy_boost
+                corrosion_res = min(0.97, corrosion_res + 0.09)
+                brittleness = max(0.08, brittleness - 0.05)
+                defect_rate = max(0.02, defect_rate - 0.035)
+                synergies.append("aleacion_solucion_solida")
+
+            # Ley C: Refuerzo intersticial carbono/grafito con matriz metálica o cerámica a >= 980 °C
+            carbons = [(mid, f, m) for mid, f, m in mats_in_blend if m.thermal_resistance_c >= 1200.0 and m.density <= 2.5 and 0.05 <= f <= 0.45]
+            hosts = [(mid, f, m) for mid, f, m in mats_in_blend if m.hardness >= 4.0 and m.thermal_resistance_c >= 800.0 and m.density > 2.0]
+            if (
+                carbons
+                and hosts
+                and firing_temp_c >= 980.0
+                and "carburacion_ferrosa_alta_temp" not in synergies
+            ):
+                c_fac = min(1.0, (firing_temp_c - 900.0) / 350.0)
+                thermal_res += 185.0 * c_fac
+                hardness += 1.25 * c_fac
+                defect_rate = max(0.02, defect_rate - 0.04 * c_fac)
+                synergies.append("refuerzo_intersticial_carbono")
+
+            # Ley D: Laminación compuesta en frío/baja temperatura (fibra elástica + matriz rígida <= 220 °C)
+            elastics = [(mid, f, m) for mid, f, m in mats_in_blend if m.elasticity >= 0.55 and 0.20 <= f <= 0.65]
+            rigids = [(mid, f, m) for mid, f, m in mats_in_blend if m.hardness >= 4.0 and 0.25 <= f <= 0.80]
+            if elastics and rigids and firing_temp_c <= 220.0:
+                elasticity = min(0.92, elasticity + 0.14)
+                brittleness = max(0.06, brittleness - 0.16)
+                hardness += 0.85
+                defect_rate = max(0.02, defect_rate - 0.045)
+                synergies.append("laminacion_compuesta_baja_temp")
+
         # Fallo térmico si algún componente orgánico arde por encima de su límite
         thermal_damage = False
         for m, f in norm.items():
@@ -324,7 +382,7 @@ class PhysicalWorldModel:
                     synergies.append(f"rule_ext:{mod.get('rule_id')}")
 
         jitter = self._deterministic_jitter(f"{seed_tag}|{sorted(norm.items())}|{firing_temp_c}|{duration_ticks}", 0.02)
-        thermal_res = round(max(50.0, thermal_res * (1.0 + jitter)), 1)
+        thermal_res = round(max(50.0, min(3200.0, thermal_res * (1.0 + jitter))), 1)
         hardness = round(max(0.5, min(10.0, hardness * (1.0 + jitter))), 2)
         brittleness = round(max(0.02, min(0.98, brittleness)), 3)
         defect_rate = round(max(0.01, min(0.98, defect_rate)), 3)

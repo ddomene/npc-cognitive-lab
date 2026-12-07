@@ -52,7 +52,9 @@ def test_nondeterministic_era_transition_readiness_resist_and_adopt():
     ws.city_market = CityResourceMarket()
 
     # 1. Avanzar 100 años SIN avances científicos NO debe habilitar transición por calendario
-    ws.multiscale.advance_compressed(ws, steps=1, scale="century", enable_mortality=False, seed=7)
+    ws.multiscale.advance_compressed(
+        ws, steps=1, scale="century", enable_mortality=False, enable_autonomous_science=False, seed=7
+    )
     r_before = EraTransitionEvaluator.evaluate_transition_readiness(ws, "contemporary_2026")
     assert r_before["forced_by_calendar"] is False
     assert r_before["conditions"]["technical_capacity"]["met"] is False

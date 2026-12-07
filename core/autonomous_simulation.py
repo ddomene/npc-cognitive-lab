@@ -599,6 +599,16 @@ class AutonomousSimulationEngine:
             )
             self._last_goal_action_tick[agent.name] = cur_tick
 
+        elif goal == "RESEARCH_AND_INVENT":
+            if (cur_tick - self._last_goal_action_tick.get(agent.name, -999)) >= 48:
+                res_evs = self.science_driver.run_agent_autonomous_research(
+                    self.world_server, agent.name, loc.id, cur_tick, time_str, charge_resources=True
+                )
+                agent.drives.curiosity = round(max(0.25, agent.drives.curiosity - 0.18), 3)
+                agent.drives.satisfy_actualization(0.45)
+                self._last_goal_action_tick[agent.name] = cur_tick
+                out_events.extend(res_evs)
+
         return out_events
 
     def _evaluate_and_move_npcs(self, cur_tick: int, hour: int, minute: int, time_str: str) -> List[Dict[str, Any]]:
@@ -682,6 +692,7 @@ class AutonomousSimulationEngine:
                         "PURSUE_HOBBY": ("🎨", f"acudió a '{new_loc.name}' para practicar su afición ({dec_meta.get('hobby', npc.get('hobby', 'ocio'))})"),
                         "PURSUE_ASPIRATION": ("✨", f"se encaminó a '{new_loc.name}' persiguiendo su anhelo personal"),
                         "STUDY_SELF_DIRECTED": ("📚", f"acudió a '{new_loc.name}' por iniciativa propia a estudiar '{dec_meta.get('book_title', 'un tratado')}'"),
+                        "RESEARCH_AND_INVENT": ("🔬", f"acudió a '{new_loc.name}' para investigar e inventar por iniciativa propia"),
                     }
                     act_icon, action_desc = goal_meta.get(goal_tag, ("🚶", f"se desplazó a '{new_loc.name}'"))
 

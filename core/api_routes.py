@@ -845,6 +845,7 @@ def _post_v2_multiscale_advance(ctx: APIContext, data: Dict[str, Any]):
         stop_on_critical_event=bool(data.get("stop_on_critical_event", False)),
         enable_mortality=data.get("enable_mortality"),
         seed=data.get("seed"),
+        enable_autonomous_science=bool(data.get("enable_autonomous_science", True)),
     )
     return res, (200 if res.get("success") else 400)
 
