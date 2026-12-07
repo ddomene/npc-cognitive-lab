@@ -1,0 +1,49 @@
+name: NPC Cognitive Lab v2 CI
+
+on:
+  push:
+    branches: [master, main, v2]
+  pull_request:
+    branches: [master, main, v2]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run v2, security, architecture & core regression tests
+        run: |
+          pytest tests/test_bloque0_v40_fixes.py \
+                 tests/test_bloque1_multiera.py \
+                 tests/test_bloque2_history_continuity.py \
+                 tests/test_bloque3_science_invention.py \
+                 tests/test_bloque4_multiscale_rules.py \
+                 tests/test_bloque5_open_autonomy.py \
+                 tests/test_bloque6_sustainable_civilization.py \
+                 tests/test_bloque7_hardening_and_parity.py \
+                 tests/test_bloque8_v2_product_leap.py \
+                 tests/test_v2_api_cli.py \
+                 tests/test_v2_gaps_closure.py \
+                 tests/test_block1_perf_security.py \
+                 tests/test_block2_modularization.py \
+                 tests/test_block3_backend_architecture.py \
+                 tests/test_dual_llm_router.py -v
+
+      - name: Run v2 comparative experiments suite
+        run: python -m experiments.v2_experiments

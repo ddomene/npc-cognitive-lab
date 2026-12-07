@@ -40,7 +40,7 @@ if BASE_DIR not in sys.path:
 from core.api_routes import (
     APIContext, GET_LOCKED_ROUTES, GET_UNLOCKED_ROUTES, GET_V2_LOCKED_ROUTES,
     GET_V2_UNLOCKED_ROUTES, POST_LOCKED_ROUTES, POST_UNLOCKED_ROUTES,
-    POST_V2_LOCKED_ROUTES, parse_json_request_body,
+    POST_V2_LOCKED_ROUTES, parse_json_request_body, stream_v2_sse,
 )
 from core.memory_profiler import MemoryProfiler
 from core.multiplayer_influence import MultiplayerInfluenceEngine
@@ -166,6 +166,9 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
 
         if not path.startswith("/api/"):
             super().do_GET()
+            return
+        if path == "/api/v2/stream":
+            stream_v2_sse(self, world_server, state_lock, params)
             return
 
         # 1. Rutas I/O-bound o independientes del estado vivo (sin retener state_lock)

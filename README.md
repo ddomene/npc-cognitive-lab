@@ -1,19 +1,29 @@
 <div align="center">
 
-# 🧠 NPC Cognitive Lab — Aethelgard (v40)
+# 🧠 NPC Cognitive Lab — Motor Multi-Época v2.0 (Aethelgard & Más Allá)
 
-**Laboratorio Científico y Simulador de Arquitectura Cognitiva Desacoplada para NPCs Autónomos a Gran Escala**
+**Laboratorio Científico de Civilizaciones Autónomas, Ciencia Abierta e Historia Generacional con Arquitectura Cognitiva Desacoplada**
 
 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md)
 
 [![Visitas](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visitas)](https://visitor-badge.laobi.icu)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
-[![Tests](https://img.shields.io/badge/Pytest-67%2F67%20PASS-22c55e)](tests/)
-[![Benchmarks](https://img.shields.io/badge/Benchmarks%20Cient%C3%ADficos-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Pytest-117%2B%20PASS-22c55e)](tests/)
+[![Benchmarks](https://img.shields.io/badge/Benchmarks%20v1-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Experimentos v2](https://img.shields.io/badge/Experimentos%20v2-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
 [![Artículos](https://img.shields.io/badge/Art%C3%ADculos%20Cient%C3%ADficos-12%20Art%C3%ADculos%20(ES%2FEN%2FFR%2FDE)-22c55e)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/LLM%20Local-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
+
+---
+
+## 🚀 Novedades Motor v2.0 (Bloques 0–8)
+
+* **Motor Multi-Época Desacoplado (`core/era_engine.py`):** 4 épocas jugables y extensibles por JSON (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`), con moneda, calendario, facciones, viajes y difusión propios.
+* **Ciencia e Invención Autónoma Abierta (`core/open_invention_generator.py`, `core/science_autonomy.py`):** sin árbol tecnológico prefijado; los NPCs detectan necesidades reales del mundo, descubren materiales recursivos, sintetizan máquinas por puertos tipados, evolucionan `v1 → v2 → v3` con obsolescencia competitiva, crean bienes en `CityResourceMarket` y los compran/usan con beneficios medibles.
+* **Historia Causal, Continuidad en 7 Capas y Multiescala (`core/world_history.py`, `core/generational_continuity.py`, `core/multiscale_engine.py`):** saltos comprimidos de décadas y siglos con demografía sostenible, herencias documentales/institucionales, transiciones de época no deterministas escaladas por distancia evolutiva, extensiones de reglas DSL en sandbox y **Comercio/Diplomacia Multi-Sociedad**.
+* **Observabilidad Web v2, Comparador de Semillas y SSE (`/api/v2/*`):** panel web con linaje `v1 → v2 → v3`, galería de materiales, grafo causal, diff de civilizaciones gemelas (`/api/v2/compare_seeds`), stream en vivo SSE (`/api/v2/stream`), persistencia SQLite íntegra entre épocas y hardening XSS/SSRF/anti-DoS.
 
 ---
 

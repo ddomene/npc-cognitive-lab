@@ -1,19 +1,29 @@
 <div align="center">
 
-# 🧠 NPC Cognitive Lab — Aethelgard (v40)
+# 🧠 NPC Cognitive Lab — Multi-Epochen-Engine v2.0 (Aethelgard & Darüber Hinaus)
 
-**Wissenschaftliches Testlabor & Simulator einer entkoppelten kognitiven Architektur für autonome NPCs im großen Maßstab**
+**Wissenschaftliches Labor für Autonome Zivilisationen, Offene Erfindung & Generationengeschichte mit Entkoppeltem Gedächtnis**
 
 🌐 **Sprache:** [🇪🇸 Español](README.md) · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md) · 🇩🇪 **Deutsch**
 
 [![Besucher](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Besucher)](https://visitor-badge.laobi.icu)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
-[![Tests](https://img.shields.io/badge/Pytest-67%2F67%20PASS-22c55e)](tests/)
-[![Benchmarks](https://img.shields.io/badge/Wissenschaftliche%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Pytest-117%2B%20PASS-22c55e)](tests/)
+[![Benchmarks](https://img.shields.io/badge/v1%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![v2 Experimente](https://img.shields.io/badge/v2%20Experimente-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
 [![Artikel](https://img.shields.io/badge/Wissenschaftliche%20Artikel-12%20Artikel%20(ES%2FEN%2FFR%2FDE)-22c55e)](docs/articles/de/README.md)
 [![LLM](https://img.shields.io/badge/Lokales%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
+
+---
+
+## 🚀 Neuerungen in Engine v2.0 (Blöcke 0–8)
+
+* **Entkoppelte Multi-Epochen-Engine (`core/era_engine.py`):** 4 JSON-gesteuerte Epochen (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) mit eigener Währung, eigenem Kalender, Fraktionen und Reiseprofilen.
+* **Offene Autonome Wissenschaft & Erfindung (`core/open_invention_generator.py`, `core/science_autonomy.py`):** kein starrer Technologiebaum; rekursive Materialentdeckung, getypte Maschinen-Graphen, Evolution `v1 → v2 → v3`, Obsoleszenz und reale Marktnachfrage durch NPCs.
+* **Kausale Geschichte, 7-Schichten-Kontinuität & Multiskalen-Simulation (`core/world_history.py`, `core/multiscale_engine.py`):** nachhaltige Demografie über Jahrhunderte, distanzskalierte Epochenübergänge, Sandbox-DSL-Regeln und **Multi-Gesellschafts-Handel & Diplomatie**.
+* **v2-Observability, Seed-Vergleich & Echtzeit-SSE (`/api/v2/*`):** Technologiestammbaum `v1 → v2 → v3`, Seed-Divergenz-Vergleich (`/api/v2/compare_seeds`), Echtzeit-SSE-Stream (`/api/v2/stream`), epochenübergreifende SQLite-Persistenz und XSS/SSRF/DoS-Härtung.
 
 ---
 

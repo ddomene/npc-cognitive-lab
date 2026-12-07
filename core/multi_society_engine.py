@@ -289,6 +289,10 @@ class MultiSocietyEngine:
                     events_out.append(ev_info)
                     self.exchange_log.append(ev_info)
 
+        # 3b. Impacto comercial real en el mercado local: las sociedades con ruta abierta suministran su bien especializado
+        if world_server is not None and getattr(world_server, "city_market", None) is not None:
+            self._inject_inter_society_imports(world_server, years=years)
+
         if world_server is not None and hasattr(world_server, "world_history") and events_out:
             world_server.world_history.record_event(
                 event_type="society_divergence",
@@ -311,6 +315,192 @@ class MultiSocietyEngine:
             "has_asynchronous_era_lag": len(set(era_spread.values())) > 1,
             "events": events_out,
         }
+
+    _SPECIALTY_EXPORTS: Dict[str, Tuple[str, str, float]] = {
+        "mineral_montana": ("imp_forja_alta", "Lingote Templado de Cumbres Altas", 24.0),
+        "fluvial_agraria": ("imp_riego_fluvial", "Compuerta y Grano Selecto del Valle", 16.0),
+        "aislada_costera": ("imp_astrolabio_bruma", "Cartografía y Conservas de la Bruma", 28.0),
+        "urbana_cientifica": ("imp_modulo_prec", "Componente de Precisión Interregional", 34.0),
+    }
+
+    def _inject_inter_society_imports(self, world_server: Any, years: int = 1) -> List[str]:
+        """Inyecta bienes importados de sociedades vecinas abiertas en `CityResourceMarket`."""
+        market = getattr(world_server, "city_market", None)
+        if market is None or not hasattr(market, "register_artisan_product"):
+            return []
+        added: List[str] = []
+        for soc in self.societies.values():
+            if soc.openness < 0.35:
+                continue
+            cid, cname, price = self._SPECIALTY_EXPORTS.get(
+                soc.biome_archetype,
+                (f"imp_{soc.society_id}", f"Manufactura de {soc.name}", 20.0),
+            )
+            qty = min(6.0, max(1.0, float(years) * 0.6))
+            market.register_artisan_product(
+                comm_id=cid,
+                name=cname,
+                base_price=price,
+                initial_stock=qty,
+                producer_npc=soc.name,
+                category="comercio_externo",
+                origin_book=f"comercio_sociedad:{soc.society_id}",
+            )
+            added.append(cid)
+        return added
+
+    def execute_inter_society_trade(self, world_server: Any, society_id: str,
+                                    action: str = "import_specialty",
+                                    tech_id: Optional[str] = None,
+                                    tick: int = 0) -> Dict[str, Any]:
+        """
+        Comercio y diplomacia tecnológica viva entre la comunidad local y una sociedad vecina (v2 Bloque 8):
+          - `import_specialty`: importa el bien de especialidad de `society_id` a `CityResourceMarket`.
+          - `export_tech`: exporta una tecnología emergente local validada, generando regalías en tesorería
+            o encontrando resistencia cultural/embargo según apertura de la sociedad destino.
+          - `toggle_embargo`: activa o levanta embargo tecnológico/comercial sobre `society_id`.
+        """
+        soc = self.societies.get(society_id)
+        if not soc:
+            return {"success": False, "error": f"Sociedad '{society_id}' no encontrada."}
+        act = (action or "import_specialty").strip().lower()
+        wh = getattr(world_server, "world_history", None)
+        cal_year = world_server.chronos.calendar_year if world_server is not None else 0
+
+        if act == "toggle_embargo":
+            rel_updated = []
+            for rel in self.relations.values():
+                if society_id in (rel.society_a, rel.society_b):
+                    rel.route_open = not rel.route_open
+                    rel.knowledge_barrier = 0.95 if not rel.route_open else 0.25
+                    rel_updated.append(rel.to_dict())
+            embargoed = any(not r["route_open"] for r in rel_updated) if rel_updated else False
+            entry = {"type": "society_embargo", "society_id": society_id, "embargoed": embargoed, "tick": tick}
+            self.exchange_log.append(entry)
+            if wh is not None:
+                wh.record_event(
+                    event_type="political_decision",
+                    tick=tick,
+                    calendar_year=cal_year,
+                    location_id=society_id,
+                    region=society_id,
+                    action_summary=(
+                        f"Se {'impone embargo comercial y tecnológico' if embargoed else 'levanta el embargo y reabre ruta'} "
+                        f"con '{soc.name}'."
+                    ),
+                    metadata=entry,
+                )
+            return {"success": True, **entry, "relations_updated": len(rel_updated)}
+
+        if act == "export_tech":
+            sci = getattr(world_server, "science", None)
+            if sci is None or not sci.technologies:
+                return {"success": False, "error": "No existen tecnologías locales validadas para exportar."}
+            rec = sci.technologies.get(tech_id) if tech_id else next(
+                (t for t in reversed(list(sci.technologies.values())) if t.maturity in ("validated", "reproducible", "industrializable", "diffused")),
+                None,
+            )
+            if rec is None:
+                return {"success": False, "error": "Tecnología especificada no encontrada o no validada."}
+            blocked = any(
+                society_id in (r.society_a, r.society_b) and (not r.route_open or r.knowledge_barrier >= 0.90)
+                for r in self.relations.values()
+            )
+            if blocked or soc.openness < 0.28:
+                if rec.tech_id not in soc.rejected_tech_ids:
+                    soc.rejected_tech_ids.append(rec.tech_id)
+                entry = {
+                    "type": "tech_export_rejected",
+                    "society_id": society_id,
+                    "tech_id": rec.tech_id,
+                    "tech_name": rec.name,
+                    "tick": tick,
+                }
+                self.exchange_log.append(entry)
+                if wh is not None:
+                    wh.record_event(
+                        event_type="society_divergence",
+                        tick=tick,
+                        calendar_year=cal_year,
+                        location_id=society_id,
+                        region=society_id,
+                        action_summary=f"'{soc.name}' rechaza la importación de '{rec.name}' por barreras culturales o embargo.",
+                        metadata=entry,
+                    )
+                return {"success": True, "accepted": False, **entry}
+
+            if rec.tech_id not in soc.known_tech_ids:
+                soc.known_tech_ids.append(rec.tech_id)
+            soc.innovation_index = round(soc.innovation_index + 0.30, 3)
+            royalty = round(max(12.0, float(rec.manufacturing.get("cost", 15.0)) * 1.6), 2)
+            soc.wealth = max(0.0, round(soc.wealth - royalty * 0.5, 2))
+            if hasattr(world_server, "governance"):
+                world_server.governance.treasury_silver = round(world_server.governance.treasury_silver + royalty, 2)
+            entry = {
+                "type": "tech_export_accepted",
+                "society_id": society_id,
+                "society_name": soc.name,
+                "tech_id": rec.tech_id,
+                "tech_name": rec.name,
+                "royalty_received": royalty,
+                "tick": tick,
+            }
+            self.exchange_log.append(entry)
+            if wh is not None:
+                wh.record_event(
+                    event_type="knowledge_transmission",
+                    tick=tick,
+                    calendar_year=cal_year,
+                    location_id=society_id,
+                    region=society_id,
+                    action_summary=(
+                        f"Acuerdo tecnológico inter-civilizatorio: '{soc.name}' adopta '{rec.name}' "
+                        f"aportando {royalty:.2f} a la tesorería local."
+                    ),
+                    participants=[rec.inventor_npc],
+                    metadata=entry,
+                )
+            return {"success": True, "accepted": True, **entry}
+
+        market = getattr(world_server, "city_market", None)
+        if market is None:
+            return {"success": False, "error": "El mercado local (city_market) no está inicializado."}
+        cid, cname, price = self._SPECIALTY_EXPORTS.get(
+            soc.biome_archetype,
+            (f"imp_{soc.society_id}", f"Manufactura de {soc.name}", 20.0),
+        )
+        comm = market.register_artisan_product(
+            comm_id=cid,
+            name=cname,
+            base_price=price,
+            initial_stock=4.0,
+            producer_npc=soc.name,
+            category="comercio_externo",
+            origin_book=f"comercio_sociedad:{soc.society_id}",
+        )
+        soc.wealth = round(soc.wealth + price * 2.0, 2)
+        entry = {
+            "type": "inter_society_import",
+            "society_id": society_id,
+            "society_name": soc.name,
+            "commodity_id": comm.id,
+            "commodity_name": comm.name,
+            "stock_after": comm.total_stock,
+            "unit_price": comm.current_price,
+            "tick": tick,
+        }
+        self.exchange_log.append(entry)
+        if wh is not None:
+            wh.record_event(
+                event_type="society_divergence",
+                tick=tick,
+                calendar_year=cal_year,
+                location_id=society_id,
+                region=society_id,
+                action_summary=f"Caravana comercial de '{soc.name}' entrega lote de '{comm.name}' al mercado local.",
+                metadata=entry,
+            )
+        return {"success": True, **entry}
 
     def get_overview(self) -> Dict[str, Any]:
         era_spread = {s.society_id: s.era_id for s in self.societies.values()}

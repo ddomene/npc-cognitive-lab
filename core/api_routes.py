@@ -15,6 +15,7 @@ import ipaddress
 import json
 import math
 import os
+import time
 from typing import Any, Callable, Dict, Optional, Tuple
 from urllib.parse import urlparse
 
@@ -502,6 +503,82 @@ def _get_v2_experiments(ctx: APIContext, params: Dict[str, Any]):
     return V2ComparativeExperimentSuite.run_all_v2_experiments(), 200
 
 
+def _get_v2_compare_seeds(ctx: APIContext, params: Dict[str, Any]):
+    from core.services.era_world_service import compare_civilization_seeds
+    from core.era_engine import EraRegistry
+    era_id = str(params.get("era_id", ["antiquity_100ce"])[0]).strip()
+    valid_eras = set(EraRegistry.list_era_ids())
+    if era_id not in valid_eras:
+        return {"success": False, "error": f"Época desconocida: '{era_id}'. Válidas: {sorted(valid_eras)}"}, 400
+    seed_a, err_a = _parse_int(params.get("seed_a", ["101"])[0], 101, 0, 10_000_000, "seed_a")
+    if err_a:
+        return err_a
+    seed_b, err_b = _parse_int(params.get("seed_b", ["202"])[0], 202, 0, 10_000_000, "seed_b")
+    if err_b:
+        return err_b
+    decades, err_d = _parse_int(params.get("decades", ["5"])[0], 5, 1, 20, "decades")
+    if err_d:
+        return err_d
+    return compare_civilization_seeds(era_id=era_id, seed_a=seed_a, seed_b=seed_b, decades=decades), 200
+
+
+def build_v2_stream_event(ws: Any) -> Dict[str, Any]:
+    """Construye un paquete compacto de telemetría viva para streaming SSE (/api/v2/stream)."""
+    techs = list(ws.science.technologies.values()) if hasattr(ws, "science") else []
+    latest_tech = techs[-1] if techs else None
+    hist_evs = list(ws.world_history.events.values()) if hasattr(ws, "world_history") else []
+    latest_ev = hist_evs[-1] if hist_evs else None
+    drv = getattr(getattr(ws, "simulation", None), "science_driver", None)
+    return {
+        "tick": ws.chronos.tick,
+        "calendar_year": ws.chronos.calendar_year,
+        "formatted_year": ws.chronos.formatted_calendar_year,
+        "era_id": ws.era_package.era_id,
+        "population": len(ws.npcs),
+        "emergent_materials_count": sum(1 for m in ws.science.physics.materials.values() if m.is_emergent) if hasattr(ws, "science") else 0,
+        "technologies_count": len(techs),
+        "latest_tech": {"name": latest_tech.name, "version": latest_tech.version, "maturity": latest_tech.maturity} if latest_tech else None,
+        "latest_event": {"year": latest_ev.calendar_year, "type": latest_ev.event_type, "summary": latest_ev.action_summary} if latest_ev else None,
+        "autonomy_inventions": getattr(drv, "autonomous_inventions_count", 0),
+    }
+
+
+def stream_v2_sse(handler: Any, world_server: Any, state_lock: Any, params: Dict[str, Any]):
+    """Emite eventos Server-Sent Events (SSE) en tiempo real sin retener `state_lock` entre pulsos."""
+    max_events, err_m = _parse_int(params.get("max_events", ["0"])[0], 0, 0, 1000, "max_events")
+    if err_m:
+        handler._emit_route_result(err_m)
+        return
+    interval_ms, err_i = _parse_int(params.get("interval_ms", ["2000"])[0], 2000, 50, 30000, "interval_ms")
+    if err_i:
+        handler._emit_route_result(err_i)
+        return
+
+    handler.send_response(200)
+    handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
+    handler.send_header("Cache-Control", "no-cache")
+    handler.send_header("Connection", "close" if max_events > 0 else "keep-alive")
+    handler.send_header("Access-Control-Allow-Origin", "*")
+    handler.end_headers()
+    if max_events > 0:
+        handler.close_connection = True
+
+    sent = 0
+    while True:
+        with state_lock:
+            payload = build_v2_stream_event(world_server)
+        chunk = f"event: v2_state\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n".encode("utf-8")
+        try:
+            handler.wfile.write(chunk)
+            handler.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            break
+        sent += 1
+        if max_events > 0 and sent >= max_events:
+            break
+        time.sleep(interval_ms / 1000.0)
+
+
 GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/status": _get_status,
     "/api/simulation/status": _get_simulation_status,
@@ -537,6 +614,7 @@ GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
 
 GET_V2_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/experiments/run": _get_v2_experiments,
+    "/api/v2/compare_seeds": _get_v2_compare_seeds,
 }
 
 GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
@@ -1114,6 +1192,21 @@ POST_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/justice/enforce": _post_justice_enforce,
 }
 
+def _post_v2_societies_trade(ctx: APIContext, data: Dict[str, Any]):
+    ws = ctx.world_server
+    soc_id = str(data.get("society_id", "")).strip()
+    if not soc_id and ws.multi_society.societies:
+        soc_id = next(iter(ws.multi_society.societies.keys()))
+    res = ws.multi_society.execute_inter_society_trade(
+        world_server=ws,
+        society_id=soc_id,
+        action=str(data.get("action", "import_specialty")).strip().lower(),
+        tech_id=data.get("tech_id"),
+        tick=ws.chronos.tick,
+    )
+    return res, (200 if res.get("success") else 400)
+
+
 POST_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/era/switch": _post_v2_era_switch,
     "/api/v2/science/investigate": _post_v2_science_investigate,
@@ -1121,5 +1214,6 @@ POST_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] 
     "/api/v2/multiscale/advance": _post_v2_multiscale_advance,
     "/api/v2/rules/propose": _post_v2_rules_propose,
     "/api/v2/societies/step": _post_v2_societies_step,
+    "/api/v2/societies/trade": _post_v2_societies_trade,
     "/api/v2/science/process": _post_v2_science_process,
 }

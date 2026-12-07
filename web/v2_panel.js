@@ -308,3 +308,77 @@ async function v2RunExperiments() {
       : `Error: ${JSON.stringify(r.data)}`;
   }
 }
+
+async function v2CompareSeeds() {
+  const sel = document.getElementById("v2-target-era-select");
+  const out = document.getElementById("v2-chronicle-output");
+  const eraId = (sel && sel.value) || "antiquity_100ce";
+  if (out) out.textContent = `Comparando 2 civilizaciones gemelas (${eraId}, 50 años, seed=101 vs seed=202)...`;
+  const r = await _v2FetchJson(`/api/v2/compare_seeds?era_id=${encodeURIComponent(eraId)}&seed_a=101&seed_b=202&decades=5`);
+  if (out) {
+    if (r.ok && r.data.diff) {
+      const a = r.data.world_a;
+      const b = r.data.world_b;
+      out.textContent =
+        `${r.data.diff.summary}\n\n` +
+        `[SEMILLA A = ${a.seed}] Pob: ${a.population_start}->${a.population_end} | Mat: ${a.materials_count} | Tech: ${a.technologies_count} (v2+: ${a.iterations_v2_count}, obs: ${a.obsoleted_count})\n` +
+        `  Únicas A: ${(r.data.diff.unique_technologies_a_sample || []).join(" | ")}\n\n` +
+        `[SEMILLA B = ${b.seed}] Pob: ${b.population_start}->${b.population_end} | Mat: ${b.materials_count} | Tech: ${b.technologies_count} (v2+: ${b.iterations_v2_count}, obs: ${b.obsoleted_count})\n` +
+        `  Únicas B: ${(r.data.diff.unique_technologies_b_sample || []).join(" | ")}`;
+    } else {
+      out.textContent = `Error: ${JSON.stringify(r.data)}`;
+    }
+  }
+}
+
+async function v2TradeSociety() {
+  const out = document.getElementById("v2-multiscale-output");
+  const r = await _v2FetchJson("/api/v2/societies/trade", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ society_id: "soc_forja_alta", action: "import_specialty" }),
+  });
+  if (out) {
+    out.dataset.userRan = "1";
+    out.textContent = r.ok
+      ? `Comercio inter-civilizatorio: ${r.data.society_name} entregó '${r.data.commodity_name}' (stock=${r.data.stock_after}, precio=${r.data.unit_price}).`
+      : `Error comercio (${r.status}): ${(r.data && r.data.error) || JSON.stringify(r.data)}`;
+  }
+  await refreshV2Dashboard();
+}
+
+let _v2EventSource = null;
+
+function v2ToggleLiveStream() {
+  const btn = document.getElementById("v2-sse-btn");
+  const st = document.getElementById("v2-sse-status");
+  if (_v2EventSource) {
+    _v2EventSource.close();
+    _v2EventSource = null;
+    if (btn) btn.textContent = "📡 Stream SSE";
+    if (st) st.textContent = "Stream SSE: detenido";
+    return;
+  }
+  if (typeof EventSource === "undefined") {
+    if (st) st.textContent = "Stream SSE no soportado en este navegador.";
+    return;
+  }
+  _v2EventSource = new EventSource("/api/v2/stream?interval_ms=2000");
+  if (btn) btn.textContent = "⏹ Parar SSE";
+  if (st) st.textContent = "Stream SSE: conectando...";
+  _v2EventSource.addEventListener("v2_state", (ev) => {
+    try {
+      const d = JSON.parse(ev.data);
+      if (st) {
+        st.textContent =
+          `Stream SSE activo · ${d.formatted_year} (${d.era_id}) · Pob=${d.population} · Mat=${d.emergent_materials_count} · Tech=${d.technologies_count}` +
+          (d.latest_tech ? ` · Última: ${d.latest_tech.name} v${d.latest_tech.version}` : "");
+      }
+    } catch (_) {
+      if (st) st.textContent = "Stream SSE activo (evento recibido)";
+    }
+  });
+  _v2EventSource.onerror = () => {
+    if (st) st.textContent = "Stream SSE: reconectando...";
+  };
+}

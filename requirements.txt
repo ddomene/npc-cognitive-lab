@@ -1,10 +1,10 @@
-# NPC Cognitive Lab (Aethelgard v40) — Dependencias Python (Python >= 3.10)
-# Núcleo numérico y proyección densa / similitud coseno RRF
+# NPC Cognitive Lab (v2.0 — Multi-Era Autonomous Civilization & Cognitive Lab)
+# Python >= 3.10
 numpy>=1.26.0
 
 # Embeddings neuronales locales en CPU (ONNX, 384d paraphrase-multilingual-MiniLM-L12-v2)
 # Opcional: si no está instalado, el motor degrada automáticamente a proyección densa NumPy 256d + BM25.
 fastembed>=0.4.0
 
-# Suite de verificación científica y regresión (61 tests + 20 benchmarks)
+# Suite completa de verificación científica, seguridad y regresión (v1 + v2 Bloques 0–8)
 pytest>=8.0.0

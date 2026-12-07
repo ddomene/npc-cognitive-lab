@@ -326,3 +326,89 @@ def build_era_and_tech_briefing(ws: Any, npc_name: str, query: str = "") -> Dict
         "year_str": year_str,
         "currency_symbol": cur_symbol,
     }
+
+
+def compare_civilization_seeds(era_id: str = "antiquity_100ce",
+                               seed_a: int = 101,
+                               seed_b: int = 202,
+                               decades: int = 5) -> Dict[str, Any]:
+    """
+    Laboratorio reproducible de divergencia civilizatoria (v2 Bloque 8):
+    Lanza dos mundos gemelos aislados en `era_id` con semillas `seed_a` y `seed_b`,
+    avanza `decades` décadas en autonomía abierta y calcula su divergencia real.
+    """
+    from core.world_server import WorldServer
+    from core.resource_market import CityResourceMarket
+
+    decades = max(1, min(20, int(decades)))
+
+    def _run_world(seed_val: int) -> Dict[str, Any]:
+        w = WorldServer(enable_local_llm=False, era_id=era_id)
+        w.city_market = CityResourceMarket()
+        res = w.multiscale.advance_compressed(
+            w, steps=decades, scale="decade", seed=seed_val, enable_autonomous_science=True
+        )
+        iv = res["interval"]
+        mats = [m.name for m in w.science.physics.materials.values() if m.is_emergent]
+        techs = [
+            {"name": t.name, "version": t.version, "maturity": t.maturity, "inventor": t.inventor_npc}
+            for t in w.science.technologies.values()
+        ]
+        em_items = [c.name for c in w.city_market.commodities.values() if c.category == "tecnologia_emergente"]
+        return {
+            "seed": seed_val,
+            "era_id": era_id,
+            "start_year": iv["start_calendar_year"],
+            "end_year": iv["end_calendar_year"],
+            "population_start": iv["population_start"],
+            "population_end": iv["population_end"],
+            "births": iv["births_count"],
+            "deaths": iv["deaths_count"],
+            "materials_count": len(mats),
+            "technologies_count": len(techs),
+            "iterations_v2_count": iv["iterations_v2_count"],
+            "obsoleted_count": iv["obsoleted_count"],
+            "market_emergent_items_count": len(em_items),
+            "era_transition_eligible": iv["era_transition_eligible"],
+            "elapsed_ms": iv["elapsed_wall_ms"],
+            "sample_materials": mats[:6],
+            "sample_technologies": techs[:8],
+            "_tech_names": {t["name"] for t in techs},
+            "_mat_names": set(mats),
+        }
+
+    wa = _run_world(int(seed_a))
+    wb = _run_world(int(seed_b))
+    ta = wa.pop("_tech_names")
+    tb = wb.pop("_tech_names")
+    ma = wa.pop("_mat_names")
+    mb = wb.pop("_mat_names")
+    union_t = ta | tb
+    shared_t = sorted(ta & tb)
+    only_a = sorted(ta - tb)
+    only_b = sorted(tb - ta)
+    div_ratio = round(1.0 - (len(shared_t) / float(max(1, len(union_t)))), 3)
+    mat_div_ratio = round(1.0 - (len(ma & mb) / float(max(1, len(ma | mb)))), 3)
+
+    return {
+        "success": True,
+        "era_id": era_id,
+        "decades": decades,
+        "world_a": wa,
+        "world_b": wb,
+        "diff": {
+            "tech_divergence_ratio": div_ratio,
+            "material_divergence_ratio": mat_div_ratio,
+            "shared_technologies_count": len(shared_t),
+            "unique_technologies_a_count": len(only_a),
+            "unique_technologies_b_count": len(only_b),
+            "unique_technologies_a_sample": only_a[:6],
+            "unique_technologies_b_sample": only_b[:6],
+            "diverged": (div_ratio > 0.0 or mat_div_ratio > 0.0),
+            "summary": (
+                f"Comparativa {era_id} ({decades * 10} años) seed={seed_a} vs seed={seed_b}: "
+                f"divergencia tecnológica {int(div_ratio * 100)}% ({len(only_a)} únicas A / {len(only_b)} únicas B / {len(shared_t)} comunes), "
+                f"divergencia de materiales {int(mat_div_ratio * 100)}%."
+            ),
+        },
+    }

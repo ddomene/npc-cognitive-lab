@@ -1,19 +1,29 @@
 <div align="center">
 
-# 🧠 NPC Cognitive Lab — Aethelgard (v40)
+# 🧠 NPC Cognitive Lab — Multi-Era Engine v2.0 (Aethelgard & Beyond)
 
-**Scientific Testbed & Simulator of Decoupled Cognitive Architecture for Large-Scale Autonomous NPCs**
+**Scientific Testbed for Autonomous Civilizations, Open-Ended Invention & Generational History on Decoupled Cognitive Memory**
 
 🌐 **Language:** [🇪🇸 Español](README.md) · 🇬🇧 **English** · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md)
 
 [![Visitors](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visitors)](https://visitor-badge.laobi.icu)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
-[![Tests](https://img.shields.io/badge/Pytest-67%2F67%20PASS-22c55e)](tests/)
-[![Benchmarks](https://img.shields.io/badge/Scientific%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Pytest-117%2B%20PASS-22c55e)](tests/)
+[![Benchmarks](https://img.shields.io/badge/v1%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![v2 Experiments](https://img.shields.io/badge/v2%20Experiments-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
 [![Articles](https://img.shields.io/badge/Scientific%20Articles-12%20Articles%20(ES%2FEN%2FFR%2FDE)-22c55e)](docs/articles/en/README.md)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
+
+---
+
+## 🚀 What's New in Engine v2.0 (Blocks 0–8)
+
+* **Decoupled Multi-Era Engine (`core/era_engine.py`):** 4 JSON-driven eras (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) with era-native currencies, calendars, factions, travel profiles, and media diffusion.
+* **Open-Ended Autonomous Science & Invention (`core/open_invention_generator.py`, `core/science_autonomy.py`):** no hardcoded tech tree; NPCs sense real world needs, synthesize recursive materials, compose typed-port machines, iterate `v1 → v2 → v3` with competitive obsolescence, register emergent goods in `CityResourceMarket`, and adopt them for measurable gameplay benefits.
+* **Causal History, 7-Layer Continuity & Multiscale Compression (`core/world_history.py`, `core/generational_continuity.py`, `core/multiscale_engine.py`):** sustainable multi-century demography, generational legacies, distance-scaled non-deterministic era transitions, sandboxed DSL physics rules, and live **Multi-Society Trade & Diplomacy**.
+* **v2 Observability Dashboard, Seed Comparator & Live SSE (`/api/v2/*`):** tech lineage `v1 → v2 → v3`, emergent materials gallery, causal history graph, twin-seed divergence lab (`/api/v2/compare_seeds`), real-time SSE stream (`/api/v2/stream`), cross-era SQLite fidelity, and XSS/SSRF/DoS hardening.
 
 ---
 
