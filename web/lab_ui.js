@@ -121,15 +121,15 @@ async function persistExportJSON() {
   }
 }
 
-function populateLabNPCSelector() {
+function populateLabNPCSelector(force = false) {
   const sel = document.getElementById('lab-rrf-npc-select');
   if (!sel || !WORLD_DATA.npcs || WORLD_DATA.npcs.length === 0) return;
-  if (sel.options.length >= WORLD_DATA.npcs.length) return;
-  const prev = sel.value || 'Valia';
+  if (!force && sel.options.length === WORLD_DATA.npcs.length) return;
+  const prev = sel.value || WORLD_DATA.npcs[0].name;
   sel.innerHTML = WORLD_DATA.npcs
-    .map(n => `<option value="${n.name}">${n.name} — ${n.role}</option>`)
+    .map(n => `<option value="${escapeHtmlUI(n.name)}">${escapeHtmlUI(n.name)} — ${escapeHtmlUI(n.role)}</option>`)
     .join('');
-  sel.value = prev;
+  sel.value = WORLD_DATA.npcs.some(n => n.name === prev) ? prev : WORLD_DATA.npcs[0].name;
 }
 
 async function refreshAutonomyPanel() {
@@ -168,11 +168,11 @@ async function refreshAutonomyPanel() {
         const col = goalColors[g] || '#94a3b8';
         return `
           <div style="display:flex; align-items:center; gap:0.65rem; font-family:var(--font-mono); font-size:0.74rem;">
-            <span style="width:175px; color:#e2e8f0;">${g}</span>
+            <span style="width:175px; color:#e2e8f0;">${escapeHtmlUI(g)}</span>
             <div style="flex:1; height:10px; background:var(--bg-surface); border-radius:4px; overflow:hidden; border:1px solid var(--border-color);">
               <div style="width:${pct}%; height:100%; background:${col};"></div>
             </div>
-            <span style="width:72px; text-align:right; color:${col}; font-weight:600;">${cnt} (${pct}%)</span>
+            <span style="width:72px; text-align:right; color:${col}; font-weight:600;">${Number(cnt || 0)} (${pct}%)</span>
           </div>`;
       }).join('');
     }
@@ -275,7 +275,7 @@ async function runLabRRFSearch() {
     if (badge) badge.textContent = `Backend: ${data.embedding_backend || 'híbrido'}`;
     renderRRFResultCards(out, data);
   } catch (e) {
-    out.innerHTML = `<div style="color:#f87171; font-size:0.8rem;">Error consultando /api/memory/search: ${e}</div>`;
+    out.innerHTML = `<div style="color:#f87171; font-size:0.8rem;">Error consultando /api/memory/search: ${escapeHtmlUI(e)}</div>`;
   }
 }
 
@@ -296,7 +296,7 @@ async function runModalRRFSearch() {
     if (badge) badge.textContent = `Backend: ${data.embedding_backend || 'híbrido'}`;
     renderRRFResultCards(out, data);
   } catch (e) {
-    out.innerHTML = `<div style="color:#f87171; font-size:0.8rem;">Error: ${e}</div>`;
+    out.innerHTML = `<div style="color:#f87171; font-size:0.8rem;">Error: ${escapeHtmlUI(e)}</div>`;
   }
 }
 
@@ -485,10 +485,10 @@ async function runScientificBenchmarksUI() {
       return `
         <div style="background:var(--bg-surface); border:1px solid ${ok ? 'rgba(16,185,129,0.4)' : 'rgba(245,158,11,0.4)'}; border-left:4px solid ${ok ? '#10b981' : '#f59e0b'}; border-radius:var(--radius-sm); padding:0.8rem; display:flex; flex-direction:column; gap:0.4rem;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.84rem; color:#fff;">${c.title}</strong>
-            <span style="font-family:var(--font-mono); font-size:0.7rem; padding:2px 6px; border-radius:4px; background:${ok ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${ok ? '#34d399' : '#fbbf24'};">${c.status || 'N/A'}</span>
+            <strong style="font-size:0.84rem; color:#fff;">${escapeHtmlUI(c.title)}</strong>
+            <span style="font-family:var(--font-mono); font-size:0.7rem; padding:2px 6px; border-radius:4px; background:${ok ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${ok ? '#34d399' : '#fbbf24'};">${escapeHtmlUI(c.status || 'N/A')}</span>
           </div>
-          ${c.lines.map(l => `<div style="font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1;">${l}</div>`).join('')}
+          ${c.lines.map(l => `<div style="font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1;">${escapeHtmlUI(l)}</div>`).join('')}
         </div>`;
     }).join('');
 
@@ -499,7 +499,7 @@ async function runScientificBenchmarksUI() {
       rawPre.textContent = JSON.stringify(rep, null, 2);
     }
   } catch (e) {
-    grid.innerHTML = `<div style="color:#f87171; font-size:0.82rem;">Error ejecutando benchmarks: ${e}</div>`;
+    grid.innerHTML = `<div style="color:#f87171; font-size:0.82rem;">Error ejecutando benchmarks: ${escapeHtmlUI(e)}</div>`;
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -1018,10 +1018,10 @@ async function runComparativeBaselineUI() {
           <strong style="color:#c084fc;">Ahorro ${h.token_savings_vs_uncapped_pct}%</strong>
         </div>`;
       }).join('');
-      box.innerHTML = `<div style="margin-bottom:4px; color:${rep.status === 'PASS' ? '#34d399' : '#f87171'}; font-weight:700;">Veredicto: ${rep.status}</div>` + rows;
+      box.innerHTML = `<div style="margin-bottom:4px; color:${rep.status === 'PASS' ? '#34d399' : '#f87171'}; font-weight:700;">Veredicto: ${escapeHtmlUI(rep.status)}</div>` + rows;
     }
   } catch (e) {
-    if (box) box.innerHTML = `<div style="color:#f87171;">Error: ${e}</div>`;
+    if (box) box.innerHTML = `<div style="color:#f87171;">Error: ${escapeHtmlUI(e)}</div>`;
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -1091,7 +1091,7 @@ async function runDualLLMModelBenchUI() {
     else html += '<div style="color:#94a3b8;">Solo hay 1 modelo configurado/detectado; carga ambos en LM Studio para comparar.</div>';
     if (box) box.innerHTML = html;
   } catch (e) {
-    if (box) box.innerHTML = `<div style="color:#f87171;">Error en benchmark dual: ${e}</div>`;
+    if (box) box.innerHTML = `<div style="color:#f87171;">Error en benchmark dual: ${escapeHtmlUI(e)}</div>`;
   } finally {
     if (btn) btn.disabled = false;
   }

@@ -57,6 +57,15 @@ def parse_json_request_body(headers: Any, rfile: Any, max_bytes: int = MAX_HTTP_
     return parsed, None
 
 
+def _parse_str(raw: Any, default: str = "") -> str:
+    """Convierte de forma segura cualquier valor JSON a str limpio sin fallar ante None o números."""
+    if raw is None:
+        return default
+    if isinstance(raw, (dict, list)):
+        return default
+    return str(raw).strip()
+
+
 def _parse_int(raw: Any, default: int, min_v: int, max_v: int, field: str) -> Tuple[Optional[int], Optional[Tuple[Dict[str, Any], int]]]:
     if raw is None or raw == "":
         return default, None
@@ -150,9 +159,11 @@ def _get_benchmarks_ablation(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_benchmarks_compare_baseline(ctx: APIContext, params: Dict[str, Any]):
     from experiments.comparative_llm_eval import ComparativeArchitectureEvaluator
-    days_p = int(params.get("days", ["30"])[0])
+    days_p, err = _parse_int(params.get("days", ["30"])[0], 30, 1, 90, "days")
+    if err:
+        return err
     horizons = (1, 7, 14, days_p) if days_p > 14 else (1, 7, days_p)
-    live_flag = params.get("live_llm", ["false"])[0].lower() in ("1", "true", "yes")
+    live_flag = _parse_str(params.get("live_llm", ["false"])[0], "false").lower() in ("1", "true", "yes")
     rep = ComparativeArchitectureEvaluator.run_multi_horizon_comparison(
         horizons_days=horizons,
         try_live_llm=live_flag,
@@ -270,8 +281,10 @@ def _get_avatar(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_location_image(ctx: APIContext, params: Dict[str, Any]):
-    loc_id = params.get("id", ["plaza_valle"])[0].strip().lower()
-    size = int(params.get("size", [36])[0])
+    loc_id = _parse_str(params.get("id", ["plaza_valle"])[0], "plaza_valle").lower()
+    size, err = _parse_int(params.get("size", [36])[0], 36, 16, 512, "size")
+    if err:
+        return err
     loc = ctx.world_server.locations.get(loc_id)
     loc_dict = asdict(loc) if loc else {"id": loc_id, "name": loc_id}
     return "__svg__", generate_location_badge_svg(loc_dict, size=size), 200
@@ -313,8 +326,11 @@ def _get_npc(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_memory_profile(ctx: APIContext, params: Dict[str, Any]):
     ws = ctx.world_server
-    name = params.get("npc", ["Bruno"])[0].strip()
-    agent_obj = ws.get_or_create_full_agent(name) or next(iter(ws.active_agents.values()))
+    default_npc = next(iter(ws.npcs.keys()), "Bruno")
+    name = _parse_str(params.get("npc", [default_npc])[0], default_npc) or default_npc
+    agent_obj = ws.get_or_create_full_agent(name)
+    if agent_obj is None:
+        return {"error": f"NPC '{name}' no encontrado."}, 404
     return asdict(MemoryProfiler.profile_agent(agent_obj, current_tick=ws.chronos.tick)), 200
 
 
@@ -388,8 +404,10 @@ def _get_reputation(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_npc_diary(ctx: APIContext, params: Dict[str, Any]):
-    npc_name = params.get("name", ["Valia"])[0].strip()
-    win = int(params.get("window_ticks", ["96"])[0])
+    npc_name = _parse_str(params.get("name", ["Valia"])[0], "Valia")
+    win, err = _parse_int(params.get("window_ticks", ["96"])[0], 96, 1, 100000, "window_ticks")
+    if err:
+        return err
     diary_st = ctx.world_server.get_npc_daily_diary(npc_name, window_ticks=win)
     return diary_st, (404 if "error" in diary_st else 200)
 
@@ -479,9 +497,13 @@ def _get_v2_science(ctx: APIContext, params: Dict[str, Any]):
 def _get_v2_multiscale(ctx: APIContext, params: Dict[str, Any]):
     ws = ctx.world_server
     out = ws.multiscale.get_summary()
-    target_era = params.get("target_era", [None])[0]
+    target_era = _parse_str(params.get("target_era", [None])[0], "")
     if target_era:
-        out["era_transition_readiness"] = ws.era_transitions.evaluate_transition_readiness(ws, target_era.strip())
+        from core.era_engine import EraRegistry
+        valid_eras = set(EraRegistry.list_era_ids())
+        if target_era not in valid_eras:
+            return {"success": False, "error": f"Época destino desconocida: '{target_era}'. Válidas: {sorted(valid_eras)}"}, 400
+        out["era_transition_readiness"] = ws.era_transitions.evaluate_transition_readiness(ws, target_era)
     return out, 200
 
 
@@ -634,29 +656,31 @@ GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
 # =============================================================================
 
 def _post_chat_say(ctx: APIContext, data: Dict[str, Any]):
+    default_loc = next(iter(ctx.world_server.locations.keys()), "plaza_valle")
     return ctx.world_server.broadcast_general_room_chat(
-        data.get("location_id", "plaza_valle"),
-        data.get("player_name", "Aventurero"),
-        data.get("message", "Hola"),
+        _parse_str(data.get("location_id"), default_loc) or default_loc,
+        _parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
+        _parse_str(data.get("message"), "Hola") or "Hola",
     ), 200
 
 
 def _post_chat_whisper(ctx: APIContext, data: Dict[str, Any]):
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Bruno")
     return ctx.world_server.whisper_direct_npc_chat(
-        data.get("npc_name", "Bruno").strip(),
-        data.get("player_name", "Aventurero"),
-        data.get("message", "Hola..."),
+        _parse_str(data.get("npc_name"), default_npc) or default_npc,
+        _parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
+        _parse_str(data.get("message"), "Hola...") or "Hola...",
     ), 200
 
 
 def _post_llm_config(ctx: APIContext, data: Dict[str, Any]):
     llm = ctx.world_server.llm_client
-    endpoint = data.get("endpoint_url")
-    model = data.get("model_name")
-    fast_model = data.get("fast_model_name")
-    r_mode = data.get("routing_mode")
+    endpoint = _parse_str(data.get("endpoint_url"), "")
+    model = _parse_str(data.get("model_name"), "") or None
+    fast_model = _parse_str(data.get("fast_model_name"), "") if data.get("fast_model_name") is not None else None
+    r_mode = _parse_str(data.get("routing_mode"), "") or None
     if endpoint:
-        valid_ep, ep_err = _validate_llm_endpoint_url(str(endpoint))
+        valid_ep, ep_err = _validate_llm_endpoint_url(endpoint)
         if ep_err:
             return {"success": False, "error": ep_err}, 400
         llm.endpoint_url = valid_ep
@@ -667,21 +691,24 @@ def _post_llm_config(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_llm_router(ctx: APIContext, data: Dict[str, Any]):
+    p_mod = _parse_str(data.get("primary_model"), "") or None
+    f_mod = _parse_str(data.get("fast_model"), "") if data.get("fast_model") is not None else None
+    r_mod = _parse_str(data.get("routing_mode"), "") or None
     return ctx.world_server.llm_client.configure_router(
-        primary_model=data.get("primary_model"),
-        fast_model=data.get("fast_model"),
-        routing_mode=data.get("routing_mode"),
+        primary_model=p_mod,
+        fast_model=f_mod,
+        routing_mode=r_mod,
     ), 200
 
 
 def _post_llm_select(ctx: APIContext, data: Dict[str, Any]):
-    return ctx.world_server.llm_client.select_model(data.get("model_id", "")), 200
+    return ctx.world_server.llm_client.select_model(_parse_str(data.get("model_id"), "")), 200
 
 
 def _post_llm_benchmark(ctx: APIContext, data: Dict[str, Any]):
     llm = ctx.world_server.llm_client
-    model_id = data.get("model_id")
-    prompt = data.get("prompt", "Un vecino te saluda cordialmente y te pide consejo sobre el día.")
+    model_id = _parse_str(data.get("model_id"), "") or None
+    prompt = _parse_str(data.get("prompt"), "Un vecino te saluda cordialmente y te pide consejo sobre el día.")
     if data.get("compare_dual"):
         return llm.run_dual_model_benchmark(test_prompt=prompt), 200
     return llm.run_model_benchmark_test(model_id=model_id, test_prompt=prompt), 200
@@ -689,9 +716,9 @@ def _post_llm_benchmark(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_llm_query(ctx: APIContext, data: Dict[str, Any]):
     return ctx.world_server.llm_client.test_direct_query(
-        prompt=data.get("prompt", "Hola, ¿estás funcionando correctamente?"),
-        system_override=data.get("system_prompt"),
-        model_id=data.get("model_id"),
+        prompt=_parse_str(data.get("prompt"), "Hola, ¿estás funcionando correctamente?"),
+        system_override=_parse_str(data.get("system_prompt"), "") or None,
+        model_id=_parse_str(data.get("model_id"), "") or None,
     ), 200
 
 
@@ -711,10 +738,12 @@ POST_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
 # =============================================================================
 
 def _post_entry(ctx: APIContext, data: Dict[str, Any]):
+    default_loc = next(iter(ctx.world_server.locations.keys()), "plaza_valle")
+    from_loc = _parse_str(data.get("from_location_id") or data.get("current_location_id"), "") or None
     return ctx.world_server.request_entry_permission(
-        data.get("location_id", "plaza_valle"),
-        data.get("player_name", "Aventurero"),
-        from_location_id=data.get("from_location_id") or data.get("current_location_id"),
+        _parse_str(data.get("location_id"), default_loc) or default_loc,
+        _parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
+        from_location_id=from_loc,
     ), 200
 
 
@@ -726,11 +755,11 @@ def _post_build(ctx: APIContext, data: Dict[str, Any]):
     if err_s:
         return err_s
     return ctx.world_server.contribute_to_buildable_plot(
-        data.get("plot_id"),
-        str(data.get("builder_name", "Aventurero")),
+        _parse_str(data.get("plot_id"), "") or None,
+        _parse_str(data.get("builder_name"), "Aventurero") or "Aventurero",
         wood,
         stone,
-        str(data.get("building_name", "Taller Comunal")),
+        _parse_str(data.get("building_name"), "Taller Comunal") or "Taller Comunal",
     ), 200
 
 
@@ -773,7 +802,8 @@ def _post_simulation_step(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_sleep(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    npc_name = data.get("npc_name", "Bruno").strip()
+    default_npc = next(iter(ws.npcs.keys()), "Bruno")
+    npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ws.get_or_create_full_agent(npc_name)
     if not ag:
         return {"error": f"NPC '{npc_name}' no encontrado."}, 404
@@ -784,44 +814,66 @@ def _post_sleep(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_memory_search(ctx: APIContext, data: Dict[str, Any]):
+    top_k, err_k = _parse_int(data.get("top_k", 5), 5, 1, 50, "top_k")
+    if err_k:
+        return err_k
+    mf = data.get("modal_filter")
+    if mf is not None and not isinstance(mf, list):
+        return {"success": False, "error": "Parámetro 'modal_filter' debe ser una lista o null."}, 400
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
     return ctx.world_server.search_npc_memory(
-        data.get("npc_name", "Valia").strip(),
-        data.get("query", "").strip(),
-        top_k=int(data.get("top_k", 5)),
-        modal_filter=data.get("modal_filter"),
+        _parse_str(data.get("npc_name"), default_npc) or default_npc,
+        _parse_str(data.get("query"), ""),
+        top_k=top_k,
+        modal_filter=mf,
     ), 200
 
 
 def _post_core_rewrite(ctx: APIContext, data: Dict[str, Any]):
-    npc_name = data.get("npc_name", "Bruno").strip()
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Bruno")
+    npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ctx.world_server.get_or_create_full_agent(npc_name)
     if ag and hasattr(ag.memory, "cortex"):
-        res = ag.memory.cortex.core_memory.rewrite(data.get("label", "persona"), data.get("new_value", ""))
+        res = ag.memory.cortex.core_memory.rewrite(
+            _parse_str(data.get("label"), "persona") or "persona",
+            _parse_str(data.get("new_value"), ""),
+        )
         return {"success": True, "result": res}, 200
     return {"error": f"NPC '{npc_name}' o memoria no encontrada."}, 404
 
 
 def _post_core_append(ctx: APIContext, data: Dict[str, Any]):
-    npc_name = data.get("npc_name", "Bruno").strip()
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Bruno")
+    npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ctx.world_server.get_or_create_full_agent(npc_name)
     if ag and hasattr(ag.memory, "cortex"):
-        res = ag.memory.cortex.core_memory.append(data.get("label", "human"), data.get("content", ""))
+        res = ag.memory.cortex.core_memory.append(
+            _parse_str(data.get("label"), "human") or "human",
+            _parse_str(data.get("content"), ""),
+        )
         return {"success": True, "result": res}, 200
     return {"error": f"NPC '{npc_name}' o memoria no encontrada."}, 404
 
 
 def _post_fact_assert(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    npc_name = data.get("npc_name", "Bruno").strip()
+    tick_val, err_t = _parse_int(data.get("tick", ws.chronos.tick), ws.chronos.tick, 0, 10_000_000_000, "tick")
+    if err_t:
+        return err_t
+    conf_val, err_c = _parse_float(data.get("confidence", 0.95), 0.95, 0.0, 1.0, "confidence")
+    if err_c:
+        return err_c
+    default_npc = next(iter(ws.npcs.keys()), "Bruno")
+    npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ws.get_or_create_full_agent(npc_name)
     if ag and hasattr(ag.memory, "cortex"):
         f_res = ag.memory.cortex.bi_temporal.assert_fact(
-            subject=data.get("subject", ""),
-            predicate=data.get("predicate", ""),
-            object_value=data.get("object_value", ""),
-            tick=int(data.get("tick", ws.chronos.tick)),
-            source_type=data.get("source_type", "direct_observation"),
-            confidence=float(data.get("confidence", 0.95)),
+            subject=_parse_str(data.get("subject"), ""),
+            predicate=_parse_str(data.get("predicate"), ""),
+            object_value=_parse_str(data.get("object_value"), ""),
+            tick=tick_val,
+            source_type=_parse_str(data.get("source_type"), "direct_observation") or "direct_observation",
+            confidence=conf_val,
         )
         return {"success": True, "fact": asdict(f_res)}, 200
     return {"error": f"NPC '{npc_name}' o memoria no encontrada."}, 404
@@ -829,15 +881,19 @@ def _post_fact_assert(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_read_book(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    npc_name = data.get("npc_name", "Tressa").strip()
+    tick_val, err_t = _parse_int(data.get("tick", ws.chronos.tick), ws.chronos.tick, 0, 10_000_000_000, "tick")
+    if err_t:
+        return err_t
+    default_npc = "Tressa" if "Tressa" in ws.npcs else next(iter(ws.npcs.keys()), "Tressa")
+    npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     res = ws.ingest_treatise_and_update_offer(
         npc_name=npc_name,
-        book_title=data.get("book_title", "Compendio Culinario de Aethelgard").strip(),
-        author=data.get("author", "Maestro Gaston de Sylvia").strip(),
-        raw_text=data.get("raw_text", ""),
-        category=data.get("category", "cocina").strip(),
+        book_title=_parse_str(data.get("book_title"), "Compendio Técnico"),
+        author=_parse_str(data.get("author"), "Autor Anónimo"),
+        raw_text=_parse_str(data.get("raw_text"), ""),
+        category=_parse_str(data.get("category"), "oficio"),
         city_market=ctx.city_market,
-        tick_override=int(data.get("tick", ws.chronos.tick)),
+        tick_override=tick_val,
     )
     if res.get("success"):
         return res, 200
@@ -846,10 +902,11 @@ def _post_read_book(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_inject_memory(ctx: APIContext, data: Dict[str, Any]):
     try:
+        default_npc = "Rosalía" if "Rosalía" in ctx.world_server.npcs else next(iter(ctx.world_server.npcs.keys()), "Rosalía")
         res = ctx.world_server.inject_npc_cognitive_memory(
-            npc_name=data.get("npc_name", "Rosalía").strip(),
-            preset_id=data.get("preset_id"),
-            custom_data=data.get("custom_data"),
+            npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
+            preset_id=_parse_str(data.get("preset_id"), "") or None,
+            custom_data=data.get("custom_data") if isinstance(data.get("custom_data"), dict) else None,
         )
         return res, 200
     except Exception as ex:
@@ -886,12 +943,16 @@ def _post_persistence_export(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_reputation_deed(ctx: APIContext, data: Dict[str, Any]):
+    silver_amt, err_s = _parse_float(data.get("silver_amount", 0.0), 0.0, 0.0, 1_000_000.0, "silver_amount")
+    if err_s:
+        return err_s
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
     res = ctx.world_server.record_reputation_deed(
-        npc_name=data.get("npc_name", "Valia").strip(),
-        player_name=data.get("player_name", "Aventurero").strip(),
-        deed_type=data.get("deed_type", "help_aid").strip(),
-        description=data.get("description", "Acción del jugador en Aethelgard").strip(),
-        silver_amount=float(data.get("silver_amount", 0.0)),
+        npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
+        player_name=_parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
+        deed_type=_parse_str(data.get("deed_type"), "help_aid") or "help_aid",
+        description=_parse_str(data.get("description"), "Acción del jugador en la comunidad"),
+        silver_amount=silver_amt,
     )
     return res, (200 if res.get("success") else 404)
 
@@ -903,10 +964,11 @@ def _post_trade_buy(ctx: APIContext, data: Dict[str, Any]):
     funds, err_f = _parse_float(data.get("player_funds", 999.0), 999.0, 0.0, 1_000_000.0, "player_funds")
     if err_f:
         return err_f
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
     return ctx.world_server.execute_player_trade(
-        npc_name=str(data.get("npc_name", "Valia")).strip(),
-        player_name=str(data.get("player_name", "Aventurero")).strip(),
-        commodity_id=str(data.get("commodity_id", "harina")).strip(),
+        npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
+        player_name=_parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
+        commodity_id=_parse_str(data.get("commodity_id"), "harina") or "harina",
         quantity=qty,
         city_market=ctx.city_market,
         player_funds=funds,
@@ -915,98 +977,113 @@ def _post_trade_buy(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_politics_assembly(ctx: APIContext, data: Dict[str, Any]):
     res = ctx.world_server.trigger_civic_assembly(
-        proposer_name=data.get("proposer_name"),
-        forced_type=data.get("motion_type"),
-        target_entity=data.get("target_entity"),
+        proposer_name=_parse_str(data.get("proposer_name"), "") or None,
+        forced_type=_parse_str(data.get("motion_type"), "") or None,
+        target_entity=_parse_str(data.get("target_entity"), "") or None,
         city_market=ctx.city_market,
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_agency_execute(ctx: APIContext, data: Dict[str, Any]):
+    raw_params = data.get("params")
+    if raw_params is not None and not isinstance(raw_params, dict):
+        return {"success": False, "error": "Parámetro 'params' debe ser un objeto JSON (dict)."}, 400
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
     res = ctx.world_server.execute_npc_agency_tool(
-        npc_name=data.get("npc_name", "Valia").strip(),
-        tool_name=data.get("tool_name", "TRADE_WITH_NPC").strip(),
-        params=data.get("params") or {},
+        npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
+        tool_name=_parse_str(data.get("tool_name"), "TRADE_WITH_NPC") or "TRADE_WITH_NPC",
+        params=raw_params or {},
         city_market=ctx.city_market,
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_social_marry(ctx: APIContext, data: Dict[str, Any]):
-    res = ctx.world_server.trigger_marriage(data.get("name_a", ""), data.get("name_b", ""))
+    res = ctx.world_server.trigger_marriage(_parse_str(data.get("name_a"), ""), _parse_str(data.get("name_b"), ""))
     return res, (200 if res.get("success") else 400)
 
 
 def _post_social_conceive(ctx: APIContext, data: Dict[str, Any]):
     res = ctx.world_server.trigger_conception(
-        data.get("mother_name", ""),
-        data.get("father_name", ""),
+        _parse_str(data.get("mother_name"), ""),
+        _parse_str(data.get("father_name"), ""),
         allow_extramarital=bool(data.get("allow_extramarital", False)),
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_social_affair(ctx: APIContext, data: Dict[str, Any]):
-    res = ctx.world_server.trigger_extramarital_affair(data.get("name_a", ""), data.get("name_b", ""))
+    res = ctx.world_server.trigger_extramarital_affair(_parse_str(data.get("name_a"), ""), _parse_str(data.get("name_b"), ""))
     return res, (200 if res.get("success") else 400)
 
 
 def _post_social_expose(ctx: APIContext, data: Dict[str, Any]):
     res = ctx.world_server.trigger_expose_affair(
-        data.get("affair_id", ""),
-        data.get("discoverer_name", ""),
-        witness_name=data.get("witness_name"),
+        _parse_str(data.get("affair_id"), ""),
+        _parse_str(data.get("discoverer_name"), ""),
+        witness_name=_parse_str(data.get("witness_name"), "") or None,
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_social_mentor(ctx: APIContext, data: Dict[str, Any]):
-    res = ctx.world_server.trigger_mentorship(data.get("mentor_name", ""), data.get("apprentice_name", ""))
+    res = ctx.world_server.trigger_mentorship(_parse_str(data.get("mentor_name"), ""), _parse_str(data.get("apprentice_name"), ""))
     return res, (200 if res.get("success") else 400)
 
 
 def _post_social_demography(ctx: APIContext, data: Dict[str, Any]):
+    max_pop = data.get("max_population")
+    if max_pop is not None and max_pop != "":
+        max_pop, err_mp = _parse_int(max_pop, 260, 10, 5000, "max_population")
+        if err_mp:
+            return err_mp
+    else:
+        max_pop = None
+    mode = _parse_str(data.get("mode"), "") or None
     res = ctx.world_server.configure_demography(
-        mode=data.get("mode"),
-        mortality_enabled=data.get("mortality_enabled"),
-        max_population=data.get("max_population"),
+        mode=mode,
+        mortality_enabled=data.get("mortality_enabled") if isinstance(data.get("mortality_enabled"), bool) else None,
+        max_population=max_pop,
     )
     return res, 200
 
 
 def _post_health_outbreak(ctx: APIContext, data: Dict[str, Any]):
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
     res = ctx.world_server.trigger_health_ailment(
-        data.get("npc_name", "Valia"),
-        ailment_type=data.get("ailment_type", "fiebre_estacional"),
-        cause=data.get("cause", "brote estacional"),
+        _parse_str(data.get("npc_name"), default_npc) or default_npc,
+        ailment_type=_parse_str(data.get("ailment_type"), "fiebre_estacional") or "fiebre_estacional",
+        cause=_parse_str(data.get("cause"), "brote estacional") or "brote estacional",
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_health_treat(ctx: APIContext, data: Dict[str, Any]):
+    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
     res = ctx.world_server.trigger_healer_treatment(
-        data.get("healer_name", "Elena"),
-        data.get("patient_name", "Valia"),
+        _parse_str(data.get("healer_name"), "Elena") or "Elena",
+        _parse_str(data.get("patient_name"), default_npc) or default_npc,
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_justice_report(ctx: APIContext, data: Dict[str, Any]):
+    default_loc = next(iter(ctx.world_server.locations.keys()), "taberna_el_roble")
     res = ctx.world_server.report_crime_incident(
-        data.get("offender_name", "Malcor"),
-        data.get("victim_name", "Valia"),
-        data.get("crime_type", "fraude_comercial"),
-        data.get("location_id", "taberna_el_roble"),
-        data.get("description", "Denuncia vecinal registrada."),
+        _parse_str(data.get("offender_name"), "Malcor") or "Malcor",
+        _parse_str(data.get("victim_name"), "Valia") or "Valia",
+        _parse_str(data.get("crime_type"), "fraude_comercial") or "fraude_comercial",
+        _parse_str(data.get("location_id"), default_loc) or default_loc,
+        _parse_str(data.get("description"), "Denuncia vecinal registrada."),
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_justice_enforce(ctx: APIContext, data: Dict[str, Any]):
     res = ctx.world_server.enforce_justice_incident(
-        data.get("guard_name", "Belisario"),
-        data.get("incident_id", ""),
+        _parse_str(data.get("guard_name"), "Belisario") or "Belisario",
+        _parse_str(data.get("incident_id"), ""),
     )
     return res, (200 if res.get("success") else 400)
 
@@ -1014,15 +1091,19 @@ def _post_justice_enforce(ctx: APIContext, data: Dict[str, Any]):
 # --- v2 POST ROUTES ---
 
 def _post_v2_era_switch(ctx: APIContext, data: Dict[str, Any]):
+    from core.era_engine import EraRegistry
     ws = ctx.world_server
-    target_era = str(data.get("target_era_id", "")).strip()
+    target_era = _parse_str(data.get("target_era_id"), "")
     if not target_era:
         return {"success": False, "error": "Falta 'target_era_id'."}, 400
-    choice = data.get("societal_choice")
-    reason = str(data.get("reason", "api_v2_transition")).strip()
+    valid_eras = set(EraRegistry.list_era_ids())
+    if target_era not in valid_eras:
+        return {"success": False, "error": f"Época desconocida: '{target_era}'. Válidas: {sorted(valid_eras)}"}, 400
+    choice = _parse_str(data.get("societal_choice"), "")
+    reason = _parse_str(data.get("reason"), "api_v2_transition") or "api_v2_transition"
     if choice:
         res = ws.era_transitions.enact_or_defer_transition(
-            ws, target_era, societal_choice=str(choice).strip(),
+            ws, target_era, societal_choice=choice,
             reason=reason, force_override=bool(data.get("force", False)),
         )
         return res, (200 if res.get("success") else 400)
@@ -1030,15 +1111,37 @@ def _post_v2_era_switch(ctx: APIContext, data: Dict[str, Any]):
     return res, (200 if res.get("success") else 400)
 
 
+def _post_v2_world_reset(ctx: APIContext, data: Dict[str, Any]):
+    from core.era_engine import EraRegistry
+    from core.services.era_world_service import reset_world_to_era
+    target_era = _parse_str(data.get("era_id", data.get("target_era_id")), "")
+    if not target_era:
+        return {"success": False, "error": "Falta 'era_id'."}, 400
+    valid_eras = set(EraRegistry.list_era_ids())
+    if target_era not in valid_eras:
+        return {"success": False, "error": f"Época desconocida: '{target_era}'. Válidas: {sorted(valid_eras)}"}, 400
+    scenario_id = _parse_str(data.get("scenario_id"), "") or None
+    demo_mode = _parse_str(data.get("demography_mode"), "") or None
+    try:
+        res = reset_world_to_era(
+            ctx.world_server, target_era, scenario_id=scenario_id,
+            city_market=ctx.city_market, demography_mode=demo_mode,
+        )
+    except ValueError as ve:
+        return {"success": False, "error": str(ve)}, 400
+    return res, 200
+
+
 def _post_v2_science_investigate(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    lead = str(data.get("lead_npc", next(iter(ws.npcs.keys())))).strip()
-    loc_id = str(data.get("location_id") or ws.npcs.get(lead, {}).get("current_location", "world"))
+    default_lead = next(iter(ws.npcs.keys()), "Investigador")
+    lead = _parse_str(data.get("lead_npc"), default_lead) or default_lead
+    loc_id = _parse_str(data.get("location_id"), "") or ws.npcs.get(lead, {}).get("current_location", "world")
     inv = ws.science.start_investigation(
         lead_npc=lead,
         location_id=loc_id,
-        observation=str(data.get("observation", "Observación experimental registrada.")),
-        question=str(data.get("question", "¿Qué relación causal explica esta observación?")),
+        observation=_parse_str(data.get("observation"), "Observación experimental registrada."),
+        question=_parse_str(data.get("question"), "¿Qué relación causal explica esta observación?"),
         tick=ws.chronos.tick,
         world_server=ws,
     )
@@ -1050,22 +1153,44 @@ def _post_v2_science_invent(ctx: APIContext, data: Dict[str, Any]):
     op_temp, err_t = _parse_float(data.get("operating_temp_c", 60.0), 60.0, -273.0, 5000.0, "operating_temp_c")
     if err_t:
         return err_t
-    inventor = str(data.get("inventor_npc", next(iter(ws.npcs.keys())))).strip()
-    loc_id = str(data.get("location_id") or ws.npcs.get(inventor, {}).get("current_location", "world"))
+    raw_comps = data.get("components")
+    if raw_comps is None:
+        raw_comps = []
+    if not isinstance(raw_comps, list) or not all(isinstance(c, dict) for c in raw_comps):
+        return {"success": False, "error": "Parámetro 'components' debe ser una lista de objetos."}, 400
+    raw_conns = data.get("connections")
+    if raw_conns is None:
+        raw_conns = []
+    if not isinstance(raw_conns, list) or not all(isinstance(c, dict) for c in raw_conns):
+        return {"success": False, "error": "Parámetro 'connections' debe ser una lista de objetos."}, 400
+    raw_outputs = data.get("outputs")
+    if raw_outputs is not None and not isinstance(raw_outputs, dict):
+        return {"success": False, "error": "Parámetro 'outputs' debe ser un objeto JSON (dict)."}, 400
+    claimed_eff = data.get("claimed_efficiency")
+    if claimed_eff is not None and claimed_eff != "":
+        claimed_eff, err_eff = _parse_float(claimed_eff, 0.5, 0.0, 100.0, "claimed_efficiency")
+        if err_eff:
+            return err_eff
+    else:
+        claimed_eff = None
+    default_inv = next(iter(ws.npcs.keys()), "Inventor")
+    inventor = _parse_str(data.get("inventor_npc"), default_inv) or default_inv
+    loc_id = _parse_str(data.get("location_id"), "") or ws.npcs.get(inventor, {}).get("current_location", "world")
+    inv_name = _parse_str(data.get("name"), "Prototipo Experimental") or "Prototipo Experimental"
     res = ws.science.propose_and_validate_invention(
-        name=str(data.get("name", "Prototipo Experimental")),
-        description=str(data.get("description", "Dispositivo propuesto vía API v2.")),
+        name=inv_name,
+        description=_parse_str(data.get("description"), "Dispositivo propuesto vía API v2."),
         inventor_npc=inventor,
         location_id=loc_id,
-        problem_solved=str(data.get("problem_solved", "optimizacion_tecnica")),
-        components=list(data.get("components") or []),
-        connections=list(data.get("connections") or []),
-        energy_source_id=str(data.get("energy_source_id", "fuerza_humana")),
+        problem_solved=_parse_str(data.get("problem_solved"), "optimizacion_tecnica"),
+        components=list(raw_comps),
+        connections=list(raw_conns),
+        energy_source_id=_parse_str(data.get("energy_source_id"), "fuerza_humana") or "fuerza_humana",
         operating_temp_c=op_temp,
-        outputs=dict(data.get("outputs") or {"product_name": data.get("name", "Prototipo")}),
+        outputs=dict(raw_outputs or {"product_name": inv_name}),
         tick=ws.chronos.tick,
-        claimed_efficiency=data.get("claimed_efficiency"),
-        secret_guild_id=data.get("secret_guild_id"),
+        claimed_efficiency=claimed_eff,
+        secret_guild_id=_parse_str(data.get("secret_guild_id"), "") or None,
         world_server=ws,
     )
     return res, (200 if res.get("success") else 400)
@@ -1115,12 +1240,23 @@ def _post_v2_multiscale_advance(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_v2_rules_propose(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
+    raw_cond = data.get("condition")
+    if raw_cond is not None and not isinstance(raw_cond, dict):
+        return {"success": False, "error": "Parámetro 'condition' debe ser un objeto JSON (dict)."}, 400
+    raw_eff = data.get("effect")
+    if raw_eff is not None and not isinstance(raw_eff, dict):
+        return {"success": False, "error": "Parámetro 'effect' debe ser un objeto JSON (dict)."}, 400
+    for lf in ("justifying_anomalies", "competing_hypothesis_ids", "supporting_trial_ids"):
+        lv = data.get(lf)
+        if lv is not None and not isinstance(lv, list):
+            return {"success": False, "error": f"Parámetro '{lf}' debe ser una lista."}, 400
+    default_prop = next(iter(ws.npcs.keys()), "Investigador")
     rule = ws.rule_extensions.propose_rule_extension(
-        name=str(data.get("name", "Extensión DSL")),
-        domain=str(data.get("domain", "material_blend")),
-        proposer_npc=str(data.get("proposer_npc", next(iter(ws.npcs.keys())))),
-        condition=dict(data.get("condition") or {}),
-        effect=dict(data.get("effect") or {}),
+        name=_parse_str(data.get("name"), "Extensión DSL") or "Extensión DSL",
+        domain=_parse_str(data.get("domain"), "material_blend") or "material_blend",
+        proposer_npc=_parse_str(data.get("proposer_npc"), default_prop) or default_prop,
+        condition=dict(raw_cond or {}),
+        effect=dict(raw_eff or {}),
         justifying_anomalies=list(data.get("justifying_anomalies") or []),
         competing_hypothesis_ids=list(data.get("competing_hypothesis_ids") or []),
         supporting_trial_ids=list(data.get("supporting_trial_ids") or []),
@@ -1150,10 +1286,13 @@ def _post_v2_science_process(ctx: APIContext, data: Dict[str, Any]):
     dur, err_d = _parse_int(data.get("duration_ticks", 8), 8, 1, 500, "duration_ticks")
     if err_d:
         return err_d
+    raw_inputs = data.get("inputs")
+    if raw_inputs is not None and not isinstance(raw_inputs, dict):
+        return {"success": False, "error": "Parámetro 'inputs' debe ser un objeto JSON (dict)."}, 400
     res = ws.science.physics.evaluate_process(
-        process_type=str(data.get("process_type", "fermentacion")),
-        inputs=dict(data.get("inputs") or {}),
-        energy_source_id=data.get("energy_source_id"),
+        process_type=_parse_str(data.get("process_type"), "fermentacion") or "fermentacion",
+        inputs=dict(raw_inputs or {}),
+        energy_source_id=_parse_str(data.get("energy_source_id"), "") or None,
         ambient_temp_c=temp_c,
         duration_ticks=dur,
     )
@@ -1194,14 +1333,14 @@ POST_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
 
 def _post_v2_societies_trade(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    soc_id = str(data.get("society_id", "")).strip()
+    soc_id = _parse_str(data.get("society_id"), "")
     if not soc_id and ws.multi_society.societies:
         soc_id = next(iter(ws.multi_society.societies.keys()))
     res = ws.multi_society.execute_inter_society_trade(
         world_server=ws,
         society_id=soc_id,
-        action=str(data.get("action", "import_specialty")).strip().lower(),
-        tech_id=data.get("tech_id"),
+        action=_parse_str(data.get("action"), "import_specialty").lower() or "import_specialty",
+        tech_id=_parse_str(data.get("tech_id"), "") or None,
         tick=ws.chronos.tick,
     )
     return res, (200 if res.get("success") else 400)
@@ -1209,6 +1348,7 @@ def _post_v2_societies_trade(ctx: APIContext, data: Dict[str, Any]):
 
 POST_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/era/switch": _post_v2_era_switch,
+    "/api/v2/world/reset": _post_v2_world_reset,
     "/api/v2/science/investigate": _post_v2_science_investigate,
     "/api/v2/science/invent": _post_v2_science_invent,
     "/api/v2/multiscale/advance": _post_v2_multiscale_advance,

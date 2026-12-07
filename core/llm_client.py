@@ -584,7 +584,7 @@ class LMBionicClient:
         """
         target_m = (model_id or self.model_name).strip()
         sys_text = system_override or (
-            "Eres un modelo de lenguaje local ligero integrado en el simulador cognitivo de Aethelgard. "
+            "Eres un modelo de lenguaje local ligero integrado en el simulador cognitivo NPC Cognitive Lab. "
             "Responde de forma concisa, viva y sin rodeos."
         )
 
@@ -705,15 +705,23 @@ class LMBionicClient:
 
                 fenced = re.search(r"```(?:json)?\s*([\s\S]*?)```", content, re.IGNORECASE)
                 candidate = fenced.group(1).strip() if fenced else content
-                start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
-                if start != -1:
-                    candidate = candidate[start:]
+                decoder = json.JSONDecoder()
+                parsed_obj = None
                 try:
-                    return json.loads(candidate)
-                except (json.JSONDecodeError, ValueError) as jexc:
-                    logger.debug("JSON estructurado no parseable (%s | %s): %s", chosen_model, task_type, jexc)
-                    stats["queries_fallback"] += 1
-                    return None
+                    parsed_obj = json.loads(candidate)
+                except (json.JSONDecodeError, ValueError):
+                    for idx, ch in enumerate(candidate):
+                        if ch in "{[":
+                            try:
+                                parsed_obj, _ = decoder.raw_decode(candidate, idx)
+                                break
+                            except (json.JSONDecodeError, ValueError):
+                                continue
+                if parsed_obj is not None:
+                    return parsed_obj
+                logger.debug("JSON estructurado no parseable (%s | %s): %s", chosen_model, task_type, candidate[:180])
+                stats["queries_fallback"] += 1
+                return None
         except Exception as exc:
             logger.debug("Error HTTP en request_structured_json (%s | %s): %s", chosen_model, task_type, exc)
             stats["queries_total"] += 1
@@ -783,8 +791,12 @@ class LMBionicClient:
         loc_name = context_location.get("name", "Lugar comunal")
         loc_id = str(context_location.get("id", "")).lower()
         loc_type = context_location.get("space_type", "public")
+        era_id_ctx = str(context_location.get("era_id") or "").strip().lower()
+        era_name = str(context_location.get("era_name") or ("Aethelgard" if era_id_ctx in ("", "aethelgard_medieval") else era_id_ctx))
+        is_medieval_aethelgard = (era_id_ctx in ("", "aethelgard_medieval") and "aethelgard" in era_name.lower())
+        cur_name = str(context_location.get("currency_name") or "Monedas de Plata")
         atmo = context_location.get("atmosphere", {})
-        atmo_str = atmo.get("environment_headline", "Tiempo sereno en Aethelgard")
+        atmo_str = atmo.get("environment_headline", f"Tiempo sereno en {era_name}")
 
         if interaction_mode == "general_room_primary":
             turn_instruction = "TURNO: Eres el INTERLOCUTOR PRINCIPAL. Responde directamente a la petición desde tu oficio y personalidad."
@@ -795,17 +807,17 @@ class LMBionicClient:
 
         # Contexto condicional ESTRICTAMENTE ligado al rol/sala de ESTE NPC (0 tokens desperdiciados en otros NPCs)
         role_context_lines = []
-        if any(k in role_low for k in ("posader", "taberner", "cociner", "cervecer")) or "taberna" in loc_id:
+        if is_medieval_aethelgard and (any(k in role_low for k in ("posader", "taberner", "cociner", "cervecer")) or "taberna" in loc_id):
             role_context_lines.append(
-                "- Contexto laboral: Taberna El Roble atiende de 07:00 a 00:00 (cierra a medianoche). "
-                "Atiende pedidos concretos de comida/bebida con presteza (moneda: Monedas de Plata)."
+                f"- Contexto laboral: Taberna El Roble atiende de 07:00 a 00:00 (cierra a medianoche). "
+                f"Atiende pedidos concretos de comida/bebida con presteza (moneda: {cur_name})."
             )
-        elif any(k in role_low for k in ("madame", "dama", "cantora", "doncella")) or "meretrices" in loc_id:
+        elif is_medieval_aethelgard and (any(k in role_low for k in ("madame", "dama", "cantora", "doncella")) or "meretrices" in loc_id):
             role_context_lines.append(
                 "- Contexto de salón: Velada distinguida de tertulia, naipes, vino y laúd; "
                 "corresponde galantería educada con ingenio, rechaza tajantemente cualquier zafiedad."
             )
-        elif any(k in role_low for k in ("rondador", "sargento", "guardia", "centinela")):
+        elif is_medieval_aethelgard and any(k in role_low for k in ("rondador", "sargento", "guardia", "centinela")):
             role_context_lines.append(
                 "- Contexto de guardia: Mantén porte sobrio y protector usando tu utilería real (farol, capa, vara/lanza)."
             )
@@ -829,7 +841,7 @@ class LMBionicClient:
             "Responde en 1-2 frases naturales concluyendo siempre con puntuación final."
         )
 
-        sys_prompt = f"""Eres {name} ({age} años), {role} en Aethelgard.
+        sys_prompt = f"""Eres {name} ({age} años), {role} en {era_name}.
 ESTADO PAD: Placer={p:+.2f}, Arousal={a:.2f}, Dominancia={d:+.2f} ({emotion_desc} | {dominance_desc}).
 Valores: {values} | Afición: {hobby} | Tono: {tone}.{inner_life_block}
 ENTORNO: '{loc_name}' ({loc_type}) | Interlocutor: {interlocutor_name} | Clima/Hora: {atmo_str}.

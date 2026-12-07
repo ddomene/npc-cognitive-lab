@@ -260,7 +260,8 @@ async function loadWorldData(fullRefresh = true) {
   const hPlot = document.getElementById('header-plots');
   if (hPlot) hPlot.textContent = plotCount;
   const mapTitle = document.getElementById('map-title-badge');
-  if (mapTitle) mapTitle.textContent = `🗺️ Topología de Aethelgard (${locCount} Salas en 20 Biomas)`;
+  const initBiomesCnt = Object.keys(WORLD_DATA.spatial_biomes || {}).length || 20;
+  if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${WORLD_DATA.era_name || 'Aethelgard'} (${locCount} Salas en ${initBiomesCnt} Biomas)`;
   if (WORLD_DATA.chronos) updateEnvironmentalHUD(WORLD_DATA.chronos);
 
   if (isOnlineServer) {
@@ -268,33 +269,52 @@ async function loadWorldData(fullRefresh = true) {
       const res = await fetch('/api/world');
       if (res.ok) {
         const data = await res.json();
-        WORLD_DATA.locations = data.locations;
-        WORLD_DATA.plots = data.buildable_plots;
-        const liveLocs = data.total_locations || data.locations.length;
+        WORLD_DATA.locations = data.locations || [];
+        WORLD_DATA.plots = data.buildable_plots || [];
+        WORLD_DATA.world_name = data.world_name || WORLD_DATA.world_name;
+        WORLD_DATA.era_id = data.era_id || WORLD_DATA.era_id;
+        WORLD_DATA.era_name = data.era_name || WORLD_DATA.era_name;
+        WORLD_DATA.currency = data.currency || WORLD_DATA.currency;
+        if (!WORLD_DATA.locations.some(l => l.id === currentLocationId)) {
+          currentLocationId = data.default_location_id || (WORLD_DATA.locations[0] && WORLD_DATA.locations[0].id) || 'plaza_valle';
+          lastRenderedChatLocId = null;
+        }
+        const liveLocs = data.total_locations || WORLD_DATA.locations.length;
+        const liveBiomesCnt = Array.isArray(data.regions) ? data.regions.length : Object.keys(data.regions || {}).length;
         if (hLoc) hLoc.textContent = liveLocs;
-        if (mapTitle) mapTitle.textContent = `🗺️ Topología de Aethelgard (${liveLocs} Salas en 20 Biomas)`;
+        if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${data.era_name || 'Aethelgard'} (${liveLocs} Salas en ${liveBiomesCnt || initBiomesCnt} Biomas)`;
         const hPlots = document.getElementById('header-plots');
-        if (hPlots) hPlots.textContent = data.total_plots || (data.buildable_plots ? data.buildable_plots.length : 100);
+        if (hPlots) hPlots.textContent = data.total_plots ?? WORLD_DATA.plots.length;
         if (data.chronos) updateEnvironmentalHUD(data.chronos);
       }
       const npcsRes = await fetch('/api/npcs');
       if (npcsRes.ok) {
         const nData = await npcsRes.json();
-        WORLD_DATA.npcs = nData.npcs;
-        if (hNpc) hNpc.textContent = nData.total || nData.npcs.length;
+        WORLD_DATA.npcs = nData.npcs || [];
+        if (hNpc) hNpc.textContent = nData.total ?? WORLD_DATA.npcs.length;
+        if (WORLD_DATA.npcs.length > 0 && !WORLD_DATA.npcs.some(n => n.name === selectedWhisperTarget)) {
+          selectedWhisperTarget = WORLD_DATA.npcs[0].name;
+        }
       }
       if (fullRefresh) {
         const spRes = await fetch('/api/spatial/map');
         if (spRes.ok) {
           const spData = await spRes.json();
-          if (spData.biomes) {
+          if (spData.biomes && Object.keys(spData.biomes).length > 0) {
+            const nextBiomes = {};
+            const prevBiomes = WORLD_DATA.spatial_biomes || {};
             Object.keys(spData.biomes).forEach(bid => {
-              const b = spData.biomes[bid];
-              if (b && b.coords && !b.coords_2d) b.coords_2d = b.coords;
-              WORLD_DATA.spatial_biomes[bid] = Object.assign({}, WORLD_DATA.spatial_biomes[bid] || {}, b);
+              const b = Object.assign({}, spData.biomes[bid]);
+              if (b.coords && !b.coords_2d) b.coords_2d = b.coords;
+              nextBiomes[bid] = Object.assign({}, prevBiomes[bid] || {}, b);
             });
+            WORLD_DATA.spatial_biomes = nextBiomes;
+            const bKeys = Object.keys(nextBiomes);
+            if (window.selectedCartoNode && window.selectedCartoNode.type === 'biome' && !nextBiomes[window.selectedCartoNode.id] && bKeys.length) {
+              window.selectedCartoNode = { type: 'biome', id: bKeys[0] };
+            }
           }
-          if (Array.isArray(spData.passes) && spData.passes.length > 0) {
+          if (Array.isArray(spData.passes)) {
             const existingById = {};
             (WORLD_DATA.spatial_passes || []).forEach(p => { existingById[p.id] = p; });
             WORLD_DATA.spatial_passes = spData.passes.map(p => Object.assign({}, existingById[p.id] || {}, p));
@@ -307,10 +327,16 @@ async function loadWorldData(fullRefresh = true) {
   }
   if (typeof rebuildCartoLocationIndex === 'function') rebuildCartoLocationIndex();
   if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
+  if (typeof populateLabNPCSelector === 'function') populateLabNPCSelector(true);
   populateProfilerSelect();
   renderMapLocations();
   renderCensusTable();
+  renderPlots();
   updateCurrentLocationUI();
+  const cartoTab = document.getElementById('cartography-tab');
+  if (cartoTab && cartoTab.classList.contains('active') && typeof renderCartographyMap2D === 'function') {
+    renderCartographyMap2D();
+  }
 }
 
 function renderMapLocations() {
@@ -327,24 +353,25 @@ function renderMapLocations() {
     const locsInBiome = locations.filter(l => l.region === b.id);
     const bw = biomesWeathers[b.id] || { weather_icon: '☀️', weather_name: 'Despejado', temperature: 16.0 };
 
+    const safeBid = _escHtml(b.id);
     const section = document.createElement('div');
     section.className = 'biome-section';
     section.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:0.35rem; flex-wrap:wrap; gap:0.5rem;">
         <div class="biome-title" style="margin-bottom:0; font-size:0.95rem; display:flex; align-items:center; gap:0.5rem;">
-          <span>${b.icon} ${idx+1}. ${b.name}</span>
+          <span>${_escHtml(b.icon)} ${idx+1}. ${_escHtml(b.name)}</span>
           <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono); font-weight:400;">(${locsInBiome.length} Salas)</span>
         </div>
         <div style="font-family:var(--font-mono); font-size:0.75rem; display:flex; align-items:center; gap:0.65rem;">
-          <span style="color:#cbd5e1;">${bw.weather_icon} ${bw.weather_name}</span>
-          <strong style="color:${bw.temperature < 0 ? '#38bdf8' : (bw.temperature > 28 ? '#f87171' : '#34d399')};">${bw.temperature > 0 ? '+' : ''}${bw.temperature.toFixed(1)}°C</strong>
+          <span style="color:#cbd5e1;">${_escHtml(bw.weather_icon)} ${_escHtml(bw.weather_name)}</span>
+          <strong style="color:${bw.temperature < 0 ? '#38bdf8' : (bw.temperature > 28 ? '#f87171' : '#34d399')};">${bw.temperature > 0 ? '+' : ''}${Number(bw.temperature || 0).toFixed(1)}°C</strong>
         </div>
       </div>
-      <div class="locations-grid" id="grid-${b.id}" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:0.75rem;"></div>
+      <div class="locations-grid" id="grid-${safeBid}" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:0.75rem;"></div>
     `;
     container.appendChild(section);
 
-    const grid = section.querySelector(`#grid-${b.id}`);
+    const grid = section.querySelector('.locations-grid');
     locsInBiome.forEach(loc => {
       const box = document.createElement('div');
       box.className = `location-box ${loc.id === currentLocationId ? 'active' : ''}`;
@@ -357,10 +384,10 @@ function renderMapLocations() {
       box.innerHTML = `
         <div>
           <div class="loc-header">
-            <span class="loc-name">${loc.name}</span>
+            <span class="loc-name">${_escHtml(loc.name)}</span>
             <span class="loc-tag ${tagClass}">${tagLabel}</span>
           </div>
-          <div class="loc-desc">${loc.description}</div>
+          <div class="loc-desc">${_escHtml(loc.description)}</div>
         </div>
         <div class="loc-occupants">
           ${occupantsCount > 0 ? `👥 ${occupantsCount} NPCs presentes` : '<span style="color:#64748b;">(Vacío)</span>'}
@@ -538,7 +565,7 @@ function renderLocationAtmosphereAndAcoustics(loc) {
   const occupants = loc.occupants || [];
   const isNight = WORLD_DATA.chronos ? WORLD_DATA.chronos.is_night : false;
   const occNote = occupants.length > 0 
-    ? `Personas presentes en la sala: <strong>${occupants.join(', ')}</strong>.` 
+    ? `Personas presentes en la sala: <strong>${occupants.map(_escHtml).join(', ')}</strong>.` 
     : (isNight 
         ? 'No hay ningún habitante en la estancia en este momento; el establecimiento está cerrado y los vecinos descansan en sus hogares.' 
         : 'No hay ningún habitante en la estancia en este momento.');
@@ -547,11 +574,11 @@ function renderLocationAtmosphereAndAcoustics(loc) {
     <div class="msg-bubble msg-npc">
       <div class="msg-meta">
         <span>SISTEMA DE MUNDO VIVO</span>
-        <span>Acústica & Entorno — ${loc.name}</span>
+        <span>Acústica & Entorno — ${_escHtml(loc.name)}</span>
       </div>
-      <span class="stage-dir">(${acoustics})</span>
+      <span class="stage-dir">(${_escHtml(acoustics)})</span>
       <div class="speech-text">
-        Has entrado en <strong>${loc.name}</strong> (${typeLabel}).${ownerNote} ${loc.description} 
+        Has entrado en <strong>${_escHtml(loc.name)}</strong> (${_escHtml(typeLabel)}).${_escHtml(ownerNote)} ${_escHtml(loc.description)} 
         <div style="margin-top:0.35rem; font-size:0.8rem; color:var(--accent-blue);">${occNote}</div>
         <div style="margin-top:0.35rem; font-size:0.75rem; color:var(--text-muted); font-style:italic;">Puedes hablar en voz alta con <code>/say</code> para que te escuchen todos en la sala o seleccionar a un vecino para susurrarle en privado.</div>
       </div>
@@ -611,9 +638,9 @@ function updateCurrentLocationUI() {
         chip.innerHTML = `
           <div style="display:flex; align-items:center; gap:0.45rem;">
             <div style="width:24px; height:24px; flex-shrink:0;">${chipAvatar}</div>
-            <strong>${nObj.name}</strong>
+            <strong>${_escHtml(nObj.name)}</strong>
           </div>
-          <span style="font-size:0.7rem; color:var(--text-muted);">${nObj.role}</span>
+          <span style="font-size:0.7rem; color:var(--text-muted);">${_escHtml(nObj.role)}</span>
         `;
         listEl.appendChild(chip);
       }
@@ -627,8 +654,8 @@ function updateCurrentLocationUI() {
           <div style="display:flex; align-items:center; gap:0.5rem;">
             <div style="width:28px; height:28px; flex-shrink:0;">${itemAvatar}</div>
             <div class="npc-chat-info">
-              <span class="npc-chat-name">${nObj.name}</span>
-              <span class="npc-chat-role">${nObj.role}</span>
+              <span class="npc-chat-name">${_escHtml(nObj.name)}</span>
+              <span class="npc-chat-role">${_escHtml(nObj.role)}</span>
             </div>
           </div>
           <span style="font-size:0.68rem; color:var(--accent-blue);">Susurrar →</span>
@@ -1151,11 +1178,11 @@ function renderProfilerUI(t) {
   Object.values(t.layer_breakdown || {}).forEach(l => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><strong>${l.layer_name}</strong></td>
-      <td style="font-family:var(--font-mono);">${l.item_count}</td>
-      <td style="font-family:var(--font-mono);">${l.raw_bytes} B</td>
-      <td style="font-family:var(--font-mono); color:var(--accent-blue);">~${l.estimated_tokens}</td>
-      <td style="color:var(--text-muted); font-size:0.75rem;">${l.summary_description}</td>
+      <td><strong>${_escHtml(l.layer_name)}</strong></td>
+      <td style="font-family:var(--font-mono);">${Number(l.item_count || 0)}</td>
+      <td style="font-family:var(--font-mono);">${Number(l.raw_bytes || 0)} B</td>
+      <td style="font-family:var(--font-mono); color:var(--accent-blue);">~${Number(l.estimated_tokens || 0)}</td>
+      <td style="color:var(--text-muted); font-size:0.75rem;">${_escHtml(l.summary_description)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1209,22 +1236,23 @@ let currentModalNPC = 'Bruno';
     tr.style.cursor = 'pointer';
     tr.onclick = () => openNPCBrainModal(n.name);
     const avSvg = getNPCAvatarSVG(n, 28);
+    const safeNameAttr = _escHtml(n.name);
     tr.innerHTML = `
       <td>
         <div style="display:flex; align-items:center; gap:0.5rem;">
           <div style="width:28px; height:28px; flex-shrink:0; border-radius:50%; overflow:hidden; border:1px solid var(--border-color);">${avSvg}</div>
-          <strong style="color:var(--accent-blue);">🔍 ${n.name}</strong>
+          <strong style="color:var(--accent-blue);">🔍 ${safeNameAttr}</strong>
         </div>
       </td>
-      <td><span style="font-size:0.75rem; background:rgba(168,85,247,0.15); color:#c084fc; padding:2px 6px; border-radius:4px; font-family:var(--font-mono);">${familyText}</span></td>
-      <td style="color:var(--accent-gold); font-weight:500;">${n.role}</td>
-      <td style="font-family:var(--font-mono); font-size:0.75rem;">${n.age || 35}a</td>
-      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:#38bdf8;">🏠 ${n.residence_id}</span></td>
-      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${n.current_location}</span></td>
-      <td style="font-size:0.75rem; color:var(--text-muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${n.hobby || 'Artesanía'}</td>
+      <td><span style="font-size:0.75rem; background:rgba(168,85,247,0.15); color:#c084fc; padding:2px 6px; border-radius:4px; font-family:var(--font-mono);">${_escHtml(familyText)}</span></td>
+      <td style="color:var(--accent-gold); font-weight:500;">${_escHtml(n.role)}</td>
+      <td style="font-family:var(--font-mono); font-size:0.75rem;">${Number(n.age || 35)}a</td>
+      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:#38bdf8;">🏠 ${_escHtml(n.residence_id)}</span></td>
+      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${_escHtml(n.current_location)}</span></td>
+      <td style="font-size:0.75rem; color:var(--text-muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${_escHtml(n.hobby || 'Artesanía')}</td>
       <td style="display:flex; gap:0.4rem;">
-        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openNPCBrainModal('${n.name}')">🧠 Ver Cerebro & Grafos</button>
-        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); selectWhisperTarget('${n.name}'); switchTab('chat-tab');">💬 Hablar</button>
+        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openNPCBrainModal('${safeNameAttr}')">🧠 Ver Cerebro & Grafos</button>
+        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); selectWhisperTarget('${safeNameAttr}'); switchTab('chat-tab');">💬 Hablar</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -1254,15 +1282,15 @@ function renderPlots() {
     item.innerHTML = `
       <div>
         <div style="display:flex; align-items:center; gap:0.5rem;">
-          <span style="font-weight:600; font-size:0.85rem; color:#fff;">${p.name}</span>
-          <span style="font-size:0.68rem; background:rgba(56,189,248,0.12); color:#38bdf8; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${p.area_m2} m² | ${p.region.toUpperCase()}</span>
+          <span style="font-weight:600; font-size:0.85rem; color:#fff;">${_escHtml(p.name)}</span>
+          <span style="font-size:0.68rem; background:rgba(56,189,248,0.12); color:#38bdf8; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${Number(p.area_m2 || 0)} m² | ${_escHtml((p.region || '').toUpperCase())}</span>
         </div>
         <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">
-          ${p.is_constructed ? `✅ Construido: '${p.building_name}' por ${p.builder_id}` : `Madera: <strong>${p.current_wood}/${p.required_wood}</strong> | Piedra: <strong>${p.current_stone}/${p.required_stone}</strong>`}
+          ${p.is_constructed ? `✅ Construido: '${_escHtml(p.building_name)}' por ${_escHtml(p.builder_id)}` : `Madera: <strong>${Number(p.current_wood || 0)}/${Number(p.required_wood || 0)}</strong> | Piedra: <strong>${Number(p.current_stone || 0)}/${Number(p.required_stone || 0)}</strong>`}
         </div>
       </div>
       <div>
-        ${p.is_constructed ? '<span class="badge-sat badge-optimal">Edificado</span>' : `<button class="btn btn-secondary btn-sm" onclick="buildPlotPrompt('${p.id}')">🔨 Aportar +</button>`}
+        ${p.is_constructed ? '<span class="badge-sat badge-optimal">Edificado</span>' : `<button class="btn btn-secondary btn-sm" onclick="buildPlotPrompt('${_escHtml(p.id)}')">🔨 Aportar +</button>`}
       </div>
     `;
     pList.appendChild(item);
@@ -1270,12 +1298,15 @@ function renderPlots() {
 
   // Market Items
   const mList = document.getElementById('market-list');
-  mList.innerHTML = `
-    <div class="plot-item-card"><div><strong>Harina Blanca</strong> (Panadería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">15.00 FB/ud</div></div>
-    <div class="plot-item-card"><div><strong>Madera de Roble</strong> (Construcción)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">10.00 FB/ud</div></div>
-    <div class="plot-item-card"><div><strong>Bloque de Granito</strong> (Cantería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">12.00 FB/ud</div></div>
-    <div class="plot-item-card"><div><strong>Mena de Hierro</strong> (Forja)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">22.50 FB/ud</div></div>
-  `;
+  const curSym = _escHtml((WORLD_DATA.currency && WORLD_DATA.currency.symbol) || 'MP');
+  if (mList) {
+    mList.innerHTML = `
+      <div class="plot-item-card"><div><strong>Harina Blanca</strong> (Panadería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">15.00 ${curSym}/ud</div></div>
+      <div class="plot-item-card"><div><strong>Madera de Roble</strong> (Construcción)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">10.00 ${curSym}/ud</div></div>
+      <div class="plot-item-card"><div><strong>Bloque de Granito</strong> (Cantería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">12.00 ${curSym}/ud</div></div>
+      <div class="plot-item-card"><div><strong>Mena de Hierro</strong> (Forja)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">22.50 ${curSym}/ud</div></div>
+    `;
+  }
 }
 
 async function buildPlotPrompt(plotId) {
@@ -1520,7 +1551,7 @@ async function applySelectedModel() {
       });
       if (res.ok) {
         const data = await res.json();
-        box.innerHTML = `<span style="color:#34d399;">✔ Modelo Conmutado:</span> Ahora el motor de NPCs enviará sus inferencias a <strong>${data.active_model}</strong>.`;
+        box.innerHTML = `<span style="color:#34d399;">✔ Modelo Conmutado:</span> Ahora el motor de NPCs enviará sus inferencias a <strong>${_escHtml(data.active_model)}</strong>.`;
         checkLLMStatus();
         renderBenchmarkTable();
         return;
@@ -1530,7 +1561,7 @@ async function applySelectedModel() {
     }
   }
 
-  box.innerHTML = `<span style="color:#34d399;">✔ Modelo cambiado:</span> Modelo activo fijado en <strong>${selectedModel}</strong>.`;
+  box.innerHTML = `<span style="color:#34d399;">✔ Modelo cambiado:</span> Modelo activo fijado en <strong>${_escHtml(selectedModel)}</strong>.`;
   renderBenchmarkTable();
 }
 
@@ -1621,11 +1652,11 @@ function renderBenchmarkTable() {
     const tr = document.createElement('tr');
     tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
     tr.innerHTML = `
-      <td style="padding: 0.6rem 0.75rem; color: ${isActive ? 'var(--accent-gold)' : 'var(--text-main)'}; font-weight: ${isActive ? '700' : '400'};">${mId}</td>
-      <td style="padding: 0.6rem 0.75rem;">${b.queries}</td>
-      <td style="padding: 0.6rem 0.75rem; color: var(--accent-blue);">${avgLat}</td>
-      <td style="padding: 0.6rem 0.75rem; color: var(--accent-green);">${avgSpeed}</td>
-      <td style="padding: 0.6rem 0.75rem;">${b.successes} / ${b.fallbacks}</td>
+      <td style="padding: 0.6rem 0.75rem; color: ${isActive ? 'var(--accent-gold)' : 'var(--text-main)'}; font-weight: ${isActive ? '700' : '400'};">${_escHtml(mId)}</td>
+      <td style="padding: 0.6rem 0.75rem;">${Number(b.queries || 0)}</td>
+      <td style="padding: 0.6rem 0.75rem; color: var(--accent-blue);">${_escHtml(avgLat)}</td>
+      <td style="padding: 0.6rem 0.75rem; color: var(--accent-green);">${_escHtml(avgSpeed)}</td>
+      <td style="padding: 0.6rem 0.75rem;">${Number(b.successes || 0)} / ${Number(b.fallbacks || 0)}</td>
       <td style="padding: 0.6rem 0.75rem; color: ${isActive ? 'var(--accent-green)' : 'var(--text-muted)'};">${isActive ? '★ Activo' : 'Disponible'}</td>
     `;
     tbody.appendChild(tr);
@@ -1772,17 +1803,17 @@ function renderObservatoryRadarGrid() {
     card.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.35rem;">
         <div>
-          <strong style="color: #fff; font-size: 0.85rem;">${b.icon} ${b.short_name}</strong>
-          <div style="font-size: 0.68rem; color: var(--text-muted);">${b.name}</div>
+          <strong style="color: #fff; font-size: 0.85rem;">${_escHtml(b.icon)} ${_escHtml(b.short_name)}</strong>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">${_escHtml(b.name)}</div>
         </div>
         <span style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: ${bw.temperature < 0 ? '#38bdf8' : (bw.temperature > 28 ? '#f87171' : '#34d399')};">
-          ${bw.temperature > 0 ? '+' : ''}${bw.temperature.toFixed(1)}°C
+          ${bw.temperature > 0 ? '+' : ''}${Number(bw.temperature || 0).toFixed(1)}°C
         </span>
       </div>
 
       <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; margin-top: 0.4rem; background: var(--bg-surface); padding: 0.35rem 0.5rem; border-radius: 4px; font-family: var(--font-mono);">
-        <span>${bw.weather_icon} ${bw.weather_name}</span>
-        <span style="color: var(--text-muted);">💨 ${bw.wind_kmh || 10} km/h</span>
+        <span>${_escHtml(bw.weather_icon)} ${_escHtml(bw.weather_name)}</span>
+        <span style="color: var(--text-muted);">💨 ${Number(bw.wind_kmh || 10)} km/h</span>
       </div>
 
       <div style="margin-top: 0.45rem; font-size: 0.7rem; display: flex; justify-content: space-between; align-items: center;">
@@ -1873,7 +1904,7 @@ function refreshObservatoryTelemetryFeed() {
       div.className = 'obs-feed-item';
       div.dataset.type = ev.type || 'movement';
       div.style.cssText = 'padding: 0.35rem 0.5rem; background: var(--bg-surface); border-radius: 4px; border-left: 3px solid var(--accent-blue); display: flex; align-items: center; gap: 0.5rem; font-size: 0.76rem; font-family: var(--font-mono);';
-      div.innerHTML = `<span style="color:var(--accent-gold);">${ev.time_str || '12:00'}</span> <span>${ev.message}</span>`;
+      div.innerHTML = `<span style="color:var(--accent-gold);">${_escHtml(ev.time_str || '12:00')}</span> <span>${_escHtml(ev.message)}</span>`;
       feed.appendChild(div);
     });
   }

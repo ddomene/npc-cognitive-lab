@@ -29,7 +29,8 @@ class NarrativeFieldManager:
         self.attractors: Dict[str, NarrativeAttractor] = {}
         use_default = True
         if world_server is not None and getattr(world_server, "scenario", None) is not None:
-            use_default = bool(getattr(world_server.scenario, "use_default_aethelgard_catalog", True))
+            era_id = getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval")
+            use_default = bool(getattr(world_server.scenario, "use_default_aethelgard_catalog", True)) and era_id == "aethelgard_medieval"
         if use_default:
             self._init_default_attractors()
         else:
@@ -73,7 +74,8 @@ class NarrativeFieldManager:
     def refresh_for_world(self, world_server: Any):
         """Reconstruye atractores base acordes a la época y escenario cargados."""
         self.attractors.clear()
-        use_default = bool(getattr(getattr(world_server, "scenario", None), "use_default_aethelgard_catalog", True))
+        era_id = getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval")
+        use_default = bool(getattr(getattr(world_server, "scenario", None), "use_default_aethelgard_catalog", True)) and era_id == "aethelgard_medieval"
         if use_default:
             self._init_default_attractors()
         else:

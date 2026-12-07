@@ -45,6 +45,7 @@ from core.api_routes import (
 from core.memory_profiler import MemoryProfiler
 from core.multiplayer_influence import MultiplayerInfluenceEngine
 from core.resource_market import CityResourceMarket
+from core.services.era_world_service import parse_server_cli_args, reset_world_to_era
 from core.world_server import WorldServer
 
 
@@ -235,10 +236,15 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                 self._send_json_response({"error": str(exc)}, status=500)
 
 
-def run_server(port: int = 8000, host: Optional[str] = None):
-    bind_host = host if host is not None else os.environ.get("NPC_HOST", "127.0.0.1")
-    httpd = ThreadingHTTPServer((bind_host, port), NPCWorldAPIHandler)
-    print(f"NPC COGNITIVE LAB v2 | http://{bind_host}:{port} | LLM: {world_server.llm_client.endpoint_url} | {len(world_server.npcs)} NPCs")
+def run_server(port: Optional[int] = None, host: Optional[str] = None, era_id: Optional[str] = None):
+    cli_port, cli_host, cli_era = parse_server_cli_args(sys.argv[1:]) if port is None else (port, host or os.environ.get("NPC_HOST", "127.0.0.1"), era_id)
+    bind_port = cli_port if port is None else port
+    bind_host = host if host is not None else cli_host
+    target_era = era_id or cli_era
+    if target_era and target_era != world_server.era_package.era_id:
+        reset_world_to_era(world_server, target_era, city_market=city_market)
+    httpd = ThreadingHTTPServer((bind_host, bind_port), NPCWorldAPIHandler)
+    print(f"NPC COGNITIVE LAB v2 | http://{bind_host}:{bind_port} | Era: {world_server.era_package.era_id} | {len(world_server.npcs)} NPCs")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
@@ -246,7 +252,4 @@ def run_server(port: int = 8000, host: Optional[str] = None):
 
 
 if __name__ == "__main__":
-    p = 8000
-    if len(sys.argv) > 1 and sys.argv[1].isdigit():
-        p = int(sys.argv[1])
-    run_server(p)
+    run_server()

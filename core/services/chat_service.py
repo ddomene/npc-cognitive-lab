@@ -95,18 +95,21 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
             atmo_snap = ws.chronos.get_atmospheric_state(loc_region)
             cur_tick = ws.chronos.tick
             era_tech_p = _era_world_service.build_era_and_tech_briefing(ws, primary["name"], query=message)
+            era_cur = getattr(getattr(ws, "era_package", None), "currency", None)
             primary_ctx_loc = {
                 **loc_snapshot,
                 "tick": cur_tick,
                 "atmosphere": atmo_snap,
                 "era_tech_context": era_tech_p["briefing_text"],
                 "known_technologies": era_tech_p["known_technologies"],
+                "era_id": getattr(getattr(ws, "era_package", None), "era_id", "aethelgard_medieval"),
                 "era_name": era_tech_p["era_name"],
                 "year_str": era_tech_p["year_str"],
+                "currency_name": era_cur.name if era_cur else "Monedas de Plata",
+                "currency_symbol": era_cur.symbol if era_cur else "MP",
             }
 
             # Evaluación previa por Fast Decision Gate (Hindsight & GARP style: 0ms, 0 tokens)
-            era_cur = getattr(getattr(ws, "era_package", None), "currency", None)
             gate_eval = FastDecisionGate.evaluate_request(
                 npc_profile=primary_profile,
                 user_message=message,
@@ -244,14 +247,18 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
 
         if secondary:
             era_tech_s = _era_world_service.build_era_and_tech_briefing(ws, secondary["name"], query=message)
+            era_cur_s = getattr(getattr(ws, "era_package", None), "currency", None)
             secondary_ctx_loc = {
                 **loc_snapshot,
                 "tick": ws.chronos.tick,
                 "atmosphere": ws.chronos.get_atmospheric_state(loc_region),
                 "era_tech_context": era_tech_s["briefing_text"],
                 "known_technologies": era_tech_s["known_technologies"],
+                "era_id": getattr(getattr(ws, "era_package", None), "era_id", "aethelgard_medieval"),
                 "era_name": era_tech_s["era_name"],
                 "year_str": era_tech_s["year_str"],
+                "currency_name": era_cur_s.name if era_cur_s else "Monedas de Plata",
+                "currency_symbol": era_cur_s.symbol if era_cur_s else "MP",
             }
             if not primary_resolved_by_gate:
                 ag_sec = ws.get_or_create_full_agent(secondary["name"])
@@ -419,17 +426,19 @@ def whisper_direct_npc_chat(ws, npc_name: str, player_name: str, message: str) -
         w_profile = {**npc_snap, "cortex": w_cortex, "psyche": ag_w.sheet.psyche if ag_w else None}
         cur_tick = ws.chronos.tick
         era_tech_w = _era_world_service.build_era_and_tech_briefing(ws, real_name, query=message)
+        era_cur_w = getattr(getattr(ws, "era_package", None), "currency", None)
         ctx_loc_snap = {
             **loc_snap,
             "tick": cur_tick,
             "atmosphere": ws.chronos.get_atmospheric_state(loc.region),
             "era_tech_context": era_tech_w["briefing_text"],
             "known_technologies": era_tech_w["known_technologies"],
+            "era_id": getattr(getattr(ws, "era_package", None), "era_id", "aethelgard_medieval"),
             "era_name": era_tech_w["era_name"],
             "year_str": era_tech_w["year_str"],
+            "currency_name": era_cur_w.name if era_cur_w else "Monedas de Plata",
+            "currency_symbol": era_cur_w.symbol if era_cur_w else "MP",
         }
-
-        era_cur_w = getattr(getattr(ws, "era_package", None), "currency", None)
         w_gate = FastDecisionGate.evaluate_request(
             npc_profile=w_profile,
             user_message=message,

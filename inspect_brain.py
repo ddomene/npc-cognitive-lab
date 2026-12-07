@@ -57,12 +57,38 @@ def print_summary_table(world_server: WorldServer):
 
 
 def main():
-    world_server = WorldServer(enable_local_llm=False)
-    args = sys.argv[1:]
+    raw_args = list(sys.argv[1:])
+    era_id = "aethelgard_medieval"
+    db_path = None
+    args = []
+    i = 0
+    while i < len(raw_args):
+        if raw_args[i] == "--era" and i + 1 < len(raw_args):
+            era_id = raw_args[i + 1].strip() or era_id
+            i += 2
+        elif raw_args[i] == "--db" and i + 1 < len(raw_args):
+            db_path = raw_args[i + 1].strip() or None
+            i += 2
+        else:
+            args.append(raw_args[i])
+            i += 1
+
+    try:
+        world_server = WorldServer(enable_local_llm=False, era_id=era_id)
+    except ValueError as exc:
+        print(f"Error: {exc}")
+        return
+    if db_path:
+        load_res = world_server.load_state(db_path=db_path)
+        if not load_res.get("success"):
+            print(f"Error cargando SQLite '{db_path}': {load_res.get('reason')}")
+            return
+
+    default_npc = "Valia" if "Valia" in world_server.npcs else next(iter(world_server.npcs.keys()), "Valia")
 
     if not args:
-        target = "Valia"
-        print(f"[!] Ningún NPC especificado. Mostrando cerebro de '{target}' por defecto.\n")
+        target = default_npc
+        print(f"[!] Ningún NPC especificado. Mostrando cerebro de '{target}' ({world_server.era_package.name}) por defecto.\n")
         brain = world_server.get_npc_full_brain(target)
         if brain:
             print(BrainInspector.render_ascii_dashboard(brain))
@@ -78,11 +104,11 @@ def main():
 
     if first_arg in ("--interactive", "-i"):
         print("=" * 60)
-        print("  BRAIN INSPECTOR INTERACTIVO (AETHELGARD v40)")
+        print(f"  BRAIN INSPECTOR INTERACTIVO ({world_server.era_package.name})")
         print("=" * 60)
         for idx, n in enumerate(list(world_server.npcs.keys())[:25], 1):
             print(f"  {idx:2d}. {n:<14} ({world_server.npcs[n].get('role')})")
-        print("  ... escribe cualquier nombre de los 205 NPCs para inspeccionar.")
+        print(f"  ... escribe cualquier nombre de los {len(world_server.npcs)} NPCs para inspeccionar.")
         while True:
             try:
                 choice = input("\nNombre del NPC (o 'exit'): ").strip()
@@ -94,11 +120,11 @@ def main():
             if brain:
                 print(BrainInspector.render_ascii_dashboard(brain))
             else:
-                print(f"NPC '{choice}' no encontrado en Aethelgard.")
+                print(f"NPC '{choice}' no encontrado en {world_server.era_package.name}.")
         return
 
     if first_arg in ("--json", "-j"):
-        target_name = args[1] if len(args) > 1 else "Valia"
+        target_name = args[1] if len(args) > 1 else default_npc
         brain = world_server.get_npc_full_brain(target_name)
         if brain:
             print(json.dumps(brain, ensure_ascii=False, indent=2))
@@ -110,7 +136,7 @@ def main():
     if brain:
         print(BrainInspector.render_ascii_dashboard(brain))
     else:
-        print(f"Error: El NPC '{first_arg}' no existe en Aethelgard ({len(world_server.npcs)} habitantes). Usa '--all'.")
+        print(f"Error: El NPC '{first_arg}' no existe en {world_server.era_package.name} ({len(world_server.npcs)} habitantes). Usa '--all'.")
 
 
 if __name__ == "__main__":

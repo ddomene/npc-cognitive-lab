@@ -36,17 +36,42 @@ class MarketCommodity:
 
 
 class CityResourceMarket:
-    """Mercado central gremial de Aethelgard."""
-    def __init__(self):
-        self.commodities: Dict[str, MarketCommodity] = {
+    """Mercado central regional de recursos escasos (multi-época)."""
+    def __init__(self, era_package: Optional[Any] = None):
+        self.era_name: str = "Aethelgard"
+        self.currency_name: str = "Monedas de Plata"
+        self.currency_symbol: str = "MP"
+        self.commodities: Dict[str, MarketCommodity] = {}
+        self.price_history: List[Dict[str, Any]] = []
+        self.last_supply_disruptions: List[str] = []
+        self.reset_for_era(era_package)
+
+    def set_era_context(self, era_package: Optional[Any] = None):
+        """Sincroniza nombre de época y divisa del mercado sin perder stock ni precios."""
+        if era_package is None:
+            self.era_name = "Aethelgard"
+            self.currency_name = "Monedas de Plata"
+            self.currency_symbol = "MP"
+            return
+        self.era_name = getattr(era_package, "name", None) or "Aethelgard"
+        cur = getattr(era_package, "currency", None)
+        if cur is not None:
+            self.currency_name = getattr(cur, "name", "Monedas de Plata") or "Monedas de Plata"
+            self.currency_symbol = getattr(cur, "symbol", "MP") or "MP"
+
+    def reset_for_era(self, era_package: Optional[Any] = None):
+        """Reinicia el mercado en sitio conservando la referencia de objeto (compatible con server.py)."""
+        self.set_era_context(era_package)
+        self.commodities.clear()
+        self.commodities.update({
             "trigo": MarketCommodity(id="trigo", name="Sacos de Trigo de Tierras Altas", base_price=8.0, current_price=8.0, total_stock=50.0, daily_consumption=12.0, origin_biome="granja"),
             "harina": MarketCommodity(id="harina", name="Harina Blanca de Fuerza", base_price=15.0, current_price=15.0, total_stock=30.0, daily_consumption=10.0, origin_biome="granja"),
             "madera_roble": MarketCommodity(id="madera_roble", name="Leña Seca de Roble de Sombraverde", base_price=10.0, current_price=10.0, total_stock=40.0, daily_consumption=8.0, origin_biome="bosque"),
             "herramientas_hierro": MarketCommodity(id="herramientas_hierro", name="Herramientas de Forja y Corte", base_price=45.0, current_price=45.0, total_stock=15.0, daily_consumption=2.0, origin_biome="cantera"),
-            "cebada_malta": MarketCommodity(id="cebada_malta", name="Cebada Malteada y Lúpulo del Valle", base_price=12.0, current_price=12.0, total_stock=25.0, daily_consumption=6.0, origin_biome="costa")
-        }
-        self.price_history: List[Dict[str, Any]] = []
-        self.last_supply_disruptions: List[str] = []
+            "cebada_malta": MarketCommodity(id="cebada_malta", name="Cebada Malteada y Lúpulo del Valle", base_price=12.0, current_price=12.0, total_stock=25.0, daily_consumption=6.0, origin_biome="costa"),
+        })
+        self.price_history.clear()
+        self.last_supply_disruptions.clear()
 
     def get_commodity(self, comm_id: str) -> Optional[MarketCommodity]:
         return self.commodities.get(comm_id.lower())
@@ -171,7 +196,7 @@ class CityResourceMarket:
         if buyer_funds < total_cost:
             return {
                 "success": False,
-                "reason": f"Fondos insuficientes. Se requieren {total_cost:.2f} Monedas de Plata pero {buyer_name} tiene {buyer_funds:.2f}."
+                "reason": f"Fondos insuficientes. Se requieren {total_cost:.2f} {self.currency_name} pero {buyer_name} tiene {buyer_funds:.2f}."
             }
 
         comm.total_stock = round(comm.total_stock - quantity, 2)
@@ -192,14 +217,19 @@ class CityResourceMarket:
         }
 
     def dump_market_report(self) -> str:
+        header = (
+            "MERCADO GREMIAL DE RECURSOS ESCASOS DE AETHELGARD"
+            if self.era_name == "Aethelgard"
+            else f"MERCADO REGIONAL DE RECURSOS — {self.era_name.upper()} ({self.currency_symbol})"
+        )
         lines = [
             "=================================================================",
-            "MERCADO GREMIAL DE RECURSOS ESCASOS DE AETHELGARD",
+            header,
             "================================================================="
         ]
         for c in self.commodities.values():
             status = "CRÍTICO" if c.total_stock < c.daily_consumption else ("TENSOR" if c.total_stock < c.daily_consumption * 2.5 else "ABUNDANTE")
             lines.append(f"  • {c.name.upper()} ({c.id}):")
-            lines.append(f"      Precio: {c.current_price:.2f} MP (Base: {c.base_price:.2f} MP) | Stock: {c.total_stock:.1f} uds | Estado: [{status}]")
+            lines.append(f"      Precio: {c.current_price:.2f} {self.currency_symbol} (Base: {c.base_price:.2f} {self.currency_symbol}) | Stock: {c.total_stock:.1f} uds | Estado: [{status}]")
         lines.append("=================================================================")
         return "\n".join(lines)

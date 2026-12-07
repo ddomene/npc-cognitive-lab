@@ -970,7 +970,7 @@ function renderEpistemicNodeDetails(node, graphData) {
       <strong>Conceptos Conectados:</strong><br>${edgePills || '<span style="font-style:italic;">Nodo terminal</span>'}
     </div>
     <div style="font-size:0.7rem; color:var(--text-muted);">
-      <strong>Etiquetas:</strong> ${(node.tags || []).join(', ')}
+      <strong>Etiquetas:</strong> ${(node.tags || []).map(_bmEsc).join(', ')}
     </div>
   `;
 }

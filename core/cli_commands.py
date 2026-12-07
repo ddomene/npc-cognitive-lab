@@ -396,8 +396,11 @@ def _cmd_perceive_spatial(cli: Any, args: str) -> bool:
     if len(sp) < 4:
         print("Uso: /perceive_spatial <texto> | <distancia_m> | <angulo_deg> | <ruido_db>")
     else:
-        res = cli.agent.perceive_spatial(sp[0], float(sp[1]), float(sp[2]), float(sp[3]))
-        print(res.get("outcome") or res.get("sensory_details"))
+        try:
+            res = cli.agent.perceive_spatial(sp[0], float(sp[1]), float(sp[2]), float(sp[3]))
+            print(res.get("outcome") or res.get("sensory_details"))
+        except ValueError:
+            print("✖ Distancia, ángulo y ruido deben ser valores numéricos.")
     return True
 
 
@@ -521,8 +524,13 @@ def _cmd_buy(cli: Any, args: str) -> bool:
     if len(bp) < 2:
         print("Uso: /buy <recurso> <cantidad>")
     else:
+        try:
+            qty = float(bp[1])
+        except ValueError:
+            print("✖ La cantidad debe ser numérica.")
+            return True
         res = cli.city_market.execute_transaction(
-            cli.agent.name, bp[0], float(bp[1]), cli.agent.sheet.inventory.silver_coins
+            cli.agent.name, bp[0], qty, cli.agent.sheet.inventory.silver_coins
         )
         if res.get("success"):
             cli.agent.sheet.inventory.silver_coins = round(cli.agent.sheet.inventory.silver_coins - res["total_cost"], 2)
@@ -559,8 +567,13 @@ def _cmd_build(cli: Any, args: str) -> bool:
     if len(bp) < 3:
         print("Uso: /build <plot_id> <madera> <piedra> [nombre_edificio]")
     else:
+        try:
+            wood, stone = int(bp[1]), int(bp[2])
+        except ValueError:
+            print("✖ Madera y piedra deben ser enteros.")
+            return True
         bname = bp[3] if len(bp) > 3 else "Taller Comunal"
-        print(cli.world_server.contribute_to_buildable_plot(bp[0], cli.player_name, int(bp[1]), int(bp[2]), bname))
+        print(cli.world_server.contribute_to_buildable_plot(bp[0], cli.player_name, wood, stone, bname))
     return True
 
 
@@ -989,17 +1002,23 @@ def _cmd_era(cli: Any, args: str) -> bool:
     parts = args.split()
     if len(parts) >= 2 and parts[0].lower() == "switch":
         force = any(p.lower() == "--force" for p in parts[2:])
-        res = ws.switch_era(parts[1], force=force, reason="cli_switch")
-        print(f"{'✔' if res.get('success') else '✖'} {res}")
+        try:
+            res = ws.switch_era(parts[1], force=force, reason="cli_switch")
+            print(f"{'✔' if res.get('success') else '✖'} {res}")
+        except ValueError as ve:
+            print(f"✖ {ve}")
         return True
     if len(parts) >= 2 and parts[0].lower() == "readiness":
-        r = ws.era_transitions.evaluate_transition_readiness(ws, parts[1])
-        print(
-            f"\n=== Preparación No Determinista hacia '{parts[1]}' (Elegible={r['eligible']}, "
-            f"{r['conditions_met_count']}/{r['conditions_total']}, score={r['overall_readiness']:.2f}) ==="
-        )
-        for k, v in r["conditions"].items():
-            print(f"  [{'✓' if v['met'] else ' '}] {k}: {v['detail']}")
+        try:
+            r = ws.era_transitions.evaluate_transition_readiness(ws, parts[1])
+            print(
+                f"\n=== Preparación No Determinista hacia '{parts[1]}' (Elegible={r['eligible']}, "
+                f"{r['conditions_met_count']}/{r['conditions_total']}, score={r['overall_readiness']:.2f}) ==="
+            )
+            for k, v in r["conditions"].items():
+                print(f"  [{'✓' if v['met'] else ' '}] {k}: {v['detail']}")
+        except ValueError as ve:
+            print(f"✖ {ve}")
         return True
     st = ws.get_era_status()
     print(
@@ -1083,10 +1102,38 @@ def _cmd_societies(cli: Any, args: str) -> bool:
         res = ws.multi_society.step_inter_society_cycle(world_server=ws, years=yrs, tick=ws.chronos.tick)
         print(f"🌍 Evolución multi-sociedad ({yrs} años): épocas={res['era_spread']} | desfase={res['has_asynchronous_era_lag']} | eventos={len(res['events'])}")
         return True
+    if parts and parts[0].lower() == "trade":
+        soc_id = parts[1] if len(parts) > 1 else next(iter(ws.multi_society.societies.keys()), "")
+        action = parts[2].lower() if len(parts) > 2 else "import_specialty"
+        tech_id = parts[3] if len(parts) > 3 else None
+        res = ws.multi_society.execute_inter_society_trade(
+            world_server=ws, society_id=soc_id, action=action, tech_id=tech_id, tick=ws.chronos.tick
+        )
+        print(f"{'🤝' if res.get('success') else '✖'} {res}")
+        return True
     ov = ws.multi_society.get_overview()
     print(f"\n=== Panorama Multi-Sociedad (Desfase de épocas={ov['has_asynchronous_era_lag']}) ===")
     for s in ov["societies"]:
         print(f"  • {s['name']} [{s['era_id']}] | Pob={s['population']} | Apertura={s['openness']} | Espec={s['specializations']} | Techs={s['known_tech_ids']}")
+    return True
+
+
+def _cmd_compare_seeds(cli: Any, args: str) -> bool:
+    from core.era_engine import EraRegistry
+    from core.services.era_world_service import compare_civilization_seeds
+    parts = args.split()
+    era_id = parts[0] if len(parts) >= 1 else cli.world_server.era_package.era_id
+    if era_id not in set(EraRegistry.list_era_ids()):
+        print(f"✖ Época desconocida: '{era_id}'. Disponibles: {EraRegistry.list_era_ids()}")
+        return True
+    seed_a = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 101
+    seed_b = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else 202
+    decades = int(parts[3]) if len(parts) >= 4 and parts[3].isdigit() else 5
+    rep = compare_civilization_seeds(era_id=era_id, seed_a=seed_a, seed_b=seed_b, decades=decades)
+    print(f"\n=== Comparativa de Divergencia Civilizatoria ({era_id}) ===")
+    print(f"  {rep['diff']['summary']}")
+    print(f"  Semilla A ({seed_a}): {rep['world_a']['technologies_count']} techs, {rep['world_a']['materials_count']} mats, pob={rep['world_a']['population_end']}")
+    print(f"  Semilla B ({seed_b}): {rep['world_b']['technologies_count']} techs, {rep['world_b']['materials_count']} mats, pob={rep['world_b']['population_end']}")
     return True
 
 
@@ -1190,5 +1237,6 @@ CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/timeskip": _cmd_timeskip,
     "/rules": _cmd_rules,
     "/societies": _cmd_societies,
+    "/compare_seeds": _cmd_compare_seeds,
     "/v2_benchmark": _cmd_v2_benchmark,
 }

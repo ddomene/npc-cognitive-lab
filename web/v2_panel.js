@@ -210,6 +210,13 @@ async function refreshV2Dashboard() {
   }
 }
 
+async function _v2SyncGlobalUI() {
+  if (typeof loadWorldData === "function") {
+    await loadWorldData(true);
+  }
+  await refreshV2Dashboard();
+}
+
 async function v2SwitchEra(societalChoice) {
   const sel = document.getElementById("v2-target-era-select");
   const out = document.getElementById("v2-multiscale-output");
@@ -232,7 +239,26 @@ async function v2SwitchEra(societalChoice) {
       ? `Resolución de época (${societalChoice || "switch"} -> ${target}): transitioned=${r.data.transitioned !== false}`
       : `Bloqueado (${r.status}): ${r.data.error || "condiciones no cumplidas"}`;
   }
-  await refreshV2Dashboard();
+  await _v2SyncGlobalUI();
+}
+
+async function v2ResetScenario() {
+  const sel = document.getElementById("v2-target-era-select");
+  const out = document.getElementById("v2-multiscale-output");
+  if (!sel) return;
+  const target = sel.value;
+  const r = await _v2FetchJson("/api/v2/world/reset", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ era_id: target }),
+  });
+  if (out) {
+    out.dataset.userRan = "1";
+    out.textContent = r.ok
+      ? `Escenario nativo cargado: ${r.data.scenario_id} (${r.data.era_id}) · Sala inicial: ${r.data.default_location_id}`
+      : `Error cargando escenario (${r.status}): ${(r.data && r.data.error) || JSON.stringify(r.data)}`;
+  }
+  await _v2SyncGlobalUI();
 }
 
 async function v2AdvanceMultiscale() {
@@ -267,7 +293,7 @@ async function v2AdvanceMultiscale() {
         (r.data.interval.interrupted ? ` | INTERRUMPIDO: ${(r.data.interval.interrupt_reasons || []).join(", ")}` : "")
       : `Error (${r.status}): ${(r.data && r.data.error) || JSON.stringify(r.data)}`;
   }
-  await refreshV2Dashboard();
+  await _v2SyncGlobalUI();
 }
 
 async function v2LoadChronicle() {
@@ -344,10 +370,11 @@ async function v2TradeSociety() {
       ? `Comercio inter-civilizatorio: ${r.data.society_name} entregó '${r.data.commodity_name}' (stock=${r.data.stock_after}, precio=${r.data.unit_price}).`
       : `Error comercio (${r.status}): ${(r.data && r.data.error) || JSON.stringify(r.data)}`;
   }
-  await refreshV2Dashboard();
+  await _v2SyncGlobalUI();
 }
 
 let _v2EventSource = null;
+let _v2LastSseSig = null;
 
 function v2ToggleLiveStream() {
   const btn = document.getElementById("v2-sse-btn");
@@ -355,6 +382,7 @@ function v2ToggleLiveStream() {
   if (_v2EventSource) {
     _v2EventSource.close();
     _v2EventSource = null;
+    _v2LastSseSig = null;
     if (btn) btn.textContent = "📡 Stream SSE";
     if (st) st.textContent = "Stream SSE: detenido";
     return;
@@ -374,6 +402,15 @@ function v2ToggleLiveStream() {
           `Stream SSE activo · ${d.formatted_year} (${d.era_id}) · Pob=${d.population} · Mat=${d.emergent_materials_count} · Tech=${d.technologies_count}` +
           (d.latest_tech ? ` · Última: ${d.latest_tech.name} v${d.latest_tech.version}` : "");
       }
+      const hTick = document.getElementById("header-tick");
+      if (hTick && d.tick != null) hTick.textContent = d.tick;
+      const hNpc = document.getElementById("header-npcs");
+      if (hNpc && d.population != null) hNpc.textContent = d.population;
+      const sig = `${d.era_id}:${d.calendar_year}:${d.technologies_count}:${d.emergent_materials_count}`;
+      if (_v2LastSseSig !== null && sig !== _v2LastSseSig) {
+        refreshV2Dashboard();
+      }
+      _v2LastSseSig = sig;
     } catch (_) {
       if (st) st.textContent = "Stream SSE activo (evento recibido)";
     }

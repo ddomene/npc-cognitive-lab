@@ -734,12 +734,20 @@ class ConversationalArbiter:
 
         p_label = primary_name or ("Valia" if name != "Valia" else "Tressa")
 
-        # --- CASO 0b: CONCIENCIA TECNOLÓGICA E HISTÓRICA EMERGENTE (v2 Bloque 6) ---
+        # --- CASO 0b: CONCIENCIA DE ÉPOCA, AÑO Y TECNOLOGÍA EMERGENTE (v2 Bloques 6 & 9) ---
         known_techs = location.get("known_technologies") or []
+        era_id_loc = str(location.get("era_id") or "").strip().lower()
+        era_lbl = location.get("era_name") or ""
+        year_lbl = location.get("year_str") or ""
+        loc_display = location.get("name") or "nuestra comunidad"
         tech_query_kws = (
             "invent", "tecnolog", "descubr", "ciencia", "experimento", "material",
             "avance", "prototipo", "máquina", "maquina", "horno", "prensa", "molino",
             "alambique", "turbina", "época", "epoca", "historia", "innovaci",
+        )
+        era_orientation_kws = (
+            "qué año", "que año", "en qué año", "en que año", "qué época", "que epoca",
+            "dónde estamos", "donde estamos", "qué lugar", "que lugar",
         )
         matched_tech = None
         for t in known_techs:
@@ -754,14 +762,13 @@ class ConversationalArbiter:
             tver = chosen.get("version", 1)
             tinv = chosen.get("inventor_npc", "nuestros artesanos")
             tprod = chosen.get("product_name", tname)
-            era_lbl = location.get("era_name") or "nuestra comunidad"
-            year_lbl = location.get("year_str") or ""
+            era_title = era_lbl or "nuestra comunidad"
             if is_primary:
                 if rel == "inventor":
                     stage_dir = "se endereza con brillo de orgullo técnico en la mirada mientras señala sus notas de taller"
                     speech = (
                         f"Precisamente fui yo quien desarrolló {tname} (v{tver}), {player_name}. "
-                        f"Nació de probar combinaciones reales hasta conseguir producir {tprod} de forma fiable aquí en {era_lbl}"
+                        f"Nació de probar combinaciones reales hasta conseguir producir {tprod} de forma fiable aquí en {era_title}"
                         + (f" ({year_lbl})" if year_lbl else "")
                         + ". Ya circula entre los vecinos y sigue mejorando."
                     )
@@ -774,7 +781,7 @@ class ConversationalArbiter:
                 else:
                     stage_dir = "inclina la cabeza haciendo memoria de lo que se comenta en plazas y talleres"
                     speech = (
-                        f"En {era_lbl} no se habla de otra cosa, {player_name}: {tinv} sacó adelante {tname} (v{tver}), "
+                        f"En {era_title} no se habla de otra cosa, {player_name}: {tinv} sacó adelante {tname} (v{tver}), "
                         f"con la que ya producen {tprod}. Quien la ha probado dice que marca un antes y un después."
                     )
                 return {"stage_direction": stage_dir, "speech": speech}
@@ -782,6 +789,14 @@ class ConversationalArbiter:
                 stage_dir = "interviene desde un lado asintiendo con curiosidad"
                 speech = f"Es cierto, {player_name}; ese avance de {tname} (v{tver}) ya se nota en el mercado local."
                 return {"stage_direction": stage_dir, "speech": speech}
+        elif era_lbl and (any(k in msg_lower for k in era_orientation_kws) or any(k in msg_lower for k in ("avance", "avances", "tecnolog", "invent", "descubr"))):
+            stage_dir = "te observa con serenidad situada en el entorno presente"
+            yr_part = f" (año {year_lbl})" if year_lbl else ""
+            speech = (
+                f"Estamos en {loc_display}, dentro de {era_lbl}{yr_part}, {player_name}. "
+                f"Por mi parte ejerzo como {role}; todavía estamos evaluando nuevas líneas técnicas y materiales antes de validar el próximo avance."
+            )
+            return {"stage_direction": stage_dir, "speech": speech}
 
         # --- CASO 0: RECONCILIACIÓN CAUTELOSA TRAS OFENSA (INERCIA EMOCIONAL PAD) ---
         has_prior_moral = False
@@ -1201,7 +1216,7 @@ class ConversationalArbiter:
                     return {"stage_direction": stage_dir, "speech": speech}
                 elif "barda" in role_lower or name == "Lyra":
                     stage_dir = "rasguea una nota juguetona en el laúd apoyando la barbilla en la madera"
-                    speech = f"Hasta los leñadores más fieros de Sombraverde callan cuando Tressa sirve esa carne; te aseguro que vale cada FreeBuck."
+                    speech = f"Hasta los leñadores más fieros de Sombraverde callan cuando Tressa sirve esa carne; te aseguro que vale cada moneda de plata."
                     return {"stage_direction": stage_dir, "speech": speech}
 
                 # --- CASO 5.5: CLIMA, TIEMPO ATMOSFÉRICO, RUTAS Y PASOS CORTADOS ---
@@ -1307,6 +1322,11 @@ class ConversationalArbiter:
             speech = f"Salud, {player_name}. Si aprecias la buena malta tostada, estás en el lugar idóneo."
         else:
             stage_dir = "te saluda con un gesto sobrio de cabeza acorde a su labor"
-            speech = f"Salud, {player_name}. Cada quien tiene hoy sus quehaceres en el valle; dime si hay algo en lo que pueda orientarte."
+            is_non_medieval = bool(era_id_loc and era_id_loc != "aethelgard_medieval")
+            if is_non_medieval and era_lbl:
+                yr_note = f" ({year_lbl})" if year_lbl else ""
+                speech = f"Saludos, {player_name}. Aquí en {loc_display} ({era_lbl}{yr_note}) sigo atendiendo mi labor de {role}; dime en qué puedo orientarte."
+            else:
+                speech = f"Salud, {player_name}. Cada quien tiene hoy sus quehaceres en el valle; dime si hay algo en lo que pueda orientarte."
 
         return {"stage_direction": stage_dir, "speech": speech}

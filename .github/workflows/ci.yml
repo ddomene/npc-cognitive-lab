@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - name: Checkout repository
@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install dependencies
+      - name: Install dependencies (editable dev)
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
@@ -38,6 +38,7 @@ jobs:
                  tests/test_bloque6_sustainable_civilization.py \
                  tests/test_bloque7_hardening_and_parity.py \
                  tests/test_bloque8_v2_product_leap.py \
+                 tests/test_bloque9_prerelease_v2.py \
                  tests/test_v2_api_cli.py \
                  tests/test_v2_gaps_closure.py \
                  tests/test_block1_perf_security.py \
@@ -47,3 +48,10 @@ jobs:
 
       - name: Run v2 comparative experiments suite
         run: python -m experiments.v2_experiments
+
+      - name: Verify non-editable wheel packaging & entrypoints
+        run: |
+          python -m venv /tmp/wheel_verify_venv
+          /tmp/wheel_verify_venv/bin/pip install --upgrade pip
+          /tmp/wheel_verify_venv/bin/pip install .
+          cd /tmp && /tmp/wheel_verify_venv/bin/python -c "import os, server, main, config, inspect_brain; assert os.path.isfile(os.path.join(server.BASE_DIR, 'web', 'index.html')); assert len(server.world_server.npcs) >= 10; print('Wheel OK')"

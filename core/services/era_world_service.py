@@ -3,8 +3,9 @@ Servicio Multiépoca, Migración de Época y Topología Espacial Dinámica
 (`core/services/era_world_service.py`) — mantiene `WorldServer` como Facade compacto (<600 líneas).
 """
 from dataclasses import asdict
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional, Tuple
 import math
+import os
 
 from core.era_engine import EraRegistry, MigrationRecord
 from core.spatial_topology import SpatialTopologyNetwork
@@ -57,6 +58,10 @@ def switch_era(ws: Any, target_era_id: str, force: bool = False, reason: str = "
         )
         ws.era_package = target_era
         ws.chronos.year_suffix = target_era.calendar.year_suffix
+        if getattr(ws, "simulation", None) is not None and hasattr(ws.simulation, "narrative_fields"):
+            ws.simulation.narrative_fields.refresh_for_world(ws)
+        if getattr(ws, "city_market", None) is not None and hasattr(ws.city_market, "set_era_context"):
+            ws.city_market.set_era_context(target_era)
         for aname, ag in ws.active_agents.items():
             if hasattr(ag.sheet, "institutions"):
                 new_fid = ws.governance.npc_factions.get(aname)
@@ -207,17 +212,37 @@ def get_spatial_map(ws: Any) -> Dict[str, Any]:
 
 
 def get_world_map(ws: Any) -> Dict[str, Any]:
-    """Devuelve la topología de regiones, lugares y parcelas de construcción."""
+    """Devuelve la topología uniforme de regiones (list[dict]), lugares y parcelas de construcción."""
+    is_default_medieval = bool(
+        ws.scenario.use_default_aethelgard_catalog and ws.era_package.era_id == "aethelgard_medieval"
+    )
     world_title = (
         "Aethelgard (Mundo Vivo Orgánico a Gran Escala)"
-        if ws.scenario.use_default_aethelgard_catalog
+        if is_default_medieval
         else f"{ws.scenario.name} [{ws.era_package.name}]"
     )
+    if ws.scenario.use_default_aethelgard_catalog:
+        regions_list = REGIONS
+    else:
+        regions_list = [
+            {
+                "id": bid,
+                "name": b.name,
+                "bioma": b.terrain_type,
+                "color": b.color,
+                "icon": b.icon,
+                "description": b.description,
+            }
+            for bid, b in ws.scenario.biomes.items()
+        ]
     return {
         "world_name": world_title,
         "era_id": ws.era_package.era_id,
+        "era_name": ws.era_package.name,
+        "currency": asdict(ws.era_package.currency),
         "scenario_id": ws.scenario.scenario_id,
-        "regions": REGIONS if ws.scenario.use_default_aethelgard_catalog else {bid: b.name for bid, b in ws.scenario.biomes.items()},
+        "default_location_id": next(iter(ws.locations.keys()), "plaza_valle"),
+        "regions": regions_list,
         "locations": [asdict(loc) for loc in ws.locations.values()],
         "buildable_plots": [asdict(p) for p in ws.buildable_plots.values()],
         "total_locations": len(ws.locations),
@@ -226,6 +251,120 @@ def get_world_map(ws: Any) -> Dict[str, Any]:
         "chronos": ws.chronos.get_atmospheric_state(),
         "simulation_events_count": len(ws.simulation.autonomous_events_log),
     }
+
+
+def reset_world_to_era(ws: Any, era_id: str, scenario_id: Optional[str] = None,
+                       city_market: Optional[Any] = None,
+                       demography_mode: Optional[str] = None) -> Dict[str, Any]:
+    """
+    Reinicializa en sitio el WorldServer al escenario nativo completo de `era_id`
+    (mapa, biomas, clima, población, gobernanza, ciencia, historia y mercado) preservando
+    `state_lock`, `llm_client` y la identidad de `ws.active_agents` y `city_market`.
+    """
+    from core.chronos_weather import ChronosWeatherEngine
+    from core.governance_engine import GovernanceEngine
+    from core.kinship_engine import KinshipEngine, DemographyConfig
+    from core.social_bonds_engine import SocialBondsEngine
+    from core.secrets_and_drama_engine import SecretsAndDramaEngine
+    from core.health_justice_engine import HealthAndJusticeEngine
+    from core.world_history import WorldHistoryEngine
+    from core.generational_continuity import GenerationalContinuityEngine
+    from core.world_historian import WorldHistorian
+    from core.science_invention_engine import ScienceAndInventionEngine
+    from core.multiscale_engine import MultiscaleSimulationEngine, EraTransitionEvaluator
+    from core.world_rules_dsl import WorldRuleExtensionEngine
+    from core.multi_society_engine import MultiSocietyEngine
+    from core.autonomous_simulation import AutonomousSimulationEngine
+    from core.memory_profiler import MemoryProfiler
+
+    target_era = EraRegistry.get_era(era_id)
+    target_scenario = EraRegistry.get_scenario(scenario_id=scenario_id, era_id=target_era.era_id)
+
+    with ws.state_lock:
+        ws.era_package = target_era
+        ws.scenario = target_scenario
+        ws.migrations = []
+        ws.locations = {}
+        ws.buildable_plots = {}
+        ws.npcs = {}
+        ws.active_agents.clear()
+        ws.location_dialogue_history = {}
+        ws.whisper_dialogue_history = {}
+
+        start_year = target_scenario.start_year if target_scenario.start_year is not None else target_era.calendar.start_year
+        custom_biomes = target_scenario.biomes if (not target_scenario.use_default_aethelgard_catalog and target_scenario.biomes) else None
+        ws.chronos = ChronosWeatherEngine(
+            start_tick=0,
+            start_year=start_year,
+            year_suffix=target_era.calendar.year_suffix,
+            custom_biomes=custom_biomes,
+        )
+        ws.governance = GovernanceEngine(
+            factions_catalog=target_era.factions,
+            era_package=target_era,
+        )
+        eff_demo = demography_mode or target_scenario.demography_mode or "lab"
+        ws.kinship = KinshipEngine(
+            DemographyConfig(mode=eff_demo, mortality_enabled=(eff_demo == "realistic"), max_population=260)
+        )
+        ws.social_bonds = SocialBondsEngine()
+        ws.secrets_drama = SecretsAndDramaEngine()
+        ws.health_justice = HealthAndJusticeEngine()
+        ws.world_history = WorldHistoryEngine()
+        ws.continuity = GenerationalContinuityEngine()
+        ws.historian = WorldHistorian(ws)
+        ws.science = ScienceAndInventionEngine(era_id=target_era.era_id)
+        ws.multiscale = MultiscaleSimulationEngine()
+        ws.era_transitions = EraTransitionEvaluator()
+        ws.rule_extensions = WorldRuleExtensionEngine()
+        ws.multi_society = MultiSocietyEngine(base_era_id=target_era.era_id)
+        ws.simulation = AutonomousSimulationEngine(ws)
+        ws._initialize_world_state()
+
+        mkt = city_market if city_market is not None else getattr(ws, "city_market", None)
+        if mkt is not None and hasattr(mkt, "reset_for_era"):
+            mkt.reset_for_era(target_era)
+            ws.city_market = mkt
+
+        for starter in list(ws.npcs.keys())[:7]:
+            ag = ws.get_or_create_full_agent(starter)
+            if ag:
+                MemoryProfiler.profile_agent(ag, current_tick=ws.chronos.tick)
+
+        return {
+            "success": True,
+            "reset": True,
+            "era_id": target_era.era_id,
+            "scenario_id": target_scenario.scenario_id,
+            "default_location_id": next(iter(ws.locations.keys()), "plaza_valle"),
+            "era_status": get_era_status(ws),
+        }
+
+
+def parse_server_cli_args(argv: Optional[List[str]] = None) -> Tuple[int, str, Optional[str]]:
+    """Parsea argumentos CLI/entorno del servidor (`[port]`, `--port`, `--host`, `--era`)."""
+    args = list(argv or [])
+    port = int(os.environ.get("NPC_PORT", "8000")) if os.environ.get("NPC_PORT", "").isdigit() else 8000
+    host = os.environ.get("NPC_HOST", "127.0.0.1")
+    era_id = os.environ.get("NPC_ERA") or None
+    i = 0
+    while i < len(args):
+        tok = args[i]
+        if tok == "--port" and i + 1 < len(args) and args[i + 1].isdigit():
+            port = int(args[i + 1])
+            i += 2
+        elif tok == "--host" and i + 1 < len(args):
+            host = args[i + 1].strip() or host
+            i += 2
+        elif tok == "--era" and i + 1 < len(args):
+            era_id = args[i + 1].strip() or era_id
+            i += 2
+        elif tok.isdigit() and i == 0:
+            port = int(tok)
+            i += 1
+        else:
+            i += 1
+    return port, host, era_id
 
 
 def build_era_and_tech_briefing(ws: Any, npc_name: str, query: str = "") -> Dict[str, Any]:

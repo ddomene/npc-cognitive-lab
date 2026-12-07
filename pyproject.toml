@@ -20,9 +20,18 @@ dev = ["pytest>=8.0.0", "fastembed>=0.4.0"]
 npc-lab-server = "server:run_server"
 npc-lab-cli = "main:main"
 
+[tool.setuptools]
+py-modules = ["server", "main", "config", "inspect_brain"]
+include-package-data = true
+
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*", "memory*", "experiments*", "scenarios*"]
+include = ["core*", "memory*", "experiments*", "scenarios*", "web*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"core" = ["data/*.json"]
+"web" = ["*.html", "*.js", "*.css", "images/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
