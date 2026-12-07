@@ -1,4 +1,14 @@
-// NPC Cognitive Lab (Aethelgard v40) — Motor principal de UI, simulación, chat, censo, solares, consola LLM y observatorio
+// NPC Cognitive Lab (v2 Multi-Época) — Motor principal de UI, simulación, chat, censo, solares, consola LLM y observatorio
+function _escHtml(txt) {
+  return String(txt == null ? '' : txt)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+window._escHtml = _escHtml;
+
 function updateEnvironmentalHUD(chronos) {
   if (!chronos) return;
   WORLD_DATA.chronos = chronos;
@@ -179,7 +189,7 @@ function appendSimulationEvent(ev) {
   }
   const div = document.createElement('div');
   div.style.cssText = 'padding: 0.2rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; align-items: center; gap: 0.4rem;';
-  div.innerHTML = `<span style="color:var(--accent-blue);">${ev.time_str}</span> <span style="color:#e2e8f0;">${ev.message}</span>`;
+  div.innerHTML = `<span style="color:var(--accent-blue);">${_escHtml(ev.time_str)}</span> <span style="color:#e2e8f0;">${_escHtml(ev.message)}</span>`;
   feed.appendChild(div);
   feed.scrollTop = feed.scrollHeight;
 
@@ -655,8 +665,8 @@ async function sendChatMessage() {
   const uBubble = document.createElement('div');
   uBubble.className = 'msg-bubble msg-user';
   uBubble.innerHTML = `
-    <div style="font-size:0.7rem; opacity:0.85; margin-bottom:0.25rem;">TÚ (${currentChatMode === 'say' ? 'En voz alta' : `Susurro a ${selectedWhisperTarget}`})</div>
-    <div>${text}</div>
+    <div style="font-size:0.7rem; opacity:0.85; margin-bottom:0.25rem;">TÚ (${currentChatMode === 'say' ? 'En voz alta' : `Susurro a ${_escHtml(selectedWhisperTarget)}`})</div>
+    <div>${_escHtml(text)}</div>
   `;
   stream.appendChild(uBubble);
 
@@ -1002,13 +1012,13 @@ function appendNPCResponse(name, role, stage, speech, turnRole = 'primary_speake
         <div style="width:32px; height:32px; border-radius:50%; overflow:hidden; border:1px solid var(--border-color); flex-shrink:0; box-shadow:0 0 8px rgba(56,189,248,0.25); background:#0f172a;">
           ${avatarSvg}
         </div>
-        <span><strong>${name}</strong> (${role})</span>
+        <span><strong>${_escHtml(name)}</strong> (${_escHtml(role)})</span>
         ${roleBadge}
       </div>
-      <span style="color:var(--text-muted); font-size:0.68rem; font-family:var(--font-mono);">${engineBadge}</span>
+      <span style="color:var(--text-muted); font-size:0.68rem; font-family:var(--font-mono);">${_escHtml(engineBadge)}</span>
     </div>
-    <span class="stage-dir">${stage.startsWith('(') ? stage : `(${stage})`}</span>
-    <div class="speech-text">"${speech}"</div>
+    <span class="stage-dir">${_escHtml(stage.startsWith('(') ? stage : `(${stage})`)}</span>
+    <div class="speech-text">"${_escHtml(speech)}"</div>
   `;
   stream.appendChild(b);
   stream.scrollTop = stream.scrollHeight;
@@ -1018,7 +1028,7 @@ function appendAmbientReactions(ambientList) {
   const stream = document.getElementById('chat-stream');
   const ambBox = document.createElement('div');
   ambBox.style.cssText = 'background:rgba(255,255,255,0.02); border-left:2px solid var(--border-color); padding:0.5rem 0.85rem; margin:0.4rem 0 0.8rem 0; border-radius:4px; font-size:0.75rem; color:var(--text-muted); font-style:italic;';
-  const itemsHtml = ambientList.map(a => `<div style="margin-top:0.25rem;">• <strong>${a.npc}</strong> (${a.role}): ${a.stage_direction}</div>`).join('');
+  const itemsHtml = ambientList.map(a => `<div style="margin-top:0.25rem;">• <strong>${_escHtml(a.npc)}</strong> (${_escHtml(a.role)}): ${_escHtml(a.stage_direction)}</div>`).join('');
   ambBox.innerHTML = `
     <div style="font-style:normal; font-weight:600; color:var(--accent-blue); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.2rem;">Acciones Ambientales de Fondo en la Sala:</div>
     ${itemsHtml}
@@ -1037,10 +1047,10 @@ function appendEmptyRoomEcho(locName, echoText) {
   b.innerHTML = `
     <div class="msg-meta">
       <span style="color: var(--accent-gold); font-size: 0.72rem; font-family: var(--font-mono);">🌙 SALA EN REPOSO • SIN HABITANTES</span>
-      <span style="color: var(--text-muted); font-size: 0.68rem; font-family: var(--font-mono);">${timeStr}</span>
+      <span style="color: var(--text-muted); font-size: 0.68rem; font-family: var(--font-mono);">${_escHtml(timeStr)}</span>
     </div>
     <div style="font-style: italic; color: #94a3b8; font-size: 0.82rem; line-height: 1.5; margin-top: 0.35rem;">
-      ${echoText}
+      ${_escHtml(echoText)}
     </div>
   `;
   stream.appendChild(b);
@@ -1428,14 +1438,14 @@ async function checkLLMStatus() {
           heroBadge.style.color = '#34d399';
           heroBadge.style.borderColor = '#34d399';
           heroBadge.textContent = 'En Línea';
-          box.innerHTML = `<span style="color:#34d399; font-weight:600;">✔ LM BIONIC CONECTADO:</span> Servidor respondiendo en ${st.endpoint}. Modelo activo: <strong>${st.active_model}</strong> (${st.models_count || 0} modelos detectados).`;
+          box.innerHTML = `<span style="color:#34d399; font-weight:600;">✔ LM BIONIC CONECTADO:</span> Servidor respondiendo en ${_escHtml(st.endpoint)}. Modelo activo: <strong>${_escHtml(st.active_model)}</strong> (${Number(st.models_count || 0)} modelos detectados).`;
         } else {
           dot.className = 'status-dot offline';
           txt.textContent = 'LM Bionic: Offline (Fallback)';
           heroBadge.style.color = '#f87171';
           heroBadge.style.borderColor = '#f87171';
           heroBadge.textContent = 'Modo Híbrido';
-          box.innerHTML = `<span style="color:#f87171; font-weight:600;">⚠ LM BIONIC OFFLINE:</span> ${st.reason || 'Puerto local sin respuesta.'}<br>El simulador está usando el motor heurístico determinista de respaldo (latencia < 5ms).`;
+          box.innerHTML = `<span style="color:#f87171; font-weight:600;">⚠ LM BIONIC OFFLINE:</span> ${_escHtml(st.reason || 'Puerto local sin respuesta.')}<br>El simulador está usando el motor heurístico determinista de respaldo (latencia &lt; 5ms).`;
         }
       }
     } catch (e) {
@@ -1551,7 +1561,7 @@ async function runLiveModelBenchmark() {
 
         const outBox = document.getElementById('bm-output-container');
         outBox.style.display = 'block';
-        document.getElementById('bm-res-speech').innerHTML = `(${data.stage_direction}) &ldquo;${data.speech}&rdquo;`;
+        document.getElementById('bm-res-speech').innerHTML = `(${_escHtml(data.stage_direction)}) &ldquo;${_escHtml(data.speech)}&rdquo;`;
 
         // Actualizar tabla de benchmarks
         if (!localModelBenchmarks[selectedModel]) {

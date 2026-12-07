@@ -157,6 +157,7 @@ class WorldServer:
         # 3c. Fase 7: Inicializar árbol genealógico real y vínculos familiares base
         self.kinship.initialize_from_catalog(self.npcs, self.locations)
         self.social_bonds.initialize_family_bonds(self.kinship)
+        self.simulation.narrative_fields.refresh_for_world(self)
 
         # 3d. v2 Bloque 2: Inicializar instituciones de época y eventos fundacionales del escenario
         self.continuity.initialize_from_era(

@@ -11,7 +11,12 @@ Cada manejador devuelve:
   - ("__svg__", svg_string, status_code) para respuestas image/svg+xml.
 """
 from dataclasses import asdict, dataclass
+import ipaddress
+import json
+import math
+import os
 from typing import Any, Callable, Dict, Optional, Tuple
+from urllib.parse import urlparse
 
 from core.emergent_economy import EmergentEconomyEngine
 from core.memory_profiler import MemoryEvolutionTracker, MemoryProfiler, PopulationMemoryAudit
@@ -19,6 +24,89 @@ from core.spatial_topology import SpatialTopologyNetwork
 from core.visual_assets import generate_location_badge_svg, generate_npc_avatar_svg
 from experiments.benchmarks import ScientificBenchmarkSuite
 from memory.cognitive_seeding import CognitiveSeedingEngine
+
+MAX_HTTP_BODY_BYTES = 2 * 1024 * 1024  # 2 MB anti-DoS cap
+
+
+def parse_json_request_body(headers: Any, rfile: Any, max_bytes: int = MAX_HTTP_BODY_BYTES) -> Tuple[Optional[Dict[str, Any]], Optional[Tuple[Dict[str, Any], int]]]:
+    """Lee y valida el cuerpo JSON de una petición POST (anti-OOM, UTF-8 y tipo dict)."""
+    raw_len = headers.get("Content-Length", "0")
+    try:
+        content_length = int(raw_len)
+    except (TypeError, ValueError):
+        return None, ({"error": "Cabecera Content-Length inválida."}, 400)
+    if content_length < 0:
+        return None, ({"error": "Content-Length no puede ser negativo."}, 400)
+    if content_length > max_bytes:
+        return None, ({"error": f"Payload demasiado grande (máximo {max_bytes} bytes)."}, 413)
+    if content_length == 0:
+        return {}, None
+    try:
+        body = rfile.read(content_length).decode("utf-8")
+    except UnicodeDecodeError:
+        return None, ({"error": "Cuerpo de petición no es UTF-8 válido."}, 400)
+    if not body.strip():
+        return {}, None
+    try:
+        parsed = json.loads(body)
+    except json.JSONDecodeError:
+        return None, ({"error": "JSON malformado en el cuerpo de la petición."}, 400)
+    if not isinstance(parsed, dict):
+        return None, ({"error": "El cuerpo JSON debe ser un objeto (dict)."}, 400)
+    return parsed, None
+
+
+def _parse_int(raw: Any, default: int, min_v: int, max_v: int, field: str) -> Tuple[Optional[int], Optional[Tuple[Dict[str, Any], int]]]:
+    if raw is None or raw == "":
+        return default, None
+    if isinstance(raw, bool):
+        return None, ({"success": False, "error": f"Parámetro '{field}' debe ser un número entero."}, 400)
+    try:
+        val = int(raw)
+    except (TypeError, ValueError):
+        return None, ({"success": False, "error": f"Parámetro '{field}' debe ser un número entero válido."}, 400)
+    if val < min_v or val > max_v:
+        return None, ({"success": False, "error": f"Parámetro '{field}' fuera de rango ({min_v}..{max_v})."}, 400)
+    return val, None
+
+
+def _parse_float(raw: Any, default: float, min_v: float, max_v: float, field: str) -> Tuple[Optional[float], Optional[Tuple[Dict[str, Any], int]]]:
+    if raw is None or raw == "":
+        return default, None
+    if isinstance(raw, bool):
+        return None, ({"success": False, "error": f"Parámetro '{field}' debe ser numérico."}, 400)
+    try:
+        val = float(raw)
+    except (TypeError, ValueError):
+        return None, ({"success": False, "error": f"Parámetro '{field}' debe ser un número válido."}, 400)
+    if not math.isfinite(val) or val < min_v or val > max_v:
+        return None, ({"success": False, "error": f"Parámetro '{field}' fuera de rango ({min_v}..{max_v})."}, 400)
+    return val, None
+
+
+def _validate_llm_endpoint_url(raw_url: str) -> Tuple[Optional[str], Optional[str]]:
+    """Valida URL de servidor LLM para prevenir SSRF hacia metadata cloud o esquemas inseguros."""
+    cleaned = str(raw_url or "").strip().rstrip("/")
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return None, "URL de endpoint LLM inválida: solo se permiten esquemas http/https con host válido."
+    host = parsed.hostname.lower()
+    if host in ("169.254.169.254", "metadata.google.internal", "metadata.goog", "100.100.100.200"):
+        return None, "URL bloqueada por política anti-SSRF (endpoint de metadatos restringido)."
+    if os.environ.get("NPC_ALLOW_REMOTE_LLM_URL") == "1":
+        return cleaned, None
+    if host in ("localhost", "127.0.0.1", "::1", "host.docker.internal"):
+        return cleaned, None
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        ip = None
+    if ip is not None and (ip.is_loopback or (ip.is_private and not ip.is_link_local)):
+        return cleaned, None
+    return None, (
+        "Por seguridad anti-SSRF, endpoint_url debe ser local/LAN privada "
+        "(define NPC_ALLOW_REMOTE_LLM_URL=1 para habilitar hosts remotos)."
+    )
 
 
 @dataclass
@@ -88,9 +176,21 @@ GET_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = 
 
 def _get_status(ctx: APIContext, params: Dict[str, Any]):
     ws = ctx.world_server
+    use_default = getattr(getattr(ws, "scenario", None), "use_default_aethelgard_catalog", True)
+    world_name = (
+        "Aethelgard (Mundo Vivo Orgánico a Gran Escala)"
+        if use_default
+        else f"{ws.scenario.name} [{ws.era_package.name}]"
+    )
+    version_lbl = (
+        "v40 - Aethelgard Cognitive Lab"
+        if use_default
+        else f"v{getattr(ws, 'engine_version', '2.0.0')} - NPC Cognitive Lab"
+    )
     return {
-        "world_name": "Aethelgard (Mundo Vivo Orgánico a Gran Escala)",
-        "version": "v40 - Aethelgard Cognitive Lab",
+        "world_name": world_name,
+        "version": version_lbl,
+        "era_id": getattr(getattr(ws, "era_package", None), "era_id", "aethelgard_medieval"),
         "current_tick": ws.chronos.tick,
         "chronos": ws.chronos.get_atmospheric_state(),
         "total_locations": len(ws.locations),
@@ -126,9 +226,33 @@ def _get_spatial_map(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_spatial_transit(ctx: APIContext, params: Dict[str, Any]):
+    ws = ctx.world_server
+    if not getattr(getattr(ws, "scenario", None), "use_default_aethelgard_catalog", True):
+        biomes = list((ws.scenario.biomes or {}).keys()) or list(ws.chronos.biome_weathers.keys())
+        from_b = params.get("from", [biomes[0] if biomes else "central"])[0]
+        to_b = params.get("to", [biomes[-1] if biomes else from_b])[0]
+        t_prof = ws.era_package.get_travel_profile()
+        w_to = ws.chronos.biome_weathers.get(to_b, "despejado")
+        resil = float(t_prof.get("weather_resilience", 0.25))
+        can_travel = not (w_to in ("tormenta", "nieve") and resil < 0.35)
+        return {
+            "era_id": ws.era_package.era_id,
+            "scenario_id": ws.scenario.scenario_id,
+            "from_biome": from_b,
+            "to_biome": to_b,
+            "can_travel": can_travel,
+            "travel_profile": t_prof,
+            "route": [from_b, to_b] if from_b != to_b else [from_b],
+            "weather_destination": w_to,
+        }, 200
     from_b = params.get("from", ["valle"])[0]
     to_b = params.get("to", ["montana"])[0]
-    return SpatialTopologyNetwork.find_travel_route(from_b, to_b, ctx.world_server.chronos.biome_weathers), 200
+    return SpatialTopologyNetwork.find_travel_route(
+        from_b,
+        to_b,
+        ws.chronos.biome_weathers,
+        weather_resilience=float(ws.era_package.get_travel_profile().get("weather_resilience", 0.0)),
+    ), 200
 
 
 def _get_locations(ctx: APIContext, params: Dict[str, Any]):
@@ -137,7 +261,9 @@ def _get_locations(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_avatar(ctx: APIContext, params: Dict[str, Any]):
     name = params.get("npc", ["Bruno"])[0].strip()
-    size = int(params.get("size", [64])[0])
+    size, err = _parse_int(params.get("size", [64])[0], 64, 16, 512, "size")
+    if err:
+        return err
     npc = ctx.world_server.npcs.get(name, {"name": name, "role": "Habitante"})
     return "__svg__", generate_npc_avatar_svg(npc, size=size), 200
 
@@ -209,7 +335,9 @@ def _get_plots(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_memory_as_of(ctx: APIContext, params: Dict[str, Any]):
     name = params.get("npc", ["Bruno"])[0].strip()
-    as_of_tick = int(params.get("tick", [0])[0])
+    as_of_tick, err = _parse_int(params.get("tick", [0])[0], 0, 0, 10_000_000_000, "tick")
+    if err:
+        return err
     ag = ctx.world_server.get_or_create_full_agent(name)
     if ag and hasattr(ag.memory, "cortex"):
         facts = ag.memory.cortex.bi_temporal.query_as_of(as_of_tick)
@@ -294,7 +422,9 @@ def _get_v2_history(ctx: APIContext, params: Dict[str, Any]):
     ev_type = params.get("event_type", [None])[0]
     participant = params.get("participant", [None])[0]
     region = params.get("region", [None])[0]
-    limit = int(params.get("limit", ["100"])[0])
+    limit, err = _parse_int(params.get("limit", ["100"])[0], 100, 1, 1000, "limit")
+    if err:
+        return err
     events = wh.query_events(event_type=ev_type, participant=participant, region=region, limit=limit)
     return {
         "metrics": wh.get_metrics(),
@@ -405,6 +535,10 @@ GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/health_justice": _get_health_justice,
 }
 
+GET_V2_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
+    "/api/v2/experiments/run": _get_v2_experiments,
+}
+
 GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/era": _get_v2_era,
     "/api/v2/history": _get_v2_history,
@@ -414,7 +548,6 @@ GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
     "/api/v2/multiscale": _get_v2_multiscale,
     "/api/v2/rules": _get_v2_rules,
     "/api/v2/societies": _get_v2_societies,
-    "/api/v2/experiments/run": _get_v2_experiments,
 }
 
 
@@ -445,7 +578,10 @@ def _post_llm_config(ctx: APIContext, data: Dict[str, Any]):
     fast_model = data.get("fast_model_name")
     r_mode = data.get("routing_mode")
     if endpoint:
-        llm.endpoint_url = endpoint.rstrip("/")
+        valid_ep, ep_err = _validate_llm_endpoint_url(str(endpoint))
+        if ep_err:
+            return {"success": False, "error": ep_err}, 400
+        llm.endpoint_url = valid_ep
     if model or fast_model is not None or r_mode:
         llm.configure_router(primary_model=model, fast_model=fast_model, routing_mode=r_mode)
     llm.enable_local_llm = True
@@ -505,18 +641,26 @@ def _post_entry(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_build(ctx: APIContext, data: Dict[str, Any]):
+    wood, err_w = _parse_int(data.get("wood", 0), 0, 0, 10000, "wood")
+    if err_w:
+        return err_w
+    stone, err_s = _parse_int(data.get("stone", 0), 0, 0, 10000, "stone")
+    if err_s:
+        return err_s
     return ctx.world_server.contribute_to_buildable_plot(
         data.get("plot_id"),
-        data.get("builder_name", "Aventurero"),
-        int(data.get("wood", 0)),
-        int(data.get("stone", 0)),
-        data.get("building_name", "Taller Comunal"),
+        str(data.get("builder_name", "Aventurero")),
+        wood,
+        stone,
+        str(data.get("building_name", "Taller Comunal")),
     ), 200
 
 
 def _post_tick(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    steps = int(data.get("steps", 1))
+    steps, err = _parse_int(data.get("steps", data.get("ticks", 1)), 1, 1, 500, "steps")
+    if err:
+        return err
     sim_res = ws.advance_simulation(steps)
     cur_tick = ws.chronos.tick
     mkt_climate = ws.step_market_with_climate_and_politics(ctx.city_market, elapsed_ticks=steps)
@@ -534,7 +678,9 @@ def _post_tick(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_simulation_step(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    steps = int(data.get("steps", 1))
+    steps, err = _parse_int(data.get("steps", data.get("ticks", 1)), 1, 1, 500, "steps")
+    if err:
+        return err
     sim_res = ws.advance_simulation(steps)
     sim_res["market_climate"] = ws.step_market_with_climate_and_politics(ctx.city_market, elapsed_ticks=steps)
     artisan_batches = []
@@ -673,13 +819,19 @@ def _post_reputation_deed(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_trade_buy(ctx: APIContext, data: Dict[str, Any]):
+    qty, err_q = _parse_float(data.get("quantity", 1.0), 1.0, 0.01, 10000.0, "quantity")
+    if err_q:
+        return err_q
+    funds, err_f = _parse_float(data.get("player_funds", 999.0), 999.0, 0.0, 1_000_000.0, "player_funds")
+    if err_f:
+        return err_f
     return ctx.world_server.execute_player_trade(
-        npc_name=data.get("npc_name", "Valia").strip(),
-        player_name=data.get("player_name", "Aventurero").strip(),
-        commodity_id=data.get("commodity_id", "harina").strip(),
-        quantity=float(data.get("quantity", 1.0)),
+        npc_name=str(data.get("npc_name", "Valia")).strip(),
+        player_name=str(data.get("player_name", "Aventurero")).strip(),
+        commodity_id=str(data.get("commodity_id", "harina")).strip(),
+        quantity=qty,
         city_market=ctx.city_market,
-        player_funds=float(data.get("player_funds", 999.0)),
+        player_funds=funds,
     ), 200
 
 
@@ -817,6 +969,9 @@ def _post_v2_science_investigate(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_v2_science_invent(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
+    op_temp, err_t = _parse_float(data.get("operating_temp_c", 60.0), 60.0, -273.0, 5000.0, "operating_temp_c")
+    if err_t:
+        return err_t
     inventor = str(data.get("inventor_npc", next(iter(ws.npcs.keys())))).strip()
     loc_id = str(data.get("location_id") or ws.npcs.get(inventor, {}).get("current_location", "world"))
     res = ws.science.propose_and_validate_invention(
@@ -828,7 +983,7 @@ def _post_v2_science_invent(ctx: APIContext, data: Dict[str, Any]):
         components=list(data.get("components") or []),
         connections=list(data.get("connections") or []),
         energy_source_id=str(data.get("energy_source_id", "fuerza_humana")),
-        operating_temp_c=float(data.get("operating_temp_c", 60.0)),
+        operating_temp_c=op_temp,
         outputs=dict(data.get("outputs") or {"product_name": data.get("name", "Prototipo")}),
         tick=ws.chronos.tick,
         claimed_efficiency=data.get("claimed_efficiency"),
@@ -903,18 +1058,26 @@ def _post_v2_rules_propose(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_v2_societies_step(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    years = int(data.get("years", 5))
+    years, err = _parse_int(data.get("years", 5), 5, 1, 200, "years")
+    if err:
+        return err
     return ws.multi_society.step_inter_society_cycle(world_server=ws, years=years, tick=ws.chronos.tick), 200
 
 
 def _post_v2_science_process(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
+    temp_c, err_t = _parse_float(data.get("ambient_temp_c", 24.0), 24.0, -273.0, 4000.0, "ambient_temp_c")
+    if err_t:
+        return err_t
+    dur, err_d = _parse_int(data.get("duration_ticks", 8), 8, 1, 500, "duration_ticks")
+    if err_d:
+        return err_d
     res = ws.science.physics.evaluate_process(
         process_type=str(data.get("process_type", "fermentacion")),
         inputs=dict(data.get("inputs") or {}),
         energy_source_id=data.get("energy_source_id"),
-        ambient_temp_c=float(data.get("ambient_temp_c", 24.0)),
-        duration_ticks=int(data.get("duration_ticks", 8)),
+        ambient_temp_c=temp_c,
+        duration_ticks=dur,
     )
     return res, (200 if res.get("valid") else 400)
 

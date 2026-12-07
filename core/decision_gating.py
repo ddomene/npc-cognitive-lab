@@ -65,8 +65,9 @@ class FastDecisionGate:
                 stage = "cierra su abanico de golpe con un chasquido seco y te clava una mirada de absoluto desprecio"
                 speech = "Equivocáis el lugar y la persona, forastero. Mi dignidad no tiene precio ni vuestra insolencia cabida en esta casa."
             elif any(k in role_low for k in ("guardia", "sargento", "rondador", "centinela")):
+                w_label = location_context.get("world_name") or "Aethelgard"
                 stage = "golpea los adoquines con el asta de su lanza y adelanta un paso con semblante inflexible"
-                speech = "Modera esa lengua de inmediato, forastero. En Aethelgard las faltas de respeto se zanjan en el calabozo de la plaza."
+                speech = f"Modera esa lengua de inmediato, forastero. En {w_label} las faltas de respeto se zanjan ante la autoridad."
             else:
                 stage = "detiene en seco su labor, frunce el ceño con severidad y te planta cara sin retroceder"
                 speech = "Mide tus palabras, forastero. Aquí se trata a la gente con honradez y respeto; no toleraré semejante insolencia en mi presencia."
@@ -141,16 +142,18 @@ class FastDecisionGate:
                     reasoning=f"Bloqueo comercial determinista por reputación {policy.tier} (trust={policy.trust_score}).",
                     trust_tier=policy.tier,
                 )
+            cur_sym = location_context.get("currency_symbol") or "MP"
+            cur_name = location_context.get("currency_name") or "Monedas de Plata"
             offers = []
             for sk in cortex.skill_library.skills.values():
                 eff_p = round(max(1.0, sk.market_value_silver * policy.price_multiplier), 1)
                 origin = f" (aprendido de '{sk.source_origin}')" if sk.source_origin and "libro" in sk.source_origin.lower() or (sk.source_origin and "tratado" in sk.source_origin.lower()) else ""
-                offers.append(f"{sk.produced_item_name} a {eff_p:g} MP{origin}")
+                offers.append(f"{sk.produced_item_name} a {eff_p:g} {cur_sym}{origin}")
             note_rel = ""
             if policy.tier == "TRUSTED_BENEFACTOR":
                 note_rel = " Como muestra de gratitud por tu ayuda, te aplico un 20% de descuento."
             elif policy.tier == "SUSPICIOUS":
-                note_rel = " Eso sí: por los avisos que corren, inspeccionaré cada moneda de plata antes de entregar nada (+30% de caución)."
+                note_rel = f" Eso sí: por los avisos que corren, inspeccionaré cada pago en {cur_name} antes de entregar nada (+30% de caución)."
             speech = f"Hoy puedo ofrecerte: {'; '.join(offers[:5])}.{note_rel}"
             return GatingDecision(
                 verdict="QUERY_COMMERCIAL_OFFER",
@@ -288,9 +291,11 @@ class FastDecisionGate:
                 if can_run:
                     skill.execute_procedural_task(executor_name=npc_name)
                     effective_price = round(max(1.0, skill.market_value_silver * policy.price_multiplier), 2)
+                    cur_sym = location_context.get("currency_symbol") or "MP"
+                    cur_name = location_context.get("currency_name") or "Monedas de Plata"
                     if hasattr(cortex, "record_event"):
                         cortex.record_event(
-                            event_text=f"Ejecutó la habilidad '{skill.name}' a petición de {interlocutor_name} por {effective_price:g} Monedas de Plata (política {policy.tier}).",
+                            event_text=f"Ejecutó la habilidad '{skill.name}' a petición de {interlocutor_name} por {effective_price:g} {cur_name} (política {policy.tier}).",
                             tick=location_context.get("tick", 0),
                             importance=0.70,
                             valence=+0.4 if policy.trust_score >= 0 else -0.1
@@ -300,17 +305,17 @@ class FastDecisionGate:
                         stage = f"sonríe con genuina gratitud al reconocerte y prepara con esmero '{skill.name}'"
                         speech = (
                             f"Marchando ese {skill.produced_item_name}, {interlocutor_name}. No olvido la ayuda que me prestaste: "
-                            f"te lo dejo con rebaja de gratitud en {effective_price:g} Monedas de Plata (en vez de {skill.market_value_silver:g} MP)."
+                            f"te lo dejo con rebaja de gratitud en {effective_price:g} {cur_name} (en vez de {skill.market_value_silver:g} {cur_sym})."
                         )
                     elif policy.tier == "SUSPICIOUS":
                         stage = f"prepara '{skill.name}' sin quitarte ojo y coloca la balanza de contraste sobre el mostrador"
                         speech = (
-                            f"Aquí tienes tu {skill.produced_item_name}, pero antes de entregártelo comprobaré una a una tus monedas de plata "
-                            f"por los avisos que circulan. Son {effective_price:g} Monedas de Plata por adelantado."
+                            f"Aquí tienes tu {skill.produced_item_name}, pero antes de entregártelo comprobaré con rigor tu pago "
+                            f"por los avisos que circulan. Son {effective_price:g} {cur_name} por adelantado."
                         )
                     else:
                         stage = f"limpia con presteza sus útiles, reúne los materiales y ejecuta con destreza '{skill.name}'"
-                        speech = f"Marchando ese {skill.produced_item_name}. Elaborado siguiendo el método tradicional; son {effective_price:g} Monedas de Plata."
+                        speech = f"Marchando ese {skill.produced_item_name}. Elaborado siguiendo el método tradicional; son {effective_price:g} {cur_name}."
 
                     return GatingDecision(
                         verdict="EXECUTE_PROCEDURAL_SKILL",

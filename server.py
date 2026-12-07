@@ -39,7 +39,8 @@ if BASE_DIR not in sys.path:
 
 from core.api_routes import (
     APIContext, GET_LOCKED_ROUTES, GET_UNLOCKED_ROUTES, GET_V2_LOCKED_ROUTES,
-    POST_LOCKED_ROUTES, POST_UNLOCKED_ROUTES, POST_V2_LOCKED_ROUTES,
+    GET_V2_UNLOCKED_ROUTES, POST_LOCKED_ROUTES, POST_UNLOCKED_ROUTES,
+    POST_V2_LOCKED_ROUTES, parse_json_request_body,
 )
 from core.memory_profiler import MemoryProfiler
 from core.multiplayer_influence import MultiplayerInfluenceEngine
@@ -168,11 +169,12 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             return
 
         # 1. Rutas I/O-bound o independientes del estado vivo (sin retener state_lock)
-        unlocked_handler = GET_UNLOCKED_ROUTES.get(path)
+        unlocked_handler = GET_UNLOCKED_ROUTES.get(path) or GET_V2_UNLOCKED_ROUTES.get(path)
         if unlocked_handler is not None:
             try:
                 self._emit_route_result(unlocked_handler(_build_api_context(), params))
             except Exception as exc:
+                logger.exception("Error GET unlocked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
             return
 
@@ -191,6 +193,7 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                 else:
                     self._emit_route_result(locked_handler(_build_api_context(pre_llm_status), params))
             except Exception as exc:
+                logger.exception("Error GET locked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
 
     def do_POST(self):
@@ -201,12 +204,10 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             self.send_error(405, "Método no permitido.")
             return
 
-        content_length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
-        try:
-            data = json.loads(body) if body else {}
-        except json.JSONDecodeError:
-            data = {}
+        data, body_err = parse_json_request_body(self.headers, self.rfile)
+        if body_err is not None:
+            self._emit_route_result(body_err)
+            return
 
         # 1. Rutas con E/S de red hacia LLM local (fuera del state_lock global)
         unlocked_handler = POST_UNLOCKED_ROUTES.get(path)
@@ -214,6 +215,7 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             try:
                 self._emit_route_result(unlocked_handler(_build_api_context(), data))
             except Exception as exc:
+                logger.exception("Error POST unlocked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
             return
 
@@ -226,26 +228,18 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                 else:
                     self._emit_route_result(locked_handler(_build_api_context(), data))
             except Exception as exc:
+                logger.exception("Error POST locked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
 
 
-def run_server(port: int = 8000):
-    server_address = ("", port)
-    httpd = ThreadingHTTPServer(server_address, NPCWorldAPIHandler)
-    print("=" * 80)
-    print("  NPC COGNITIVE LAB (v40 - AETHELGARD) - SERVIDOR WEB Y API REST INICIADO")
-    print(f"  • Frontend Web disponible en:  http://localhost:{port}")
-    print(f"  • API REST endpoints en:       http://localhost:{port}/api/world")
-    print(f"  • Integración LLM local:       {world_server.llm_client.endpoint_url} ({world_server.llm_client.model_name})")
-    print(f"  • Mundo cargado:               {len(world_server.npcs)} NPCs | {len(world_server.locations)} salas | {len(world_server.buildable_plots)} solares")
-    print("  • Presiona Ctrl+C para detener el servidor.")
-    print("=" * 80)
+def run_server(port: int = 8000, host: Optional[str] = None):
+    bind_host = host if host is not None else os.environ.get("NPC_HOST", "127.0.0.1")
+    httpd = ThreadingHTTPServer((bind_host, port), NPCWorldAPIHandler)
+    print(f"NPC COGNITIVE LAB v2 | http://{bind_host}:{port} | LLM: {world_server.llm_client.endpoint_url} | {len(world_server.npcs)} NPCs")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\nDeteniendo servidor web...")
         httpd.server_close()
-        print("Servidor detenido correctamente.")
 
 
 if __name__ == "__main__":

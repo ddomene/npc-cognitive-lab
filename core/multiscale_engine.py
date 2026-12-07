@@ -874,7 +874,18 @@ class MultiscaleSimulationEngine:
         world_server.npcs.pop(npc_name, None)
         world_server.active_agents.pop(npc_name, None)
         if npc_name in kin.dynamic_npcs:
-            kin.dynamic_npcs[npc_name]["alive"] = False
+            old_d = kin.dynamic_npcs[npc_name]
+            # Compactar registro de fallecido para mantener SQLite liviano en horizontes de siglos
+            kin.dynamic_npcs[npc_name] = {
+                "name": npc_name,
+                "family": old_d.get("family", ""),
+                "gender": old_d.get("gender", ""),
+                "role": old_d.get("role", ""),
+                "origin": old_d.get("origin", "born_in_multiscale"),
+                "born_tick": old_d.get("born_tick", 0),
+                "died_tick": tick,
+                "alive": False,
+            }
         kin.deceased_npcs.setdefault(
             npc_name,
             {"name": npc_name, "died_tick": tick, "cause": "vejez"},

@@ -106,10 +106,18 @@ def broadcast_general_room_chat(ws, location_id: str, player_name: str, message:
             }
 
             # Evaluación previa por Fast Decision Gate (Hindsight & GARP style: 0ms, 0 tokens)
+            era_cur = getattr(getattr(ws, "era_package", None), "currency", None)
             gate_eval = FastDecisionGate.evaluate_request(
                 npc_profile=primary_profile,
                 user_message=message,
-                location_context={**loc_snapshot, "tick": cur_tick, "player_name": player_name},
+                location_context={
+                    **loc_snapshot,
+                    "tick": cur_tick,
+                    "player_name": player_name,
+                    "world_name": era_tech_p.get("era_name", "Aethelgard"),
+                    "currency_name": era_cur.name if era_cur else "Monedas de Plata",
+                    "currency_symbol": era_cur.symbol if era_cur else "MP",
+                },
                 cortex=primary_cortex,
                 conversation_history=history_snapshot,
                 agent_obj=ag_primary
@@ -421,10 +429,18 @@ def whisper_direct_npc_chat(ws, npc_name: str, player_name: str, message: str) -
             "year_str": era_tech_w["year_str"],
         }
 
+        era_cur_w = getattr(getattr(ws, "era_package", None), "currency", None)
         w_gate = FastDecisionGate.evaluate_request(
             npc_profile=w_profile,
             user_message=message,
-            location_context={**loc_snap, "tick": cur_tick, "player_name": player_name},
+            location_context={
+                **loc_snap,
+                "tick": cur_tick,
+                "player_name": player_name,
+                "world_name": era_tech_w.get("era_name", "Aethelgard"),
+                "currency_name": era_cur_w.name if era_cur_w else "Monedas de Plata",
+                "currency_symbol": era_cur_w.symbol if era_cur_w else "MP",
+            },
             cortex=w_cortex,
             conversation_history=w_hist_snap,
             agent_obj=ag_w

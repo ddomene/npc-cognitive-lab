@@ -69,9 +69,13 @@ class AutonomousSimulationEngine:
 
         # Motores de Fase 2–4 y v2 integrados en la simulación poblacional
         self.lod_manager = CognitiveLODManager()
-        self.narrative_fields = NarrativeFieldManager()
+        self.narrative_fields = NarrativeFieldManager(world_server=world_server)
         self.science_driver = ScienceAutonomyDriver(regime="scientific_autonomous", pulse_interval_ticks=96)
-        self.player_focus_location: str = "plaza_valle"
+        self.player_focus_location: str = (
+            "plaza_valle"
+            if getattr(getattr(world_server, "scenario", None), "use_default_aethelgard_catalog", True)
+            else next(iter(getattr(world_server, "locations", {}).keys()), "plaza_valle")
+        )
         self.last_decisions: Dict[str, Dict[str, Any]] = {}
         self._valid_location_ids: Set[str] = set()
         self._valid_locations_len: int = -1

@@ -330,11 +330,16 @@ def get_npc_full_brain(ws, npc_name: str, active_agents: Optional[Dict[str, Any]
                 "mastery": f"{int(esk.mastery_level * 100)}% ({esk.times_practiced} prácticas | {esk.source_origin})"
             })
 
+    fid = ws.governance.get_faction(agent.name, agent.role)
+    f_catalog = getattr(ws.governance, "factions_catalog", None) or FACTIONS_CATALOG
+    f_entry = f_catalog.get(fid) or FACTIONS_CATALOG.get(fid) or {}
+    faction_name = f_entry.get("name", fid.replace("_", " ").title())
+
     return {
         "name": agent.name,
         "family": npc_info.get("family", "Gremio Libre"),
-        "faction_id": ws.governance.get_faction(agent.name, agent.role),
-        "faction_name": FACTIONS_CATALOG[ws.governance.get_faction(agent.name, agent.role)]["name"],
+        "faction_id": fid,
+        "faction_name": faction_name,
         "role": agent.role,
         "age": agent.sheet.identity.age,
         "gender": agent.sheet.identity.gender,

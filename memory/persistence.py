@@ -20,6 +20,7 @@ from memory.cognitive_cortex import CognitiveMemoryItem, EntityRelation
 from memory.core_memory import CoreMemoryBlock
 from memory.skill_library import ExecutableSkill, SkillStep
 from core.resource_market import MarketCommodity
+from core.spatial_affordances import PhysicalItem
 from core.social_institutions import SocialContract, MoralDebtEntry
 from core.theory_of_mind import MentalModelOfOther
 from core.era_engine import (
@@ -177,6 +178,8 @@ class SQLiteStateStore:
             acols = {row["name"] for row in conn.execute("PRAGMA table_info(agents);")}
             if "tom_models_json" not in acols:
                 conn.execute("ALTER TABLE agents ADD COLUMN tom_models_json TEXT;")
+            if "inventory_json" not in acols:
+                conn.execute("ALTER TABLE agents ADD COLUMN inventory_json TEXT;")
 
     def save_world(self, world_server, city_market: Optional[Any] = None) -> Dict[str, Any]:
         """Guarda atómicamente el estado del mundo y de todos los agentes instanciados en SQLite."""
@@ -307,13 +310,27 @@ class SQLiteStateStore:
                             "attributed_world_beliefs": dict(getattr(tm, "attributed_world_beliefs", {}) or {}),
                             "second_order_beliefs": dict(getattr(tm, "second_order_beliefs", {}) or {}),
                         }
+                inv_blob = {
+                    "items": [
+                        {
+                            "id": it.id,
+                            "name": it.name,
+                            "display_name": it.display_name,
+                            "weight_kg": float(getattr(it, "weight_kg", 0.5)),
+                            "affordances": list(getattr(it, "affordances", []) or []),
+                            "properties": dict(getattr(it, "properties", {}) or {}),
+                        }
+                        for it in getattr(agent.sheet.inventory, "items", {}).values()
+                    ],
+                    "equipped": dict(getattr(agent.sheet.inventory, "equipped", {}) or {}),
+                }
                 conn.execute(
                     """
                     INSERT INTO agents (
                         name, role, current_goal, autonomy_unlocked, internal_tick,
                         pad_json, baseline_pad_json, active_emotion, drives_json,
-                        silver_coins, beliefs_json, tom_models_json, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        silver_coins, beliefs_json, tom_models_json, inventory_json, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         name,
@@ -328,6 +345,7 @@ class SQLiteStateStore:
                         float(agent.sheet.inventory.silver_coins),
                         json.dumps(agent.memory.beliefs, ensure_ascii=False),
                         json.dumps(tom_blob, ensure_ascii=False),
+                        json.dumps(inv_blob, ensure_ascii=False, default=str),
                         now,
                     ),
                 )
@@ -691,6 +709,23 @@ class SQLiteStateStore:
                     agent.drives.autonomy_drive = drives.get("autonomy_drive", 0.7)
                     agent.drives.surprise_charge = drives.get("surprise_charge", 0.0)
                 agent.sheet.inventory.silver_coins = float(arow["silver_coins"])
+                # Restaurar inventario físico de ítems y equipamiento (incluyendo tecnología emergente Fase C)
+                if "inventory_json" in arow.keys() and arow["inventory_json"]:
+                    inv_loaded = json.loads(arow["inventory_json"])
+                    agent.sheet.inventory.items.clear()
+                    for it_d in inv_loaded.get("items", []):
+                        agent.sheet.inventory.add_item(
+                            PhysicalItem(
+                                id=str(it_d.get("id", "item")),
+                                name=str(it_d.get("name", "Objeto")),
+                                display_name=str(it_d.get("display_name", it_d.get("name", "Objeto"))),
+                                weight_kg=float(it_d.get("weight_kg", 0.5)),
+                                affordances=list(it_d.get("affordances", []) or []),
+                                properties=dict(it_d.get("properties", {}) or {}),
+                            )
+                        )
+                    if hasattr(agent.sheet.inventory, "equipped") and isinstance(inv_loaded.get("equipped"), dict):
+                        agent.sheet.inventory.equipped = dict(inv_loaded["equipped"])
                 agent.memory.beliefs = json.loads(arow["beliefs_json"])
 
                 # Restaurar modelos TheoryOfMind (sospecha, engaños, creencias 2º orden)

@@ -27,8 +27,22 @@
   function getWD() {
     try { return WORLD_DATA; } catch (_) { return window.WORLD_DATA || {}; }
   }
+  function getDefaultLocId(locations) {
+    if (Array.isArray(locations) && locations.length > 0) return locations[0].id;
+    const wd = getWD();
+    if (wd && Array.isArray(wd.locations) && wd.locations.length > 0) return wd.locations[0].id;
+    return 'plaza_valle';
+  }
+  function getDefaultBiomeId(biomes) {
+    if (biomes && typeof biomes === 'object') {
+      if (biomes.valle) return 'valle';
+      const ks = Object.keys(biomes);
+      if (ks.length > 0) return ks[0];
+    }
+    return 'valle';
+  }
   function getCurLocId() {
-    try { return currentLocationId || 'plaza_valle'; } catch (_) { return window._fallbackCurLocId || 'plaza_valle'; }
+    try { return currentLocationId || getDefaultLocId(); } catch (_) { return window._fallbackCurLocId || getDefaultLocId(); }
   }
   function setCurLocId(id) {
     try { currentLocationId = id; } catch (_) {}
@@ -1518,9 +1532,10 @@
 
   function drawLocationsLayer(ctx, theme, biomes, locations) {
     ctx.save();
-    const curLocId = getCurLocId() || 'plaza_valle';
+    const fallbackBiome = getDefaultBiomeId(biomes);
+    const curLocId = getCurLocId() || getDefaultLocId(locations);
     const curLocObj = locations.find(l => l.id === curLocId);
-    const playerBiomeId = curLocObj ? curLocObj.region : 'valle';
+    const playerBiomeId = curLocObj ? curLocObj.region : fallbackBiome;
 
     const focusedBiomeId =
       (hoveredCartoItem && hoveredCartoItem.type === 'biome' && hoveredCartoItem.id) ||
@@ -2251,9 +2266,11 @@
     const btnTravel = document.getElementById('btn-carto-travel');
     if (!titleEl) return;
 
-    const esc = (s) => (typeof escapeHtmlUI === 'function' ? escapeHtmlUI(s) : String(s || ''));
-    let targetBiomeId = 'valle';
-    let locIdToTravel = 'plaza_valle';
+    const esc = (s) => (typeof escapeHtmlUI === 'function' ? escapeHtmlUI(s) : (typeof window._escHtml === 'function' ? window._escHtml(s) : String(s || '')));
+    const fallbackBiome = getDefaultBiomeId(biomes);
+    const fallbackLoc = getDefaultLocId(locations);
+    let targetBiomeId = fallbackBiome;
+    let locIdToTravel = fallbackLoc;
 
     const renderOccupantChips = (names) => {
       if (!names || names.length === 0) {
@@ -2273,12 +2290,12 @@
     if (nodeRef.type === 'pass') {
       const p = passes.find(x => x.id === nodeRef.id);
       if (!p) return;
-      const b1 = biomes[p.from_biome] || biomes.valle;
-      const b2 = biomes[p.to_biome] || biomes.valle;
+      const b1 = biomes[p.from_biome] || biomes[fallbackBiome];
+      const b2 = biomes[p.to_biome] || biomes[fallbackBiome];
       const st = getPassWeatherState(p, biomesWeathers, transitById);
       targetBiomeId = b2.id;
       const destLocs = cartoLocationsByBiome[b2.id] || [];
-      locIdToTravel = destLocs[0] ? destLocs[0].id : 'plaza_valle';
+      locIdToTravel = destLocs[0] ? destLocs[0].id : fallbackLoc;
 
       titleEl.textContent = `${st.isBlocked ? '⛔' : '🛤️'} ${p.name}`;
       tagEl.className = `loc-tag ${st.isBlocked ? 'tag-private' : 'tag-public'}`;
@@ -2299,15 +2316,15 @@
       }
       tagEl.className = `loc-tag ${loc.space_type === 'public' ? 'tag-public' : (loc.space_type === 'commercial' ? 'tag-commercial' : 'tag-private')}`;
       tagEl.textContent = `${b.short_name || loc.region} • ${(loc.space_type || '').toUpperCase()}`;
-      descEl.textContent = loc.description || 'Ubicación detallada en Aethelgard.';
+      descEl.textContent = loc.description || 'Ubicación detallada del escenario activo.';
       renderOccupantChips(loc.occupants || []);
     } else {
-      const b = biomes[nodeRef.id] || biomes.valle;
+      const b = biomes[nodeRef.id] || biomes[fallbackBiome];
       if (!b) return;
       targetBiomeId = b.id;
       const locsInBiome = cartoLocationsByBiome[b.id] || locations.filter(l => l.region === b.id);
       const centralLoc = locsInBiome.find(l => l.space_type === 'public') || locsInBiome[0];
-      locIdToTravel = centralLoc ? centralLoc.id : 'plaza_valle';
+      locIdToTravel = centralLoc ? centralLoc.id : fallbackLoc;
 
       titleEl.textContent = `${b.icon} ${b.name}`;
       tagEl.className = 'loc-tag tag-public';

@@ -269,10 +269,18 @@ def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
 
 def get_climate_disrupted_biomes(ws) -> List[str]:
     """
-    Determina qué biomas proveedores de materias primas tienen cortada su ruta principal
-    hacia el Valle de Oakhaven por condiciones meteorológicas adversas.
+    Determina qué biomas proveedores de materias primas sufren cortes de ruta
+    por condiciones meteorológicas adversas (soportando escenarios multi-época).
     """
     weathers = ws.chronos.biome_weathers
+    if not getattr(getattr(ws, "scenario", None), "use_default_aethelgard_catalog", True):
+        resil = float(ws.era_package.get_travel_profile().get("weather_resilience", 0.25))
+        if resil >= 0.70:
+            return []
+        return sorted(
+            b_id for b_id, w in weathers.items()
+            if w in ("tormenta", "nieve") and resil < 0.55
+        )
     supply_biomes = {"granja", "bosque", "cantera", "costa"}
     if ws.city_market is not None:
         for c in ws.city_market.commodities.values():
@@ -372,13 +380,19 @@ def trigger_civic_assembly(ws, proposer_name: Optional[str] = None,
                            city_market: Optional[Any] = None) -> Dict[str, Any]:
     """Convoca una asamblea gremial y somete a votación racional entre los agentes hidratados."""
     mkt = city_market or ws.city_market
-    # Garantizar quórum mínimo de 4 agentes representativos si hay pocos hidratados
+    # Garantizar quórum mínimo de 4 agentes representativos si hay pocos hidratados (multi-época)
     if len(ws.active_agents) < 4:
         for default_name in ("Valia", "Bruno", "Tressa", "Julian", "Belisario", "Elena"):
             if default_name in ws.npcs:
                 ws.get_or_create_full_agent(default_name)
             if len(ws.active_agents) >= 5:
                 break
+        if len(ws.active_agents) < 4:
+            for living_name in list(ws.npcs.keys()):
+                if living_name not in ws.active_agents:
+                    ws.get_or_create_full_agent(living_name)
+                if len(ws.active_agents) >= 5:
+                    break
 
     proposer = ws.get_or_create_full_agent(proposer_name) if proposer_name else next(iter(ws.active_agents.values()), None)
     if not proposer:
