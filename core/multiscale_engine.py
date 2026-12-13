@@ -469,7 +469,17 @@ class MultiscaleSimulationEngine:
         start_cal_year = world_server.chronos.calendar_year
         pop_start = len(world_server.npcs)
 
-        total_ticks = steps * TIME_SCALES_TICKS[scale]
+        tpd = max(1, int(getattr(world_server.chronos, "ticks_per_day", 96)))
+        dpy = max(1, int(getattr(world_server.chronos, "days_per_year", 365)))
+        dynamic_scales = {
+            "tick": 1,
+            "day": tpd,
+            "month": max(1, int(round(dpy / 12.0))) * tpd if dpy != 365 else 30 * tpd,
+            "year": dpy * tpd,
+            "decade": 10 * dpy * tpd,
+            "century": 100 * dpy * tpd,
+        }
+        total_ticks = steps * dynamic_scales[scale]
         # Determinar si se activa mortalidad natural en este avance
         kin = world_server.kinship
         mortality_active = (
@@ -479,7 +489,7 @@ class MultiscaleSimulationEngine:
         )
 
         # Dividir en pulsos anuales si el horizonte >= 1 año, o en un pulso sub-anual si day/month
-        ticks_per_year = TIME_SCALES_TICKS["year"]
+        ticks_per_year = dynamic_scales["year"]
         full_years = total_ticks // ticks_per_year
         rem_ticks = total_ticks % ticks_per_year
 
@@ -565,8 +575,11 @@ class MultiscaleSimulationEngine:
             # Actualizar partos pendientes si corresponden
             for b in kin.deliver_due_births(world_server, world_server.chronos.tick):
                 births_count += 1
-            # Avanzar clima al nuevo tick
-            world_server.chronos.advance_ticks(0)
+            # Sincronizar microclimas tras el salto sub-anual sin duplicar ticks (Fix B1)
+            if hasattr(world_server.chronos, "sync_weather_after_jump"):
+                world_server.chronos.sync_weather_after_jump(rem_ticks)
+            else:
+                world_server.chronos.get_atmospheric_state()
 
         # Mantener coherente el reloj anual interno de KinshipEngine
         kin._last_aged_year = world_server.chronos.year
@@ -708,9 +721,13 @@ class MultiscaleSimulationEngine:
                         )
                         if leg_res.get("success"):
                             legacies += 1
-                            lost_skills += len(leg_res.get("lost_undocumented_skills", []))
-                            if leg_res.get("history_event_id"):
-                                event_ids.append(leg_res["history_event_id"])
+                            leg_data = leg_res.get("legacy") or {}
+                            layers = leg_data.get("layers") or {}
+                            lost_here = (layers.get("cientifica_tecnologica") or {}).get("lost_individual_skills", [])
+                            lost_skills += len(lost_here)
+                            h_eid = (layers.get("historica") or {}).get("event_id")
+                            if h_eid:
+                                event_ids.append(h_eid)
                     # Retirar del censo vivo y actualizar viudez en KinshipEngine
                     self._remove_deceased_from_active_world(world_server, name, tick)
                     deaths += 1
@@ -925,13 +942,8 @@ class MultiscaleSimulationEngine:
             if soc_names:
                 origin_soc = rng.choice(soc_names)
 
-        era_roles = {
-            "antiquity_100ce": ["Alfarero Viajero", "Herrero de Bronce", "Agrimensor", "Boticaria", "Escriba"],
-            "aethelgard_medieval": ["Herrero Errante", "Artesana Textil", "Carpintero", "Herbolaria", "Erudito"],
-            "contemporary_2026": ["Ingeniera de Sistemas", "Técnico Energético", "Investigadora Biomédica", "Arquitecto Urbano", "Analista de Datos"],
-            "future_2500": ["Ingeniero de Hábitat", "Física de Materiales", "Especialista Hidropónica", "Técnico Orbital", "Bióloga Sintética"],
-        }
-        roles_pool = era_roles.get(world_server.era_package.era_id, era_roles["aethelgard_medieval"])
+        era_profs = [p.get("name") for p in (getattr(world_server.era_package, "professions", None) or []) if p.get("name")]
+        roles_pool = era_profs if era_profs else ["Artesano Viajero", "Comerciante", "Investigador", "Especialista Local"]
         role = rng.choice(roles_pool)
         age = rng.randint(21, 29)
         family_name = f"Casa de {origin_soc.split()[0]}"
@@ -939,6 +951,7 @@ class MultiscaleSimulationEngine:
         settler_npc = {
             "name": name,
             "family": family_name,
+            "family_name": family_name,
             "age": age,
             "gender": gender,
             "role": role,
@@ -980,7 +993,7 @@ class MultiscaleSimulationEngine:
             return None
         gender = "Femenino" if rng.random() < 0.5 else "Masculino"
         child_name = kin._pick_unique_baby_name(gender, set(world_server.npcs.keys()) | set(kin.deceased_npcs.keys()))
-        family_name = m_npc.get("family") or f_npc.get("family") or f"Familia {mother}"
+        family_name = m_npc.get("family_name") or m_npc.get("family") or f_npc.get("family_name") or f_npc.get("family") or f"Familia {mother}"
         home_id = m_npc.get("residence_id") or next(iter(world_server.locations.keys()))
         parent_work_id = m_npc.get("workplace_id") or f_npc.get("workplace_id") or home_id
         inherited_role = f_npc.get("role") or m_npc.get("role") or "Artesano"
@@ -988,6 +1001,7 @@ class MultiscaleSimulationEngine:
         new_npc = {
             "name": child_name,
             "family": family_name,
+            "family_name": family_name,
             "age": 0,
             "gender": gender,
             "role": f"Infante de {family_name}",

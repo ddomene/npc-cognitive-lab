@@ -80,10 +80,14 @@ class ChronosWeatherEngine:
         custom_biomes: Optional[Dict[str, Any]] = None,
         topology: Optional[SpatialTopologyNetwork] = None,
         hub_biome_id: Optional[str] = None,
+        ticks_per_day: int = 96,
+        days_per_year: int = 365,
     ):
         self.tick = start_tick
         self.start_year = int(start_year)
         self.year_suffix = year_suffix
+        self.ticks_per_day = max(4, int(ticks_per_day))
+        self.days_per_year = max(4, int(days_per_year))
         self.custom_biomes: Optional[Dict[str, Any]] = custom_biomes
 
         if topology is not None:
@@ -146,41 +150,51 @@ class ChronosWeatherEngine:
     def formatted_calendar_year(self) -> str:
         return f"{self.calendar_year} {self.year_suffix}".strip()
 
+    def configure_calendar(self, ticks_per_day: int = 96, days_per_year: int = 365):
+        """Configura la duración del día y del año según `EraPackage.calendar` (PFC §4)."""
+        self.ticks_per_day = max(4, int(ticks_per_day))
+        self.days_per_year = max(4, int(days_per_year))
+
+    def sync_weather_after_jump(self, elapsed_ticks: int = 1) -> Dict[str, Any]:
+        """Actualiza los microclimas espaciales tras un salto temporal comprimido sin re-sumar `self.tick`."""
+        step_ticks = max(1, int(elapsed_ticks))
+        for b_id in list(self.topology.biomes.keys()):
+            self.biome_durations[b_id] = self.biome_durations.get(b_id, 16) - step_ticks
+            if self.biome_durations[b_id] <= 0:
+                self._mutate_biome_weather(b_id)
+                self.biome_durations[b_id] = random.randint(16, 40)
+        return self.get_atmospheric_state(self.hub_biome_id)
+
     @property
     def total_days(self) -> int:
-        return (self.tick // 96) + 1
+        return (self.tick // self.ticks_per_day) + 1
 
     @property
     def year(self) -> int:
-        """El año dura exactamente 365 días como un año real."""
-        return ((self.total_days - 1) // 365) + 1
+        """Año simulado según `self.days_per_year` configurado por el EraPackage."""
+        return ((self.total_days - 1) // self.days_per_year) + 1
 
     @property
     def day_of_year(self) -> int:
-        """Día actual dentro del año astronómico (1 a 365)."""
-        return ((self.total_days - 1) % 365) + 1
+        """Día actual dentro del año astronómico (1 a `self.days_per_year`)."""
+        return ((self.total_days - 1) % self.days_per_year) + 1
 
     @property
     def season_info(self) -> Dict[str, Any]:
-        """Calcula la estación astronómica y el día dentro de la estación en el año de 365 días."""
+        """Calcula la estación y el día dentro de la estación escalando proporcionalmente a `self.days_per_year`."""
         d = self.day_of_year
+        if self.days_per_year == 365:
+            season_lengths = [s["days"] for s in self.SEASONS]
+        else:
+            q = max(1, self.days_per_year // 4)
+            rem = max(0, self.days_per_year - q * 4)
+            season_lengths = [q + (1 if i < rem else 0) for i in range(4)]
         accum = 0
-        for idx, s in enumerate(self.SEASONS):
-            if d <= accum + s["days"]:
-                s_day = d - accum
-                return {
-                    "index": idx,
-                    "season": s,
-                    "day": s_day,
-                    "total_days": s["days"],
-                }
-            accum += s["days"]
-        return {
-            "index": 3,
-            "season": self.SEASONS[3],
-            "day": 91,
-            "total_days": 91,
-        }
+        for idx, (s, s_len) in enumerate(zip(self.SEASONS, season_lengths)):
+            if d <= accum + s_len:
+                return {"index": idx, "season": s, "day": d - accum, "total_days": s_len}
+            accum += s_len
+        return {"index": 3, "season": self.SEASONS[3], "day": season_lengths[3], "total_days": season_lengths[3]}
 
     @property
     def season_index(self) -> int:
@@ -200,12 +214,14 @@ class ChronosWeatherEngine:
 
     @property
     def hour(self) -> int:
-        total_minutes = self.tick * 15
-        return (total_minutes // 60) % 24
+        day_tick = self.tick % self.ticks_per_day
+        return int((day_tick * 24) // self.ticks_per_day) % 24
 
     @property
     def minute(self) -> int:
-        return (self.tick * 15) % 60
+        day_tick = self.tick % self.ticks_per_day
+        total_min = int((day_tick * 1440) // self.ticks_per_day)
+        return total_min % 60
 
     @property
     def formatted_time(self) -> str:
@@ -390,7 +406,8 @@ class ChronosWeatherEngine:
                 "desc": self.season["description"],
             },
             "day_of_year": self.day_of_year,
-            "days_in_year": 365,
+            "days_in_year": self.days_per_year,
+            "ticks_per_day": self.ticks_per_day,
             "phase": phase,
             "is_night": self.is_night,
             "local_biome": target_id,

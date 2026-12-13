@@ -41,35 +41,55 @@ class CityResourceMarket:
         self.era_name: str = "Aethelgard"
         self.currency_name: str = "Monedas de Plata"
         self.currency_symbol: str = "MP"
+        self.staple_commodity_ids: List[str] = ["harina", "trigo"]
         self.commodities: Dict[str, MarketCommodity] = {}
         self.price_history: List[Dict[str, Any]] = []
         self.last_supply_disruptions: List[str] = []
         self.reset_for_era(era_package)
 
     def set_era_context(self, era_package: Optional[Any] = None):
-        """Sincroniza nombre de época y divisa del mercado sin perder stock ni precios."""
+        """Sincroniza nombre de época, divisa y bienes básicos del mercado sin perder stock ni precios."""
         if era_package is None:
             self.era_name = "Aethelgard"
             self.currency_name = "Monedas de Plata"
             self.currency_symbol = "MP"
+            self.staple_commodity_ids = ["harina", "trigo"]
             return
         self.era_name = getattr(era_package, "name", None) or "Aethelgard"
         cur = getattr(era_package, "currency", None)
         if cur is not None:
             self.currency_name = getattr(cur, "name", "Monedas de Plata") or "Monedas de Plata"
             self.currency_symbol = getattr(cur, "symbol", "MP") or "MP"
+        econ = getattr(era_package, "economy_config", None) or {}
+        if econ.get("staple_commodity_ids"):
+            self.staple_commodity_ids = list(econ["staple_commodity_ids"])
 
     def reset_for_era(self, era_package: Optional[Any] = None):
-        """Reinicia el mercado en sitio conservando la referencia de objeto (compatible con server.py)."""
+        """Reinicia el mercado con los bienes propios de `era_package` conservando la referencia de objeto."""
         self.set_era_context(era_package)
         self.commodities.clear()
-        self.commodities.update({
-            "trigo": MarketCommodity(id="trigo", name="Sacos de Trigo de Tierras Altas", base_price=8.0, current_price=8.0, total_stock=50.0, daily_consumption=12.0, origin_biome="granja"),
-            "harina": MarketCommodity(id="harina", name="Harina Blanca de Fuerza", base_price=15.0, current_price=15.0, total_stock=30.0, daily_consumption=10.0, origin_biome="granja"),
-            "madera_roble": MarketCommodity(id="madera_roble", name="Leña Seca de Roble de Sombraverde", base_price=10.0, current_price=10.0, total_stock=40.0, daily_consumption=8.0, origin_biome="bosque"),
-            "herramientas_hierro": MarketCommodity(id="herramientas_hierro", name="Herramientas de Forja y Corte", base_price=45.0, current_price=45.0, total_stock=15.0, daily_consumption=2.0, origin_biome="cantera"),
-            "cebada_malta": MarketCommodity(id="cebada_malta", name="Cebada Malteada y Lúpulo del Valle", base_price=12.0, current_price=12.0, total_stock=25.0, daily_consumption=6.0, origin_biome="costa"),
-        })
+        econ = getattr(era_package, "economy_config", None) or {} if era_package is not None else {}
+        base_specs = econ.get("base_commodities")
+        if base_specs:
+            for item in base_specs:
+                bp = float(item.get("base_price", 10.0))
+                self.commodities[item["id"]] = MarketCommodity(
+                    id=item["id"],
+                    name=item["name"],
+                    base_price=bp,
+                    current_price=bp,
+                    total_stock=float(item.get("total_stock", 35.0)),
+                    daily_consumption=float(item.get("daily_consumption", 6.0)),
+                    origin_biome=item.get("origin_biome"),
+                )
+        else:
+            self.commodities.update({
+                "trigo": MarketCommodity(id="trigo", name="Sacos de Trigo de Tierras Altas", base_price=8.0, current_price=8.0, total_stock=50.0, daily_consumption=12.0, origin_biome="granja"),
+                "harina": MarketCommodity(id="harina", name="Harina Blanca de Fuerza", base_price=15.0, current_price=15.0, total_stock=30.0, daily_consumption=10.0, origin_biome="granja"),
+                "madera_roble": MarketCommodity(id="madera_roble", name="Leña Seca de Roble de Sombraverde", base_price=10.0, current_price=10.0, total_stock=40.0, daily_consumption=8.0, origin_biome="bosque"),
+                "herramientas_hierro": MarketCommodity(id="herramientas_hierro", name="Herramientas de Forja y Corte", base_price=45.0, current_price=45.0, total_stock=15.0, daily_consumption=2.0, origin_biome="cantera"),
+                "cebada_malta": MarketCommodity(id="cebada_malta", name="Cebada Malteada y Lúpulo del Valle", base_price=12.0, current_price=12.0, total_stock=25.0, daily_consumption=6.0, origin_biome="costa"),
+            })
         self.price_history.clear()
         self.last_supply_disruptions.clear()
 
@@ -129,18 +149,17 @@ class CityResourceMarket:
                                                blocked_biomes: Optional[Any] = None,
                                                tariff_rate: float = 0.05,
                                                flour_subsidy: bool = False,
-                                               price_cap_multiplier: Optional[float] = None):
+                                               price_cap_multiplier: Optional[float] = None,
+                                               ticks_per_day: int = 96,
+                                               population_scale: float = 1.0):
         """
-        Simula el flujo diario realista (96 ticks = 1 día) con oferta elástica de caravanas,
-        acoplamiento territorial/climático (Fase 6) y políticas fiscales de gobernanza:
-        - Si el bioma de origen de una materia prima tiene su ruta a Oakhaven cortada por temporal,
-          las caravanas caen al 15% provocando escasez real y subida de precios.
-        - Los aranceles altos frenan suavemente el flujo de caravanas.
-        - El subsidio de emergencia de harina/trigo aporta suministro extra y descuenta un 20% el precio.
-        - El tope solidario limita max_price al multiplicador aprobado en asamblea.
+        Simula oferta/demanda diaria adaptada a cualquier época, calendario (`ticks_per_day`) y escala demográfica.
         """
-        day_fraction = max(0.0, float(elapsed_ticks)) / 96.0
+        tpd = max(1.0, float(ticks_per_day))
+        day_fraction = max(0.0, float(elapsed_ticks)) / tpd
+        pop_mult = max(0.25, min(3.0, float(population_scale)))
         blocked_set = set(blocked_biomes or ())
+        staples = set(self.staple_commodity_ids or ("harina", "trigo"))
         tariff_factor = max(0.65, 1.0 - max(0.0, float(tariff_rate) - 0.05) * 1.4)
         disruptions: List[str] = []
 
@@ -148,9 +167,8 @@ class CityResourceMarket:
             if price_cap_multiplier is not None and not comm.producer_npc:
                 comm.max_price = max(comm.min_price * 2.0, round(comm.base_price * float(price_cap_multiplier), 2))
 
-            consumed = comm.daily_consumption * day_fraction
+            consumed = comm.daily_consumption * pop_mult * day_fraction
             if comm.producer_npc:
-                # Productos artesanales: consumo moderado; reposición exclusiva vía producción autónoma del artesano
                 replenished = 0.0
                 consumed *= 0.45
             else:
@@ -168,12 +186,12 @@ class CityResourceMarket:
                 else:
                     replenished *= tariff_factor
 
-                if flour_subsidy and comm.id in ("harina", "trigo"):
+                if flour_subsidy and comm.id in staples:
                     replenished += (comm.daily_consumption * 0.45) * day_fraction
 
             comm.total_stock = round(max(0.0, comm.total_stock - consumed + replenished), 3)
             comm.update_price_from_scarcity()
-            if flour_subsidy and comm.id in ("harina", "trigo"):
+            if flour_subsidy and comm.id in staples:
                 comm.current_price = round(max(comm.min_price, comm.current_price * 0.80), 2)
 
         self.last_supply_disruptions = disruptions

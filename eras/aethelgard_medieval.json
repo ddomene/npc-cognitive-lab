@@ -2,7 +2,7 @@
   "era_id": "aethelgard_medieval",
   "version": "1.0.0",
   "name": "Aethelgard — Plena Edad Media Gremial",
-  "description": "Sociedad preindustrial de 20 biomas con gremios artesanales, cámara mercantil, guardia comarcal y círculo erudito.",
+  "description": "Sociedad preindustrial multi-bioma con gremios artesanales, cámara mercantil, guardia comarcal y círculo erudito.",
   "currency": {
     "name": "Monedas de Plata",
     "symbol": "MP",
@@ -237,7 +237,8 @@
   "social_norms": {
     "property_regime": "talleres_gremiales_y_tierras_comunales",
     "governance_form": "asamblea_comunal_gremial",
-    "apprenticeship_required": true
+    "apprenticeship_required": true,
+    "inheritance_regime": "primogeniture"
   },
   "lexicon": {
     "world_name": "Aethelgard",
@@ -279,5 +280,55 @@
         "circulo_erudito": "consorcio_academico"
       }
     }
+  },
+  "economy_config": {
+    "staple_commodity_ids": [
+      "harina",
+      "trigo"
+    ],
+    "subsidy_label": "Subsidio Comunal de Harina y Grano",
+    "tariff_label": "Arancel de Caravanas",
+    "base_commodities": [
+      {
+        "id": "trigo",
+        "name": "Sacos de Trigo de Tierras Altas",
+        "base_price": 8.0,
+        "total_stock": 50.0,
+        "daily_consumption": 12.0,
+        "origin_biome": "granja"
+      },
+      {
+        "id": "harina",
+        "name": "Harina Blanca de Fuerza",
+        "base_price": 15.0,
+        "total_stock": 30.0,
+        "daily_consumption": 10.0,
+        "origin_biome": "granja"
+      },
+      {
+        "id": "madera_roble",
+        "name": "Leña Seca de Roble de Sombraverde",
+        "base_price": 10.0,
+        "total_stock": 40.0,
+        "daily_consumption": 8.0,
+        "origin_biome": "bosque"
+      },
+      {
+        "id": "herramientas_hierro",
+        "name": "Herramientas de Forja y Corte",
+        "base_price": 45.0,
+        "total_stock": 15.0,
+        "daily_consumption": 2.0,
+        "origin_biome": "cantera"
+      },
+      {
+        "id": "cebada_malta",
+        "name": "Cebada Malteada y Lúpulo del Valle",
+        "base_price": 12.0,
+        "total_stock": 25.0,
+        "daily_consumption": 6.0,
+        "origin_biome": "costa"
+      }
+    ]
   }
 }

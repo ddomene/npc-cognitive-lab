@@ -213,7 +213,8 @@
   "social_norms": {
     "property_regime": "propiedad_privada_y_servicios_publicos",
     "governance_form": "consejo_municipal_abierto",
-    "apprenticeship_required": false
+    "apprenticeship_required": false,
+    "inheritance_regime": "equal_split"
   },
   "lexicon": {
     "world_name": "Metrópolis Nova",
@@ -255,5 +256,55 @@
         "consorcio_academico": "instituto_ciencia_abierta"
       }
     }
+  },
+  "economy_config": {
+    "staple_commodity_ids": [
+      "alimentos_frescos",
+      "energia_electrica"
+    ],
+    "subsidy_label": "Bono Municipal de Energía y Alimentos",
+    "tariff_label": "Tasa Logística Portuaria",
+    "base_commodities": [
+      {
+        "id": "alimentos_frescos",
+        "name": "Cesta de Alimentos Frescos",
+        "base_price": 12.0,
+        "total_stock": 55.0,
+        "daily_consumption": 11.0,
+        "origin_biome": "distrito_central"
+      },
+      {
+        "id": "energia_electrica",
+        "name": "Bloques de Energía Eléctrica Renovable",
+        "base_price": 16.0,
+        "total_stock": 45.0,
+        "daily_consumption": 10.0,
+        "origin_biome": "parque_industrial"
+      },
+      {
+        "id": "componentes_silicio",
+        "name": "Módulos de Silicio y Sensores",
+        "base_price": 42.0,
+        "total_stock": 22.0,
+        "daily_consumption": 3.0,
+        "origin_biome": "campus_cientifico"
+      },
+      {
+        "id": "acero_estructural",
+        "name": "Acero Inoxidable y Polímeros",
+        "base_price": 28.0,
+        "total_stock": 30.0,
+        "daily_consumption": 5.0,
+        "origin_biome": "parque_industrial"
+      },
+      {
+        "id": "suministros_logisticos",
+        "name": "Contenedores de Suministro Intermodal",
+        "base_price": 20.0,
+        "total_stock": 35.0,
+        "daily_consumption": 6.0,
+        "origin_biome": "puerto_logistico"
+      }
+    ]
   }
 }

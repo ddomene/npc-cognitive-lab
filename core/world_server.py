@@ -104,6 +104,8 @@ class WorldServer:
             custom_biomes=custom_biomes,
             topology=self.topology,
             hub_biome_id=self.topology.hub_biome_id,
+            ticks_per_day=self.era_package.calendar.ticks_per_day,
+            days_per_year=self.era_package.calendar.days_per_year,
         )
         self.governance = GovernanceEngine(
             factions_catalog=self.era_package.factions,
@@ -152,6 +154,7 @@ class WorldServer:
             for n in get_all_npcs():
                 self.npcs[n["name"]] = n
 
+        self._initial_population_count = len(self.npcs)
         # 3b. Fase 6: Asignar facciones / gremios reales según el EraPackage vigente
         self.governance.register_population_factions(self.npcs, self.locations)
 

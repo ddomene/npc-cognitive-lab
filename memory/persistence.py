@@ -33,6 +33,33 @@ from core.era_engine import (
     build_locations_and_plots_from_scenario,
 )
 from core.world_catalog import get_all_locations, get_all_plots, get_all_npcs
+from core.spatial_topology import SpatialTopologyNetwork
+
+
+def apply_schema_migrations(ws_rows: Dict[str, Any]) -> List[str]:
+    """
+    Pipeline explícito de migraciones de esquema SQLite (v1 -> v2 -> v2.1) sin alterar historia (PFC §8.1).
+    Normaliza campos añadidos en versiones posteriores (p. ej. `family_name`, `archived_events`).
+    """
+    applied: List[str] = []
+    em = ws_rows.get("engine_metadata")
+    if not isinstance(em, dict):
+        return applied
+    sv = int(em.get("schema_version", 1))
+    if sv < SCHEMA_VERSION:
+        applied.append(f"schema_upgrade_v{sv}_to_v{SCHEMA_VERSION}")
+        em["schema_version"] = SCHEMA_VERSION
+    # Normalizar `family_name` en censos previos (Fix B4 retroactivo)
+    census = ws_rows.get("npc_census")
+    if isinstance(census, dict):
+        patched = 0
+        for npc in census.values():
+            if isinstance(npc, dict) and not npc.get("family_name") and npc.get("family"):
+                npc["family_name"] = npc["family"]
+                patched += 1
+        if patched:
+            applied.append(f"normalized_family_name:{patched}")
+    return applied
 
 
 DEFAULT_DB_PATH = os.path.join(
@@ -458,6 +485,8 @@ class SQLiteStateStore:
             if not ws_rows:
                 return {"success": False, "reason": "La base de datos está vacía; no hay sesión guardada."}
 
+            schema_notes = apply_schema_migrations(ws_rows)
+
             # 0. Restaurar época y escenario ANTES de mapas, parcelas, genealogía y censo
             # (evita mezclar dos mundos cuando se carga una partida de otra época)
             if "engine_metadata" in ws_rows:
@@ -473,6 +502,12 @@ class SQLiteStateStore:
                     if hasattr(world_server, "governance"):
                         world_server.governance.era_package = restored_era
                         world_server.governance.factions_catalog = dict(restored_era.factions)
+                    if hasattr(world_server, "chronos") and getattr(restored_era, "calendar", None) is not None:
+                        if hasattr(world_server.chronos, "configure_calendar"):
+                            world_server.chronos.configure_calendar(
+                                ticks_per_day=restored_era.calendar.ticks_per_day,
+                                days_per_year=restored_era.calendar.days_per_year,
+                            )
                 restored_scenario = None
                 if em.get("scenario"):
                     restored_scenario = Scenario.from_dict(em["scenario"])
@@ -488,25 +523,31 @@ class SQLiteStateStore:
                 )
                 if restored_scenario is not None:
                     world_server.scenario = restored_scenario
+                    # Reconstruir siempre la topología espacial y sincronizar Chronos (Fix B3)
+                    restored_topo = SpatialTopologyNetwork.from_scenario(restored_scenario)
+                    world_server.topology = restored_topo
+                    if hasattr(world_server, "chronos"):
+                        world_server.chronos.topology = restored_topo
+                        world_server.chronos.hub_biome_id = restored_topo.hub_biome_id
                 if cross_world and restored_scenario is not None:
                     world_server.locations.clear()
                     world_server.buildable_plots.clear()
                     world_server.npcs.clear()
                     world_server.active_agents.clear()
-                    if restored_scenario.use_default_aethelgard_catalog:
-                        for loc in get_all_locations():
-                            world_server.locations[loc.id] = loc
-                        for p in get_all_plots():
-                            world_server.buildable_plots[p.id] = p
-                        for n in get_all_npcs():
-                            world_server.npcs[n["name"]] = dict(n)
-                    else:
+                    if restored_scenario.locations:
                         locs, plots = build_locations_and_plots_from_scenario(restored_scenario)
                         for loc in locs:
                             world_server.locations[loc.id] = loc
                         for p in plots:
                             world_server.buildable_plots[p.id] = p
                         for n in restored_scenario.npcs:
+                            world_server.npcs[n["name"]] = dict(n)
+                    elif restored_scenario.use_default_aethelgard_catalog:
+                        for loc in get_all_locations():
+                            world_server.locations[loc.id] = loc
+                        for p in get_all_plots():
+                            world_server.buildable_plots[p.id] = p
+                        for n in get_all_npcs():
                             world_server.npcs[n["name"]] = dict(n)
                     if hasattr(world_server, "governance"):
                         world_server.governance.register_population_factions(world_server.npcs, world_server.locations)
@@ -518,6 +559,17 @@ class SQLiteStateStore:
                     world_server.chronos.year_suffix = em["year_suffix"]
                 if hasattr(world_server, "migrations"):
                     world_server.migrations = [MigrationRecord(**m) for m in em.get("migrations", [])]
+                    if schema_notes:
+                        world_server.migrations.append(MigrationRecord(
+                            migration_id=f"schema_mig_{world_server.chronos.tick}_{len(world_server.migrations)+1:03d}",
+                            from_engine_version=str(em.get("engine_version", "1.0.0")),
+                            to_engine_version=ENGINE_VERSION,
+                            from_era_id=str(saved_era_id or "aethelgard_medieval"),
+                            to_era_id=getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval"),
+                            applied_tick=world_server.chronos.tick,
+                            changes=schema_notes,
+                            compatibility_mode="schema_upgrade",
+                        ))
             elif hasattr(world_server, "migrations"):
                 # Base de datos legacy v1 -> registrar migración automática no destructiva a esquema v2
                 world_server.migrations.append(MigrationRecord(

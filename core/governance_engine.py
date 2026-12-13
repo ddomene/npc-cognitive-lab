@@ -195,19 +195,36 @@ class GovernanceEngine:
             self.treasury_silver = round(self.treasury_silver + amt, 2)
             self.total_tax_collected = round(self.total_tax_collected + amt, 2)
 
+    def _era_labels(self, city_market: Optional[Any] = None) -> Dict[str, Any]:
+        ep = self.era_package
+        econ = (getattr(ep, "economy_config", None) or {}) if ep is not None else {}
+        staples = list(econ.get("staple_commodity_ids") or getattr(city_market, "staple_commodity_ids", None) or ["harina", "trigo"])
+        world_name = (ep.get_lexicon_term("world_name", ep.name) if ep is not None else "Aethelgard")
+        csym = ep.currency.symbol if (ep is not None and getattr(ep, "currency", None)) else "MP"
+        tpd = int(ep.calendar.ticks_per_day) if (ep is not None and getattr(ep, "calendar", None)) else 96
+        return {
+            "staples": staples,
+            "subsidy_label": econ.get("subsidy_label") or "Subsidio de Emergencia de Suministros Básicos",
+            "tariff_label": econ.get("tariff_label") or "Arancel Comercial",
+            "world_name": world_name,
+            "csym": csym,
+            "tpd": max(1, tpd),
+        }
+
     def tick_policies(self, current_tick: int) -> List[str]:
-        """Mantiene vigentes o vence políticas temporales (p. ej. subsidio de harina financiado por tesorería)."""
+        """Mantiene vigentes o vence políticas temporales financiadas por tesorería."""
         notes: List[str] = []
+        lbl = self._era_labels()
         if self.flour_subsidy_active:
             if current_tick > self.flour_subsidy_until_tick or self.treasury_silver < 10.0:
                 self.flour_subsidy_active = False
                 self._record_policy_change(
                     "flour_subsidy_active", True, False, current_tick,
                     "Tesorería Comunal", "auto_expiry",
-                    "Subsidio de emergencia finalizado por vencimiento de plazo o límite de tesorería."
+                    f"{lbl['subsidy_label']} finalizado por vencimiento de plazo o límite de tesorería."
                 )
-                notes.append("Subsidio de emergencia de harina finalizado.")
-            elif current_tick % 96 == 0:
+                notes.append(f"{lbl['subsidy_label']} finalizado.")
+            elif current_tick % lbl["tpd"] == 0:
                 cost = min(self.treasury_silver, 10.0)
                 self.treasury_silver = round(self.treasury_silver - cost, 2)
                 self.total_subsidies_paid = round(self.total_subsidies_paid + cost, 2)
@@ -267,12 +284,12 @@ class GovernanceEngine:
                         t_ent = f.subject
                         break
 
-            # 2. ¿Hay carestía de harina/trigo y fondos en tesorería?
+            # 2. ¿Hay carestía de bienes básicos de la época y fondos en tesorería?
+            lbl = self._era_labels(city_market)
             if not m_type and city_market is not None:
-                harina = city_market.get_commodity("harina")
-                trigo = city_market.get_commodity("trigo")
-                high_food_price = (harina and harina.current_price >= harina.base_price * 1.45) or (
-                    trigo and trigo.current_price >= trigo.base_price * 1.45
+                high_food_price = any(
+                    (c is not None and c.current_price >= c.base_price * 1.45)
+                    for c in (city_market.get_commodity(cid) for cid in lbl["staples"])
                 )
                 if high_food_price and not self.flour_subsidy_active and self.treasury_silver >= 35.0:
                     m_type = "EMERGENCY_SUBSIDY"
@@ -303,33 +320,35 @@ class GovernanceEngine:
         self._motion_counter += 1
         mid = f"law_{current_tick}_{self._motion_counter:03d}"
 
+        lbl = self._era_labels(city_market)
+        staple_names = "/".join(lbl["staples"][:2])
         specs = {
             "LOWER_TAXES": (
-                "Rebaja del Impuesto Gremial de Ventas",
-                f"Reducir la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(max(0.02, self.sales_tax_rate-0.04)*100)}% para aliviar a los obradores.",
+                "Rebaja del Impuesto de Ventas",
+                f"Reducir la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(max(0.02, self.sales_tax_rate-0.04)*100)}% para aliviar la economía local.",
             ),
             "RAISE_TAXES": (
                 "Incremento Fiscal para Fondo Comunal",
-                f"Elevar la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(min(0.22, self.sales_tax_rate+0.04)*100)}% para reforzar la tesorería y la guardia.",
+                f"Elevar la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(min(0.22, self.sales_tax_rate+0.04)*100)}% para reforzar la tesorería y los servicios públicos.",
             ),
             "EMERGENCY_SUBSIDY": (
-                "Subsidio Comunal de Harina y Grano",
-                "Destinar fondos de la tesorería durante 7 días para abaratar harina/trigo un 20% y reforzar caravanas.",
+                lbl["subsidy_label"],
+                f"Destinar fondos de la tesorería durante 7 días para abaratar {staple_names} un 20% y reforzar el suministro.",
             ),
             "SOLIDARITY_PRICE_CAP": (
                 "Edicto de Tope Solidario de Precios (2.0x)",
                 "Limitar los precios máximos del mercado al doble del valor base frente a especuladores.",
             ),
             "COMMUNAL_BUILD_GRANT": (
-                f"Subvención de Obra Comunal ({t_ent or 'solar_valle'})",
-                f"Invertir 35 MP de la tesorería comunal en madera y piedra para impulsar el solar '{t_ent or 'solar_valle'}'.",
+                f"Subvención de Obra Comunal ({t_ent or 'solar_comunal'})",
+                f"Invertir 35 {lbl['csym']} de la tesorería en infraestructura para impulsar el solar '{t_ent or 'solar_comunal'}'.",
             ),
             "GUILD_BOYCOTT": (
-                f"Embargo Gremial Oficial contra {t_ent or 'Infractor'}",
-                f"Declarar boicot comercial oficial en Aethelgard contra '{t_ent or 'Infractor'}' por fraude o acaparamiento.",
+                f"Embargo Comercial Oficial contra {t_ent or 'Infractor'}",
+                f"Declarar boicot comercial oficial en {lbl['world_name']} contra '{t_ent or 'Infractor'}' por fraude o acaparamiento.",
             ),
         }
-        title, desc = specs.get(m_type, ("Moción Comunal", "Propuesta legislativa de Aethelgard."))
+        title, desc = specs.get(m_type, ("Moción Cívica", f"Propuesta legislativa de {lbl['world_name']}."))
 
         motion = PoliticalMotion(
             motion_id=mid,
@@ -537,17 +556,22 @@ class GovernanceEngine:
             if passed:
                 ev.metadata["protected_landmark"] = True
 
-        # Crear atractor narrativo dinámico temporal anunciando el resultado en la Plaza Mayor
+        # Crear atractor narrativo dinámico temporal anunciando el resultado en el centro cívico del mundo activo
         if hasattr(world_server, "simulation") and hasattr(world_server.simulation, "narrative_fields"):
             nf = world_server.simulation.narrative_fields
             if hasattr(nf, "spawn_dynamic_attractor"):
+                hub_biome = getattr(getattr(world_server, "topology", None), "hub_biome_id", None)
+                hub_loc = next(
+                    (l for l in world_server.locations.values() if l.region == hub_biome),
+                    next(iter(world_server.locations.values()), None),
+                )
                 nf.spawn_dynamic_attractor(
                     attractor_id=f"attr_law_{motion.motion_id}",
                     title=f"Edicto de Asamblea: {motion.title}",
                     description=enacted_effect,
-                    location_id="plaza_valle",
-                    location_name="Plaza Mayor del Valle",
-                    thematic_tags=["ley", "gremio", "comercio", "justicia", "asamblea"],
+                    location_id=hub_loc.id if hub_loc else "plaza_valle",
+                    location_name=hub_loc.name if hub_loc else "Centro Cívico",
+                    thematic_tags=["ley", "comercio", "justicia", "asamblea"],
                     valence_impact=+0.30 if passed else -0.10,
                     intensity=0.82,
                     expires_at_tick=current_tick + 192,
@@ -576,20 +600,21 @@ class GovernanceEngine:
             return f"Tasa fiscal elevada del {int(old*100)}% al {int(self.sales_tax_rate*100)}%."
 
         if mt == "EMERGENCY_SUBSIDY":
+            lbl = self._era_labels(city_market)
             old = self.flour_subsidy_active
             self.flour_subsidy_active = True
-            self.flour_subsidy_until_tick = current_tick + (7 * 96)
+            self.flour_subsidy_until_tick = current_tick + (7 * lbl["tpd"])
             grant = min(self.treasury_silver, 20.0)
             self.treasury_silver = round(self.treasury_silver - grant, 2)
             self.total_subsidies_paid = round(self.total_subsidies_paid + grant, 2)
             if city_market is not None:
-                for cid in ("harina", "trigo"):
+                for cid in lbl["staples"]:
                     c = city_market.get_commodity(cid)
                     if c:
                         c.total_stock = round(c.total_stock + 8.0, 2)
                         c.update_price_from_scarcity()
             self._record_policy_change("flour_subsidy_active", old, True, current_tick, motion.proposer_name, motion.motion_id, motion.title)
-            return f"Subsidio de harina/trigo activado 7 días (-{grant:.1f} MP de tesorería, +8 uds de suministro)."
+            return f"{lbl['subsidy_label']} activado 7 días (-{grant:.1f} {lbl['csym']} de tesorería, +8 uds de suministro)."
 
         if mt == "SOLIDARITY_PRICE_CAP":
             old = self.price_cap_multiplier
@@ -631,7 +656,8 @@ class GovernanceEngine:
                 if hasattr(ag.sheet, "tom"):
                     tm = ag.sheet.tom.get_or_create_model(target, default_intent="Boicoteado por decreto gremial")
                     tm.suspicion_level = min(1.0, max(tm.suspicion_level, 0.55))
-            return f"Embargo gremial oficial promulgado contra '{target}' en toda Aethelgard."
+            lbl = self._era_labels(city_market)
+            return f"Embargo comercial oficial promulgado contra '{target}' en {lbl['world_name']}."
 
         return "Resolución registrada en actas."
 

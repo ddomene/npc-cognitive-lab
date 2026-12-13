@@ -295,7 +295,7 @@ class GenerationalContinuityEngine:
         bonds = getattr(world_server, "social_bonds", None)
         wh = getattr(world_server, "world_history", None)
         cal_year = world_server.chronos.calendar_year
-        family_name = npc.get("family_name") or deceased_name.split()[-1]
+        family_name = npc.get("family_name") or npc.get("family") or deceased_name.split()[-1]
 
         # 1. Identificar herederos vivos (hijos > cónyuge > hermanos) usando el grafo real de KinshipEngine
         heirs: List[str] = []

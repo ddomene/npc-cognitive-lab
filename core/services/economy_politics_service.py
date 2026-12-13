@@ -324,27 +324,32 @@ def step_market_with_climate_and_politics(ws, city_market: Optional[Any] = None,
     if mkt is None:
         return {"blocked_biomes": [], "disruptions": []}
     blocked = ws.get_climate_disrupted_biomes()
+    init_pop = max(1.0, float(getattr(ws, "_initial_population_count", len(ws.npcs) or 50)))
+    pop_scale = round(max(0.25, min(3.0, len(ws.npcs) / init_pop)), 3)
     mkt.simulate_consumption_and_replenishment(
         elapsed_ticks=elapsed_ticks,
         blocked_biomes=blocked,
         tariff_rate=ws.governance.caravan_tariff_rate,
         flour_subsidy=ws.governance.flour_subsidy_active,
         price_cap_multiplier=ws.governance.price_cap_multiplier,
+        ticks_per_day=int(getattr(ws.chronos, "ticks_per_day", 96)),
+        population_scale=pop_scale,
     )
     disruptions = list(getattr(mkt, "last_supply_disruptions", []))
     if disruptions and hasattr(ws.simulation, "narrative_fields"):
         hub_biome = getattr(getattr(ws, "topology", None), "hub_biome_id", "valle")
         hub_loc = next((l for l in ws.locations.values() if l.region == hub_biome), next(iter(ws.locations.values()), None))
+        staple_tags = list(getattr(mkt, "staple_commodity_ids", ["suministro"]))[:2]
         ws.simulation.narrative_fields.spawn_dynamic_attractor(
             attractor_id="attr_escasez_climatica",
             title="Carestía por Cortes Climáticos en el Mercado",
             description=f"Rutas de abastecimiento afectadas: {', '.join(disruptions[:3])}.",
             location_id=hub_loc.id if hub_loc else "plaza_valle",
             location_name=hub_loc.name if hub_loc else "Plaza Central",
-            thematic_tags=["comercio", "harina", "gremio", "solidaridad", "precios"],
+            thematic_tags=["comercio", *staple_tags, "solidaridad", "precios"],
             valence_impact=-0.30,
             intensity=0.84,
-            expires_at_tick=ws.chronos.tick + 96,
+            expires_at_tick=ws.chronos.tick + int(getattr(ws.chronos, "ticks_per_day", 96)),
         )
     return {"blocked_biomes": blocked, "disruptions": disruptions}
 

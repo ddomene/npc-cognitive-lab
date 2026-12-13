@@ -119,10 +119,13 @@ class HealthAndJusticeEngine:
 
     @staticmethod
     def is_guard(npc_dict: Dict[str, Any]) -> bool:
-        if npc_dict.get("faction_id") == "guardia_comarcal":
+        if npc_dict.get("faction_id") in ("guardia_comarcal", "senado_patricio", "ayuntamiento_civico", "asamblea_estacion_helios"):
             return True
         r = (npc_dict.get("role") or "").lower()
-        return any(k in r for k in ("guardia", "sargento", "capitán", "capitan", "rondador", "centinela", "vigía", "patrull"))
+        return any(k in r for k in (
+            "guardia", "sargento", "capitán", "capitan", "rondador", "centinela", "vigía", "vigia", "patrull",
+            "centuri", "legion", "polic", "inspector", "protección", "proteccion", "comandant", "seguridad",
+        ))
 
     def get_healers(self, npcs: Dict[str, Dict[str, Any]]) -> List[str]:
         return [n for n, d in npcs.items() if self.is_healer(d)]
@@ -140,18 +143,46 @@ class HealthAndJusticeEngine:
     # =========================================================================
     # 1. SUB-MÓDULO DE SALUD Y CURANDERÍA
     # =========================================================================
+    @staticmethod
+    def _resolve_ailment_spec(ailment_type: str, world_server: Any) -> Dict[str, Any]:
+        if ailment_type in AILMENT_SPECS:
+            return AILMENT_SPECS[ailment_type]
+        ep = getattr(world_server, "era_package", None)
+        endemic = list((getattr(ep, "environmental_risks", None) or {}).get("endemic_ailments") or [])
+        if ailment_type in endemic:
+            pretty = ailment_type.replace("_", " ").capitalize()
+            remedy = (
+                "Protocolo Clínico y Electrolitos" if getattr(ep, "era_id", "") in ("contemporary_2026", "future_2500")
+                else "Tratamiento Restaurador Local"
+            )
+            return {
+                "name": pretty,
+                "severity": 0.50,
+                "duration_ticks": 144,
+                "energy_drain": 0.025,
+                "remedy_cost": 6.0,
+                "remedy_name": remedy,
+                "contagious": ("fiebre" in ailment_type or "gripe" in ailment_type),
+            }
+        return AILMENT_SPECS["fiebre_estacional"]
+
     def infect_npc(self, npc_name: str, ailment_type: str, world_server: Any,
                    tick: int, cause: str = "exposición climática") -> Dict[str, Any]:
         if npc_name not in world_server.npcs:
             return {"success": False, "reason": f"NPC '{npc_name}' no existe."}
         if self.is_sick(npc_name):
             return {"success": False, "reason": f"{npc_name} ya tiene una dolencia activa."}
-        spec = AILMENT_SPECS.get(ailment_type, AILMENT_SPECS["fiebre_estacional"])
+        ep = getattr(world_server, "era_package", None)
+        endemic = list((getattr(ep, "environmental_risks", None) or {}).get("endemic_ailments") or [])
+        if ailment_type == "auto" and endemic:
+            ailment_type = endemic[0]
+        spec = self._resolve_ailment_spec(ailment_type, world_server)
+        resolved_type = ailment_type if (ailment_type in AILMENT_SPECS or ailment_type in endemic) else "fiebre_estacional"
         self._ailment_counter += 1
         rec = AilmentRecord(
             ailment_id=f"ail_{tick}_{self._ailment_counter:03d}",
             npc_name=npc_name,
-            ailment_type=ailment_type if ailment_type in AILMENT_SPECS else "fiebre_estacional",
+            ailment_type=resolved_type,
             started_tick=tick,
             expected_recovery_tick=tick + spec["duration_ticks"],
             severity=spec["severity"],
@@ -182,13 +213,18 @@ class HealthAndJusticeEngine:
         # Si hay >= 3 enfermos simultáneos, lanzar atractor dinámico de brote sanitario
         active_sick = sum(1 for a in self.ailments.values() if a.status == "active")
         if active_sick >= 3 and hasattr(world_server.simulation, "narrative_fields"):
+            hub_biome = getattr(getattr(world_server, "topology", None), "hub_biome_id", "valle")
+            hub_loc = next(
+                (l for l in world_server.locations.values() if l.region == hub_biome),
+                next(iter(world_server.locations.values()), None),
+            )
             world_server.simulation.narrative_fields.spawn_dynamic_attractor(
                 attractor_id="attr_brote_salud",
                 title=f"Brote Estacional en {terms['settlement_name']}: Alerta Sanitaria",
                 description=f"Se registran {active_sick} habitantes con síntomas estacionales; el personal sanitario prepara remedios.",
-                location_id="plaza_valle",
-                location_name="Plaza Mayor del Valle",
-                thematic_tags=["salud", "curacion", "herboristeria", "familia", "solidaridad"],
+                location_id=hub_loc.id if hub_loc else "plaza_valle",
+                location_name=hub_loc.name if hub_loc else "Plaza Central",
+                thematic_tags=["salud", "curacion", "sanidad", "familia", "solidaridad"],
                 valence_impact=-0.25,
                 intensity=0.82,
                 expires_at_tick=tick + 96,
@@ -219,7 +255,7 @@ class HealthAndJusticeEngine:
         if not ail or ail.status != "active":
             return {"success": False, "reason": f"{patient_name} no presenta ninguna dolencia activa."}
 
-        spec = AILMENT_SPECS.get(ail.ailment_type, AILMENT_SPECS["fiebre_estacional"])
+        spec = self._resolve_ailment_spec(ail.ailment_type, world_server)
         fee = float(spec["remedy_cost"])
         kin = getattr(world_server, "kinship", None)
         is_family = bool(kin and kin.get_relationship(healer_name, patient_name)["code"] in ("spouse", "parent", "child", "sibling"))
@@ -356,7 +392,7 @@ class HealthAndJusticeEngine:
                                 world_server: Any, tick: int) -> Dict[str, Any]:
         """Un miembro de la Guardia Comarcal resuelve una denuncia: cobra multa a tesorería o aplica detención."""
         if guard_name not in world_server.npcs or not self.is_guard(world_server.npcs[guard_name]):
-            return {"success": False, "reason": f"'{guard_name}' no pertenece a la Guardia Comarcal."}
+            return {"success": False, "reason": f"'{guard_name}' no tiene autoridad de seguridad/orden en esta época."}
         inc = self.incidents.get(incident_id)
         if not inc or inc.status != "open":
             return {"success": False, "reason": f"Incidente '{incident_id}' no abierto o inexistente."}
@@ -475,7 +511,7 @@ class HealthAndJusticeEngine:
                 continue
             ag = world_server.active_agents.get(name)
             if ag and cur_tick % 8 == 0:
-                drain = AILMENT_SPECS.get(ail.ailment_type, {}).get("energy_drain", 0.02)
+                drain = self._resolve_ailment_spec(ail.ailment_type, world_server).get("energy_drain", 0.02)
                 ag.drives.energy = round(max(0.08, ag.drives.energy - drain), 3)
 
         # 2. Cada 48 ticks (12h): comprobar exposición a temporal severo, atención de boticarias y patrulla de guardia
@@ -490,7 +526,9 @@ class HealthAndJusticeEngine:
             loc = world_server.locations.get(world_server.npcs.get(name, {}).get("current_location", ""))
             w_id = world_server.chronos.biome_weathers.get(loc.region, "despejado") if loc else "despejado"
             if w_id in severe_set and ag.drives.energy < 0.30:
-                r = self.infect_npc(name, "agotamiento_temporal", world_server, cur_tick, cause=f"temporal '{w_id}' con fatiga")
+                era_id_now = getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval")
+                ail_pick = "agotamiento_temporal" if era_id_now == "aethelgard_medieval" else "auto"
+                r = self.infect_npc(name, ail_pick, world_server, cur_tick, cause=f"temporal '{w_id}' con fatiga")
                 if r.get("success"):
                     events.append({
                         "type": "health_ailment",
@@ -529,7 +567,8 @@ class HealthAndJusticeEngine:
                 if self.is_guard(world_server.npcs.get(name, {})) or self.is_detained(name, cur_tick):
                     continue
                 if ag.sheet.inventory.silver_coins < 3.5 and getattr(ag.drives, "sustenance", 0.5) < 0.30:
-                    loc_id = world_server.npcs.get(name, {}).get("current_location", "plaza_valle")
+                    fallback_loc = next(iter(world_server.locations.keys()), "plaza_valle")
+                    loc_id = world_server.npcs.get(name, {}).get("current_location", fallback_loc)
                     rep = self.report_crime(
                         offender_name=name, victim_name="Mercado Comunal",
                         crime_type="hurto_desesperado", location_id=loc_id,

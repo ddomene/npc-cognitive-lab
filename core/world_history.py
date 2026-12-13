@@ -54,6 +54,8 @@ class WorldHistoryEngine:
     def __init__(self, max_events: int = 5000):
         self.events: Dict[str, HistoricalEvent] = {}
         self.event_order: List[str] = []
+        self.archived_events: Dict[str, HistoricalEvent] = {}
+        self.archived_digests: List[Dict[str, Any]] = []
         self._counter: int = 0
         self.max_events: int = max_events
 
@@ -111,12 +113,34 @@ class WorldHistoryEngine:
             if cause_ev and eid not in cause_ev.consequences:
                 cause_ev.consequences.append(eid)
 
-        # Acotar memoria sin perder eventos con cadenas causales activas si se supera el tope
+        # Archivar e indexar eventos antiguos sin destruir referencias causales activas (PFC §18.3)
         if len(self.event_order) > self.max_events:
-            oldest_id = self.event_order.pop(0)
-            self.events.pop(oldest_id, None)
+            self._archive_oldest_event()
 
         return ev
+
+    def _archive_oldest_event(self):
+        """Mueve el evento más antiguo a `archived_events` + índice compacto sin romper `causes`/`consequences`."""
+        if not self.event_order:
+            return
+        oldest_id = self.event_order.pop(0)
+        old_ev = self.events.pop(oldest_id, None)
+        if old_ev is None:
+            return
+        # Conservar evento en el archivo indexado para que trace_causal_ancestry/descendants nunca pierda enlaces
+        self.archived_events[oldest_id] = old_ev
+        self.archived_digests.append({
+            "event_id": old_ev.event_id,
+            "event_type": old_ev.event_type,
+            "tick": old_ev.tick,
+            "calendar_year": old_ev.calendar_year,
+            "participants": list(old_ev.participants[:6]),
+            "causes": list(old_ev.causes),
+            "consequences": list(old_ev.consequences),
+            "summary": old_ev.action_summary[:180],
+        })
+        if len(self.archived_digests) > 2000:
+            self.archived_digests = self.archived_digests[-2000:]
 
     def link_causal_chain(self, cause_event_id: str, effect_event_id: str) -> bool:
         """Conecta una causa directa o diferida con un acontecimiento posterior."""
@@ -148,11 +172,11 @@ class WorldHistoryEngine:
         return True
 
     def get_event(self, event_id: str) -> Optional[HistoricalEvent]:
-        return self.events.get(event_id)
+        return self.events.get(event_id) or self.archived_events.get(event_id)
 
     def trace_causal_ancestry(self, event_id: str, max_depth: int = 8) -> List[Dict[str, Any]]:
-        """Reconstruye hacia atrás todas las causas directas e indirectas de un acontecimiento."""
-        if event_id not in self.events:
+        """Reconstruye hacia atrás todas las causas directas e indirectas (activas y archivadas)."""
+        if self.get_event(event_id) is None:
             return []
         visited: Set[str] = {event_id}
         queue: deque = deque([(event_id, 0)])
@@ -161,13 +185,13 @@ class WorldHistoryEngine:
             cur_id, depth = queue.popleft()
             if depth >= max_depth:
                 continue
-            cur = self.events.get(cur_id)
+            cur = self.get_event(cur_id)
             if not cur:
                 continue
             for cid in cur.causes:
-                if cid in self.events and cid not in visited:
+                cev = self.get_event(cid)
+                if cev is not None and cid not in visited:
                     visited.add(cid)
-                    cev = self.events[cid]
                     ancestors.append({
                         "event_id": cid,
                         "depth": depth + 1,
@@ -175,14 +199,15 @@ class WorldHistoryEngine:
                         "tick": cev.tick,
                         "calendar_year": cev.calendar_year,
                         "action_summary": cev.action_summary,
+                        "archived": cid in self.archived_events,
                     })
                     queue.append((cid, depth + 1))
         ancestors.sort(key=lambda x: (x["tick"], x["depth"]))
         return ancestors
 
     def trace_causal_descendants(self, event_id: str, max_depth: int = 8) -> List[Dict[str, Any]]:
-        """Reconstruye hacia adelante todas las consecuencias inmediatas y diferidas."""
-        if event_id not in self.events:
+        """Reconstruye hacia adelante todas las consecuencias inmediatas y diferidas (activas y archivadas)."""
+        if self.get_event(event_id) is None:
             return []
         visited: Set[str] = {event_id}
         queue: deque = deque([(event_id, 0)])
@@ -191,13 +216,13 @@ class WorldHistoryEngine:
             cur_id, depth = queue.popleft()
             if depth >= max_depth:
                 continue
-            cur = self.events.get(cur_id)
+            cur = self.get_event(cur_id)
             if not cur:
                 continue
             for eff_id in cur.consequences:
-                if eff_id in self.events and eff_id not in visited:
+                eev = self.get_event(eff_id)
+                if eev is not None and eff_id not in visited:
                     visited.add(eff_id)
-                    eev = self.events[eff_id]
                     descendants.append({
                         "event_id": eff_id,
                         "depth": depth + 1,
@@ -205,6 +230,7 @@ class WorldHistoryEngine:
                         "tick": eev.tick,
                         "calendar_year": eev.calendar_year,
                         "action_summary": eev.action_summary,
+                        "archived": eff_id in self.archived_events,
                     })
                     queue.append((eff_id, depth + 1))
         descendants.sort(key=lambda x: (x["tick"], x["depth"]))
@@ -274,6 +300,7 @@ class WorldHistoryEngine:
             by_type[e.event_type] = by_type.get(e.event_type, 0) + 1
         return {
             "total_events": total,
+            "archived_events_count": len(self.archived_events),
             "causal_linked_ratio": round(linked / total, 4),
             "events_with_causes": with_causes,
             "events_with_consequences": with_cons,
@@ -287,6 +314,8 @@ class WorldHistoryEngine:
             "_counter": self._counter,
             "event_order": list(self.event_order),
             "events": [self.events[eid].to_dict() for eid in self.event_order if eid in self.events],
+            "archived_events": [ev.to_dict() for ev in self.archived_events.values()],
+            "archived_digests": list(self.archived_digests[-2000:]),
         }
 
     def load_dict(self, data: Dict[str, Any]):
@@ -294,8 +323,14 @@ class WorldHistoryEngine:
             return
         self.events.clear()
         self.event_order.clear()
+        self.archived_events.clear()
+        self.archived_digests.clear()
         self._counter = int(data.get("_counter", 0))
         for raw in data.get("events", []):
             ev = HistoricalEvent.from_dict(raw)
             self.events[ev.event_id] = ev
             self.event_order.append(ev.event_id)
+        for raw_a in data.get("archived_events", []):
+            aev = HistoricalEvent.from_dict(raw_a)
+            self.archived_events[aev.event_id] = aev
+        self.archived_digests = list(data.get("archived_digests", []))

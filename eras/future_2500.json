@@ -193,7 +193,8 @@
   "social_norms": {
     "property_regime": "bienes_comunes_y_licencias_abiertas",
     "governance_form": "asamblea_participativa_digital",
-    "apprenticeship_required": false
+    "apprenticeship_required": false,
+    "inheritance_regime": "communal_trust"
   },
   "lexicon": {
     "world_name": "Estación Helios",
@@ -220,5 +221,55 @@
       "estres_termico_domo"
     ]
   },
-  "compatible_transitions": {}
+  "compatible_transitions": {},
+  "economy_config": {
+    "staple_commodity_ids": [
+      "raciones_hidroponicas",
+      "agua_reciclada"
+    ],
+    "subsidy_label": "Reserva Pública de Soporte Vital e Hidroponía",
+    "tariff_label": "Tasa de Atraque Orbital",
+    "base_commodities": [
+      {
+        "id": "raciones_hidroponicas",
+        "name": "Raciones Proteicas del Biodomo",
+        "base_price": 14.0,
+        "total_stock": 50.0,
+        "daily_consumption": 9.0,
+        "origin_biome": "anillo_biodomo"
+      },
+      {
+        "id": "agua_reciclada",
+        "name": "Reserva de Agua Purificada",
+        "base_price": 10.0,
+        "total_stock": 60.0,
+        "daily_consumption": 10.0,
+        "origin_biome": "anillo_biodomo"
+      },
+      {
+        "id": "celdas_fusion",
+        "name": "Celdas de Microrred de Fusión",
+        "base_price": 52.0,
+        "total_stock": 20.0,
+        "daily_consumption": 3.0,
+        "origin_biome": "sector_ciencia"
+      },
+      {
+        "id": "regolito_refinado",
+        "name": "Regolito y Silicio Orbital",
+        "base_price": 32.0,
+        "total_stock": 26.0,
+        "daily_consumption": 4.0,
+        "origin_biome": "muelle_orbital"
+      },
+      {
+        "id": "aleaciones_orbitales",
+        "name": "Compuestos Térmicos de Estación",
+        "base_price": 40.0,
+        "total_stock": 18.0,
+        "daily_consumption": 2.5,
+        "origin_biome": "sector_ciencia"
+      }
+    ]
+  }
 }

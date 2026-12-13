@@ -67,6 +67,11 @@ def switch_era(ws: Any, target_era_id: str, force: bool = False, reason: str = "
         )
         ws.era_package = target_era
         ws.chronos.year_suffix = target_era.calendar.year_suffix
+        if hasattr(ws.chronos, "configure_calendar"):
+            ws.chronos.configure_calendar(
+                ticks_per_day=target_era.calendar.ticks_per_day,
+                days_per_year=target_era.calendar.days_per_year,
+            )
         if getattr(ws, "simulation", None) is not None and hasattr(ws.simulation, "narrative_fields"):
             ws.simulation.narrative_fields.refresh_for_world(ws)
         if getattr(ws, "city_market", None) is not None and hasattr(ws.city_market, "set_era_context"):
@@ -111,6 +116,41 @@ def switch_era(ws: Any, target_era_id: str, force: bool = False, reason: str = "
             "remapped_npcs": remapped,
             "era_status": get_era_status(ws),
         }
+
+
+def rollback_last_migration(ws: Any) -> Dict[str, Any]:
+    """Revierte la última migración de época marcada como `reversible=True` sin borrar historia (PFC §8.1)."""
+    with ws.state_lock:
+        if not getattr(ws, "migrations", None):
+            return {"success": False, "error": "No existen migraciones registradas que revertir."}
+        last = ws.migrations[-1]
+        if not getattr(last, "reversible", False):
+            return {"success": False, "error": f"La migración '{last.migration_id}' no es reversible."}
+        if last.from_era_id == ws.era_package.era_id:
+            return {"success": False, "error": "El mundo ya se encuentra en la época previa."}
+        target_era = EraRegistry.get_era(last.from_era_id)
+        remapped = ws.governance.remap_factions_for_era(target_era, {}, ws.npcs, ws.locations)
+        ws.era_package = target_era
+        ws.chronos.year_suffix = target_era.calendar.year_suffix
+        if hasattr(ws.chronos, "configure_calendar"):
+            ws.chronos.configure_calendar(
+                ticks_per_day=target_era.calendar.ticks_per_day,
+                days_per_year=target_era.calendar.days_per_year,
+            )
+        if getattr(ws, "city_market", None) is not None and hasattr(ws.city_market, "set_era_context"):
+            ws.city_market.set_era_context(target_era)
+        ws.migrations.pop()
+        if hasattr(ws, "world_history"):
+            ws.world_history.record_event(
+                event_type="era_transition",
+                tick=ws.chronos.tick,
+                calendar_year=ws.chronos.calendar_year,
+                location_id="world",
+                region="global",
+                action_summary=f"Reversión auditable de migración '{last.migration_id}': retorno a '{target_era.era_id}'.",
+                metadata={"rolled_back_migration_id": last.migration_id, "restored_era_id": target_era.era_id},
+            )
+        return {"success": True, "rolled_back": last.migration_id, "restored_era_id": target_era.era_id, "remapped_npcs": remapped}
 
 
 def get_spatial_map(ws: Any) -> Dict[str, Any]:
@@ -348,6 +388,8 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
             custom_biomes=custom_biomes,
             topology=ws.topology,
             hub_biome_id=ws.topology.hub_biome_id,
+            ticks_per_day=target_era.calendar.ticks_per_day,
+            days_per_year=target_era.calendar.days_per_year,
         )
         ws.governance = GovernanceEngine(
             factions_catalog=target_era.factions,

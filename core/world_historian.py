@@ -142,7 +142,7 @@ class WorldHistorian:
                 "children": list(kin.children_of.get(name, [])) if kin else [],
             }
             for name, n in self.world_server.npcs.items()
-            if (n.get("family_name") or name.split()[-1]).lower() == fam_low
+            if (n.get("family_name") or n.get("family") or name.split()[-1]).lower() == fam_low
         ]
         cont = getattr(self.world_server, "continuity", None)
         rep = cont.inherited_reputations.get(family_name, {}) if cont else {}

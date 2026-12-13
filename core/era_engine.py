@@ -109,6 +109,7 @@ class EraPackage:
     lexicon: Dict[str, Any]
     environmental_risks: Dict[str, Any]
     compatible_transitions: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    economy_config: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -118,7 +119,8 @@ class EraPackage:
         d = copy.deepcopy(data)
         d["currency"] = CurrencySpec(**d["currency"]) if isinstance(d.get("currency"), dict) else d["currency"]
         d["calendar"] = CalendarSpec(**d["calendar"]) if isinstance(d.get("calendar"), dict) else d["calendar"]
-        return cls(**d)
+        valid = {f.name for f in dc_fields(cls)}
+        return cls(**{k: v for k, v in d.items() if k in valid})
 
     def assign_faction_for_role(self, role: str, biome_id: str = "") -> str:
         """Asigna de forma determinista una facción declarada en este EraPackage según oficio/bioma."""
@@ -323,6 +325,7 @@ def _build_aethelgard_medieval_era() -> EraPackage:
             "property_regime": "talleres_gremiales_y_tierras_comunales",
             "governance_form": "asamblea_comunal_gremial",
             "apprenticeship_required": True,
+            "inheritance_regime": "primogeniture",
         },
         lexicon={
             "world_name": "Aethelgard",
@@ -334,6 +337,18 @@ def _build_aethelgard_medieval_era() -> EraPackage:
         environmental_risks={
             "severe_weathers": ["tormenta", "nieve", "viento_fuerte"],
             "endemic_ailments": ["fiebre_pantano", "agotamiento_invernal", "herida_taller"],
+        },
+        economy_config={
+            "staple_commodity_ids": ["harina", "trigo"],
+            "subsidy_label": "Subsidio Comunal de Harina y Grano",
+            "tariff_label": "Arancel de Caravanas",
+            "base_commodities": [
+                {"id": "trigo", "name": "Sacos de Trigo de Tierras Altas", "base_price": 8.0, "total_stock": 50.0, "daily_consumption": 12.0, "origin_biome": "granja"},
+                {"id": "harina", "name": "Harina Blanca de Fuerza", "base_price": 15.0, "total_stock": 30.0, "daily_consumption": 10.0, "origin_biome": "granja"},
+                {"id": "madera_roble", "name": "Leña Seca de Roble de Sombraverde", "base_price": 10.0, "total_stock": 40.0, "daily_consumption": 8.0, "origin_biome": "bosque"},
+                {"id": "herramientas_hierro", "name": "Herramientas de Forja y Corte", "base_price": 45.0, "total_stock": 15.0, "daily_consumption": 2.0, "origin_biome": "cantera"},
+                {"id": "cebada_malta", "name": "Cebada Malteada y Lúpulo del Valle", "base_price": 12.0, "total_stock": 25.0, "daily_consumption": 6.0, "origin_biome": "costa"},
+            ],
         },
         compatible_transitions={
             "contemporary_2026": {
@@ -422,6 +437,7 @@ def _build_antiquity_100ce_era() -> EraPackage:
             "property_regime": "patrimonio_familiar_y_colegios",
             "governance_form": "senado_y_asamblea_civica",
             "apprenticeship_required": True,
+            "inheritance_regime": "equal_split",
         },
         lexicon={
             "world_name": "Ostia Nova",
@@ -433,6 +449,18 @@ def _build_antiquity_100ce_era() -> EraPackage:
         environmental_risks={
             "severe_weathers": ["tormenta", "viento_fuerte", "ola_calor"],
             "endemic_ailments": ["fiebre_veraniega", "agotamiento_maritimo"],
+        },
+        economy_config={
+            "staple_commodity_ids": ["grano_mediterraneo", "aceite_oliva"],
+            "subsidy_label": "Annona — Subsidio Cívico de Grano y Aceite",
+            "tariff_label": "Portorium Marítimo",
+            "base_commodities": [
+                {"id": "grano_mediterraneo", "name": "Ánforas de Trigo y Escanda", "base_price": 9.0, "total_stock": 48.0, "daily_consumption": 10.0, "origin_biome": "campos_olivo"},
+                {"id": "aceite_oliva", "name": "Aceite de Oliva Prensado", "base_price": 14.0, "total_stock": 32.0, "daily_consumption": 7.0, "origin_biome": "campos_olivo"},
+                {"id": "anforas_ceramica", "name": "Ánforas y Arcilla Refractaria", "base_price": 11.0, "total_stock": 36.0, "daily_consumption": 6.0, "origin_biome": "foro_ciudad"},
+                {"id": "lingotes_bronce", "name": "Lingotes de Bronce y Mármol", "base_price": 38.0, "total_stock": 18.0, "daily_consumption": 2.5, "origin_biome": "cantera_marmol"},
+                {"id": "sal_marina", "name": "Salazones y Sal Marina del Mare Internum", "base_price": 12.0, "total_stock": 28.0, "daily_consumption": 5.0, "origin_biome": "puerto_antiguo"},
+            ],
         },
         compatible_transitions={
             "aethelgard_medieval": {
@@ -531,6 +559,7 @@ def _build_contemporary_2026_era() -> EraPackage:
             "property_regime": "propiedad_privada_y_servicios_publicos",
             "governance_form": "consejo_municipal_abierto",
             "apprenticeship_required": False,
+            "inheritance_regime": "equal_split",
         },
         lexicon={
             "world_name": "Metrópolis Nova",
@@ -542,6 +571,18 @@ def _build_contemporary_2026_era() -> EraPackage:
         environmental_risks={
             "severe_weathers": ["tormenta", "ola_calor", "viento_fuerte"],
             "endemic_ailments": ["gripe_estacional", "estres_termico_urbano"],
+        },
+        economy_config={
+            "staple_commodity_ids": ["alimentos_frescos", "energia_electrica"],
+            "subsidy_label": "Bono Municipal de Energía y Alimentos",
+            "tariff_label": "Tasa Logística Portuaria",
+            "base_commodities": [
+                {"id": "alimentos_frescos", "name": "Cesta de Alimentos Frescos", "base_price": 12.0, "total_stock": 55.0, "daily_consumption": 11.0, "origin_biome": "distrito_central"},
+                {"id": "energia_electrica", "name": "Bloques de Energía Eléctrica Renovable", "base_price": 16.0, "total_stock": 45.0, "daily_consumption": 10.0, "origin_biome": "parque_industrial"},
+                {"id": "componentes_silicio", "name": "Módulos de Silicio y Sensores", "base_price": 42.0, "total_stock": 22.0, "daily_consumption": 3.0, "origin_biome": "campus_cientifico"},
+                {"id": "acero_estructural", "name": "Acero Inoxidable y Polímeros", "base_price": 28.0, "total_stock": 30.0, "daily_consumption": 5.0, "origin_biome": "parque_industrial"},
+                {"id": "suministros_logisticos", "name": "Contenedores de Suministro Intermodal", "base_price": 20.0, "total_stock": 35.0, "daily_consumption": 6.0, "origin_biome": "puerto_logistico"},
+            ],
         },
         compatible_transitions={
             "future_2500": {
@@ -629,6 +670,7 @@ def _build_future_2500_era() -> EraPackage:
             "property_regime": "bienes_comunes_y_licencias_abiertas",
             "governance_form": "asamblea_participativa_digital",
             "apprenticeship_required": False,
+            "inheritance_regime": "communal_trust",
         },
         lexicon={
             "world_name": "Estación Helios",
@@ -642,6 +684,18 @@ def _build_future_2500_era() -> EraPackage:
         environmental_risks={
             "severe_weathers": ["tormenta", "ola_calor", "viento_fuerte"],
             "endemic_ailments": ["fatiga_microgravedad", "estres_termico_domo"],
+        },
+        economy_config={
+            "staple_commodity_ids": ["raciones_hidroponicas", "agua_reciclada"],
+            "subsidy_label": "Reserva Pública de Soporte Vital e Hidroponía",
+            "tariff_label": "Tasa de Atraque Orbital",
+            "base_commodities": [
+                {"id": "raciones_hidroponicas", "name": "Raciones Proteicas del Biodomo", "base_price": 14.0, "total_stock": 50.0, "daily_consumption": 9.0, "origin_biome": "anillo_biodomo"},
+                {"id": "agua_reciclada", "name": "Reserva de Agua Purificada", "base_price": 10.0, "total_stock": 60.0, "daily_consumption": 10.0, "origin_biome": "anillo_biodomo"},
+                {"id": "celdas_fusion", "name": "Celdas de Microrred de Fusión", "base_price": 52.0, "total_stock": 20.0, "daily_consumption": 3.0, "origin_biome": "sector_ciencia"},
+                {"id": "regolito_refinado", "name": "Regolito y Silicio Orbital", "base_price": 32.0, "total_stock": 26.0, "daily_consumption": 4.0, "origin_biome": "muelle_orbital"},
+                {"id": "aleaciones_orbitales", "name": "Compuestos Térmicos de Estación", "base_price": 40.0, "total_stock": 18.0, "daily_consumption": 2.5, "origin_biome": "sector_ciencia"},
+            ],
         },
         compatible_transitions={},
     )

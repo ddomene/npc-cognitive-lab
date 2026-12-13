@@ -207,7 +207,8 @@
   "social_norms": {
     "property_regime": "patrimonio_familiar_y_colegios",
     "governance_form": "senado_y_asamblea_civica",
-    "apprenticeship_required": true
+    "apprenticeship_required": true,
+    "inheritance_regime": "equal_split"
   },
   "lexicon": {
     "world_name": "Ostia Nova",
@@ -260,5 +261,55 @@
         "escuela_filosofica": "consorcio_academico"
       }
     }
+  },
+  "economy_config": {
+    "staple_commodity_ids": [
+      "grano_mediterraneo",
+      "aceite_oliva"
+    ],
+    "subsidy_label": "Annona — Subsidio Cívico de Grano y Aceite",
+    "tariff_label": "Portorium Marítimo",
+    "base_commodities": [
+      {
+        "id": "grano_mediterraneo",
+        "name": "Ánforas de Trigo y Escanda",
+        "base_price": 9.0,
+        "total_stock": 48.0,
+        "daily_consumption": 10.0,
+        "origin_biome": "campos_olivo"
+      },
+      {
+        "id": "aceite_oliva",
+        "name": "Aceite de Oliva Prensado",
+        "base_price": 14.0,
+        "total_stock": 32.0,
+        "daily_consumption": 7.0,
+        "origin_biome": "campos_olivo"
+      },
+      {
+        "id": "anforas_ceramica",
+        "name": "Ánforas y Arcilla Refractaria",
+        "base_price": 11.0,
+        "total_stock": 36.0,
+        "daily_consumption": 6.0,
+        "origin_biome": "foro_ciudad"
+      },
+      {
+        "id": "lingotes_bronce",
+        "name": "Lingotes de Bronce y Mármol",
+        "base_price": 38.0,
+        "total_stock": 18.0,
+        "daily_consumption": 2.5,
+        "origin_biome": "cantera_marmol"
+      },
+      {
+        "id": "sal_marina",
+        "name": "Salazones y Sal Marina del Mare Internum",
+        "base_price": 12.0,
+        "total_stock": 28.0,
+        "daily_consumption": 5.0,
+        "origin_biome": "puerto_antiguo"
+      }
+    ]
   }
 }
