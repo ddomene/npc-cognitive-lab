@@ -96,6 +96,11 @@ class WorldHistorian:
         wh = getattr(self.world_server, "world_history", None)
         source_ids: Set[str] = {e.event_id for e in events}
         valid_years: Set[int] = {int(e.calendar_year) for e in events}
+        if wh is not None:
+            for ev_all in wh.events.values():
+                valid_years.add(int(ev_all.calendar_year))
+            for ev_arch in wh.archived_events.values():
+                valid_years.add(int(ev_arch.calendar_year))
         valid_years.add(int(self.world_server.chronos.calendar_year))
         if hasattr(self.world_server.chronos, "start_year"):
             valid_years.add(int(self.world_server.chronos.start_year))

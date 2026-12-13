@@ -1072,25 +1072,101 @@ def _cmd_worlds(cli: Any, args: str) -> bool:
 
 
 def _cmd_chronicle(cli: Any, args: str) -> bool:
+    import os
     ws = cli.world_server
-    parts = args.split(maxsplit=1)
-    level = parts[0].lower() if parts else "global"
-    subject = parts[1].strip() if len(parts) > 1 else ""
+    tokens = args.split()
+    style = None
+    fmt = "structured"
+    use_llm = False
+    export_path = None
+    clean_tokens = []
+    i = 0
+    while i < len(tokens):
+        tk = tokens[i]
+        if tk == "--style" and i + 1 < len(tokens):
+            style = tokens[i + 1].strip().lower()
+            i += 2
+        elif tk == "--format" and i + 1 < len(tokens):
+            fmt = tokens[i + 1].strip().lower()
+            i += 2
+        elif tk == "--llm":
+            use_llm = True
+            i += 1
+        elif tk == "--export" and i + 1 < len(tokens):
+            export_path = tokens[i + 1].strip()
+            i += 2
+        else:
+            clean_tokens.append(tk)
+            i += 1
+
+    level = clean_tokens[0].lower() if clean_tokens else "global"
+    subject = " ".join(clean_tokens[1:]).strip() if len(clean_tokens) > 1 else ""
     hist = ws.historian
     if level == "biography" and subject:
-        out = hist.generate_biography(subject)
+        out = hist.generate_biography(subject, format_mode=fmt, style=style, use_llm=use_llm)
     elif level == "family" and subject:
-        out = hist.generate_family_history(subject)
+        out = hist.generate_family_history(subject, format_mode=fmt, style=style, use_llm=use_llm)
     elif level == "local" and subject:
-        out = hist.generate_local_history(subject)
+        out = hist.generate_local_history(subject, format_mode=fmt, style=style, use_llm=use_llm)
     elif level == "institutional" and subject:
-        out = hist.generate_institutional_history(subject)
+        out = hist.generate_institutional_history(subject, format_mode=fmt, style=style, use_llm=use_llm)
     elif level == "technological":
-        out = hist.generate_technological_history(tech_id=subject or None)
+        out = hist.generate_technological_history(tech_id=subject or None, format_mode=fmt, style=style, use_llm=use_llm)
     else:
-        out = hist.generate_global_chronicle()
-    print(f"\n=== Crónica del Historiador [{out['level']} · {out['subject']} · {out['events_count']} eventos] ===")
-    print(out["narrative"][:1800])
+        out = hist.generate_global_chronicle(format_mode=fmt, style=style, use_llm=use_llm)
+
+    aud = out.get("grounding_audit") or {}
+    print(
+        f"\n=== Crónica del Historiador [{out['level']} · estilo={out.get('style')} · {out['subject']} · "
+        f"{out['events_count']} eventos · Grounding={'OK' if aud.get('passed') else 'REVISIÓN'} ({int(aud.get('grounding_score', 1.0)*100)}%)] ==="
+    )
+    print(out["narrative"][:2400])
+    if export_path:
+        ext = os.path.splitext(export_path)[1].lower()
+        efmt = "html" if ext in (".html", ".htm") else ("json" if ext == ".json" else "markdown")
+        exp = hist.export_chronicle(out, export_format=efmt)
+        parent = os.path.dirname(os.path.abspath(export_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(export_path, "w", encoding="utf-8") as fh:
+            fh.write(exp["content"])
+        print(f"✔ Dossier exportado en '{export_path}' ({efmt}).")
+    return True
+
+
+def _cmd_event(cli: Any, args: str) -> bool:
+    ev_id = args.strip()
+    if not ev_id:
+        cat = cli.world_server.historian.get_subject_catalog()
+        print("\n=== Eventos Destacados (usa `/event <event_id>` para Expediente Forense) ===")
+        for fe in cat["featured_events"][:10]:
+            print(f"  • {fe['event_id']} [Año {fe['calendar_year']} | {fe['event_type']} | causas={fe['causes_count']} | perc={fe['perceptions_count']}] {fe['summary']}")
+        return True
+    dos = cli.world_server.historian.reconstruct_event_dossier(ev_id)
+    if not dos.get("success"):
+        print(f"✖ {dos.get('error')}")
+        return True
+    ev = dos["event"]
+    tvp = dos["truth_vs_perceptions"]
+    print(f"\n=== Expediente Forense [{ev['event_id']}] · Año {ev['calendar_year']} · {ev['event_type']} ({dos['certainty_label']}) ===")
+    print(f"  Hecho objetivo: {tvp['objective_fact']}")
+    print(f"  Precondiciones: {tvp['preconditions']}")
+    print(f"  Roles (§16.3):  {dos['participants_by_role']}")
+    print(f"  Cautela causal: {dos['causal_caution_note']}")
+    print(f"  Ancestros causales ({len(dos['causal_ancestry'])}): {[a['event_id'] for a in dos['causal_ancestry'][:6]]}")
+    print(f"  Consecuencias ({len(dos['causal_descendants'])}): {[d['event_id'] for d in dos['causal_descendants'][:6]]}")
+    if tvp["divergent_versions"]:
+        print("  Percepciones/Rumores divergentes:")
+        for v in tvp["divergent_versions"]:
+            print(f"    - [{v['distortion_type']}] {v['observer']}: «{v['belief']}»")
+    return True
+
+
+def _cmd_pfc_metrics(cli: Any, args: str) -> bool:
+    import json
+    m = cli.world_server.historian.compute_pfc_history_metrics()
+    print("\n=== Métricas Formales PFC §18.1 + Fidelidad del Historiador ===")
+    print(json.dumps(m, ensure_ascii=False, indent=2))
     return True
 
 
@@ -1275,6 +1351,8 @@ CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/era": _cmd_era,
     "/worlds": _cmd_worlds,
     "/chronicle": _cmd_chronicle,
+    "/event": _cmd_event,
+    "/pfc_metrics": _cmd_pfc_metrics,
     "/science": _cmd_science,
     "/timeskip": _cmd_timeskip,
     "/rules": _cmd_rules,

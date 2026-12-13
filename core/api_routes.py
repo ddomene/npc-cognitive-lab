@@ -453,19 +453,60 @@ def _get_v2_chronicle(ctx: APIContext, params: Dict[str, Any]):
     level = params.get("level", ["global"])[0].strip().lower()
     subject = params.get("subject", [""])[0].strip()
     fmt = params.get("format", ["structured"])[0].strip().lower()
+    style = params.get("style", [""])[0].strip().lower() or None
+    use_llm = params.get("use_llm", ["false"])[0].strip().lower() in ("1", "true", "yes")
+    export_fmt = params.get("export", [""])[0].strip().lower() or None
     format_mode = "narrative" if fmt == "narrative" else "structured"
     hist = ctx.world_server.historian
+
     if level == "biography" and subject:
-        return hist.generate_biography(subject, format_mode=format_mode), 200
-    if level == "family" and subject:
-        return hist.generate_family_history(subject, format_mode=format_mode), 200
-    if level == "local" and subject:
-        return hist.generate_local_history(subject, format_mode=format_mode), 200
-    if level == "institutional" and subject:
-        return hist.generate_institutional_history(subject, format_mode=format_mode), 200
-    if level == "technological":
-        return hist.generate_technological_history(tech_id=subject or None, format_mode=format_mode), 200
-    return hist.generate_global_chronicle(format_mode=format_mode), 200
+        chron = hist.generate_biography(subject, format_mode=format_mode, style=style, use_llm=use_llm)
+    elif level == "family" and subject:
+        chron = hist.generate_family_history(subject, format_mode=format_mode, style=style, use_llm=use_llm)
+    elif level == "local" and subject:
+        chron = hist.generate_local_history(subject, format_mode=format_mode, style=style, use_llm=use_llm)
+    elif level == "institutional" and subject:
+        chron = hist.generate_institutional_history(subject, format_mode=format_mode, style=style, use_llm=use_llm)
+    elif level == "technological":
+        chron = hist.generate_technological_history(tech_id=subject or None, format_mode=format_mode, style=style, use_llm=use_llm)
+    else:
+        tick_from = 0
+        tick_to = None
+        if params.get("tick_from", [""])[0] != "":
+            tick_from, err_f = _parse_int(params.get("tick_from", ["0"])[0], 0, 0, 100_000_000, "tick_from")
+            if err_f:
+                return err_f
+        if params.get("tick_to", [""])[0] != "":
+            tick_to, err_t = _parse_int(params.get("tick_to", ["0"])[0], 0, 0, 100_000_000, "tick_to")
+            if err_t:
+                return err_t
+        chron = hist.generate_global_chronicle(
+            tick_from=tick_from, tick_to=tick_to, format_mode=format_mode, style=style, use_llm=use_llm
+        )
+
+    if export_fmt in ("markdown", "md", "html", "htm", "json"):
+        exp = hist.export_chronicle(chron, export_format=export_fmt)
+        safe_subj = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in str(chron.get("subject", "mundo"))[:36]).strip("_") or "mundo"
+        chron = {
+            **chron,
+            "export": {
+                **exp,
+                "filename": f"cronica_{chron.get('level', 'global')}_{safe_subj}{exp['extension']}",
+            },
+        }
+    return chron, 200
+
+
+def _get_v2_historian_catalog(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.historian.get_subject_catalog(), 200
+
+
+def _get_v2_historian_event(ctx: APIContext, params: Dict[str, Any]):
+    ev_id = params.get("event_id", [""])[0].strip()
+    if not ev_id:
+        return {"success": False, "error": "Falta parámetro obligatorio 'event_id'."}, 400
+    dossier = ctx.world_server.historian.reconstruct_event_dossier(ev_id)
+    return dossier, (200 if dossier.get("success") else 404)
 
 
 def _get_v2_pfc_metrics(ctx: APIContext, params: Dict[str, Any]):
@@ -658,6 +699,8 @@ GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
     "/api/v2/worlds": _get_v2_worlds,
     "/api/v2/history": _get_v2_history,
     "/api/v2/chronicle": _get_v2_chronicle,
+    "/api/v2/historian/catalog": _get_v2_historian_catalog,
+    "/api/v2/historian/event": _get_v2_historian_event,
     "/api/v2/pfc_metrics": _get_v2_pfc_metrics,
     "/api/v2/continuity": _get_v2_continuity,
     "/api/v2/science": _get_v2_science,
@@ -1388,6 +1431,109 @@ def _post_v2_societies_trade(ctx: APIContext, data: Dict[str, Any]):
     return res, (200 if res.get("success") else 400)
 
 
+def _post_v2_historian_demo(ctx: APIContext, data: Dict[str, Any]):
+    """Ejecuta en vivo un guión de demostración auditable del Historiador (`crisis_chain` o `five_generations`)."""
+    from core.resource_market import CityResourceMarket
+    ws = ctx.world_server
+    mkt = ctx.city_market or getattr(ws, "city_market", None)
+    if mkt is None:
+        mkt = CityResourceMarket(era_package=ws.era_package)
+        ws.city_market = mkt
+    demo_id = _parse_str(data.get("demo"), "crisis_chain").lower() or "crisis_chain"
+    seed_val, err_s = _parse_int(data.get("seed", 2026), 2026, 0, 10_000_000, "seed")
+    if err_s:
+        return err_s
+
+    if demo_id == "five_generations":
+        years, err_y = _parse_int(data.get("years", 125), 125, 25, 200, "years")
+        if err_y:
+            return err_y
+        ms_res = ws.multiscale.advance_compressed(
+            ws, steps=years, scale="year", enable_mortality=True, seed=seed_val, enable_autonomous_science=True
+        )
+        cat = ws.historian.get_subject_catalog()
+        deceased_npcs = [n for n in cat["npcs"] if not n["alive"]]
+        featured_ancestor = deceased_npcs[0]["id"] if deceased_npcs else (cat["npcs"][0]["id"] if cat["npcs"] else None)
+        featured_family = cat["families"][0]["id"] if cat["families"] else None
+        featured_event_id = cat["featured_events"][0]["event_id"] if cat["featured_events"] else None
+        chron = ws.historian.generate_global_chronicle(style="cronica")
+        return {
+            "success": True,
+            "demo": "five_generations",
+            "interval": ms_res.get("interval"),
+            "featured_ancestor": featured_ancestor,
+            "featured_family": featured_family,
+            "featured_event_id": featured_event_id,
+            "dossier": ws.historian.reconstruct_event_dossier(featured_event_id) if featured_event_id else None,
+            "chronicle": chron,
+            "catalog": cat,
+            "pfc_metrics": ws.historian.compute_pfc_history_metrics(),
+        }, 200
+
+    # Demo por defecto: `crisis_chain` (Prueba de Acontecimiento PFC §18.2: tormenta -> escasez -> ley -> rumor comercial)
+    topo = getattr(ws, "topology", None)
+    hub_id = getattr(topo, "hub_biome_id", "valle")
+    supply_biome = next((b for b in getattr(topo, "biomes", {}).keys() if b != hub_id), hub_id)
+    ws.chronos.biome_weathers[supply_biome] = "tormenta"
+    ws.chronos.tick += max(24, int(getattr(ws.chronos, "ticks_per_day", 96)))
+    staple_id = next(iter(getattr(mkt, "staple_commodity_ids", [])), next(iter(mkt.commodities.keys()), None))
+    if staple_id and staple_id in mkt.commodities:
+        mkt.commodities[staple_id].total_stock = 1.0
+    mk_step = ws.step_market_with_climate_and_politics(city_market=mkt, elapsed_ticks=48)
+    crisis_eid = mk_step.get("crisis_event_id")
+    if not crisis_eid:
+        ev_c = ws.world_history.record_event(
+            event_type="economic_crisis",
+            tick=ws.chronos.tick,
+            calendar_year=ws.chronos.calendar_year,
+            location_id=next(iter(ws.locations.keys()), "world"),
+            region=supply_biome,
+            action_summary=f"Temporal severo en {supply_biome} interrumpe el abastecimiento de {staple_id or 'suministros básicos'}.",
+            preconditions={"blocked_biomes": [supply_biome], "weather": "tormenta"},
+        )
+        crisis_eid = ev_c.event_id
+
+    voters = [ws.get_or_create_full_agent(n) for n in list(ws.npcs.keys())[:7]]
+    voters = [v for v in voters if v is not None]
+    ws.chronos.tick += 16
+    law_eid = crisis_eid
+    if voters:
+        mot = ws.governance.propose_contextual_motion(
+            voters[0], ws, mkt, current_tick=ws.chronos.tick, forced_type="EMERGENCY_SUBSIDY"
+        )
+        if mot is not None:
+            ws.governance.conduct_assembly_vote(mot, voters, ws, mkt, current_tick=ws.chronos.tick)
+            laws = ws.world_history.query_events(event_type="political_law", limit=1)
+            if laws:
+                law_eid = laws[-1].event_id
+                if crisis_eid not in laws[-1].causes:
+                    ws.world_history.link_causal_chain(crisis_eid, law_eid)
+        # Propagar rumor divergente sobre un tercero sin corromper el hecho objetivo (§10.4)
+        ws.world_history.propagate_social_perception(
+            world_server=ws,
+            event_id=law_eid,
+            observer="Facción Especuladora del Mercado",
+            belief_text=f"Rumorean que {voters[0].name} acaparó reservas durante la tormenta para lucrar con la crisis.",
+            tick=ws.chronos.tick + 2,
+            distortion_type="propaganda",
+            target_entity=voters[0].name,
+            trust_delta=-0.35,
+            region=supply_biome,
+        )
+
+    chron = ws.historian.generate_global_chronicle(style="cronica")
+    return {
+        "success": True,
+        "demo": "crisis_chain",
+        "crisis_event_id": crisis_eid,
+        "featured_event_id": law_eid,
+        "dossier": ws.historian.reconstruct_event_dossier(law_eid),
+        "chronicle": chron,
+        "catalog": ws.historian.get_subject_catalog(),
+        "pfc_metrics": ws.historian.compute_pfc_history_metrics(),
+    }, 200
+
+
 POST_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/era/switch": _post_v2_era_switch,
     "/api/v2/world/reset": _post_v2_world_reset,
@@ -1398,4 +1544,5 @@ POST_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] 
     "/api/v2/societies/step": _post_v2_societies_step,
     "/api/v2/societies/trade": _post_v2_societies_trade,
     "/api/v2/science/process": _post_v2_science_process,
+    "/api/v2/historian/demo": _post_v2_historian_demo,
 }
