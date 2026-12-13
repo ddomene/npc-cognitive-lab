@@ -8,9 +8,10 @@
 
 [![Besucher](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Besucher)](https://visitor-badge.laobi.icu)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Pytest-117%2B%20PASS-22c55e)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-172%2F172%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/v1%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
 [![v2 Experimente](https://img.shields.io/badge/v2%20Experimente-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
+[![Historiker](https://img.shields.io/badge/Welthistoriker%20%C2%A716-Grounding%20100%25%20%C2%B7%208%2F8%20Metriken-3b82f6)](core/world_historian.py)
 [![Artikel](https://img.shields.io/badge/Wissenschaftliche%20Artikel-12%20Artikel%20(ES%2FEN%2FFR%2FDE)-22c55e)](docs/articles/de/README.md)
 [![LLM](https://img.shields.io/badge/Lokales%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
@@ -18,12 +19,19 @@
 
 ---
 
-## 🚀 Neuerungen in Engine v2.0 (Blöcke 0–8)
+## 🚀 Neuerungen in Engine v2.0 (Blöcke 0–17 · 100 % Multi-Epochen & Emergente Geschichte)
 
-* **Entkoppelte Multi-Epochen-Engine (`core/era_engine.py`):** 4 JSON-gesteuerte Epochen (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) mit eigener Währung, eigenem Kalender, Fraktionen und Reiseprofilen.
-* **Offene Autonome Wissenschaft & Erfindung (`core/open_invention_generator.py`, `core/science_autonomy.py`):** kein starrer Technologiebaum; rekursive Materialentdeckung, getypte Maschinen-Graphen, Evolution `v1 → v2 → v3`, Obsoleszenz und reale Marktnachfrage durch NPCs.
-* **Kausale Geschichte, 7-Schichten-Kontinuität & Multiskalen-Simulation (`core/world_history.py`, `core/multiscale_engine.py`):** nachhaltige Demografie über Jahrhunderte, distanzskalierte Epochenübergänge, Sandbox-DSL-Regeln und **Multi-Gesellschafts-Handel & Diplomatie**.
-* **v2-Observability, Seed-Vergleich & Echtzeit-SSE (`/api/v2/*`):** Technologiestammbaum `v1 → v2 → v3`, Seed-Divergenz-Vergleich (`/api/v2/compare_seeds`), Echtzeit-SSE-Stream (`/api/v2/stream`), epochenübergreifende SQLite-Persistenz und XSS/SSRF/DoS-Härtung.
+* **Multi-Epochen-Engine & 7 Deklarative Welten (`eras/`, `worlds/`, `core/era_engine.py`, `core/world_loader.py`):** 4 JSON-Epochenpakete (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) und 7 dynamisch geladene Welten/Gesellschaften (`1..N` Biome, `0..E` Pässe, `1..M` Orte, `0..K` Parzellen), konfigurierbarer Kalender, durchgängiger `world_seed` sowie Modus `closed_era` / `continuous_evolution`.
+* **Der Welthistoriker — Faktenbasierte Forensische Chroniken (`core/world_historian.py`, `core/historian_exporter.py`, `web/historian_studio.js`):** schreibgeschützter Beobachter über aktive und archivierte Ereignisse auf **6 Ebenen** (Global, Biografien Lebender & Verstorbener `✝`, Familiengeschichte mit **SVG-Stammbaum**, Lokal, Institutionell, Technologisch), **6 redaktionelle Stile**, strikte Trennung Kausalität vs. Zeugen, Kontrast *Objektive Fakten vs. Gerüchte/Propaganda*, **Anti-Halluzinations-Prüfer** (`grounding_score = 1.0`) + optionales LLM-Fact-Checking-Gate, **HTML5/Markdown/JSON-Export** für Chroniken & Einzeldossiers sowie **8 PFC-Metrikdimensionen** (`/api/v2/pfc_metrics`).
+* **Offene Wissenschaft, 7-Schichten-Kontinuität & Rhythmusinvariante Multiskala (`core/science_invention_engine.py`, `core/generational_continuity.py`, `core/multiscale_engine.py`):** Erfindung ohne festen Tech-Tree (`v1 → v2 → v3`, Obsoleszenz, Verlust & Wiederentdeckung), Erbregime ohne Skill-Klonen, physische Denkmäler, konfliktbehaftete Familiennarrative (im Live-Dialog abrufbar), Kulturgenese, organischer Institutionszyklus, 7 Zeitskalen (`tick` bis `century`) mit persistentem Jahresakkumulator, autonome Epochenabstimmung und **Multi-Gesellschafts**-Hybridisierung.
+
+### ⚡ 60-Sekunden-Live-Demo (Welthistoriker-Studio §16)
+```bash
+python server.py --port 8000 --seed 2026
+```
+1. Öffnen Sie **http://localhost:8000** und wechseln Sie zum Tab **`📜 Historiador del Mundo (§16)`**.
+2. Klicken Sie auf **`⚡ Demo 1`** (Kausalkette *Krise → Gesetz → Gerücht*, klickbare `[evt_...]`-Zitate, HTML/MD-Dossier-Export) oder **`🏛️ Demo 2`** (**5 Generationen / 125 Jahre**, SVG-Stammbaum, `0` Widersprüche) sowie **`⚖️ Mundos Gemelos`**.
+3. Oder direkt im Terminal: `python main.py --no-llm --seed 2026 --cmd "/demo five_generations"`.
 
 ---
 
@@ -84,7 +92,7 @@ Reproduzierbarer Benchmark über 12 bereichsübergreifende Abfragen (Langzeit-Ep
 ### Performance & Codequalität
 * **205-NPC-Simulation (480 Ticks = 5 Tage):** `1,14 ms/Tick` für die Basispopulation und **`4,7–5,8 ms/Tick`** mit hydrierten Agenten + territorialem Markt + aktiven Phasen 1–8 (~42 MB RAM).
 * **Nicht-blockierende HTTP-Nebenläufigkeit:** Netzwerk-I/O zum lokalen LLM läuft außerhalb des globalen `state_lock`, sodass parallele Web-UI-Leseanfragen während langer Generierungen reaktionsschnell bleiben.
-* **Automatisierte Verifikation:** **67/67 `pytest`-Tests bestanden** (`14` Module) und **20/20 wissenschaftliche Benchmarks PASS**.
+* **Automatisierte Verifikation:** **172/172 `pytest`-Tests bestanden** (`34` Module), **20/20 v1-Benchmarks PASS**, **2/2 v2-Experimente PASS** (`8/8` PFC-Metriken, `grounding_score = 1.0`, `3,5 ms/Jahr`) und Wheel außerhalb des Repos verifiziert.
 
 ---
 
@@ -115,42 +123,39 @@ NPC/
 ├── requirements.txt              # Reproduzierbare Abhängigkeiten (Python 3.10+)
 ├── docs/
 │   └── articles/                 # 12 wissenschaftliche Artikel in 4 Sprachen (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+├── eras/                         # 4 Epochen-JSON-Pakete (100 n. Chr., 1200, 2026, 2500)
+├── worlds/                       # 7 deklarative Welten & Gesellschaften (Biome, Pässe, Orte, Parzellen, NPCs)
 ├── core/
-│   ├── world_server.py           # WorldServer-Fassade (delegiert an core/services/)
-│   ├── api_routes.py             # Explizite REST-Routentabellen (36 GET + 36 POST)
-│   ├── cli_commands.py           # CLI-Befehlstabelle (CLI_COMMAND_HANDLERS)
-│   ├── world_catalog.py          # Loader für 20 Biome, 162 Orte, 100 Parzellen & 205 NPCs
-│   ├── data/
-│   │   └── world_catalog_npcs.json  # Isolierter JSON-Katalog aller 205 organischen NPCs
-│   ├── services/                 # Kohäsive Services aus WorldServer
-│   │   ├── chat_service.py
-│   │   ├── agent_brain_service.py
-│   │   └── economy_politics_service.py
-│   ├── autonomy_engine.py        # Utility GOAP + D2A + Phobie-Vermeidung
-│   ├── autonomous_simulation.py  # CogLOD-Tier-1–3-Simulationsschleife
-│   ├── llm_client.py             # Lokaler LLM-Client + Dual Router (Gemma 4 + LFM3)
-│   ├── decision_gating.py        # Fast Decision Gate (<1 ms, 0 Tokens)
-│   ├── governance_engine.py      # Fraktionen, Gesetze, Steuern, Versammlungen & Boykotte
-│   ├── kinship_engine.py         # 3-Generationen-Genealogie, Ehen & dynamische Geburten
-│   ├── social_bonds_engine.py    # Zuneigung, Romantik, Rivalität & Voyager-Mentoring
-│   ├── secrets_and_drama_engine.py  # Geheimnisse, Zeugen & ToM 2. Ordnung
-│   ├── health_justice_engine.py  # Heilerinnen, Ausbrüche, Wachen, Bußgelder & Haft
-│   └── ...                       # Psyche, PAD, HTN, Wirtschaft, SQLite-Persistenz usw.
-├── memory/                       # 6-modaler Kortex, Bitemporal, Core Memory, RRF/ONNX, Dreaming
+│   ├── world_server.py           # WorldServer-Fassade (<600 Zeilen; delegiert an core/services/)
+│   ├── api_routes.py             # Explizite REST-Tabellen (36 GET + 36 POST v1 + 14 GET + 10 POST v2)
+│   ├── cli_commands.py           # CLI-Befehlstabelle (/chronicle, /event, /demo, /pfc_metrics, /worlds...)
+│   ├── world_history.py          # Nicht-destruktive Kausalgeschichte mit gestufter Gewissheit & Wahrnehmungen
+│   ├── world_historian.py        # Schreibgeschützter Welthistoriker (6 Ebenen, 6 Stile, Anti-Halluzination, 8 Metriken)
+│   ├── historian_exporter.py     # HTML5/Markdown/JSON-Exporter für Chroniken & forensische Dossiers
+│   ├── generational_continuity.py # 7-Schichten-Kontinuität, Denkmäler, Familiennarrative & Institutionen
+│   ├── multiscale_engine.py      # 7 Zeitskalen (tick..century) mit rhythmusinvariantem Jahresakkumulator
+│   ├── science_invention_engine.py # Offene Wissenschaft, deterministische Physik & komponierbare Erfindung
+│   ├── multi_society_engine.py   # Divergente Gesellschaften, Hybridisierung, Konflikte & Handel
+│   ├── services/                 # chat_service, agent_brain_service, economy_politics_service, era_world_service
+│   └── ...                       # GOAP, CogLOD, Dual LLM Router, Decision Gate, Governance, Genealogie, Justiz
+├── memory/                       # 6-modaler Kortex, Bitemporal, Core Memory, RRF/ONNX, Dreaming, SQLite WAL
 ├── experiments/
-│   ├── benchmarks/               # Modulares Paket mit allen 20 wissenschaftlichen Benchmarks
+│   ├── benchmarks/               # Modulares Paket mit allen 20 wissenschaftlichen v1-Benchmarks
+│   ├── v2_experiments.py         # v2-Vergleichssuite (4 Wissenschaftsregime + 4 Epochen + 5 Generationen)
 │   ├── ablation_and_external_eval.py  # LongMemEval/LoCoMo (20Q) + Multi-Seed-Ablation
 │   └── comparative_llm_eval.py   # Multi-Horizont-Vergleichsevaluator (bis 91+ Tage)
 ├── web/                          # Modulares Frontend (keine Inline-Skripte/Styles)
-│   ├── index.html                # Reines HTML-Markup
+│   ├── index.html                # Reines HTML-Markup (<2000 Zeilen)
 │   ├── styles.css                # Stylesheet
 │   ├── offline_data.js           # Globaler Zustand & Offline-Fallback-Katalog
 │   ├── avatars_svg.js            # Prozedurale SVG-Avatare & Ortsvignetten
 │   ├── app.js                    # Simulation, Karte, Chat, Zensus, LLM-Konsole & Observatorium
 │   ├── brain_modal.js            # Brain Inspector, Canvas-Graphen & Cognitive Seeding
-│   ├── lab_ui.js                 # Wissenschaftslabor Phasen 2–8 & Dual-Router-UI
-│   └── cartography_engine.js     # Panoramischer 2D-Fantasy-Atlas
-└── tests/                        # 67 Unit-, Integrations-, Performance- und Sicherheitstests (14 Module)
+│   ├── lab_ui.js                 # Multi-Epochen-Wissenschaftslabor (Phasen 2–8 & Dual-Router-UI)
+│   ├── v2_panel.js               # Engine-v2-Panel (Epochen, worlds/, Multiskala, Wissenschaft, SSE)
+│   ├── historian_studio.js       # Welthistoriker-Studio §16 (SVG-Stammbaum, Kausalgraph, Demos, Export)
+│   └── cartography_engine.js     # Dynamischer 2D-Panorama-Atlas
+└── tests/                        # 172 Unit-, Integrations-, PFC-, Sicherheits- und Performance-Tests (34 Module)
 ```
 
 ---
@@ -163,9 +168,10 @@ pip install -r requirements.txt
 ```
 *(Erfordert Python 3.10+. `fastembed` ist optional: Ohne Installation greift die semantische Suche automatisch auf die 256d-NumPy-Projektion + BM25 zurück.)*
 
-### 2. Webserver & Interaktives Labor starten
+### 2. Webserver & Welthistoriker-Studio starten
 ```bash
-python server.py 8000
+python server.py --port 8000
+python server.py --scenario estacion_helios_2500 --seed 2500 --mode closed_era
 ```
 Im Browser öffnen: **http://localhost:8000**
 
@@ -173,18 +179,24 @@ Im Browser öffnen: **http://localhost:8000**
 
 ### 3. Interaktive CLI & Brain Inspector
 ```bash
-# Vollständige interaktive Konsole (--no-llm für 100 % deterministischen Offline-Modus)
-python main.py --no-llm
+# Multi-Epochen-Konsole (--no-llm für 100 % deterministischen Offline-Modus)
+python main.py --no-llm --era antiquity_100ce --seed 101
+
+# 5-Generationen-Historiker-Demo direkt im Terminal starten
+python main.py --no-llm --cmd "/demo five_generations"
 
 # Vollständigen kognitiven Zustand eines NPCs im Terminal prüfen
 python inspect_brain.py Valia
 ```
 
-### 4. Tests & Wissenschaftliche Benchmarks ausführen
+### 4. Tests, v2-Experimente & Wissenschaftliche Benchmarks ausführen
 ```bash
-# Alle 67 Tests ausführen (Phasen 1–8, Sicherheit, Nebenläufigkeit, Architektur, Cognitive Seeding & Benchmarks)
+# Alle 172 Tests ausführen (Phasen 1–8, v2 Multi-Epochen, Historiker §16, Sicherheit)
 python -m pytest
 
-# Alle 20 wissenschaftlichen Benchmarks direkt starten
+# v2-Vergleichssuite (4 Wissenschaftsregime + 4 Epochen + 8 PFC-Metriken)
+python -m experiments.v2_experiments
+
+# Alle 20 wissenschaftlichen v1-Benchmarks direkt starten
 python -m experiments.benchmarks
 ```

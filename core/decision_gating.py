@@ -51,10 +51,11 @@ class FastDecisionGate:
         npc_name = npc_profile.get("name", "NPC")
         role_low = npc_profile.get("role", "").lower()
 
-        # 1. COMPROBACIÓN MORAL Y LÍMITES ÉTICOS (Sistema 1 Instantáneo)
-        is_moral_offense = any(w in msg_low for w in [
-            "puta", "prostituta", "cuanto cobras", "te compro", "ven a mi cama",
-            "follar", "lupanar", "desnudate", "tocarte", "acuéstate conmigo"
+        # 1. COMPROBACIÓN MORAL Y LÍMITES ÉTICOS (Sistema 1 Instantáneo, con límites de palabra para evitar falsos positivos como 'disputas'/'reputación'/'computadora')
+        is_moral_offense = any(re.search(pat, msg_low) for pat in [
+            r"\bputas?\b", r"\bprostitutas?\b", r"\bcu[aá]nto\s+cobras\b", r"\bte\s+compro\b",
+            r"\bven\s+a\s+mi\s+cama\b", r"\bfollar\b", r"\blupanar\b", r"\bdesn[uú]date\b",
+            r"\btocarte\b", r"\bacu[eé]state\s+conmigo\b",
         ])
         if is_moral_offense:
             t_elapsed = (time.perf_counter() - t0) * 1000.0

@@ -27,7 +27,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Run v2, security, architecture & core regression tests
+      - name: Run v2, PFC, security, architecture & core regression tests
         run: |
           pytest tests/test_bloque0_v40_fixes.py \
                  tests/test_bloque1_multiera.py \
@@ -40,6 +40,13 @@ jobs:
                  tests/test_bloque8_v2_product_leap.py \
                  tests/test_bloque9_prerelease_v2.py \
                  tests/test_bloque10_dynamic_worlds.py \
+                 tests/test_bloque11_universal_core.py \
+                 tests/test_bloque12_emergent_history.py \
+                 tests/test_bloque13_pfc_complete.py \
+                 tests/test_bloque14_historian_forensics.py \
+                 tests/test_bloque15_historian_demo_studio.py \
+                 tests/test_bloque16_pfc_100_closure.py \
+                 tests/test_bloque17_product_polish.py \
                  tests/test_v2_api_cli.py \
                  tests/test_v2_gaps_closure.py \
                  tests/test_block1_perf_security.py \
@@ -55,4 +62,4 @@ jobs:
           python -m venv /tmp/wheel_verify_venv
           /tmp/wheel_verify_venv/bin/pip install --upgrade pip
           /tmp/wheel_verify_venv/bin/pip install .
-          cd /tmp && /tmp/wheel_verify_venv/bin/python -c "import os, server, main, config, inspect_brain; from core.world_loader import discover_world_ids; assert os.path.isfile(os.path.join(server.BASE_DIR, 'web', 'index.html')); assert len(discover_world_ids()) >= 7; assert len(server.world_server.npcs) >= 10; print('Wheel OK:', len(discover_world_ids()), 'worlds')"
+          cd /tmp && /tmp/wheel_verify_venv/bin/python -c "import os, server, main, config, inspect_brain; from core.world_loader import discover_world_ids; assert os.path.isfile(os.path.join(server.BASE_DIR, 'web', 'index.html')); assert os.path.isfile(os.path.join(server.BASE_DIR, 'web', 'historian_studio.js')); assert len(discover_world_ids()) >= 7; m = server.world_server.historian.compute_pfc_history_metrics(); assert len([k for k in ('causal_traceability','biographical_coherence','generational_continuity','cultural_and_institutional_evolution','loss_and_rediscovery','historical_diversity','historian_fidelity','performance') if k in m]) == 8; assert m['historian_fidelity']['grounding_score'] == 1.0; print('Wheel OK:', len(discover_world_ids()), 'worlds, 8/8 PFC metrics')"

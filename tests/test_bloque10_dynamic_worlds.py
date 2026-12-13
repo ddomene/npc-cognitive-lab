@@ -329,7 +329,14 @@ def test_http_api_v2_worlds_reset_by_scenario_and_cli_worlds():
 
     # CLI --scenario y /worlds
     opts = parse_server_cli_options(["--port", "8099", "--host", "127.0.0.1", "--scenario", "soc_forja_alta"])
-    assert opts == {"port": 8099, "host": "127.0.0.1", "era_id": None, "scenario_id": "soc_forja_alta"}
+    assert opts == {
+        "port": 8099,
+        "host": "127.0.0.1",
+        "era_id": None,
+        "scenario_id": "soc_forja_alta",
+        "seed": None,
+        "mode": None,
+    }
 
     cli = AethelgardCLI(enable_local_llm=False, scenario_id="soc_forja_alta")
     assert cli.world_server.scenario.scenario_id == "soc_forja_alta"

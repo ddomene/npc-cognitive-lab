@@ -1135,10 +1135,22 @@ def _cmd_chronicle(cli: Any, args: str) -> bool:
 
 
 def _cmd_event(cli: Any, args: str) -> bool:
-    ev_id = args.strip()
+    import os
+    tokens = args.split()
+    export_path = None
+    clean_tokens = []
+    i = 0
+    while i < len(tokens):
+        if tokens[i] == "--export" and i + 1 < len(tokens):
+            export_path = tokens[i + 1].strip()
+            i += 2
+        else:
+            clean_tokens.append(tokens[i])
+            i += 1
+    ev_id = clean_tokens[0].strip() if clean_tokens else ""
     if not ev_id:
         cat = cli.world_server.historian.get_subject_catalog()
-        print("\n=== Eventos Destacados (usa `/event <event_id>` para Expediente Forense) ===")
+        print("\n=== Eventos Destacados (usa `/event <event_id> [--export file.html|md]` para Expediente Forense) ===")
         for fe in cat["featured_events"][:10]:
             print(f"  • {fe['event_id']} [Año {fe['calendar_year']} | {fe['event_type']} | causas={fe['causes_count']} | perc={fe['perceptions_count']}] {fe['summary']}")
         return True
@@ -1148,7 +1160,8 @@ def _cmd_event(cli: Any, args: str) -> bool:
         return True
     ev = dos["event"]
     tvp = dos["truth_vs_perceptions"]
-    print(f"\n=== Expediente Forense [{ev['event_id']}] · Año {ev['calendar_year']} · {ev['event_type']} ({dos['certainty_label']}) ===")
+    evid = ev.get("evidence") or {}
+    print(f"\n=== Expediente Forense [{ev['event_id']}] · Año {ev['calendar_year']} · {ev['event_type']} ({dos['certainty_label']}, fuentes={evid.get('sources', [])}) ===")
     print(f"  Hecho objetivo: {tvp['objective_fact']}")
     print(f"  Precondiciones: {tvp['preconditions']}")
     print(f"  Roles (§16.3):  {dos['participants_by_role']}")
@@ -1159,6 +1172,53 @@ def _cmd_event(cli: Any, args: str) -> bool:
         print("  Percepciones/Rumores divergentes:")
         for v in tvp["divergent_versions"]:
             print(f"    - [{v['distortion_type']}] {v['observer']}: «{v['belief']}»")
+    if export_path:
+        ext = os.path.splitext(export_path)[1].lower()
+        efmt = "html" if ext in (".html", ".htm") else ("json" if ext == ".json" else "markdown")
+        exp = cli.world_server.historian.export_event_dossier(dos, export_format=efmt)
+        parent = os.path.dirname(os.path.abspath(export_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(export_path, "w", encoding="utf-8") as fh:
+            fh.write(exp["content"])
+        print(f"✔ Expediente forense exportado en '{export_path}' ({efmt}).")
+    return True
+
+
+def _cmd_demo(cli: Any, args: str) -> bool:
+    """Ejecuta en CLI una de las 2 demostraciones guiadas del Historiador (`crisis_chain` | `five_generations`)."""
+    from core.api_routes import APIContext, POST_V2_LOCKED_ROUTES
+    parts = args.split()
+    demo_id = parts[0].lower() if parts else "crisis_chain"
+    if demo_id not in ("crisis_chain", "five_generations"):
+        print("Uso: /demo <crisis_chain|five_generations> [seed]")
+        return True
+    payload = {"demo": demo_id}
+    if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
+        payload["seed"] = int(parts[1])
+    ctx = APIContext(
+        world_server=cli.world_server,
+        city_market=cli.city_market,
+        multiplayer_engine=cli.multiplayer_engine,
+        resolve_safe_path=lambda p, exts: p,
+    )
+    res, code = POST_V2_LOCKED_ROUTES["/api/v2/historian/demo"](ctx, payload)
+    if code != 200 or not res.get("success"):
+        print(f"✖ Error en demo '{demo_id}': {res}")
+        return True
+    m = res.get("pfc_metrics") or {}
+    hf = m.get("historian_fidelity") or {}
+    bc = m.get("biographical_coherence") or {}
+    ct = m.get("causal_traceability") or {}
+    print(f"\n=== Demo Guiada '{demo_id}' Completada (Año {cli.world_server.chronos.calendar_year}) ===")
+    print(
+        f"  Grounding: {int(round(float(hf.get('grounding_score', 1.0)) * 100))}% | "
+        f"Contradicciones: {bc.get('contradictions_count', 0)} | "
+        f"Aristas rotas: {ct.get('broken_causal_edges', 0)} | "
+        f"Evento destacado: {res.get('featured_event_id')}"
+    )
+    if res.get("chronicle"):
+        print("\n" + str(res["chronicle"].get("narrative", ""))[:1200])
     return True
 
 
@@ -1352,6 +1412,7 @@ CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/worlds": _cmd_worlds,
     "/chronicle": _cmd_chronicle,
     "/event": _cmd_event,
+    "/demo": _cmd_demo,
     "/pfc_metrics": _cmd_pfc_metrics,
     "/science": _cmd_science,
     "/timeskip": _cmd_timeskip,

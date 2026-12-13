@@ -8,9 +8,10 @@
 
 [![Visitors](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visitors)](https://visitor-badge.laobi.icu)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Pytest-117%2B%20PASS-22c55e)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-172%2F172%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/v1%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
 [![v2 Experiments](https://img.shields.io/badge/v2%20Experiments-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
+[![Historian](https://img.shields.io/badge/World%20Historian%20%C2%A716-Grounding%20100%25%20%C2%B7%208%2F8%20Metrics-3b82f6)](core/world_historian.py)
 [![Articles](https://img.shields.io/badge/Scientific%20Articles-12%20Articles%20(ES%2FEN%2FFR%2FDE)-22c55e)](docs/articles/en/README.md)
 [![LLM](https://img.shields.io/badge/Local%20LLM-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
@@ -18,12 +19,20 @@
 
 ---
 
-## 🚀 What's New in Engine v2.0 (Blocks 0–8)
+## 🚀 What's New in Engine v2.0 (Blocks 0–17 · Full Multi-Era & Emergent History)
 
-* **Decoupled Multi-Era Engine (`core/era_engine.py`):** 4 JSON-driven eras (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) with era-native currencies, calendars, factions, travel profiles, and media diffusion.
-* **Open-Ended Autonomous Science & Invention (`core/open_invention_generator.py`, `core/science_autonomy.py`):** no hardcoded tech tree; NPCs sense real world needs, synthesize recursive materials, compose typed-port machines, iterate `v1 → v2 → v3` with competitive obsolescence, register emergent goods in `CityResourceMarket`, and adopt them for measurable gameplay benefits.
-* **Causal History, 7-Layer Continuity & Multiscale Compression (`core/world_history.py`, `core/generational_continuity.py`, `core/multiscale_engine.py`):** sustainable multi-century demography, generational legacies, distance-scaled non-deterministic era transitions, sandboxed DSL physics rules, and live **Multi-Society Trade & Diplomacy**.
-* **v2 Observability Dashboard, Seed Comparator & Live SSE (`/api/v2/*`):** tech lineage `v1 → v2 → v3`, emergent materials gallery, causal history graph, twin-seed divergence lab (`/api/v2/compare_seeds`), real-time SSE stream (`/api/v2/stream`), cross-era SQLite fidelity, and XSS/SSRF/DoS hardening.
+* **Multi-Era Engine & 7 Declarative Worlds (`eras/`, `worlds/`, `core/era_engine.py`, `core/world_loader.py`):** 4 JSON era packages (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) and 7 dynamically loaded worlds/societies (`1..N` biomes, `0..E` passes, `1..M` locations, `0..K` plots), configurable calendars, end-to-end `world_seed` reproducibility, Modality A (`closed_era`) and Modality B (`continuous_evolution`).
+* **The World Historian — Fact-Grounded Forensic Chronicles (`core/world_historian.py`, `core/historian_exporter.py`, `web/historian_studio.js`):** read-only observer over active and archived events across **6 levels** (global, living & deceased `✝` biographies, family histories with interactive **SVG family tree**, local, institutional, technological), **6 editorial styles**, strict causality vs. witness separation, *Objective Fact vs. Social Perceptions/Rumors* contrast, **mathematical anti-hallucination verifier** (`grounding_score = 1.0`) + optional LLM Fact-Checking Gate, **HTML5/Markdown/JSON export** for chronicles & single-event dossiers, and **8 formal PFC metric dimensions** (`/api/v2/pfc_metrics`).
+* **Open Science, 7-Layer Generational Continuity & Rhythm-Invariant Multiscale (`core/science_invention_engine.py`, `core/generational_continuity.py`, `core/multiscale_engine.py`):** open-ended invention (`v1 → v2 → v3`, obsolescence, loss & rediscovery), era inheritance regimes with zero skill cloning (`zero_auto_cloned_skills=True`), physical monuments, conflicting family narratives (referenced in live chat), cultural practice genesis, organic institution lifecycle, 7 scales (`tick`, `day`, `week`, `month`, `year`, `decade`, `century`) with persistent annual accumulator, autonomous era voting (`adopt`/`debate`/`resist`), gradual regional coexistence, and **Multi-Society** hybridization & trade.
+
+### ⚡ 60-Second Live Demo (World Historian Studio §16)
+```bash
+python server.py --port 8000 --seed 2026
+```
+1. Open **http://localhost:8000** and switch to **`📜 Historiador del Mundo (§16)`**.
+2. Click **`⚡ Demo 1: Crisis → Ley → Rumor`** to run a live causal chain, click any `[evt_...]` citation, and compare *Objective Fact* vs. *Propaganda* (with one-click HTML/MD dossier export).
+3. Click **`🏛️ Demo 2: 5 Generaciones (125a)`** to simulate 5 emergent generations (`0` contradictions, `0` broken causal edges), inspect **Family History** (SVG family tree), open deceased ancestors `✝`, or compare twin seeds via **`⚖️ Mundos Gemelos`**.
+4. Or run headless in CLI: `python main.py --no-llm --seed 2026 --cmd "/demo five_generations"`.
 
 ---
 
@@ -84,7 +93,7 @@ Reproducible benchmark across 12 cross-cutting queries (long-term episodic recal
 ### Performance & Engineering Quality
 * **205-NPC Simulation (480 ticks = 5 days):** `1.14 ms/tick` baseline population and **`4.7–5.8 ms/tick`** with hydrated agents + territorial market + Phases 1–8 active (~42 MB RAM).
 * **Non-blocking HTTP concurrency:** local LLM network I/O runs outside the global `state_lock`, keeping concurrent web UI reads responsive during long generations.
-* **Automated verification:** **67/67 `pytest` tests passing** (`14` modules) and **20/20 scientific benchmarks PASS**.
+* **Automated verification:** **172/172 `pytest` tests passing** (`34` modules), **20/20 v1 benchmarks PASS**, **2/2 v2 comparative experiments PASS** (`8/8` PFC metrics, `grounding_score = 1.0`, `3.5 ms/year` compressed), and wheel verified outside the repo.
 
 ---
 
@@ -115,42 +124,39 @@ NPC/
 ├── requirements.txt              # Reproducible dependencies (Python 3.10+)
 ├── docs/
 │   └── articles/                 # 12 scientific articles in 4 languages (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+├── eras/                         # 4 era JSON packages (100 CE, 1200, 2026, 2500)
+├── worlds/                       # 7 declarative worlds & societies (biomes, passes, locations, plots, NPCs)
 ├── core/
-│   ├── world_server.py           # Main WorldServer facade (delegates to core/services/)
-│   ├── api_routes.py             # Explicit REST route tables (36 GET + 36 POST)
-│   ├── cli_commands.py           # CLI command dispatch table (CLI_COMMAND_HANDLERS)
-│   ├── world_catalog.py          # Loader for 20 biomes, 162 locations, 100 plots & 205 NPCs
-│   ├── data/
-│   │   └── world_catalog_npcs.json  # Isolated JSON catalog of all 205 organic NPCs
-│   ├── services/                 # Cohesive services extracted from WorldServer
-│   │   ├── chat_service.py
-│   │   ├── agent_brain_service.py
-│   │   └── economy_politics_service.py
-│   ├── autonomy_engine.py        # Utility GOAP + D2A + phobic avoidance
-│   ├── autonomous_simulation.py  # CogLOD Tier 1–3 population simulation loop
-│   ├── llm_client.py             # Local LLM client + Dual Router (Gemma 4 + LFM3)
-│   ├── decision_gating.py        # Fast Decision Gate (<1 ms, 0 tokens)
-│   ├── governance_engine.py      # Factions, laws, taxes, assemblies & boycotts
-│   ├── kinship_engine.py         # 3-generation genealogy, marriages & dynamic births
-│   ├── social_bonds_engine.py    # Affection, romance, rivalry & Voyager mentorship
-│   ├── secrets_and_drama_engine.py  # Secrets, witnesses & 2nd-order ToM
-│   ├── health_justice_engine.py  # Healers, outbreaks, guards, fines & detentions
-│   └── ...                       # Psyche, PAD, HTN, economy, SQLite persistence, etc.
-├── memory/                       # 6-modal Cortex, Bi-Temporal, Core Memory, RRF/ONNX, Dreaming
+│   ├── world_server.py           # Main WorldServer facade (<600 lines; delegates to core/services/)
+│   ├── api_routes.py             # Explicit REST route tables (36 GET + 36 POST v1 + 14 GET + 10 POST v2)
+│   ├── cli_commands.py           # CLI dispatch table (/chronicle, /event, /demo, /pfc_metrics, /worlds...)
+│   ├── world_history.py          # Non-destructive causal history with graduated certainty & perceptions
+│   ├── world_historian.py        # Read-only World Historian (6 levels, 6 styles, anti-hallucination, 8 metrics)
+│   ├── historian_exporter.py     # HTML5/Markdown/JSON exporter for chronicles & forensic dossiers
+│   ├── generational_continuity.py # 7-layer continuity, monuments, conflicting narratives, culture & institutions
+│   ├── multiscale_engine.py      # 7 scales (tick..century) with rhythm-invariant annual accumulator
+│   ├── science_invention_engine.py # Open science, deterministic physics & composable invention
+│   ├── multi_society_engine.py   # Divergent societies, hybridization, route conflicts & trade
+│   ├── services/                 # chat_service, agent_brain_service, economy_politics_service, era_world_service
+│   └── ...                       # GOAP, CogLOD, Dual LLM Router, Decision Gate, governance, kinship, health/justice
+├── memory/                       # 6-modal Cortex, Bi-Temporal, Core Memory, RRF/ONNX, Dreaming, SQLite WAL
 ├── experiments/
-│   ├── benchmarks/               # Modular package containing all 20 scientific benchmarks
+│   ├── benchmarks/               # Modular package containing all 20 v1 scientific benchmarks
+│   ├── v2_experiments.py         # v2 comparative suite (4 science regimes + 4 eras + 5 generations)
 │   ├── ablation_and_external_eval.py  # LongMemEval/LoCoMo (20Q) + multi-seed ablation
 │   └── comparative_llm_eval.py   # Multi-horizon comparative evaluator (up to 91+ days)
 ├── web/                          # Modular frontend (zero inline scripts/styles)
-│   ├── index.html                # Pure HTML markup
+│   ├── index.html                # Pure HTML markup (<2000 lines)
 │   ├── styles.css                # Stylesheet
 │   ├── offline_data.js           # Global state & offline fallback catalog
 │   ├── avatars_svg.js            # Procedural SVG avatars & location badges
 │   ├── app.js                    # Simulation, map, chat, census, LLM console & observatory
 │   ├── brain_modal.js            # Brain Inspector, Canvas graphs & Cognitive Seeding
-│   ├── lab_ui.js                 # Phase 2–8 Scientific Lab & Dual Router UI
-│   └── cartography_engine.js     # Panoramic 2D Fantasy Atlas engine
-└── tests/                        # 67 unit, integration, performance & security tests (14 modules)
+│   ├── lab_ui.js                 # Multi-era Phase 2–8 Scientific Lab & Dual Router UI
+│   ├── v2_panel.js               # Engine v2 dashboard (eras, worlds/, multiscale, science, SSE)
+│   ├── historian_studio.js       # World Historian Studio §16 (SVG family tree, causal graph, demos, export)
+│   └── cartography_engine.js     # Dynamic 2D panoramic Atlas engine
+└── tests/                        # 172 unit, integration, PFC, security & performance tests (34 modules)
 ```
 
 ---
@@ -163,9 +169,10 @@ pip install -r requirements.txt
 ```
 *(Requires Python 3.10+. `fastembed` is optional: if absent, semantic retrieval gracefully falls back to the 256d NumPy dense projection + BM25.)*
 
-### 2. Launch the Web Server & Interactive Lab
+### 2. Launch the Web Server & World Historian Studio
 ```bash
-python server.py 8000
+python server.py --port 8000
+python server.py --scenario estacion_helios_2500 --seed 2500 --mode closed_era
 ```
 Open in your browser: **http://localhost:8000**
 
@@ -173,18 +180,24 @@ Open in your browser: **http://localhost:8000**
 
 ### 3. Interactive CLI & Brain Inspector
 ```bash
-# Full interactive console (use --no-llm for 100% deterministic offline mode)
-python main.py --no-llm
+# Multi-era interactive console (--no-llm for 100% deterministic offline mode)
+python main.py --no-llm --era antiquity_100ce --seed 101
+
+# Run the 5-generation World Historian demo headlessly from terminal
+python main.py --no-llm --cmd "/demo five_generations"
 
 # Inspect an NPC's full cognitive state in the terminal
 python inspect_brain.py Valia
 ```
 
-### 4. Run Tests & Scientific Benchmarks
+### 4. Run Tests, v2 Experiments & Scientific Benchmarks
 ```bash
-# Run all 67 tests (Phases 1–8, security, concurrency, architecture, Cognitive Seeding & benchmarks)
+# Run all 172 tests (Phases 1–8, v2 multi-era, Historian §16, security & architecture)
 python -m pytest
 
-# Run all 20 scientific benchmarks directly
+# Run the v2 comparative suite (4 science regimes + 4 eras + 8 PFC metrics)
+python -m experiments.v2_experiments
+
+# Run all 20 v1 scientific benchmarks directly
 python -m experiments.benchmarks
 ```

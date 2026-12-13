@@ -34,6 +34,7 @@ if sys.platform == "win32":
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.realpath(os.path.join(BASE_DIR, "data"))
 TEMP_DIR = os.path.realpath(tempfile.gettempdir())
+CORS_ORIGIN = os.environ.get("NPC_CORS_ORIGIN", "*")
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
@@ -116,6 +117,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
         super().end_headers()
 
     def __init__(self, *args, **kwargs):
@@ -131,7 +134,7 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
     def _send_svg_response(self, svg_str: str, status: int = 200):
         self.send_response(status)
         self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
         self.end_headers()
         self.wfile.write(svg_str.encode("utf-8"))
@@ -139,23 +142,21 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
     def _send_json_response(self, data: Any, status: int = 200):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
-        json_str = json.dumps(data, ensure_ascii=False, default=str)
-        self.wfile.write(json_str.encode("utf-8"))
+        self.wfile.write(json.dumps(data, ensure_ascii=False, default=str).encode("utf-8"))
 
     def _emit_route_result(self, result: Tuple):
         if len(result) == 3 and result[0] == "__svg__":
             self._send_svg_response(result[1], status=result[2])
         else:
-            payload, status = result
-            self._send_json_response(payload, status=status)
+            self._send_json_response(result[0], status=result[1])
 
     def do_OPTIONS(self):
         self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
@@ -237,12 +238,14 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
 
 
 def run_server(port: Optional[int] = None, host: Optional[str] = None,
-               era_id: Optional[str] = None, scenario_id: Optional[str] = None):
-    opts = parse_server_cli_options(sys.argv[1:]) if port is None else {"port": port, "host": host or os.environ.get("NPC_HOST", "127.0.0.1"), "era_id": era_id, "scenario_id": scenario_id}
+               era_id: Optional[str] = None, scenario_id: Optional[str] = None,
+               world_seed: Optional[int] = None, mode: Optional[str] = None):
+    opts = parse_server_cli_options(sys.argv[1:]) if port is None else {"port": port, "host": host or os.environ.get("NPC_HOST", "127.0.0.1"), "era_id": era_id, "scenario_id": scenario_id, "seed": world_seed, "mode": mode}
     bind_port, bind_host = (opts["port"] if port is None else port), (host if host is not None else opts["host"])
     t_era, t_scen = era_id or opts["era_id"], scenario_id or opts["scenario_id"]
-    if t_scen or (t_era and t_era != world_server.era_package.era_id):
-        reset_world_to_era(world_server, era_id=t_era, scenario_id=t_scen, city_market=city_market)
+    t_seed, t_mode = (world_seed if world_seed is not None else opts.get("seed")), (mode or opts.get("mode"))
+    if t_scen or (t_era and t_era != world_server.era_package.era_id) or t_seed is not None or t_mode:
+        reset_world_to_era(world_server, era_id=t_era or world_server.era_package.era_id, scenario_id=t_scen, city_market=city_market, mode_override=t_mode, world_seed=t_seed)
     httpd = ThreadingHTTPServer((bind_host, bind_port), NPCWorldAPIHandler)
     print(f"NPC COGNITIVE LAB v2 | http://{bind_host}:{bind_port} | {world_server.scenario.scenario_id} ({world_server.era_package.era_id}) | {len(world_server.topology.biomes)} biomas, {len(world_server.npcs)} NPCs")
     try:

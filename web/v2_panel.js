@@ -240,6 +240,9 @@ async function _v2SyncGlobalUI() {
     await loadWorldData(true);
   }
   await refreshV2Dashboard();
+  if (typeof hsInitStudio === "function") {
+    await hsInitStudio();
+  }
 }
 
 async function v2SwitchEra(societalChoice) {

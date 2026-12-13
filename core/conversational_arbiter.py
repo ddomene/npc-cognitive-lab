@@ -1313,6 +1313,41 @@ class ConversationalArbiter:
                 speech = f"Siéntate y déjame ver sin rodeos, {player_name}. Nada de quejas vacías ni remedios de charlatanes. Dime qué sientes: ¿calentura en la piel, punzadas o mareo?"
                 return {"stage_direction": stage_dir, "speech": speech}
 
+        # --- CASO 8.5: MEMORIA HISTÓRICA VIVA, MONUMENTOS, RELATOS EN DISPUTA E INVENTOS (§13.1, §14.1, §16) ---
+        hist_kws = (
+            "historia", "monumento", "memorial", "legado", "antepasad", "disputa", "relato",
+            "version", "versión", "cronica", "crónica", "invento", "tecnolog", "descubrim", "memoria familiar"
+        )
+        if any(k in msg_lower for k in hist_kws):
+            mons = location.get("monuments") or []
+            nars = location.get("family_narratives") or []
+            techs = location.get("known_technologies") or []
+            h_notes = location.get("recent_history_notes") or []
+            parts_hist: List[str] = []
+            if nars:
+                n0 = nars[0]
+                parts_hist.append(
+                    f"En la memoria oral de {n0.get('family_or_group')} aún persiste la disputa frente a {n0.get('conflicts_with')}: "
+                    f"«{n0.get('claim')}»"
+                )
+            if mons:
+                m0 = mons[0]
+                auth_note = "" if m0.get("author_known", True) else " (aunque ya pocos recuerdan quién lo levantó)"
+                parts_hist.append(
+                    f"Sigue en pie '{m0.get('name')}' del año {m0.get('calendar_year')}, dedicado a {m0.get('dedicated_to')}{auth_note}."
+                )
+            if techs:
+                t0 = techs[0]
+                parts_hist.append(
+                    f"En lo técnico destaca '{t0.get('name')}' v{t0.get('version', 1)} ({t0.get('maturity')}), obra de {t0.get('inventor_npc')}."
+                )
+            elif h_notes:
+                parts_hist.append(f"Entre los hitos que recordamos aquí figura: {h_notes[0]}.")
+            if parts_hist:
+                stage_dir = "hace una pausa reflexiva evocando la memoria viva de la comunidad"
+                speech = f"Si preguntas por nuestra memoria, {player_name}: " + " ".join(parts_hist[:3])
+                return {"stage_direction": stage_dir, "speech": speech}
+
         # Fallback de acogida inicial (solo cuando NO hay interacción previa)
         if "posadera" in role_lower or "tabernera" in role_lower:
             stage_dir = "te recibe con una inclinación afable y señala un hueco libre en la mesa comunal"

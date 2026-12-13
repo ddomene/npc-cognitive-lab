@@ -518,12 +518,15 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
 
 
 def parse_server_cli_options(argv: Optional[List[str]] = None) -> Dict[str, Any]:
-    """Parsea argumentos CLI/entorno del servidor (`[port]`, `--port`, `--host`, `--era`, `--scenario`)."""
+    """Parsea argumentos CLI/entorno del servidor (`[port]`, `--port`, `--host`, `--era`, `--scenario`, `--seed`, `--mode`)."""
     args = list(argv or [])
     port = int(os.environ.get("NPC_PORT", "8000")) if os.environ.get("NPC_PORT", "").isdigit() else 8000
     host = os.environ.get("NPC_HOST", "127.0.0.1")
     era_id = os.environ.get("NPC_ERA") or None
     scenario_id = os.environ.get("NPC_SCENARIO") or None
+    seed_env = os.environ.get("NPC_SEED", "").strip()
+    seed = int(seed_env) if seed_env.lstrip("-").isdigit() else None
+    mode = os.environ.get("NPC_MODE") or None
     i = 0
     while i < len(args):
         tok = args[i]
@@ -539,12 +542,20 @@ def parse_server_cli_options(argv: Optional[List[str]] = None) -> Dict[str, Any]
         elif tok == "--scenario" and i + 1 < len(args):
             scenario_id = args[i + 1].strip() or scenario_id
             i += 2
+        elif tok == "--seed" and i + 1 < len(args) and args[i + 1].lstrip("-").isdigit():
+            seed = int(args[i + 1])
+            i += 2
+        elif tok == "--mode" and i + 1 < len(args):
+            cand = args[i + 1].strip()
+            if cand in ("closed_era", "continuous_evolution"):
+                mode = cand
+            i += 2
         elif tok.isdigit() and i == 0:
             port = int(tok)
             i += 1
         else:
             i += 1
-    return {"port": port, "host": host, "era_id": era_id, "scenario_id": scenario_id}
+    return {"port": port, "host": host, "era_id": era_id, "scenario_id": scenario_id, "seed": seed, "mode": mode}
 
 
 def parse_server_cli_args(argv: Optional[List[str]] = None) -> Tuple[int, str, Optional[str]]:
@@ -621,14 +632,50 @@ def build_era_and_tech_briefing(ws: Any, npc_name: str, query: str = "") -> Dict
 
     hist_notes: List[str] = []
     if wh is not None and getattr(wh, "events", None):
-        recent_evs = list(wh.events.values())[-12:]
+        recent_evs = list(wh.events.values())[-18:]
         relevant_evs = [
             e for e in reversed(recent_evs)
-            if e.event_type in ("invention", "discovery", "innovation", "era_transition", "rediscovery", "knowledge_transmission")
+            if e.event_type in ("invention", "discovery", "innovation", "era_transition", "rediscovery", "knowledge_transmission", "monument", "family_narrative", "economic_crisis", "political_law")
             or npc_name in (e.participants or [])
         ]
-        for e in relevant_evs[:2]:
+        for e in relevant_evs[:3]:
             hist_notes.append(f"Año {e.calendar_year}: {e.action_summary}")
+
+    # Monumentos físicos (§13.1) y relatos familiares/comunitarios en conflicto (§14.1)
+    cont = getattr(ws, "continuity", None)
+    npc_meta = getattr(ws, "npcs", {}).get(npc_name) or {}
+    npc_fam = (npc_meta.get("family_name") or npc_meta.get("family") or "").lower()
+    npc_loc_id = npc_meta.get("current_location") or npc_meta.get("residence_id") or ""
+    npc_reg = ws.locations[npc_loc_id].region if npc_loc_id in getattr(ws, "locations", {}) else ""
+
+    monuments_brief: List[Dict[str, Any]] = []
+    if cont is not None and getattr(cont, "monuments", None):
+        mons = list(cont.monuments.values())
+        mons.sort(key=lambda m: (m.region == npc_reg, m.created_tick), reverse=True)
+        for m in mons[:3]:
+            monuments_brief.append({
+                "monument_id": m.monument_id,
+                "name": m.name,
+                "dedicated_to": m.dedicated_to,
+                "calendar_year": m.calendar_year,
+                "inscription": m.inscription,
+                "author_known": m.author_known,
+            })
+
+    family_narratives_brief: List[Dict[str, Any]] = []
+    if cont is not None and getattr(cont, "family_narratives", None):
+        nars = list(cont.family_narratives)
+        nars.sort(key=lambda n: (bool(npc_fam and npc_fam in n.family_or_group.lower()), n.recorded_tick), reverse=True)
+        for n in nars[:3]:
+            family_narratives_brief.append({
+                "narrative_id": n.narrative_id,
+                "family_or_group": n.family_or_group,
+                "event_id": n.event_id,
+                "claim": n.claim,
+                "stance": n.stance,
+                "conflicts_with": n.conflicts_with,
+                "calendar_year": n.calendar_year,
+            })
 
     lines: List[str] = [f"[ÉPOCA Y CONOCIMIENTO DEL MUNDO: {era_name} · {year_str} · Moneda: {cur_name} ({cur_symbol})]"]
     if own_techs:
@@ -639,14 +686,23 @@ def build_era_and_tech_briefing(ws: Any, npc_name: str, query: str = "") -> Dict
         lines.append("- Avances tecnológicos conocidos en tu comunidad: " + "; ".join(community_techs[:3]))
     if em_mats:
         lines.append("- Materiales nuevos descubiertos en tu época: " + ", ".join(em_mats))
+    if monuments_brief:
+        mon_strs = [f"{m['name']} (año {m['calendar_year']}, dedicado a {m['dedicated_to']})" for m in monuments_brief[:2]]
+        lines.append("- Monumentos y lugares conmemorativos: " + "; ".join(mon_strs))
+    if family_narratives_brief:
+        nar_strs = [f"{n['family_or_group']} vs {n['conflicts_with']}: «{n['claim'][:110]}»" for n in family_narratives_brief[:2]]
+        lines.append("- Relatos y memorias familiares en disputa: " + " | ".join(nar_strs))
     if hist_notes:
         lines.append("- Hitos históricos recientes: " + " | ".join(hist_notes))
 
-    briefing_text = "\n".join(lines) if (own_techs or rumored_techs or community_techs or em_mats or hist_notes or era is not None) else ""
+    briefing_text = "\n".join(lines) if (own_techs or rumored_techs or community_techs or em_mats or hist_notes or monuments_brief or family_narratives_brief or era is not None) else ""
     return {
         "briefing_text": briefing_text,
         "known_technologies": known_techs,
         "emergent_materials": em_mats,
+        "monuments": monuments_brief,
+        "family_narratives": family_narratives_brief,
+        "recent_history_notes": hist_notes,
         "era_name": era_name,
         "year_str": year_str,
         "currency_symbol": cur_symbol,

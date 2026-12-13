@@ -121,15 +121,44 @@ async function persistExportJSON() {
   }
 }
 
+function _labCurrencySymbol() {
+  return (typeof WORLD_DATA !== 'undefined' && WORLD_DATA.currency && WORLD_DATA.currency.symbol)
+    ? String(WORLD_DATA.currency.symbol)
+    : 'MP';
+}
+
+function _labFirstNpc(idx = 0) {
+  const list = (typeof WORLD_DATA !== 'undefined' && Array.isArray(WORLD_DATA.npcs)) ? WORLD_DATA.npcs : [];
+  if (!list.length) return '';
+  return (list[idx] || list[0]).name || '';
+}
+
+function _labResolveNpc(preferred, fallbackIdx = 0) {
+  const list = (typeof WORLD_DATA !== 'undefined' && Array.isArray(WORLD_DATA.npcs)) ? WORLD_DATA.npcs : [];
+  if (preferred && list.some(n => n.name === preferred)) return preferred;
+  return _labFirstNpc(fallbackIdx) || preferred || '';
+}
+
 function populateLabNPCSelector(force = false) {
-  const sel = document.getElementById('lab-rrf-npc-select');
-  if (!sel || !WORLD_DATA.npcs || WORLD_DATA.npcs.length === 0) return;
-  if (!force && sel.options.length === WORLD_DATA.npcs.length) return;
-  const prev = sel.value || WORLD_DATA.npcs[0].name;
-  sel.innerHTML = WORLD_DATA.npcs
+  if (typeof WORLD_DATA === 'undefined' || !WORLD_DATA.npcs || WORLD_DATA.npcs.length === 0) return;
+  const targetIds = [
+    'lab-rrf-npc-select',
+    'lab-rep-npc-select',
+    'lab-p4-npc-select',
+    'lab-p6-proposer-select',
+    'lab-p7-npc-select',
+  ];
+  const optsHtml = WORLD_DATA.npcs
     .map(n => `<option value="${escapeHtmlUI(n.name)}">${escapeHtmlUI(n.name)} — ${escapeHtmlUI(n.role)}</option>`)
     .join('');
-  sel.value = WORLD_DATA.npcs.some(n => n.name === prev) ? prev : WORLD_DATA.npcs[0].name;
+  targetIds.forEach((id) => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    if (!force && sel.options.length === WORLD_DATA.npcs.length && WORLD_DATA.npcs.some(n => n.name === sel.value)) return;
+    const prev = sel.value;
+    sel.innerHTML = optsHtml;
+    sel.value = WORLD_DATA.npcs.some(n => n.name === prev) ? prev : WORLD_DATA.npcs[0].name;
+  });
 }
 
 async function refreshAutonomyPanel() {
@@ -554,10 +583,10 @@ async function refreshLivingWorldRepPanel() {
 
 async function triggerLabDeed(deedType) {
   if (!isOnlineServer) { showPhase2Toast('Requiere servidor activo (python server.py)', true); return; }
-  const npc = (document.getElementById('lab-rep-npc-select') || {}).value || 'Valia';
+  const npc = _labResolveNpc((document.getElementById('lab-rep-npc-select') || {}).value, 0);
   const desc = deedType === 'help_aid'
     ? 'Ayudó saldando deudas de suministros del taller'
-    : 'Intentó pagar con monedas falsas de plomo bañadas en plata';
+    : 'Intentó pagar con comprobantes o valores falsificados';
   try {
     const res = await fetch('/api/reputation/deed', {
       method: 'POST',
@@ -591,17 +620,18 @@ async function triggerLabGuildDiffuse() {
 
 async function triggerLabTreatiseToMarket() {
   if (!isOnlineServer) return;
-  const npc = (document.getElementById('lab-rep-npc-select') || {}).value || 'Tressa';
-  const rawText = 'Receta: Estofado Especiado de Ciervo del Bosque.\nIngredientes: carne de ciervo, bayas de enebro, cebollas y vino de Sylvia.\nPreparación: Sellar la carne en caldero de hierro, incorporar las bayas y cocer lentamente hasta reducir el caldo.';
+  const npc = _labResolveNpc((document.getElementById('lab-rep-npc-select') || {}).value, 0);
+  const eraTitle = (typeof WORLD_DATA !== 'undefined' && WORLD_DATA.era_name) ? WORLD_DATA.era_name : 'Época Activa';
+  const rawText = 'Receta técnica: Preparado Nutritivo Especializado de Alto Rendimiento.\nIngredientes: suministros base locales, extractos aromáticos y destilado purificado.\nPreparación: Combinar los componentes en proporción precisa, estabilizar térmicamente y envasar para distribución comercial.';
   try {
     const res = await fetch('/api/npc/read_book', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         npc_name: npc,
-        book_title: 'Tratado Técnico de Oficios de Aethelgard',
-        author: 'Maestro Gaston de Sylvia',
-        category: 'cocina',
+        book_title: `Tratado Técnico de Oficios (${eraTitle})`,
+        author: 'Archivo Técnico Regional',
+        category: 'oficio',
         raw_text: rawText
       })
     });
@@ -616,7 +646,8 @@ async function triggerLabTreatiseToMarket() {
 
 async function triggerLabBuyProduct(commId) {
   if (!isOnlineServer) return;
-  const npc = (document.getElementById('lab-rep-npc-select') || {}).value || 'Valia';
+  const npc = _labResolveNpc((document.getElementById('lab-rep-npc-select') || {}).value, 0);
+  const sym = _labCurrencySymbol();
   try {
     const res = await fetch('/api/trade/buy', {
       method: 'POST',
@@ -626,10 +657,10 @@ async function triggerLabBuyProduct(commId) {
     const data = await res.json();
     if (data.blocked_by_distrust) {
       appendLabRepLog(`⛔ COMPRA BLOQUEADA por ${npc}: "${data.npc_speech}"`);
-      showPhase2Toast(`⛔ ${npc} rechazó tus monedas (${data.policy?.tier})`, true);
+      showPhase2Toast(`⛔ ${npc} rechazó la transacción (${data.policy?.tier})`, true);
     } else if (data.success) {
       appendLabRepLog(`🛒 COMPRA EXITOSA con ${npc}: "${data.npc_speech}"`);
-      showPhase2Toast(`✔ Compra completada (${data.transaction?.total_cost} MP)`);
+      showPhase2Toast(`✔ Compra completada (${data.transaction?.total_cost} ${sym})`);
     } else {
       appendLabRepLog(`⚠ ${data.reason || data.error}`);
     }
@@ -642,7 +673,7 @@ async function triggerLabBuyProduct(commId) {
 // --- FASE 4: DIARIO EPISÓDICO, PULSIONES D2A, LECCIONES EXPEL & A-MEM ---
 async function refreshPhase4DiaryPanel() {
   if (!isOnlineServer) return;
-  const npc = (document.getElementById('lab-p4-npc-select') || {}).value || 'Valia';
+  const npc = _labResolveNpc((document.getElementById('lab-p4-npc-select') || {}).value, 0);
   try {
     const res = await fetch(`/api/npc/diary?name=${encodeURIComponent(npc)}&window_ticks=96`);
     if (!res.ok) return;
@@ -735,11 +766,12 @@ async function refreshPhase6PoliticsPanel() {
     const data = await res.json();
     const g = data.governance || {};
 
+    const sym = escapeHtmlUI(_labCurrencySymbol());
     const badge = document.getElementById('lab-p6-policy-badge');
     if (badge) {
       const taxPct = Math.round((g.sales_tax_rate || 0) * 100);
       const subTag = g.flour_subsidy_active ? ' | Subsidio: ACTIVO' : '';
-      badge.textContent = `Tesorería: ${Number(g.treasury_silver || 0).toFixed(1)} MP | Tasa: ${taxPct}% | Tope: ${g.price_cap_multiplier || 3.5}x${subTag}`;
+      badge.textContent = `Tesorería: ${Number(g.treasury_silver || 0).toFixed(1)} ${_labCurrencySymbol()} | Tasa: ${taxPct}% | Tope: ${g.price_cap_multiplier || 3.5}x${subTag}`;
     }
 
     const fGrid = document.getElementById('lab-p6-factions-grid');
@@ -788,17 +820,17 @@ async function refreshPhase6PoliticsPanel() {
       if (disrupted.length > 0) {
         lines.push(`<div style="color:#fbbf24;">⚠️ Rutas climáticas cortadas: ${disrupted.map(escapeHtmlUI).join(', ')}</div>`);
       } else {
-        lines.push('<div style="color:#34d399;">☀️ Todas las rutas de abastecimiento al Valle están abiertas.</div>');
+        lines.push('<div style="color:#34d399;">☀️ Todas las rutas de abastecimiento regional están abiertas.</div>');
       }
       lines.push(`<div style="font-family:var(--font-mono); color:#94a3b8;">Comercios NPC↔NPC: <strong style="color:#fff;">${data.bilateral_trades_count || 0}</strong> | Contratos: <strong style="color:#fff;">${data.contracts_count || 0}</strong> | Préstamos activos: <strong style="color:#fff;">${data.active_loans_count || 0}</strong> | Obras NPC: <strong style="color:#fff;">${data.communal_builds_count || 0}</strong></div>`);
       (data.recent_bilateral_trades || []).slice(-4).reverse().forEach(t => {
-        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #38bdf8; border-radius:3px;">🤝 ${escapeHtmlUI(t.buyer)} ➔ ${escapeHtmlUI(t.seller)}: ${t.quantity}x ${escapeHtmlUI(t.commodity_name)} (${t.gross_cost} MP | tasa ${t.tax_paid} MP)</div>`);
+        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #38bdf8; border-radius:3px;">🤝 ${escapeHtmlUI(t.buyer)} ➔ ${escapeHtmlUI(t.seller)}: ${t.quantity}x ${escapeHtmlUI(t.commodity_name)} (${t.gross_cost} ${sym} | tasa ${t.tax_paid} ${sym})</div>`);
       });
       (data.loans || []).slice(-3).reverse().forEach(l => {
-        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #c084fc; border-radius:3px;">🏦 [${escapeHtmlUI(l.status)}] ${escapeHtmlUI(l.borrower)} ⟵ ${escapeHtmlUI(l.lender)}: ${l.principal} MP (dev. ${l.repayment_due} MP)</div>`);
+        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #c084fc; border-radius:3px;">🏦 [${escapeHtmlUI(l.status)}] ${escapeHtmlUI(l.borrower)} ⟵ ${escapeHtmlUI(l.lender)}: ${l.principal} ${sym} (dev. ${l.repayment_due} ${sym})</div>`);
       });
       (data.recent_communal_builds || []).slice(-3).reverse().forEach(b => {
-        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #10b981; border-radius:3px;">🏗️ ${escapeHtmlUI(b.actor)} patrocinó '${escapeHtmlUI(b.plot_name)}' (-${b.silver_spent} MP)</div>`);
+        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #10b981; border-radius:3px;">🏗️ ${escapeHtmlUI(b.actor)} patrocinó '${escapeHtmlUI(b.plot_name)}' (-${b.silver_spent} ${sym})</div>`);
       });
       aBox.innerHTML = lines.join('');
     }
@@ -809,7 +841,7 @@ async function refreshPhase6PoliticsPanel() {
 
 async function triggerLabCivicAssembly() {
   if (!isOnlineServer) return;
-  const proposer = (document.getElementById('lab-p6-proposer-select') || {}).value || 'Valia';
+  const proposer = _labResolveNpc((document.getElementById('lab-p6-proposer-select') || {}).value, 0);
   const motionType = (document.getElementById('lab-p6-motion-select') || {}).value || null;
   try {
     const res = await fetch('/api/politics/assembly', {
@@ -826,11 +858,19 @@ async function triggerLabCivicAssembly() {
 
 async function triggerLabAgencyTool(toolName, npcName, params) {
   if (!isOnlineServer) return;
+  const resolvedActor = _labResolveNpc(npcName, 0);
+  const effParams = Object.assign({}, params || {});
+  if (effParams.seller_name) {
+    effParams.seller_name = _labResolveNpc(effParams.seller_name, 1);
+  }
+  if (typeof WORLD_DATA !== 'undefined' && WORLD_DATA.era_id && WORLD_DATA.era_id !== 'aethelgard_medieval' && effParams.commodity_id === 'harina') {
+    delete effParams.commodity_id;
+  }
   try {
     const res = await fetch('/api/agency/execute', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ npc_name: npcName, tool_name: toolName, params: params || {} })
+      body: JSON.stringify({ npc_name: resolvedActor, tool_name: toolName, params: effParams })
     });
     await res.json();
     await refreshPhase6PoliticsPanel();
@@ -844,7 +884,7 @@ let currentDemoMode = 'lab';
 
 async function refreshPhase7SocialPanel() {
   if (!isOnlineServer) return;
-  const npc = (document.getElementById('lab-p7-npc-select') || {}).value || 'Ronald';
+  const npc = _labResolveNpc((document.getElementById('lab-p7-npc-select') || {}).value, 0);
   try {
     const [ovRes, famRes] = await Promise.all([
       fetch('/api/social'),
@@ -911,11 +951,13 @@ async function refreshPhase7SocialPanel() {
 
 async function triggerLabMentorship(mentor, apprentice) {
   if (!isOnlineServer) return;
+  const mName = _labResolveNpc(mentor, 0);
+  const aName = _labResolveNpc(apprentice, 1);
   try {
     await fetch('/api/social/mentor', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mentor_name: mentor, apprentice_name: apprentice })
+      body: JSON.stringify({ mentor_name: mName, apprentice_name: aName })
     });
     await refreshPhase7SocialPanel();
   } catch (e) {
@@ -945,14 +987,16 @@ async function refreshPhase8HealthJusticePanel() {
     const res = await fetch('/api/health_justice');
     if (!res.ok) return;
     const d = await res.json();
+    const sym = _labCurrencySymbol();
+    const symEsc = escapeHtmlUI(sym);
     const badge = document.getElementById('lab-p8-hj-badge');
     if (badge) {
-      badge.textContent = `Enfermos: ${d.active_ailments_count || 0} | Curaciones: ${d.total_treatments || 0} | Multas: ${Number(d.total_fines_collected || 0).toFixed(1)} MP`;
+      badge.textContent = `Enfermos: ${d.active_ailments_count || 0} | Curaciones: ${d.total_treatments || 0} | Multas: ${Number(d.total_fines_collected || 0).toFixed(1)} ${sym}`;
     }
     const box = document.getElementById('lab-p8-hj-box');
     if (box) {
       const lines = [];
-      lines.push(`<div style="font-family:var(--font-mono); color:#94a3b8;">Curanderas: <strong style="color:#34d399;">${d.healers_count || 0}</strong> | Guardias: <strong style="color:#38bdf8;">${d.guards_count || 0}</strong> | Abiertas: <strong style="color:#fbbf24;">${d.open_incidents_count || 0}</strong> | Resueltas: <strong style="color:#fff;">${d.resolved_incidents_count || 0}</strong></div>`);
+      lines.push(`<div style="font-family:var(--font-mono); color:#94a3b8;">Sanitarios: <strong style="color:#34d399;">${d.healers_count || 0}</strong> | Seguridad: <strong style="color:#38bdf8;">${d.guards_count || 0}</strong> | Abiertas: <strong style="color:#fbbf24;">${d.open_incidents_count || 0}</strong> | Resueltas: <strong style="color:#fff;">${d.resolved_incidents_count || 0}</strong></div>`);
       (d.active_ailments || []).forEach(a => {
         lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #f59e0b; border-radius:3px;">🤒 ${escapeHtmlUI(a.npc_name)} sufre ${escapeHtmlUI(a.ailment_type)}</div>`);
       });
@@ -960,7 +1004,7 @@ async function refreshPhase8HealthJusticePanel() {
         lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid #10b981; border-radius:3px;">🌿 ${escapeHtmlUI(t.healer)} curó a ${escapeHtmlUI(t.patient)} (${escapeHtmlUI(t.remedy)})</div>`);
       });
       (d.recent_incidents || []).slice(-4).reverse().forEach(i => {
-        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid ${i.status === 'resolved' ? '#38bdf8' : '#ef4444'}; border-radius:3px;">🛡️ [${escapeHtmlUI(i.status)}] ${escapeHtmlUI(i.crime_type)}: ${escapeHtmlUI(i.offender)} (multa ${i.fine_collected} MP)</div>`);
+        lines.push(`<div style="padding:0.25rem 0.45rem; background:#0b1220; border-left:2px solid ${i.status === 'resolved' ? '#38bdf8' : '#ef4444'}; border-radius:3px;">🛡️ [${escapeHtmlUI(i.status)}] ${escapeHtmlUI(i.crime_type)}: ${escapeHtmlUI(i.offender)} (multa ${i.fine_collected} ${symEsc})</div>`);
       });
       box.innerHTML = lines.join('');
     }
@@ -971,13 +1015,14 @@ async function refreshPhase8HealthJusticePanel() {
 
 async function triggerLabHealerDemo() {
   if (!isOnlineServer) return;
+  const patient = _labFirstNpc(0);
   await fetch('/api/health/outbreak', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ npc_name: 'Valia', ailment_type: 'fiebre_estacional', cause: 'temporal en la plaza' })
+    body: JSON.stringify({ npc_name: patient || undefined, ailment_type: 'fiebre_estacional', cause: 'exposición climática regional' })
   });
   await fetch('/api/health/treat', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ healer_name: 'Elena', patient_name: 'Valia' })
+    body: JSON.stringify({ patient_name: patient || undefined })
   });
   await refreshPhase8HealthJusticePanel();
 }
@@ -986,13 +1031,13 @@ async function triggerLabGuardDemo() {
   if (!isOnlineServer) return;
   const r = await fetch('/api/justice/report', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ offender_name: 'Malcor', victim_name: 'Valia', crime_type: 'fraude_comercial', location_id: 'taberna_el_roble', description: 'Intento de pago con monedas falsas' })
+    body: JSON.stringify({ crime_type: 'fraude_comercial', description: 'Intento de fraude en intercambio comercial local' })
   });
   const d = await r.json();
   if (d.incident && d.incident.incident_id) {
     await fetch('/api/justice/enforce', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ guard_name: 'Belisario', incident_id: d.incident.incident_id })
+      body: JSON.stringify({ incident_id: d.incident.incident_id })
     });
   }
   await refreshPhase8HealthJusticePanel();
