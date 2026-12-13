@@ -176,6 +176,76 @@ function _hsRenderCausalGraphSvg(entries) {
     edgesSvg + nodesSvg + `</svg>`;
 }
 
+function _hsRenderFamilyTreeSvg(members, familyName) {
+  const list = (members || []).slice(0, 24);
+  if (!list.length) return "";
+  const byGen = {};
+  list.forEach((m) => {
+    const g = Number(m.generation || 1);
+    if (!byGen[g]) byGen[g] = [];
+    byGen[g].push(m);
+  });
+  const gens = Object.keys(byGen).map(Number).sort((a, b) => a - b);
+  const nodeW = 148;
+  const nodeH = 40;
+  const gapX = 18;
+  const gapY = 66;
+  const padX = 18;
+  const padY = 22;
+  const maxCols = Math.max(1, ...gens.map((g) => byGen[g].length));
+  const svgW = Math.max(460, padX * 2 + maxCols * (nodeW + gapX));
+  const svgH = padY * 2 + gens.length * gapY + 12;
+  const coords = {};
+
+  gens.forEach((g, rIdx) => {
+    const row = byGen[g];
+    const rowW = row.length * nodeW + (row.length - 1) * gapX;
+    const startX = Math.max(padX, (svgW - rowW) / 2);
+    row.forEach((m, cIdx) => {
+      coords[m.name] = {
+        x: startX + cIdx * (nodeW + gapX) + nodeW / 2,
+        y: padY + rIdx * gapY + nodeH / 2,
+      };
+    });
+  });
+
+  let edges = "";
+  list.forEach((m) => {
+    const childPos = coords[m.name];
+    if (!childPos) return;
+    (m.parents || []).forEach((pName) => {
+      const parPos = coords[pName];
+      if (parPos) {
+        edges += `<line x1="${parPos.x}" y1="${parPos.y + nodeH / 2}" x2="${childPos.x}" y2="${childPos.y - nodeH / 2}" stroke="#a855f7" stroke-width="1.5" stroke-opacity="0.72" />`;
+      }
+    });
+  });
+
+  let nodes = "";
+  list.forEach((m) => {
+    const p = coords[m.name];
+    if (!p) return;
+    const stroke = m.alive ? "#34d399" : "#f59e0b";
+    const fill = m.alive ? "#062c22" : "#271a0c";
+    const icon = m.alive ? "●" : "✝";
+    const safeName = _hsEsc(m.name);
+    const shortRole = _hsEsc(String(m.role || "Habitante").slice(0, 19));
+    nodes +=
+      `<g style="cursor:pointer;" onclick="hsOpenBiography('${safeName}')">` +
+      `<rect x="${p.x - nodeW / 2}" y="${p.y - nodeH / 2}" width="${nodeW}" height="${nodeH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />` +
+      `<text x="${p.x - nodeW / 2 + 7}" y="${p.y - 3}" fill="${stroke}" font-size="10" font-family="monospace" font-weight="700">${icon} G${Number(m.generation || 1)} · ${safeName.slice(0, 14)}</text>` +
+      `<text x="${p.x - nodeW / 2 + 7}" y="${p.y + 12}" fill="#cbd5e1" font-size="9" font-family="sans-serif">${shortRole}</text>` +
+      `</g>`;
+  });
+
+  return (
+    `<div style="margin-top:0.5rem;">` +
+    `<div style="font-size:0.7rem; color:#c084fc; font-weight:600; margin-bottom:0.25rem;">🌳 Árbol Genealógico Interactivo — Linaje ${_hsEsc(familyName)} (clic en un nodo para abrir su biografía)</div>` +
+    `<svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%; height:auto; max-height:240px; background:#070b13; border-radius:6px; border:1px solid var(--border-color);">${edges}${nodes}</svg>` +
+    `</div>`
+  );
+}
+
 function _hsRenderContextCard(chron) {
   const ctxEl = document.getElementById("hs-context-card");
   if (!ctxEl) return;
@@ -195,12 +265,16 @@ function _hsRenderContextCard(chron) {
     ).join(" ");
     ctxEl.innerHTML =
       `<div><strong>Linaje ${_hsEsc(chron.subject)}</strong> · Vivos: <strong>${Number(ex.living_count || 0)}</strong> · Fallecidos ✝: <strong>${Number(ex.deceased_count || 0)}</strong> · Generaciones: <strong>${Number(ex.generations_count || 0)}</strong></div>` +
-      `<div style="margin-top:0.35rem; display:flex; flex-wrap:wrap; gap:0.28rem;">${pills}</div>`;
+      `<div style="margin-top:0.35rem; display:flex; flex-wrap:wrap; gap:0.28rem;">${pills}</div>` +
+      _hsRenderFamilyTreeSvg(mems, chron.subject);
     return;
   }
+  const monBadge = Array.isArray(ex.monuments) && ex.monuments.length
+    ? ` · Monumentos: <strong>${ex.monuments.length}</strong>`
+    : (ex.monuments_count ? ` · Monumentos: <strong>${Number(ex.monuments_count)}</strong>` : "");
   ctxEl.innerHTML =
     `<div><strong>${_hsEsc(chron.subject)}</strong> · Nivel <code>${_hsEsc(chron.level)}</code> · Estilo <code>${_hsEsc(chron.style)}</code> · ` +
-    `Eventos verificados: <strong>${Number(chron.events_count || 0)}</strong> · Percepciones divergentes: <strong>${(chron.divergent_perceptions || []).length}</strong></div>`;
+    `Eventos verificados: <strong>${Number(chron.events_count || 0)}</strong> · Percepciones divergentes: <strong>${(chron.divergent_perceptions || []).length}</strong>${monBadge}</div>`;
 }
 
 function _hsRenderChronicle(chron, pfcMetrics) {
@@ -232,16 +306,20 @@ function _hsRenderPfcMetrics(m) {
   const bc = m.biographical_coherence || {};
   const gc = m.generational_continuity || {};
   const ce = m.cultural_and_institutional_evolution || {};
+  const lr = m.loss_and_rediscovery || {};
   const hd = m.historical_diversity || {};
   const hf = m.historian_fidelity || {};
+  const pf = m.performance || {};
   el.innerHTML =
     `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.45rem; font-size:0.73rem;">` +
-    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">Trazabilidad Causal</div><strong style="color:#38bdf8;">${Math.round(Number(ct.causal_linked_ratio || 0) * 100)}%</strong> (${Number(ct.total_causal_edges || 0)} aristas · ${Number(ct.broken_causal_edges || 0)} rotas)</div>` +
-    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">Coherencia Biográfica</div><strong style="color:#34d399;">${Number(bc.contradictions_count || 0)} contradicciones</strong> (score ${Number(bc.coherence_score || 1)})</div>` +
-    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">Continuidad Generacional</div><strong>${Number(gc.legacies_processed || 0)}</strong> legados · <strong>${Number(gc.vocational_variations_count || 0)}</strong> var. voc. · 0 clonación=${gc.zero_auto_cloned_skills ? "✔" : "✖"}</div>` +
-    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">Cultura e Instituciones</div><strong>${Number(ce.reinterpretations_total || 0)}</strong> reinterp. · <strong>${Number(ce.institutions_active || 0)}</strong> inst. (${Number(ce.evolved_schools_count || 0)} esc.)</div>` +
-    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">Diversidad Histórica</div><strong>${Number(hd.distinct_event_types_count || 0)}</strong> tipos · <strong>${Number(hd.events_with_divergent_perceptions || 0)}</strong> con percepciones</div>` +
-    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">Fidelidad Historiador</div><strong style="color:#34d399;">${Math.round(Number(hf.grounding_score || 1) * 100)}%</strong> · ${Number(hf.hallucinations_blocked || 0)} aluc. bloqueadas</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">1. Trazabilidad Causal</div><strong style="color:#38bdf8;">${Math.round(Number(ct.causal_linked_ratio || 0) * 100)}%</strong> (${Number(ct.total_causal_edges || 0)} aristas · ${Number(ct.broken_causal_edges || 0)} rotas)</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">2. Coherencia Biográfica</div><strong style="color:#34d399;">${Number(bc.contradictions_count || 0)} contradicciones</strong> (score ${Number(bc.coherence_score || 1)})</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">3. Continuidad Generacional</div><strong>${Number(gc.legacies_processed || 0)}</strong> legados · <strong>${Number(gc.vocational_variations_count || 0)}</strong> var. voc. · 0 clon=${gc.zero_auto_cloned_skills ? "✔" : "✖"}</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">4. Cultura e Instituciones</div><strong>${Number(ce.reinterpretations_total || 0)}</strong> reinterp. · <strong>${Number(ce.monuments_count || 0)}</strong> monum. · <strong>${Number(ce.emergent_practices_count || 0)}</strong> nuevas</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">5. Pérdida y Redescubrimiento</div><strong>${Number(lr.lost_individual_skills_count || 0) + Number(lr.lost_technologies_count || 0)}</strong> pérd. · <strong>${Number(lr.rediscovered_technologies_count || 0)}</strong> redesc. · <strong>${Number(lr.obsolete_technologies_count || 0)}</strong> obsol.</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">6. Diversidad Histórica</div><strong>${Number(hd.distinct_event_types_count || 0)}</strong> tipos · <strong>${Number(hd.distinct_sources_count || 0)}</strong> fuentes · <strong>${Number(hd.events_with_divergent_perceptions || 0)}</strong> perc.</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">7. Fidelidad Historiador</div><strong style="color:#34d399;">${Math.round(Number(hf.grounding_score || 1) * 100)}%</strong> · ${Number(hf.hallucinations_blocked || 0)} aluc. bloqueadas</div>` +
+    `<div style="background:#080c14; padding:0.45rem; border-radius:4px; border:1px solid var(--border-color);"><div style="color:#94a3b8;">8. Rendimiento y Escala</div><strong>${Number(pf.avg_ms_per_year || 0)} ms/año</strong> · ${Number(pf.active_events_in_ram || 0)} ev. RAM · ${Number(pf.archived_events_indexed || 0)} arch.</div>` +
     `</div>`;
 }
 
@@ -276,10 +354,23 @@ function _hsRenderEventDossier(dos) {
       ).join("")
     : `<div style="color:#64748b; font-size:0.75rem;">Sin distorsiones ni rumores divergentes sobre este hecho.</div>`;
 
+  const evid = ev.evidence || {};
+  const srcsTxt = (evid.sources || ["simulator_state"]).join(", ");
+  const certPct = Math.round(Number(evid.certainty != null ? evid.certainty : 1.0) * 100);
+  const safeEid = _hsEsc(ev.event_id);
+
   el.innerHTML =
-    `<div style="margin-bottom:0.55rem;"><code style="color:#60a5fa; font-weight:700;">${_hsEsc(ev.event_id)}</code> · ` +
-    `<strong>Año ${Number(ev.calendar_year || 0)}</strong> · <code>${_hsEsc(ev.event_type)}</code> · ` +
-    `<span style="color:#34d399;">${_hsEsc(dos.certainty_label)}</span>${dos.archived ? " · <span style='color:#fbbf24;'>[Archivado]</span>" : ""}</div>` +
+    `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.5rem;">` +
+      `<div><code style="color:#60a5fa; font-weight:700;">${safeEid}</code> · ` +
+      `<strong>Año ${Number(ev.calendar_year || 0)}</strong> · <code>${_hsEsc(ev.event_type)}</code> · ` +
+      `<span style="color:#34d399;">${certPct}% ${_hsEsc(dos.certainty_label)}</span>` +
+      ` · <span style="color:#94a3b8; font-size:0.7rem;">dur=${Number(ev.duration_ticks || 1)}t · fuentes=[${_hsEsc(srcsTxt)}]</span>` +
+      `${dos.archived ? " · <span style='color:#fbbf24;'>[Archivado]</span>" : ""}</div>` +
+      `<div style="display:flex; gap:0.28rem;">` +
+        `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.1rem 0.4rem; font-size:0.68rem;" onclick="hsExportDossier('${safeEid}','html')">⬇ HTML</button>` +
+        `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.1rem 0.4rem; font-size:0.68rem;" onclick="hsExportDossier('${safeEid}','markdown')">⬇ MD</button>` +
+      `</div>` +
+    `</div>` +
     `<div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem; margin-bottom:0.65rem;">` +
       `<div style="background:rgba(6,78,59,0.22); border:1px solid rgba(52,211,153,0.4); border-radius:5px; padding:0.55rem;">` +
         `<div style="font-size:0.7rem; font-weight:700; color:#34d399; margin-bottom:0.25rem;">✔ HECHO OBJETIVO DEL SIMULADOR</div>` +
@@ -410,4 +501,56 @@ async function hsRunDemo(demoId) {
   if (r.data.chronicle) _hsRenderChronicle(r.data.chronicle, r.data.pfc_metrics);
   if (r.data.dossier) _hsRenderEventDossier(r.data.dossier);
   if (typeof loadWorldData === "function") loadWorldData(true);
+}
+
+async function hsExportDossier(eventId, exportFmt) {
+  if (!eventId) return;
+  const r = await _hsFetchJson(`/api/v2/historian/event?event_id=${encodeURIComponent(eventId)}&export=${encodeURIComponent(exportFmt || "html")}`);
+  if (!r.ok || !r.data.export) return;
+  const exp = r.data.export;
+  const blob = new Blob([exp.content], { type: exp.content_type || "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = exp.filename || `expediente_${eventId}.${exportFmt}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+async function hsCompareTwinWorlds() {
+  const narrEl = document.getElementById("hs-narrative-box");
+  const eraId = (_hsCatalogCache && _hsCatalogCache.era_id) || "antiquity_100ce";
+  if (narrEl) {
+    narrEl.innerHTML = `<div style="color:#fbbf24;">⏳ Simulando 2 mundos gemelos aislados en '${_hsEsc(eraId)}' (50 años · seed=101 vs seed=202) para demostrar historia emergente no determinista...</div>`;
+  }
+  const r = await _hsFetchJson(`/api/v2/compare_seeds?era_id=${encodeURIComponent(eraId)}&seed_a=101&seed_b=202&decades=5`);
+  if (!r.ok || !r.data.diff) {
+    if (narrEl) narrEl.textContent = `Error en comparativa de mundos gemelos: ${JSON.stringify(r.data)}`;
+    return;
+  }
+  const wa = r.data.world_a || {};
+  const wb = r.data.world_b || {};
+  const df = r.data.diff || {};
+  if (narrEl) {
+    narrEl.innerHTML =
+      `<div style="padding:0.75rem; background:rgba(15,23,42,0.78); border:1px solid rgba(56,189,248,0.45); border-radius:6px;">` +
+        `<div style="font-weight:700; color:#38bdf8; margin-bottom:0.4rem;">⚖️ Comparativa Histórica de Mundos Gemelos (PFC §18.2)</div>` +
+        `<div style="font-size:0.78rem; color:#e2e8f0; margin-bottom:0.6rem;">${_hsEsc(df.summary)}</div>` +
+        `<div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; font-size:0.74rem;">` +
+          `<div style="background:#080c14; padding:0.55rem; border-radius:5px; border:1px solid rgba(52,211,153,0.4);">` +
+            `<div style="color:#34d399; font-weight:700;">Mundo A · Seed ${Number(wa.seed || 101)}</div>` +
+            `<div>Población: ${Number(wa.population_start)} → ${Number(wa.population_end)} (+${Number(wa.births)} / -${Number(wa.deaths)})</div>` +
+            `<div>Materiales: <strong>${Number(wa.materials_count)}</strong> · Tecnologías: <strong>${Number(wa.technologies_count)}</strong> (v2+: ${Number(wa.iterations_v2_count)})</div>` +
+            `<div style="color:#94a3b8; margin-top:0.25rem;">Únicas A: ${_hsEsc((df.unique_technologies_a_sample || []).join(", ") || "—")}</div>` +
+          `</div>` +
+          `<div style="background:#080c14; padding:0.55rem; border-radius:5px; border:1px solid rgba(192,132,252,0.4);">` +
+            `<div style="color:#c084fc; font-weight:700;">Mundo B · Seed ${Number(wb.seed || 202)}</div>` +
+            `<div>Población: ${Number(wb.population_start)} → ${Number(wb.population_end)} (+${Number(wb.births)} / -${Number(wb.deaths)})</div>` +
+            `<div>Materiales: <strong>${Number(wb.materials_count)}</strong> · Tecnologías: <strong>${Number(wb.technologies_count)}</strong> (v2+: ${Number(wb.iterations_v2_count)})</div>` +
+            `<div style="color:#94a3b8; margin-top:0.25rem;">Únicas B: ${_hsEsc((df.unique_technologies_b_sample || []).join(", ") || "—")}</div>` +
+          `</div>` +
+        `</div>` +
+      `</div>`;
+  }
 }

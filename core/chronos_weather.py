@@ -82,6 +82,7 @@ class ChronosWeatherEngine:
         hub_biome_id: Optional[str] = None,
         ticks_per_day: int = 96,
         days_per_year: int = 365,
+        seed: Optional[int] = None,
     ):
         self.tick = start_tick
         self.start_year = int(start_year)
@@ -89,6 +90,8 @@ class ChronosWeatherEngine:
         self.ticks_per_day = max(4, int(ticks_per_day))
         self.days_per_year = max(4, int(days_per_year))
         self.custom_biomes: Optional[Dict[str, Any]] = custom_biomes
+        self.seed: Optional[int] = int(seed) if seed is not None else None
+        self._rng = random.Random(self.seed) if self.seed is not None else random.Random()
 
         if topology is not None:
             self.topology = topology
@@ -106,6 +109,11 @@ class ChronosWeatherEngine:
         self.biome_durations: Dict[str, int] = {}
         self._initialize_spatial_microclimates()
 
+    def seed_rng(self, seed: Optional[int]):
+        """Re-siembra deterministamente el generador meteorológico con `world_seed` (PFC §5)."""
+        self.seed = int(seed) if seed is not None else None
+        self._rng = random.Random(self.seed) if self.seed is not None else random.Random()
+
     def _initialize_spatial_microclimates(self):
         """Inicializa microclimas coherentes e independientes para los `1..N` biomas del grafo activo."""
         for b_id, b_node in self.topology.biomes.items():
@@ -113,7 +121,7 @@ class ChronosWeatherEngine:
             if init_w not in self.WEATHER_PRESETS:
                 init_w = "despejado"
             self.biome_weathers[b_id] = init_w
-            self.biome_durations[b_id] = random.randint(12, 32)
+            self.biome_durations[b_id] = self._rng.randint(12, 32)
 
     def sync_biome(self, biome_id: str):
         """Registra un bioma añadido dinámicamente en tiempo de ejecución dentro del motor climático."""
@@ -124,7 +132,7 @@ class ChronosWeatherEngine:
         if init_w not in self.WEATHER_PRESETS:
             init_w = "despejado"
         self.biome_weathers[biome_id] = init_w
-        self.biome_durations[biome_id] = random.randint(12, 32)
+        self.biome_durations[biome_id] = self._rng.randint(12, 32)
 
     def _resolve_biome_id(self, biome_id: Optional[str] = None) -> str:
         if biome_id and biome_id in self.biome_weathers:
@@ -162,7 +170,7 @@ class ChronosWeatherEngine:
             self.biome_durations[b_id] = self.biome_durations.get(b_id, 16) - step_ticks
             if self.biome_durations[b_id] <= 0:
                 self._mutate_biome_weather(b_id)
-                self.biome_durations[b_id] = random.randint(16, 40)
+                self.biome_durations[b_id] = self._rng.randint(16, 40)
         return self.get_atmospheric_state(self.hub_biome_id)
 
     @property
@@ -283,7 +291,7 @@ class ChronosWeatherEngine:
             self.biome_durations[b_id] = self.biome_durations.get(b_id, 16) - step_ticks
             if self.biome_durations[b_id] <= 0:
                 self._mutate_biome_weather(b_id)
-                self.biome_durations[b_id] = random.randint(16, 40)  # 4 a 10 horas
+                self.biome_durations[b_id] = self._rng.randint(16, 40)  # 4 a 10 horas
 
         return self.get_atmospheric_state(self.hub_biome_id)
 
@@ -336,7 +344,7 @@ class ChronosWeatherEngine:
         for n_id in neighbors:
             n_weather = self.biome_weathers.get(n_id)
             if n_weather in ("tormenta", "nieve", "niebla", "viento_fuerte", "lluvia_suave"):
-                if random.random() < 0.35:
+                if self._rng.random() < 0.35:
                     target_w = "nieve" if (is_cold_altitude and n_weather in ("lluvia_suave", "tormenta")) else n_weather
                     self.biome_weathers[biome_id] = target_w
                     return
@@ -346,7 +354,7 @@ class ChronosWeatherEngine:
         if not keys:
             keys = ["despejado", "parcial_nublado"]
         weights = [max(1, int(archetype.get(k, 1))) for k in keys]
-        self.biome_weathers[biome_id] = random.choices(keys, weights=weights, k=1)[0]
+        self.biome_weathers[biome_id] = self._rng.choices(keys, weights=weights, k=1)[0]
 
     def get_weather_for_biome(self, biome_id: Optional[str] = None) -> WeatherState:
         """Devuelve el objeto WeatherState correspondiente al clima actual de un bioma."""

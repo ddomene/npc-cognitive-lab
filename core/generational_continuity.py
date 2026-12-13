@@ -67,6 +67,35 @@ class CulturalPractice:
     practitioners: List[str] = field(default_factory=list)
     reinterpretations: List[Dict[str, Any]] = field(default_factory=list)
     is_extinct: bool = False
+    is_emergent: bool = False
+
+
+@dataclass
+class MonumentRecord:
+    """Monumento o lugar conmemorativo físico persistente entre generaciones (PFC §13.1)."""
+    monument_id: str
+    name: str
+    location_id: str
+    region: str
+    dedicated_to: str
+    origin_event_id: Optional[str]
+    created_tick: int
+    calendar_year: int
+    inscription: str
+    author_known: bool = True
+
+
+@dataclass
+class FamilyNarrativeRecord:
+    """Relato familiar o comunitario que puede entrar en conflicto con otras memorias o el archivo oficial (PFC §14.1)."""
+    narrative_id: str
+    family_or_group: str
+    event_id: str
+    claim: str
+    stance: str = "counter_official"   # heroic_memory | grievance | disputed_credit | counter_official
+    recorded_tick: int = 0
+    calendar_year: int = 1200
+    conflicts_with: str = "official_archive"
 
 
 class GenerationalContinuityEngine:
@@ -79,11 +108,15 @@ class GenerationalContinuityEngine:
         self.institutions: Dict[str, InstitutionalRecord] = {}
         self.documents: Dict[str, InheritedDocument] = {}
         self.cultural_practices: Dict[str, CulturalPractice] = {}
+        self.monuments: Dict[str, MonumentRecord] = {}
+        self.family_narratives: List[FamilyNarrativeRecord] = []
         self.legacy_records: List[Dict[str, Any]] = []
         self.lost_knowledge_records: List[Dict[str, Any]] = []
         self.inherited_reputations: Dict[str, Dict[str, Any]] = {}   # family_name -> {score, notes}
         self.regional_reputations: Dict[str, Dict[str, Dict[str, Any]]] = {}  # region -> entity_name -> {score, notes}
         self._doc_counter: int = 0
+        self._monument_counter: int = 0
+        self._narrative_counter: int = 0
 
     def update_regional_reputation(self, region: str, entity_name: str, delta: float,
                                    reason: str, tick: int = 0) -> float:
@@ -884,6 +917,268 @@ class GenerationalContinuityEngine:
             )
         return {"success": True, "npc": npc_name, "old_role": old_role, "new_role": new_role}
 
+    def transfer_or_sell_property(self, world_server: Any, seller_name: str, buyer_name: str,
+                                  property_id: str, price: float, tick: int,
+                                  reason: str = "venta voluntaria de propiedad heredada") -> Dict[str, Any]:
+        """Venta o cesión voluntaria de una propiedad/solar por un descendiente (PFC §12.4)."""
+        if seller_name not in world_server.npcs or buyer_name not in world_server.npcs:
+            return {"success": False, "error": "Vendedor o comprador no encontrado."}
+        loc = getattr(world_server, "locations", {}).get(property_id)
+        plot = getattr(world_server, "buildable_plots", {}).get(property_id)
+        if loc is not None:
+            if loc.owner_npc != seller_name:
+                return {"success": False, "error": f"{seller_name} no figura como propietario de '{property_id}'."}
+            loc.owner_npc = buyer_name
+            prop_label = loc.name
+            reg = loc.region
+        elif plot is not None:
+            if plot.builder_id != seller_name:
+                return {"success": False, "error": f"{seller_name} no es titular del solar '{property_id}'."}
+            plot.builder_id = buyer_name
+            prop_label = plot.building_name or plot.name
+            reg = plot.region
+        else:
+            return {"success": False, "error": f"Propiedad '{property_id}' no encontrada."}
+
+        price_val = round(max(0.0, float(price)), 2)
+        if price_val > 0.0:
+            s_ag = world_server.active_agents.get(seller_name)
+            b_ag = world_server.active_agents.get(buyer_name)
+            if b_ag is not None:
+                paid = min(price_val, float(b_ag.sheet.inventory.silver_coins))
+                b_ag.sheet.inventory.silver_coins = round(b_ag.sheet.inventory.silver_coins - paid, 2)
+            else:
+                paid = price_val
+                world_server.npcs[buyer_name]["pending_inheritance_silver"] = round(
+                    max(0.0, float(world_server.npcs[buyer_name].get("pending_inheritance_silver", 0.0)) - paid), 2
+                )
+            if s_ag is not None:
+                s_ag.sheet.inventory.silver_coins = round(s_ag.sheet.inventory.silver_coins + paid, 2)
+            else:
+                world_server.npcs[seller_name]["pending_inheritance_silver"] = round(
+                    float(world_server.npcs[seller_name].get("pending_inheritance_silver", 0.0)) + paid, 2
+                )
+        else:
+            paid = 0.0
+
+        ev_id = None
+        wh = getattr(world_server, "world_history", None)
+        if wh is not None:
+            ev = wh.record_event(
+                event_type="generational_variation",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=property_id,
+                region=reg,
+                action_summary=f"{seller_name} transfiere voluntariamente '{prop_label}' a {buyer_name} por {paid:.1f} ({reason}).",
+                participants=[seller_name, buyer_name],
+                participant_roles={seller_name: "seller", buyer_name: "buyer"},
+                sources=["contract_registry", "market_ledger"],
+                certainty=0.96,
+                metadata={"variation_kind": "property_transfer", "property_id": property_id, "price": paid},
+            )
+            ev_id = ev.event_id
+        return {"success": True, "property_id": property_id, "seller": seller_name, "buyer": buyer_name, "paid": paid, "event_id": ev_id}
+
+    def abandon_cultural_tradition(self, world_server: Any, npc_name: str, practice_id: str,
+                                   reason: str, tick: int) -> Dict[str, Any]:
+        """Un descendiente cuestiona o abandona conscientemente una tradición familiar/comunitaria (PFC §12.4)."""
+        pr = self.cultural_practices.get(practice_id)
+        if not pr:
+            return {"success": False, "error": f"Práctica cultural '{practice_id}' no encontrada."}
+        if npc_name in pr.practitioners:
+            pr.practitioners = [p for p in pr.practitioners if p != npc_name]
+        living_left = [p for p in pr.practitioners if p in world_server.npcs and world_server.npcs[p].get("alive", True)]
+        if not living_left and not pr.is_extinct:
+            pr.is_extinct = True
+        ev_id = None
+        wh = getattr(world_server, "world_history", None)
+        if wh is not None:
+            ev = wh.record_event(
+                event_type="cultural_shift",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=world_server.npcs.get(npc_name, {}).get("current_location", pr.region),
+                region=pr.region,
+                action_summary=(
+                    f"{npc_name} cuestiona y abandona la tradición '{pr.name}' ({reason})"
+                    + ("; la práctica queda sin practicantes vivos y se extingue." if pr.is_extinct else ".")
+                ),
+                participants=[npc_name],
+                participant_roles={npc_name: "actor"},
+                causes=[pr.origin_event_id] if pr.origin_event_id else [],
+                sources=["oral_tradition", "witness_testimony"],
+                certainty=0.72,
+                metadata={"practice_id": practice_id, "abandoned": True, "extinct": pr.is_extinct},
+            )
+            ev_id = ev.event_id
+        return {"success": True, "npc": npc_name, "practice_id": practice_id, "extinct": pr.is_extinct, "event_id": ev_id}
+
+    def change_political_faction(self, world_server: Any, npc_name: str, new_faction_id: str,
+                                 reason: str, tick: int) -> Dict[str, Any]:
+        """Cambio voluntario de filiación política o facción en una nueva generación (PFC §12.4)."""
+        npc = world_server.npcs.get(npc_name)
+        gov = getattr(world_server, "governance", None)
+        if not npc or gov is None:
+            return {"success": False, "error": "NPC o gobernanza no disponible."}
+        valid_factions = getattr(gov, "factions_catalog", {}) or {}
+        if valid_factions and new_faction_id not in valid_factions:
+            return {"success": False, "error": f"Facción '{new_faction_id}' no existe en la época activa."}
+        old_faction = gov.npc_factions.get(npc_name) or npc.get("faction_id") or "ciudadania"
+        if old_faction == new_faction_id:
+            return {"success": False, "error": f"{npc_name} ya pertenece a '{new_faction_id}'."}
+        gov.npc_factions[npc_name] = new_faction_id
+        npc["faction_id"] = new_faction_id
+        ag = world_server.active_agents.get(npc_name)
+        if ag is not None and hasattr(ag.sheet, "institutions"):
+            ag.sheet.institutions.factions = [new_faction_id]
+        ev_id = None
+        wh = getattr(world_server, "world_history", None)
+        if wh is not None:
+            ev = wh.record_event(
+                event_type="generational_variation",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=npc.get("current_location", "world"),
+                region="global",
+                action_summary=f"{npc_name} cambia voluntariamente de facción política: deja '{old_faction}' y se adhiere a '{new_faction_id}' ({reason}).",
+                participants=[npc_name],
+                participant_roles={npc_name: "actor"},
+                sources=["assembly_record", "biographical_registry"],
+                certainty=0.92,
+                metadata={"variation_kind": "faction_change", "old_faction": old_faction, "new_faction": new_faction_id},
+            )
+            ev_id = ev.event_id
+        return {"success": True, "npc": npc_name, "old_faction": old_faction, "new_faction": new_faction_id, "event_id": ev_id}
+
+    def erect_monument(self, world_server: Any, name: str, location_id: str,
+                       dedicated_to: str, inscription: str, tick: int,
+                       origin_event_id: Optional[str] = None,
+                       author_known: bool = True) -> MonumentRecord:
+        """Erige un monumento o hito conmemorativo físico que perdura entre generaciones (PFC §13.1)."""
+        self._monument_counter += 1
+        mid = f"mon_{tick}_{self._monument_counter:03d}"
+        loc_obj = getattr(world_server, "locations", {}).get(location_id)
+        reg = loc_obj.region if loc_obj is not None else "global"
+        cal_year = world_server.chronos.calendar_year
+        rec = MonumentRecord(
+            monument_id=mid,
+            name=name,
+            location_id=location_id,
+            region=reg,
+            dedicated_to=dedicated_to,
+            origin_event_id=origin_event_id,
+            created_tick=tick,
+            calendar_year=cal_year,
+            inscription=inscription,
+            author_known=author_known,
+        )
+        self.monuments[mid] = rec
+        wh = getattr(world_server, "world_history", None)
+        if wh is not None:
+            wh.record_event(
+                event_type="monument",
+                tick=tick,
+                calendar_year=cal_year,
+                location_id=location_id,
+                region=reg,
+                action_summary=f"Se erige el monumento conmemorativo '{name}' en honor a {dedicated_to}: «{inscription}».",
+                causes=[origin_event_id] if origin_event_id else [],
+                sources=["civic_inscription", "institutional_archive"],
+                certainty=0.99,
+                duration_ticks=12,
+                metadata={"monument_id": mid, "dedicated_to": dedicated_to, "author_known": author_known},
+            )
+        return rec
+
+    def record_conflicting_family_narrative(self, world_server: Any, family_or_group: str,
+                                            event_id: str, claim: str, tick: int,
+                                            stance: str = "counter_official",
+                                            conflicts_with: str = "official_archive") -> Dict[str, Any]:
+        """Registra un relato familiar/comunitario en conflicto con el archivo oficial u otra familia (PFC §14.1)."""
+        wh = getattr(world_server, "world_history", None)
+        ev = wh.get_event(event_id) if wh is not None else None
+        if ev is None:
+            return {"success": False, "error": f"Evento '{event_id}' no encontrado."}
+        self._narrative_counter += 1
+        nid = f"nar_{tick}_{self._narrative_counter:04d}"
+        cal_year = world_server.chronos.calendar_year
+        rec = FamilyNarrativeRecord(
+            narrative_id=nid,
+            family_or_group=family_or_group,
+            event_id=event_id,
+            claim=claim,
+            stance=stance,
+            recorded_tick=tick,
+            calendar_year=cal_year,
+            conflicts_with=conflicts_with,
+        )
+        self.family_narratives.append(rec)
+        if len(self.family_narratives) > 200:
+            self.family_narratives = self.family_narratives[-200:]
+        wh.record_perception(
+            event_id=event_id,
+            observer=f"Memoria de {family_or_group}",
+            belief_text=claim,
+            tick=tick,
+            distortion_type="legend" if stance == "heroic_memory" else "interpretation",
+        )
+        nar_ev = wh.record_event(
+            event_type="family_narrative",
+            tick=tick,
+            calendar_year=cal_year,
+            location_id=ev.location_id,
+            region=ev.region,
+            action_summary=(
+                f"Memoria familiar/comunitaria de '{family_or_group}' en disputa con {conflicts_with} "
+                f"sobre [{event_id}]: «{claim}»"
+            ),
+            families=[family_or_group],
+            causes=[event_id],
+            sources=["oral_tradition", "family_memory"],
+            certainty=0.45,
+            duration_ticks=1,
+            metadata={"narrative_id": nid, "stance": stance, "conflicts_with": conflicts_with, "target_event_id": event_id},
+        )
+        return {"success": True, "narrative": asdict(rec), "event_id": nar_ev.event_id}
+
+    def birth_emergent_cultural_practice(self, world_server: Any, name: str, original_meaning: str,
+                                         tick: int, trigger_event_id: Optional[str] = None,
+                                         region: str = "global",
+                                         practitioners: Optional[List[str]] = None) -> CulturalPractice:
+        """Hace nacer una práctica cultural NUEVA a partir de un invento, crisis superada o contacto inter-sociedad (PFC §14.2)."""
+        slug = "".join(ch if ch.isalnum() else "_" for ch in name.lower()).strip("_")[:28] or "practica"
+        pid = f"emerg_{slug}_{tick}"
+        pr = CulturalPractice(
+            practice_id=pid,
+            name=name,
+            origin_event_id=trigger_event_id,
+            origin_tick=tick,
+            original_meaning=original_meaning,
+            current_meaning=original_meaning,
+            region=region,
+            practitioners=list(practitioners or list(world_server.npcs.keys())[:5]),
+            is_emergent=True,
+        )
+        self.cultural_practices[pid] = pr
+        wh = getattr(world_server, "world_history", None)
+        if wh is not None:
+            wh.record_event(
+                event_type="cultural_shift",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=region,
+                region=region,
+                action_summary=f"Nace una nueva práctica cultural emergente: '{name}' — {original_meaning}.",
+                participants=pr.practitioners[:4],
+                causes=[trigger_event_id] if trigger_event_id else [],
+                sources=["oral_tradition", "community_chronicle"],
+                certainty=0.72,
+                duration_ticks=96,
+                metadata={"practice_id": pid, "emergent_genesis": True},
+            )
+        return pr
+
     def get_summary(self) -> Dict[str, Any]:
         active_inst = [i for i in self.institutions.values() if i.status == "active"]
         dissolved_inst = [i for i in self.institutions.values() if i.status != "active"]
@@ -892,19 +1187,28 @@ class GenerationalContinuityEngine:
             "institutions_dissolved": len(dissolved_inst),
             "documents_count": len(self.documents),
             "cultural_practices_count": len(self.cultural_practices),
+            "emergent_practices_count": sum(1 for p in self.cultural_practices.values() if p.is_emergent),
+            "monuments_count": len(self.monuments),
+            "family_narratives_count": len(self.family_narratives),
             "legacy_records_count": len(self.legacy_records),
             "lost_knowledge_count": len(self.lost_knowledge_records),
             "institutions": [asdict(i) for i in self.institutions.values()],
             "cultural_practices": [asdict(p) for p in self.cultural_practices.values()],
+            "monuments": [asdict(m) for m in self.monuments.values()],
+            "family_narratives": [asdict(n) for n in self.family_narratives[-20:]],
             "lost_knowledge": list(self.lost_knowledge_records[-20:]),
         }
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "_doc_counter": self._doc_counter,
+            "_monument_counter": self._monument_counter,
+            "_narrative_counter": self._narrative_counter,
             "institutions": {k: asdict(v) for k, v in self.institutions.items()},
             "documents": {k: asdict(v) for k, v in self.documents.items()},
             "cultural_practices": {k: asdict(v) for k, v in self.cultural_practices.items()},
+            "monuments": {k: asdict(v) for k, v in self.monuments.items()},
+            "family_narratives": [asdict(n) for n in self.family_narratives],
             "legacy_records": list(self.legacy_records),
             "lost_knowledge_records": list(self.lost_knowledge_records),
             "inherited_reputations": dict(self.inherited_reputations),
@@ -915,9 +1219,13 @@ class GenerationalContinuityEngine:
         if not isinstance(data, dict):
             return
         self._doc_counter = int(data.get("_doc_counter", 0))
+        self._monument_counter = int(data.get("_monument_counter", 0))
+        self._narrative_counter = int(data.get("_narrative_counter", 0))
         self.institutions = {k: InstitutionalRecord(**v) for k, v in data.get("institutions", {}).items()}
         self.documents = {k: InheritedDocument(**v) for k, v in data.get("documents", {}).items()}
         self.cultural_practices = {k: CulturalPractice(**v) for k, v in data.get("cultural_practices", {}).items()}
+        self.monuments = {k: MonumentRecord(**v) for k, v in data.get("monuments", {}).items()}
+        self.family_narratives = [FamilyNarrativeRecord(**n) for n in data.get("family_narratives", [])]
         self.legacy_records = list(data.get("legacy_records", []))
         self.lost_knowledge_records = list(data.get("lost_knowledge_records", []))
         self.inherited_reputations = dict(data.get("inherited_reputations", {}))

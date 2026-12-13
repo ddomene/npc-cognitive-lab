@@ -403,6 +403,9 @@ def step_market_with_climate_and_politics(ws, city_market: Optional[Any] = None,
                         "population_scale": pop_scale,
                     },
                     causes=clim_causes,
+                    sources=["market_ledger", "climate_observation"],
+                    certainty=0.94,
+                    duration_ticks=max(24, int(elapsed_ticks)),
                     metadata={"disruptions": disruptions[:4], "blocked_biomes": list(blocked)},
                 )
                 crisis_event_id = ev_c.event_id

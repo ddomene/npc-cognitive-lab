@@ -26,7 +26,10 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Set
 
-from core.historian_exporter import export_chronicle as _export_chronicle_file
+from core.historian_exporter import (
+    export_chronicle as _export_chronicle_file,
+    export_event_dossier as _export_event_dossier_file,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -872,6 +875,11 @@ class WorldHistorian:
         built_cnt = sum(1 for pl in ws.buildable_plots.values() if pl.region == region_or_location and pl.is_constructed)
         cont = getattr(ws, "continuity", None)
         reg_reps = dict((cont.regional_reputations.get(region_or_location) or {})) if cont else {}
+        reg_monuments = [
+            {"monument_id": m.monument_id, "name": m.name, "dedicated_to": m.dedicated_to, "calendar_year": m.calendar_year, "author_known": m.author_known}
+            for m in (cont.monuments.values() if (cont and hasattr(cont, "monuments")) else [])
+            if m.region == region_or_location or m.location_id == region_or_location
+        ]
 
         return self._compile_chronicle(
             "local_history",
@@ -882,6 +890,7 @@ class WorldHistorian:
                 "built_plots_count": built_cnt,
                 "era_coexistence_status": coex_status,
                 "regional_reputations": reg_reps,
+                "monuments": reg_monuments,
             },
             format_mode=format_mode,
             style=style,
@@ -971,6 +980,8 @@ class WorldHistorian:
             "era_coexistence": getattr(ws, "era_coexistence", None),
             "multi_society_overview": ms.get_overview() if ms is not None else {},
             "lost_knowledge_count": len(cont.lost_knowledge_records) if cont is not None else 0,
+            "monuments_count": len(getattr(cont, "monuments", {})) if cont is not None else 0,
+            "conflicting_narratives_count": len(getattr(cont, "family_narratives", [])) if cont is not None else 0,
         }
         return self._compile_chronicle(
             "global_history",
@@ -986,6 +997,11 @@ class WorldHistorian:
     def export_chronicle(chronicle: Dict[str, Any], export_format: str = "markdown") -> Dict[str, Any]:
         """Exporta una crónica del Historiador a `markdown`, `html` o `json`."""
         return _export_chronicle_file(chronicle, export_format=export_format)
+
+    @staticmethod
+    def export_event_dossier(dossier: Dict[str, Any], export_format: str = "markdown") -> Dict[str, Any]:
+        """Exporta un Expediente Forense individual a `markdown`, `html` o `json`."""
+        return _export_event_dossier_file(dossier, export_format=export_format)
 
     # =========================================================================
     # MÉTRICAS FORMALES PFC §18.1 + FIDELIDAD DEL HISTORIADOR
@@ -1040,10 +1056,29 @@ class WorldHistorian:
 
         active_practices = sum(1 for p in cont.cultural_practices.values() if not p.is_extinct)
         extinct_practices = sum(1 for p in cont.cultural_practices.values() if p.is_extinct)
+        emergent_practices = sum(1 for p in cont.cultural_practices.values() if getattr(p, "is_emergent", False))
         reinterpretations_total = sum(len(p.reinterpretations) for p in cont.cultural_practices.values())
         active_inst = sum(1 for i in cont.institutions.values() if i.status == "active")
         dissolved_inst = sum(1 for i in cont.institutions.values() if i.status != "active")
         evolved_schools = sum(1 for i in cont.institutions.values() if i.kind == "school")
+        monuments_map = getattr(cont, "monuments", {}) or {}
+        family_narratives_list = getattr(cont, "family_narratives", []) or []
+
+        sci = getattr(ws, "science", None)
+        lost_techs = list(getattr(sci, "lost_technologies", []) or []) if sci is not None else []
+        rediscovered_techs = [lt for lt in lost_techs if lt.get("rediscovered_by_tech_id")]
+        obsolete_techs_cnt = sum(1 for t in (sci.technologies.values() if sci is not None else []) if t.maturity == "obsolete")
+        lost_indiv_cnt = sum(1 for r in cont.lost_knowledge_records if r.get("type") == "individual_skill_lost_on_death")
+        lost_arch_cnt = sum(1 for r in cont.lost_knowledge_records if r.get("type") == "institutional_archive_loss")
+        loss_ev_cnt = sum(1 for e in all_evs if e.event_type == "knowledge_loss")
+        redisc_ev_cnt = sum(1 for e in all_evs if e.event_type == "rediscovery")
+        forgotten_mon_authors = sum(1 for m in monuments_map.values() if not getattr(m, "author_known", True))
+
+        ms_eng = getattr(ws, "multiscale", None)
+        comp_logs = list(getattr(ms_eng, "compression_logs", []) or []) if ms_eng is not None else []
+        total_wall_ms = round(sum(float(getattr(l, "elapsed_wall_ms", 0.0)) for l in comp_logs), 2)
+        total_comp_years = round(float(getattr(ms_eng, "total_compressed_years", 0.0)), 3) if ms_eng is not None else 0.0
+        avg_ms_per_year = round(total_wall_ms / total_comp_years, 2) if total_comp_years > 0.0 else 0.0
 
         distinct_event_types = sorted({e.event_type for e in all_evs})
         ms_ov = ms.get_overview() if ms is not None else {}
@@ -1081,15 +1116,31 @@ class WorldHistorian:
             "cultural_and_institutional_evolution": {
                 "active_practices": active_practices,
                 "extinct_practices": extinct_practices,
+                "emergent_practices_count": emergent_practices,
                 "reinterpretations_total": reinterpretations_total,
                 "institutions_active": active_inst,
                 "institutions_dissolved": dissolved_inst,
                 "evolved_schools_count": evolved_schools,
+                "monuments_count": len(monuments_map),
+                "conflicting_narratives_count": len(family_narratives_list),
+            },
+            "loss_and_rediscovery": {
+                "lost_individual_skills_count": lost_indiv_cnt,
+                "lost_institutional_archives_count": lost_arch_cnt,
+                "lost_technologies_count": len(lost_techs),
+                "rediscovered_technologies_count": len(rediscovered_techs),
+                "obsolete_technologies_count": obsolete_techs_cnt,
+                "knowledge_loss_events_count": loss_ev_cnt,
+                "rediscovery_events_count": redisc_ev_cnt,
+                "forgotten_monument_authors_count": forgotten_mon_authors,
             },
             "historical_diversity": {
                 "distinct_event_types_count": len(distinct_event_types),
                 "distinct_event_types": distinct_event_types,
                 "events_with_divergent_perceptions": h_metrics["events_with_divergent_perceptions"],
+                "certainty_bands": h_metrics.get("certainty_bands", {}),
+                "distinct_sources_count": int(h_metrics.get("distinct_sources_count", 0)),
+                "multi_tick_events_count": int(h_metrics.get("multi_tick_events_count", 0)),
                 "multi_society_era_lag": bool(ms_ov.get("has_asynchronous_era_lag", False)),
                 "multi_society_hybrid_techs": int(ms_ov.get("hybrid_technologies_count", 0)),
             },
@@ -1100,5 +1151,16 @@ class WorldHistorian:
                 "invalid_citations_count": len(hist_audit.get("invalid_citations", [])),
                 "hallucinations_blocked": int(hist_audit.get("hallucinations_blocked", 0)),
                 "read_only_observer": True,
+            },
+            "performance": {
+                "compressed_years_total": total_comp_years,
+                "compression_intervals_count": len(comp_logs),
+                "total_compression_wall_ms": total_wall_ms,
+                "avg_ms_per_year": avg_ms_per_year,
+                "estimated_ms_per_generation_25y": round(avg_ms_per_year * 25.0, 2),
+                "active_events_in_ram": len(wh.events),
+                "archived_events_indexed": len(wh.archived_events),
+                "active_population": len(ws.npcs),
+                "hydrated_agents_count": len(ws.active_agents),
             },
         }

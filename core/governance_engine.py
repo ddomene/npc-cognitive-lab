@@ -543,6 +543,7 @@ class GovernanceEngine:
                     f"{'APROBADA' if passed else 'RECHAZADA'} ({motion.yes_count} Sí / {motion.no_count} No / {motion.abstain_count} Abst.). {enacted_effect}"
                 ),
                 participants=[motion.proposer_name] + [v.voter_name for v in motion.votes],
+                participant_roles={motion.proposer_name: "proposer"},
                 preconditions={
                     "motion_type": motion.motion_type,
                     "treasury_silver": round(self.treasury_silver, 2),
@@ -551,6 +552,9 @@ class GovernanceEngine:
                     "abstain_count": motion.abstain_count,
                 },
                 causes=auto_causes,
+                sources=["assembly_record", "institutional_archive"],
+                certainty=0.98,
+                duration_ticks=4,
                 metadata={"motion_id": motion.motion_id, "motion_type": motion.motion_type, "passed": passed},
             )
             # Percepciones divergentes activas cuando existe disenso o controversia política (PFC §10.4)

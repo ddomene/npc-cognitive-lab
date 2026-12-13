@@ -65,10 +65,12 @@ class WorldServer:
                  scenario_id: Optional[str] = None,
                  era_package: Optional[EraPackage] = None,
                  scenario: Optional[Scenario] = None,
-                 demography_mode: Optional[str] = None):
+                 demography_mode: Optional[str] = None,
+                 world_seed: Optional[int] = None):
         self.state_lock = threading.RLock()
         self.engine_version: str = ENGINE_VERSION
         self.schema_version: int = SCHEMA_VERSION
+        self.world_seed: Optional[int] = int(world_seed) if world_seed is not None else None
         if scenario is not None:
             self.scenario: Scenario = scenario
             self.era_package: EraPackage = era_package if era_package is not None else EraRegistry.get_era(scenario.era_id or era_id)
@@ -106,6 +108,7 @@ class WorldServer:
             hub_biome_id=self.topology.hub_biome_id,
             ticks_per_day=self.era_package.calendar.ticks_per_day,
             days_per_year=self.era_package.calendar.days_per_year,
+            seed=self.world_seed,
         )
         self.governance = GovernanceEngine(
             factions_catalog=self.era_package.factions,

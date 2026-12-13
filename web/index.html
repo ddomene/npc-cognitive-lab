@@ -1280,6 +1280,8 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
               <option value="realistic">Realista (mortalidad)</option>
               <option value="lab">Laboratorio</option>
             </select>
+            <select id="v2-custom-mode" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Modalidad A vs B (PFC §5)"><option value="">Modo por defecto</option><option value="closed_era">Época cerrada (A)</option><option value="continuous_evolution">Evolución continua (B)</option></select>
+            <input id="v2-custom-seed" type="number" placeholder="Seed" style="width:74px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Semilla reproducible (world_seed, PFC §5)">
             <button class="btn btn-gold btn-sm" onclick="v2LoadSelectedWorld()" title="Carga dinámicamente cualquier mundo o sociedad desde worlds/ con su propio número de biomas, salas y solares">🗺️ Cargar Mundo / Sociedad</button>
           </div>
           <div id="v2-readiness-box" style="font-size:0.74rem; color:#cbd5e1; margin-bottom:0.65rem; background:rgba(15,23,42,0.55); padding:0.5rem; border-radius:4px; border:1px solid var(--border-color);">—</div>
@@ -1287,6 +1289,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
             <input id="v2-ms-steps" type="number" value="1" min="1" max="50" style="width:62px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.78rem;">
             <select id="v2-ms-scale" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
               <option value="day">Días</option>
+              <option value="week">Semanas</option>
               <option value="month">Meses</option>
               <option value="year">Años</option>
               <option value="decade" selected>Décadas</option>
@@ -1364,6 +1367,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
             <button class="btn btn-gold btn-sm" onclick="hsRunDemo('crisis_chain')" title="Ejecuta Prueba de Acontecimiento (§18.2): Tormenta → Escasez → Ley → Rumor">⚡ Demo 1: Crisis → Ley → Rumor</button>
             <button class="btn btn-primary btn-sm" onclick="hsRunDemo('five_generations')" title="Ejecuta Simulación Emergente de 5 Generaciones (125 años, §17)">🏛️ Demo 2: 5 Generaciones (125a)</button>
+            <button class="btn btn-secondary btn-sm" onclick="hsCompareTwinWorlds()" title="Ejecuta Prueba de Mundos Gemelos (§18.2): 2 semillas divergentes en la misma época">⚖️ Mundos Gemelos</button>
             <button class="btn btn-secondary btn-sm" onclick="hsInitStudio()">↻ Actualizar</button>
           </div>
         </div>

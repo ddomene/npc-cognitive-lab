@@ -104,6 +104,48 @@ class WorldHistoryEngine:
                             break
         return eff_region, fam_list, wit_list, roles_map
 
+    # Perfiles epistémicos por tipo de evento (PFC §10.1, §16.3):
+    # separa hechos directos (0.90–1.0), testimonios/tradiciones (0.60–0.75) e indicios/rumores (0.38–0.48),
+    # asigna fuentes verificables heterogéneas y duraciones reales (>1 tick para procesos prolongados).
+    _DEFAULT_EVENT_PROFILES: Dict[str, Tuple[List[str], float, int]] = {
+        "founding": (["founding_charter", "institutional_archive"], 0.99, 1),
+        "political_law": (["assembly_record", "institutional_archive"], 0.98, 4),
+        "political_decision": (["assembly_record", "institutional_archive"], 0.96, 4),
+        "era_transition": (["institutional_archive", "civic_chronicle"], 0.99, 24),
+        "economic_crisis": (["market_ledger", "climate_observation"], 0.94, 48),
+        "economic_transaction": (["market_ledger", "contract_registry"], 0.98, 2),
+        "economic_loan": (["market_ledger", "contract_registry"], 0.98, 2),
+        "economic_building": (["guild_ledger", "civic_registry"], 0.97, 24),
+        "crisis": (["environmental_telemetry", "witness_testimony"], 0.92, 72),
+        "climate_disruption": (["environmental_telemetry", "witness_testimony"], 0.93, 48),
+        "conflict": (["diplomatic_dispatch", "witness_testimony"], 0.85, 96),
+        "crime": (["witness_testimony", "community_report"], 0.68, 4),
+        "scandal": (["witness_testimony", "oral_tradition"], 0.64, 16),
+        "legal_enforcement": (["guard_ledger", "institutional_archive"], 0.97, 6),
+        "health_event": (["medical_registry", "witness_testimony"], 0.93, 36),
+        "social_aid": (["medical_registry", "witness_testimony"], 0.95, 8),
+        "discovery": (["scientific_trial", "workshop_log"], 0.96, 12),
+        "invention": (["scientific_trial", "workshop_log"], 0.97, 16),
+        "innovation": (["scientific_trial", "market_ledger"], 0.95, 12),
+        "rediscovery": (["scientific_trial", "institutional_archive"], 0.94, 16),
+        "rule_extension": (["scientific_trial", "sandbox_audit"], 0.98, 8),
+        "knowledge_transmission": (["institutional_archive", "apprenticeship_record"], 0.90, 8),
+        "knowledge_loss": (["institutional_archive", "oral_tradition"], 0.72, 1),
+        "cultural_shift": (["oral_tradition", "community_chronicle"], 0.70, 96),
+        "institution_change": (["institutional_archive", "civic_registry"], 0.97, 8),
+        "generational_variation": (["biographical_registry", "witness_testimony"], 0.88, 1),
+        "biographical_milestone": (["biographical_registry", "witness_testimony"], 0.91, 1),
+        "death_legacy": (["civil_registry", "family_memory"], 0.98, 1),
+        "birth": (["civil_registry", "family_memory"], 0.98, 1),
+        "marriage": (["civil_registry", "witness_testimony"], 0.97, 4),
+        "family_guardianship": (["civil_registry", "family_memory"], 0.95, 2),
+        "demographic_shift": (["demographic_census", "simulator_state"], 0.95, 96),
+        "society_divergence": (["trade_caravan_report", "diplomatic_dispatch"], 0.74, 96),
+        "monument": (["civic_inscription", "institutional_archive"], 0.99, 12),
+        "family_narrative": (["oral_tradition", "family_memory"], 0.45, 1),
+        "rumor_indication": (["oral_tradition", "unverified_rumor"], 0.42, 12),
+    }
+
     def record_event(self,
                      event_type: str,
                      tick: int,
@@ -119,8 +161,8 @@ class WorldHistoryEngine:
                      consequences: Optional[List[str]] = None,
                      sources: Optional[List[str]] = None,
                      witnesses: Optional[List[str]] = None,
-                     certainty: float = 1.0,
-                     duration_ticks: int = 1,
+                     certainty: Optional[float] = None,
+                     duration_ticks: Optional[int] = None,
                      participant_roles: Optional[Dict[str, str]] = None,
                      metadata: Optional[Dict[str, Any]] = None) -> HistoricalEvent:
         """Registra un acontecimiento histórico real y enlaza sus causas previas bidireccionalmente."""
@@ -133,12 +175,18 @@ class WorldHistoryEngine:
             loc_clean, region or "global", part_list, list(families or []),
             list(witnesses or []), dict(participant_roles or {}),
         )
+        prof_sources, prof_cert, prof_dur = self._DEFAULT_EVENT_PROFILES.get(
+            event_type, (["simulator_state"], 1.0, 1)
+        )
+        eff_sources = list(sources) if sources else list(prof_sources)
+        eff_cert = float(prof_cert) if certainty is None else float(certainty)
+        eff_dur = max(1, int(prof_dur) if duration_ticks is None else int(duration_ticks))
         ev = HistoricalEvent(
             event_id=eid,
             event_type=event_type,
             tick=int(tick),
             calendar_year=int(calendar_year),
-            duration_ticks=int(duration_ticks),
+            duration_ticks=eff_dur,
             location_id=loc_clean,
             region=eff_region,
             participants=part_list,
@@ -150,9 +198,9 @@ class WorldHistoryEngine:
             causes=cause_list,
             consequences=list(consequences or []),
             evidence={
-                "sources": list(sources or ["simulator_state"]),
+                "sources": eff_sources,
                 "witnesses": eff_witnesses,
-                "certainty": round(max(0.0, min(1.0, float(certainty))), 3),
+                "certainty": round(max(0.0, min(1.0, eff_cert)), 3),
             },
             perceptions={},
             metadata=dict(metadata or {}),
@@ -263,7 +311,8 @@ class WorldHistoryEngine:
                                     distortion_type: str = "rumor",
                                     target_entity: Optional[str] = None,
                                     trust_delta: float = -0.25,
-                                    region: Optional[str] = None) -> Dict[str, Any]:
+                                    region: Optional[str] = None,
+                                    record_indication: bool = True) -> Dict[str, Any]:
         """
         Difunde una percepción subjetiva o rumor en el tejido social con consecuencias reales
         (desconfianza comercial, reputación regional o memoria social) sin corromper el hecho objetivo (PFC §10.4).
@@ -305,9 +354,39 @@ class WorldHistoryEngine:
                         tags=["percepcion_social", distortion_type],
                     )
                     affected_agents.append(aname)
+        indication_event_id = None
+        if record_indication and ev is not None and distortion_type in ("rumor", "propaganda", "legend"):
+            cal_yr = (
+                world_server.chronos.calendar_year
+                if (world_server is not None and hasattr(world_server, "chronos"))
+                else ev.calendar_year
+            )
+            ind_ev = self.record_event(
+                event_type="rumor_indication",
+                tick=tick,
+                calendar_year=cal_yr,
+                location_id=ev.location_id,
+                region=eff_region,
+                action_summary=(
+                    f"Circulación social no confirmada ({distortion_type}, origen: {observer}): "
+                    f"«{belief_text[:140]}»"
+                ),
+                causes=[event_id],
+                sources=["oral_tradition", "unverified_rumor"],
+                certainty=0.42 if distortion_type != "legend" else 0.38,
+                duration_ticks=12,
+                metadata={
+                    "source_event_id": event_id,
+                    "observer": observer,
+                    "distortion_type": distortion_type,
+                    "target_entity": target_entity,
+                },
+            )
+            indication_event_id = ind_ev.event_id
         return {
             "success": True,
             "event_id": event_id,
+            "indication_event_id": indication_event_id,
             "observer": observer,
             "distortion_type": distortion_type,
             "region": eff_region,
@@ -447,8 +526,22 @@ class WorldHistoryEngine:
             if any(p.get("distortion_type") != "accurate" for p in e.perceptions.values())
         )
         by_type: Dict[str, int] = {}
+        certainty_bands = {"hecho_confirmado": 0, "testimonio": 0, "rumor_o_indicio": 0}
+        distinct_sources: Set[str] = set()
+        multi_tick_events = 0
         for e in self.events.values():
             by_type[e.event_type] = by_type.get(e.event_type, 0) + 1
+            c_val = float(e.evidence.get("certainty", 1.0))
+            if c_val >= 0.80:
+                certainty_bands["hecho_confirmado"] += 1
+            elif c_val >= 0.50:
+                certainty_bands["testimonio"] += 1
+            else:
+                certainty_bands["rumor_o_indicio"] += 1
+            for src in (e.evidence.get("sources") or []):
+                distinct_sources.add(str(src))
+            if int(getattr(e, "duration_ticks", 1)) > 1:
+                multi_tick_events += 1
         return {
             "total_events": total,
             "archived_events_count": len(self.archived_events),
@@ -456,6 +549,9 @@ class WorldHistoryEngine:
             "events_with_causes": with_causes,
             "events_with_consequences": with_cons,
             "events_with_divergent_perceptions": with_perc,
+            "certainty_bands": certainty_bands,
+            "distinct_sources_count": len(distinct_sources),
+            "multi_tick_events_count": multi_tick_events,
             "by_type": by_type,
         }
 

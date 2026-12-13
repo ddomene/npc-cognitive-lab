@@ -242,7 +242,11 @@ class HealthAndJusticeEngine:
                 region=world_server.locations[loc_id].region if loc_id in world_server.locations else "global",
                 action_summary=f"{npc_name} contrae '{spec['name']}' por {cause} (enfermos activos: {active_sick}).",
                 participants=[npc_name],
+                participant_roles={npc_name: "patient"},
                 preconditions={"cause": cause, "active_sick": active_sick},
+                sources=["medical_registry", "witness_testimony"],
+                certainty=0.93 if active_sick >= 3 else 0.90,
+                duration_ticks=max(24, int(spec.get("duration_ticks", 48))),
                 metadata={"ailment_id": rec.ailment_id, "ailment_type": rec.ailment_type, "active_sick": active_sick},
             )
             rec.history_event_id = ev_h.event_id
@@ -400,8 +404,12 @@ class HealthAndJusticeEngine:
                 region=reg,
                 action_summary=f"Denuncia de {CRIME_SPECS[ctype]['label']}: {offender_name} contra {victim_name} ({description}).",
                 participants=[offender_name, victim_name],
+                participant_roles={offender_name: "actor", victim_name: "victim"},
                 preconditions={"crime_type": ctype, "location_id": location_id},
                 causes=crime_causes,
+                sources=["witness_testimony", "community_report"],
+                certainty=0.68,
+                duration_ticks=4,
                 metadata={"incident_id": inc.incident_id, "crime_type": ctype},
             )
             inc.history_event_id = ev_c.event_id
@@ -511,7 +519,11 @@ class HealthAndJusticeEngine:
                     f"multa {fine_paid:.1f}" + (f", detención hasta T-{detained_until}." if detained_until else ".")
                 ),
                 participants=[guard_name, inc.offender, inc.victim],
+                participant_roles={guard_name: "actor", inc.offender: "affected", inc.victim: "victim"},
                 causes=causes_enf,
+                sources=["guard_ledger", "institutional_archive"],
+                certainty=0.97,
+                duration_ticks=max(4, det_ticks if detained_until else 6),
                 metadata={"incident_id": inc.incident_id, "fine_collected": fine_paid, "detained_until": detained_until},
             )
             cont = getattr(world_server, "continuity", None)

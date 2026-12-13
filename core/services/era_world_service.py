@@ -28,6 +28,7 @@ def get_era_status(ws: Any) -> Dict[str, Any]:
         "society_id": getattr(ws.scenario, "society_id", None),
         "hub_biome_id": getattr(topo, "hub_biome_id", next(iter(biomes.keys()), "valle")),
         "mode": ws.scenario.mode,
+        "world_seed": getattr(ws, "world_seed", None),
         "calendar_year": ws.chronos.calendar_year,
         "formatted_calendar_year": ws.chronos.formatted_calendar_year,
         "currency": asdict(ws.era_package.currency),
@@ -470,6 +471,7 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
             hub_biome_id=ws.topology.hub_biome_id,
             ticks_per_day=target_era.calendar.ticks_per_day,
             days_per_year=target_era.calendar.days_per_year,
+            seed=ws.world_seed,
         )
         ws.governance = GovernanceEngine(
             factions_catalog=target_era.factions,
@@ -666,8 +668,8 @@ def compare_civilization_seeds(era_id: str = "antiquity_100ce",
     decades = max(1, min(20, int(decades)))
 
     def _run_world(seed_val: int) -> Dict[str, Any]:
-        w = WorldServer(enable_local_llm=False, era_id=era_id)
-        w.city_market = CityResourceMarket()
+        w = WorldServer(enable_local_llm=False, era_id=era_id, world_seed=seed_val)
+        w.city_market = CityResourceMarket(era_package=w.era_package)
         res = w.multiscale.advance_compressed(
             w, steps=decades, scale="decade", seed=seed_val, enable_autonomous_science=True
         )

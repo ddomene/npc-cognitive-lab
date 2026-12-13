@@ -129,6 +129,49 @@ class APIContext:
     pre_llm_status: Optional[Dict[str, Any]] = None
 
 
+def _default_npc(ws: Any, idx: int = 0) -> str:
+    """Resuelve dinámicamente un NPC existente en el mundo/época activos sin hardcoding medieval (PFC §3)."""
+    names = list(getattr(ws, "npcs", {}).keys())
+    if not names:
+        return "Habitante"
+    return names[idx] if idx < len(names) else names[0]
+
+
+def _default_loc(ws: Any) -> str:
+    """Resuelve dinámicamente la primera sala del mundo/época activos."""
+    return next(iter(getattr(ws, "locations", {}).keys()), "world")
+
+
+def _default_healer(ws: Any) -> str:
+    hj = getattr(ws, "health_justice", None)
+    if hj is not None and hasattr(hj, "get_healers"):
+        healers = hj.get_healers(ws.npcs)
+        if healers:
+            return healers[0]
+    return _default_npc(ws)
+
+
+def _default_guard(ws: Any) -> str:
+    hj = getattr(ws, "health_justice", None)
+    if hj is not None and hasattr(hj, "get_guards"):
+        guards = hj.get_guards(ws.npcs)
+        if guards:
+            return guards[0]
+    return _default_npc(ws)
+
+
+def _default_commodity(ctx: APIContext) -> str:
+    mkt = ctx.city_market or getattr(ctx.world_server, "city_market", None)
+    if mkt is not None:
+        staples = getattr(mkt, "staple_commodity_ids", None) or []
+        for s in staples:
+            if s in getattr(mkt, "commodities", {}):
+                return s
+        if getattr(mkt, "commodities", None):
+            return next(iter(mkt.commodities.keys()))
+    return "suministro_basico"
+
+
 # =============================================================================
 # 1. GET UNLOCKED ROUTES (I/O LLM y benchmarks autónomos)
 # =============================================================================
@@ -269,7 +312,8 @@ def _get_locations(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_avatar(ctx: APIContext, params: Dict[str, Any]):
-    name = params.get("npc", ["Bruno"])[0].strip()
+    fallback = _default_npc(ctx.world_server)
+    name = params.get("npc", [fallback])[0].strip() or fallback
     size, err = _parse_int(params.get("size", [64])[0], 64, 16, 512, "size")
     if err:
         return err
@@ -278,7 +322,8 @@ def _get_avatar(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_location_image(ctx: APIContext, params: Dict[str, Any]):
-    loc_id = _parse_str(params.get("id", ["plaza_valle"])[0], "plaza_valle").lower()
+    fallback_loc = _default_loc(ctx.world_server)
+    loc_id = _parse_str(params.get("id", [fallback_loc])[0], fallback_loc).lower()
     size, err = _parse_int(params.get("size", [36])[0], 36, 16, 512, "size")
     if err:
         return err
@@ -288,7 +333,8 @@ def _get_location_image(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_location(ctx: APIContext, params: Dict[str, Any]):
-    loc_id = params.get("id", ["plaza_valle"])[0]
+    fallback_loc = _default_loc(ctx.world_server)
+    loc_id = params.get("id", [fallback_loc])[0] or fallback_loc
     return ctx.world_server.get_location_details(loc_id), 200
 
 
@@ -303,7 +349,8 @@ def _get_npcs(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_npc_brain(ctx: APIContext, params: Dict[str, Any]):
-    name = params.get("name", ["Bruno"])[0].strip()
+    fallback = _default_npc(ctx.world_server)
+    name = params.get("name", [fallback])[0].strip() or fallback
     brain_data = ctx.world_server.get_npc_full_brain(name, current_tick=ctx.world_server.chronos.tick)
     if brain_data:
         return brain_data, 200
@@ -312,7 +359,8 @@ def _get_npc_brain(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_npc(ctx: APIContext, params: Dict[str, Any]):
     ws = ctx.world_server
-    name = params.get("name", ["Bruno"])[0].strip()
+    fallback = _default_npc(ws)
+    name = params.get("name", [fallback])[0].strip() or fallback
     npc_data = ws.npcs.get(name)
     if not npc_data:
         return {"error": f"NPC '{name}' no encontrado."}, 404
@@ -323,7 +371,7 @@ def _get_npc(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_memory_profile(ctx: APIContext, params: Dict[str, Any]):
     ws = ctx.world_server
-    default_npc = next(iter(ws.npcs.keys()), "Bruno")
+    default_npc = _default_npc(ws)
     name = _parse_str(params.get("npc", [default_npc])[0], default_npc) or default_npc
     agent_obj = ws.get_or_create_full_agent(name)
     if agent_obj is None:
@@ -337,7 +385,8 @@ def _get_memory_audit(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_memory_evolution(ctx: APIContext, params: Dict[str, Any]):
-    name = params.get("npc", ["Bruno"])[0].strip()
+    fallback = _default_npc(ctx.world_server)
+    name = params.get("npc", [fallback])[0].strip() or fallback
     ctx.world_server.get_or_create_full_agent(name)
     history = MemoryEvolutionTracker.get_history(name)
     return {"npc": name, "snapshots": [asdict(s) for s in history]}, 200
@@ -348,7 +397,8 @@ def _get_plots(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_memory_as_of(ctx: APIContext, params: Dict[str, Any]):
-    name = params.get("npc", ["Bruno"])[0].strip()
+    fallback = _default_npc(ctx.world_server)
+    name = params.get("npc", [fallback])[0].strip() or fallback
     as_of_tick, err = _parse_int(params.get("tick", [0])[0], 0, 0, 10_000_000_000, "tick")
     if err:
         return err
@@ -377,7 +427,8 @@ def _get_seeding_presets(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_npc_skills(ctx: APIContext, params: Dict[str, Any]):
-    name = params.get("name", ["Bruno"])[0].strip()
+    fallback = _default_npc(ctx.world_server)
+    name = params.get("name", [fallback])[0].strip() or fallback
     ag = ctx.world_server.get_or_create_full_agent(name)
     if ag and hasattr(ag.memory, "cortex") and hasattr(ag.memory.cortex, "skill_library"):
         skills = [asdict(s) for s in ag.memory.cortex.skill_library.skills.values()]
@@ -394,14 +445,16 @@ def _get_autonomy_status(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_reputation(ctx: APIContext, params: Dict[str, Any]):
-    npc_name = params.get("npc", ["Valia"])[0].strip()
+    fallback = _default_npc(ctx.world_server)
+    npc_name = params.get("npc", [fallback])[0].strip() or fallback
     p_name = params.get("player", ["Aventurero"])[0].strip()
     rep_st = ctx.world_server.get_reputation_status(npc_name, player_name=p_name, city_market=ctx.city_market)
     return rep_st, (404 if "error" in rep_st else 200)
 
 
 def _get_npc_diary(ctx: APIContext, params: Dict[str, Any]):
-    npc_name = _parse_str(params.get("name", ["Valia"])[0], "Valia")
+    fallback = _default_npc(ctx.world_server)
+    npc_name = _parse_str(params.get("name", [fallback])[0], fallback) or fallback
     win, err = _parse_int(params.get("window_ticks", ["96"])[0], 96, 1, 100000, "window_ticks")
     if err:
         return err
@@ -418,7 +471,8 @@ def _get_social(ctx: APIContext, params: Dict[str, Any]):
 
 
 def _get_family(ctx: APIContext, params: Dict[str, Any]):
-    npc_name = params.get("npc", ["Ronald"])[0].strip()
+    fallback = _default_npc(ctx.world_server)
+    npc_name = params.get("npc", [fallback])[0].strip() or fallback
     fam = ctx.world_server.get_npc_family_tree(npc_name)
     return fam, (200 if "error" not in fam else 404)
 
@@ -505,8 +559,21 @@ def _get_v2_historian_event(ctx: APIContext, params: Dict[str, Any]):
     ev_id = params.get("event_id", [""])[0].strip()
     if not ev_id:
         return {"success": False, "error": "Falta parámetro obligatorio 'event_id'."}, 400
-    dossier = ctx.world_server.historian.reconstruct_event_dossier(ev_id)
-    return dossier, (200 if dossier.get("success") else 404)
+    export_fmt = params.get("export", [""])[0].strip().lower() or None
+    hist = ctx.world_server.historian
+    dossier = hist.reconstruct_event_dossier(ev_id)
+    if not dossier.get("success"):
+        return dossier, 404
+    if export_fmt in ("markdown", "md", "html", "htm", "json"):
+        exp = hist.export_event_dossier(dossier, export_format=export_fmt)
+        dossier = {
+            **dossier,
+            "export": {
+                **exp,
+                "filename": f"expediente_{ev_id}{exp['extension']}",
+            },
+        }
+    return dossier, 200
 
 
 def _get_v2_pfc_metrics(ctx: APIContext, params: Dict[str, Any]):
@@ -715,7 +782,7 @@ GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
 # =============================================================================
 
 def _post_chat_say(ctx: APIContext, data: Dict[str, Any]):
-    default_loc = next(iter(ctx.world_server.locations.keys()), "plaza_valle")
+    default_loc = _default_loc(ctx.world_server)
     return ctx.world_server.broadcast_general_room_chat(
         _parse_str(data.get("location_id"), default_loc) or default_loc,
         _parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
@@ -724,7 +791,7 @@ def _post_chat_say(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_chat_whisper(ctx: APIContext, data: Dict[str, Any]):
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Bruno")
+    default_npc = _default_npc(ctx.world_server)
     return ctx.world_server.whisper_direct_npc_chat(
         _parse_str(data.get("npc_name"), default_npc) or default_npc,
         _parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
@@ -797,7 +864,7 @@ POST_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
 # =============================================================================
 
 def _post_entry(ctx: APIContext, data: Dict[str, Any]):
-    default_loc = next(iter(ctx.world_server.locations.keys()), "plaza_valle")
+    default_loc = _default_loc(ctx.world_server)
     from_loc = _parse_str(data.get("from_location_id") or data.get("current_location_id"), "") or None
     return ctx.world_server.request_entry_permission(
         _parse_str(data.get("location_id"), default_loc) or default_loc,
@@ -861,7 +928,7 @@ def _post_simulation_step(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_sleep(ctx: APIContext, data: Dict[str, Any]):
     ws = ctx.world_server
-    default_npc = next(iter(ws.npcs.keys()), "Bruno")
+    default_npc = _default_npc(ws)
     npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ws.get_or_create_full_agent(npc_name)
     if not ag:
@@ -879,7 +946,7 @@ def _post_memory_search(ctx: APIContext, data: Dict[str, Any]):
     mf = data.get("modal_filter")
     if mf is not None and not isinstance(mf, list):
         return {"success": False, "error": "Parámetro 'modal_filter' debe ser una lista o null."}, 400
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
+    default_npc = _default_npc(ctx.world_server)
     return ctx.world_server.search_npc_memory(
         _parse_str(data.get("npc_name"), default_npc) or default_npc,
         _parse_str(data.get("query"), ""),
@@ -889,7 +956,7 @@ def _post_memory_search(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_core_rewrite(ctx: APIContext, data: Dict[str, Any]):
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Bruno")
+    default_npc = _default_npc(ctx.world_server)
     npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ctx.world_server.get_or_create_full_agent(npc_name)
     if ag and hasattr(ag.memory, "cortex"):
@@ -902,7 +969,7 @@ def _post_core_rewrite(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_core_append(ctx: APIContext, data: Dict[str, Any]):
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Bruno")
+    default_npc = _default_npc(ctx.world_server)
     npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ctx.world_server.get_or_create_full_agent(npc_name)
     if ag and hasattr(ag.memory, "cortex"):
@@ -922,7 +989,7 @@ def _post_fact_assert(ctx: APIContext, data: Dict[str, Any]):
     conf_val, err_c = _parse_float(data.get("confidence", 0.95), 0.95, 0.0, 1.0, "confidence")
     if err_c:
         return err_c
-    default_npc = next(iter(ws.npcs.keys()), "Bruno")
+    default_npc = _default_npc(ws)
     npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     ag = ws.get_or_create_full_agent(npc_name)
     if ag and hasattr(ag.memory, "cortex"):
@@ -943,7 +1010,7 @@ def _post_read_book(ctx: APIContext, data: Dict[str, Any]):
     tick_val, err_t = _parse_int(data.get("tick", ws.chronos.tick), ws.chronos.tick, 0, 10_000_000_000, "tick")
     if err_t:
         return err_t
-    default_npc = "Tressa" if "Tressa" in ws.npcs else next(iter(ws.npcs.keys()), "Tressa")
+    default_npc = _default_npc(ws)
     npc_name = _parse_str(data.get("npc_name"), default_npc) or default_npc
     res = ws.ingest_treatise_and_update_offer(
         npc_name=npc_name,
@@ -961,7 +1028,7 @@ def _post_read_book(ctx: APIContext, data: Dict[str, Any]):
 
 def _post_inject_memory(ctx: APIContext, data: Dict[str, Any]):
     try:
-        default_npc = "Rosalía" if "Rosalía" in ctx.world_server.npcs else next(iter(ctx.world_server.npcs.keys()), "Rosalía")
+        default_npc = _default_npc(ctx.world_server)
         res = ctx.world_server.inject_npc_cognitive_memory(
             npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
             preset_id=_parse_str(data.get("preset_id"), "") or None,
@@ -1005,7 +1072,7 @@ def _post_reputation_deed(ctx: APIContext, data: Dict[str, Any]):
     silver_amt, err_s = _parse_float(data.get("silver_amount", 0.0), 0.0, 0.0, 1_000_000.0, "silver_amount")
     if err_s:
         return err_s
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
+    default_npc = _default_npc(ctx.world_server)
     res = ctx.world_server.record_reputation_deed(
         npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
         player_name=_parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
@@ -1023,11 +1090,12 @@ def _post_trade_buy(ctx: APIContext, data: Dict[str, Any]):
     funds, err_f = _parse_float(data.get("player_funds", 999.0), 999.0, 0.0, 1_000_000.0, "player_funds")
     if err_f:
         return err_f
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
+    default_npc = _default_npc(ctx.world_server)
+    default_comm = _default_commodity(ctx)
     return ctx.world_server.execute_player_trade(
         npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
         player_name=_parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
-        commodity_id=_parse_str(data.get("commodity_id"), "harina") or "harina",
+        commodity_id=_parse_str(data.get("commodity_id"), default_comm) or default_comm,
         quantity=qty,
         city_market=ctx.city_market,
         player_funds=funds,
@@ -1048,7 +1116,7 @@ def _post_agency_execute(ctx: APIContext, data: Dict[str, Any]):
     raw_params = data.get("params")
     if raw_params is not None and not isinstance(raw_params, dict):
         return {"success": False, "error": "Parámetro 'params' debe ser un objeto JSON (dict)."}, 400
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
+    default_npc = _default_npc(ctx.world_server)
     res = ctx.world_server.execute_npc_agency_tool(
         npc_name=_parse_str(data.get("npc_name"), default_npc) or default_npc,
         tool_name=_parse_str(data.get("tool_name"), "TRADE_WITH_NPC") or "TRADE_WITH_NPC",
@@ -1109,7 +1177,7 @@ def _post_social_demography(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_health_outbreak(ctx: APIContext, data: Dict[str, Any]):
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
+    default_npc = _default_npc(ctx.world_server)
     res = ctx.world_server.trigger_health_ailment(
         _parse_str(data.get("npc_name"), default_npc) or default_npc,
         ailment_type=_parse_str(data.get("ailment_type"), "fiebre_estacional") or "fiebre_estacional",
@@ -1119,19 +1187,22 @@ def _post_health_outbreak(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_health_treat(ctx: APIContext, data: Dict[str, Any]):
-    default_npc = next(iter(ctx.world_server.npcs.keys()), "Valia")
+    default_npc = _default_npc(ctx.world_server)
+    default_healer = _default_healer(ctx.world_server)
     res = ctx.world_server.trigger_healer_treatment(
-        _parse_str(data.get("healer_name"), "Elena") or "Elena",
+        _parse_str(data.get("healer_name"), default_healer) or default_healer,
         _parse_str(data.get("patient_name"), default_npc) or default_npc,
     )
     return res, (200 if res.get("success") else 400)
 
 
 def _post_justice_report(ctx: APIContext, data: Dict[str, Any]):
-    default_loc = next(iter(ctx.world_server.locations.keys()), "taberna_el_roble")
+    default_loc = _default_loc(ctx.world_server)
+    default_offender = _default_npc(ctx.world_server, idx=0)
+    default_victim = _default_npc(ctx.world_server, idx=1)
     res = ctx.world_server.report_crime_incident(
-        _parse_str(data.get("offender_name"), "Malcor") or "Malcor",
-        _parse_str(data.get("victim_name"), "Valia") or "Valia",
+        _parse_str(data.get("offender_name"), default_offender) or default_offender,
+        _parse_str(data.get("victim_name"), default_victim) or default_victim,
         _parse_str(data.get("crime_type"), "fraude_comercial") or "fraude_comercial",
         _parse_str(data.get("location_id"), default_loc) or default_loc,
         _parse_str(data.get("description"), "Denuncia vecinal registrada."),
@@ -1140,8 +1211,9 @@ def _post_justice_report(ctx: APIContext, data: Dict[str, Any]):
 
 
 def _post_justice_enforce(ctx: APIContext, data: Dict[str, Any]):
+    default_guard = _default_guard(ctx.world_server)
     res = ctx.world_server.enforce_justice_incident(
-        _parse_str(data.get("guard_name"), "Belisario") or "Belisario",
+        _parse_str(data.get("guard_name"), default_guard) or default_guard,
         _parse_str(data.get("incident_id"), ""),
     )
     return res, (200 if res.get("success") else 400)
@@ -1287,6 +1359,7 @@ def _post_v2_multiscale_advance(ctx: APIContext, data: Dict[str, Any]):
     max_steps_by_scale = {
         "tick": 500,
         "day": 365,
+        "week": 520,
         "month": 240,
         "year": 250,
         "decade": 50,

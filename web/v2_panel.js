@@ -158,6 +158,8 @@ async function refreshV2Dashboard() {
       statusEl.innerHTML =
         `<div><strong>${_v2Esc(e.scenario_name || e.era_name)}</strong> (<code>${_v2Esc(e.scenario_id)}</code> · <code>${_v2Esc(e.era_id)}</code> · Motor v${_v2Esc(e.engine_version)})</div>` +
         `<div style="margin-top:0.35rem; color:#94a3b8;">Año: <strong style="color:#fbbf24;">${_v2Esc(e.formatted_calendar_year)}</strong> · ` +
+        `Modo: <code>${_v2Esc(e.mode || "continuous_evolution")}</code>` +
+        (e.world_seed != null ? ` · Seed: <code>${_v2Esc(e.world_seed)}</code>` : "") + ` · ` +
         `Moneda: <strong>${_v2Esc(e.currency && e.currency.name)} (${_v2Esc(e.currency && e.currency.symbol)})</strong> · ` +
         `Biomas: <strong>${Number(e.biomes_count || 0)}</strong> · Salas: <strong>${Number(e.locations_count || 0)}</strong> · Solares: <strong>${Number(e.plots_count || 0)}</strong> · NPCs: <strong>${Number(e.npcs_count || 0)}</strong></div>` +
         `<div style="margin-top:0.25rem; color:#94a3b8;">Difusión inter-regional: <strong>${cm.cross_region_enabled ? "Activa" : "Solo local/oral"}</strong> · Velocidad viaje: <strong>${Number(tr.speed_multiplier || 1)}x</strong> · Migraciones: <strong>${(e.migrations || []).length}</strong></div>`;
@@ -291,9 +293,13 @@ async function v2LoadWorldById(scenarioId) {
   if (!scenarioId) return;
   const yrEl = document.getElementById("v2-custom-year");
   const dmEl = document.getElementById("v2-custom-demo");
+  const modeEl = document.getElementById("v2-custom-mode");
+  const seedEl = document.getElementById("v2-custom-seed");
   const body = { scenario_id: scenarioId };
   if (yrEl && yrEl.value !== "") body.start_year = parseInt(yrEl.value, 10);
   if (dmEl && dmEl.value) body.demography_mode = dmEl.value;
+  if (modeEl && modeEl.value) body.mode = modeEl.value;
+  if (seedEl && seedEl.value !== "") body.seed = parseInt(seedEl.value, 10);
   const r = await _v2FetchJson("/api/v2/world/reset", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -326,7 +332,7 @@ async function v2AdvanceMultiscale() {
   const stopEl = document.getElementById("v2-ms-stop-crit");
   const out = document.getElementById("v2-multiscale-output");
   const scale = (scaleEl && scaleEl.value) || "decade";
-  const maxByScale = { tick: 500, day: 365, month: 240, year: 250, decade: 50, century: 10 };
+  const maxByScale = { tick: 500, day: 365, week: 520, month: 240, year: 250, decade: 50, century: 10 };
   const rawSteps = parseInt((stepsEl && stepsEl.value) || "1", 10);
   const maxAllowed = maxByScale[scale] || 50;
   if (!Number.isFinite(rawSteps) || rawSteps < 1 || rawSteps > maxAllowed) {

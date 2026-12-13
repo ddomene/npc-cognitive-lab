@@ -202,3 +202,162 @@ def export_chronicle(chronicle: Dict[str, Any], export_format: str = "markdown")
         "extension": ".md",
         "content": export_chronicle_markdown(chronicle),
     }
+
+
+def export_event_dossier_markdown(dossier: Dict[str, Any]) -> str:
+    """Exporta un Expediente Forense individual de acontecimiento a Markdown (PFC §16.3, §18.2)."""
+    ev = dossier.get("event") or {}
+    tvp = dossier.get("truth_vs_perceptions") or {}
+    roles = dossier.get("participants_by_role") or {}
+    evid = ev.get("evidence") or {}
+    anc = dossier.get("causal_ancestry") or []
+    desc = dossier.get("causal_descendants") or []
+    percs = tvp.get("divergent_versions") or []
+
+    lines = [
+        f"# Expediente Forense — `{ev.get('event_id', '')}`",
+        "",
+        f"- **Año calendario:** `{ev.get('calendar_year', 0)}` | **Tick:** `T-{ev.get('tick', 0)}` | **Duración:** `{ev.get('duration_ticks', 1)} tick(s)`",
+        f"- **Tipo:** `{ev.get('event_type', '')}` | **Lugar:** `{ev.get('location_id', '')}` (región `{ev.get('region', '')}`)",
+        f"- **Certeza:** `{int(round(float(evid.get('certainty', 1.0)) * 100))}%` (`{dossier.get('certainty_label', 'hecho_confirmado')}`) | **Fuentes:** `{', '.join(evid.get('sources') or ['simulator_state'])}`",
+        f"- **Archivado:** `{bool(dossier.get('archived', False))}`",
+        "",
+        "## Hecho Objetivo del Simulador",
+        "",
+        str(tvp.get("objective_fact", ev.get("action_summary", ""))),
+        "",
+        f"**Precondiciones:** `{json.dumps(tvp.get('preconditions') or {}, ensure_ascii=False)}`",
+        "",
+        "## Desglose de Roles (§16.3 — Causalidad vs. Presencia)",
+        "",
+        f"- **Actores / Protagonistas:** {', '.join((roles.get('actors') or []) + (roles.get('other') or [])) or '—'}",
+        f"- **Afectados:** {', '.join(roles.get('affected') or []) or '—'}",
+        f"- **Testigos presenciales (sin atribución causal):** {', '.join(roles.get('witnesses') or []) or 'ninguno'}",
+        f"- *{dossier.get('causal_caution_note', '')}*",
+        "",
+        f"## Cadena Causal ({len(anc)} antecedentes · {len(desc)} consecuencias)",
+        "",
+    ]
+    if anc:
+        lines.append("### Causas directas e indirectas")
+        for a in anc:
+            lines.append(f"- ← `{a.get('event_id')}` (Año {a.get('calendar_year')}): {a.get('action_summary')}")
+        lines.append("")
+    if desc:
+        lines.append("### Consecuencias inmediatas y diferidas")
+        for d in desc:
+            lines.append(f"- → `{d.get('event_id')}` (Año {d.get('calendar_year')}): {d.get('action_summary')}")
+        lines.append("")
+
+    lines.append("## Contraste: Percepciones, Rumores y Propaganda")
+    lines.append("")
+    if percs:
+        for p in percs:
+            lines.append(f"- **{p.get('observer')}** (`{p.get('distortion_type')}`): «{p.get('belief')}»")
+    else:
+        lines.append("- Sin distorsiones perceptivas registradas sobre este hecho.")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def export_event_dossier_html(dossier: Dict[str, Any]) -> str:
+    """Exporta un Expediente Forense individual a HTML5 autocontenido e imprimible (PFC §16.3)."""
+    ev = dossier.get("event") or {}
+    tvp = dossier.get("truth_vs_perceptions") or {}
+    roles = dossier.get("participants_by_role") or {}
+    evid = ev.get("evidence") or {}
+    anc = dossier.get("causal_ancestry") or []
+    desc = dossier.get("causal_descendants") or []
+    percs = tvp.get("divergent_versions") or []
+    cert_pct = int(round(float(evid.get("certainty", 1.0)) * 100))
+
+    anc_html = "".join(
+        f"<li><code>{_esc(a.get('event_id', ''))}</code> [Año {_esc(str(a.get('calendar_year', 0)))}] {_esc(a.get('action_summary', ''))}</li>"
+        for a in anc
+    ) or "<li><em>Evento raíz (sin causas previas registradas).</em></li>"
+    desc_html = "".join(
+        f"<li><code>{_esc(d.get('event_id', ''))}</code> [Año {_esc(str(d.get('calendar_year', 0)))}] {_esc(d.get('action_summary', ''))}</li>"
+        for d in desc
+    ) or "<li><em>Sin consecuencias posteriores registradas todavía.</em></li>"
+    perc_html = "".join(
+        f"<div class='perc'><strong>{_esc(p.get('observer', ''))}</strong> <span class='tag'>{_esc(p.get('distortion_type', ''))}</span><div>«{_esc(p.get('belief', ''))}»</div></div>"
+        for p in percs
+    ) or "<p><em>Sin distorsiones ni rumores divergentes sobre este hecho.</em></p>"
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Expediente Forense — {_esc(ev.get('event_id', ''))}</title>
+<style>
+  body {{ font-family: system-ui, -apple-system, sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:2rem; line-height:1.55; }}
+  .box {{ max-width:900px; margin:0 auto; background:#fff; padding:2rem 2.4rem; border-radius:10px; box-shadow:0 8px 28px rgba(15,23,42,.08); }}
+  h1 {{ margin:0 0 .4rem 0; font-size:1.5rem; }}
+  h2 {{ font-size:1.05rem; margin-top:1.4rem; border-left:4px solid #2563eb; padding-left:.6rem; }}
+  .meta {{ font-size:.85rem; color:#475569; display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:1rem; }}
+  .split {{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1rem 0; }}
+  .truth {{ background:#ecfdf5; border:1px solid #6ee7b7; border-radius:8px; padding:1rem; }}
+  .dist {{ background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:1rem; }}
+  .perc {{ background:#fef3c7; border-radius:6px; padding:.5rem .7rem; margin-bottom:.5rem; font-size:.86rem; }}
+  .tag {{ background:#e2e8f0; padding:.1rem .4rem; border-radius:4px; font-size:.75rem; }}
+  code {{ background:#eff6ff; color:#1d4ed8; padding:.1rem .3rem; border-radius:4px; font-size:.82rem; }}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>Expediente Forense — <code>{_esc(ev.get('event_id', ''))}</code></h1>
+    <div class="meta">
+      <span><strong>Año:</strong> {_esc(str(ev.get('calendar_year', 0)))} (T-{_esc(str(ev.get('tick', 0)))})</span>
+      <span><strong>Duración:</strong> {_esc(str(ev.get('duration_ticks', 1)))} ticks</span>
+      <span><strong>Tipo:</strong> {_esc(ev.get('event_type', ''))}</span>
+      <span><strong>Certeza:</strong> {cert_pct}% ({_esc(dossier.get('certainty_label', ''))})</span>
+      <span><strong>Fuentes:</strong> {_esc(', '.join(evid.get('sources') or ['simulator_state']))}</span>
+    </div>
+    <div class="split">
+      <div class="truth">
+        <strong>HECHO OBJETIVO DEL SIMULADOR</strong>
+        <p>{_esc(tvp.get('objective_fact', ''))}</p>
+        <small>Precondiciones: <code>{_esc(json.dumps(tvp.get('preconditions') or {}, ensure_ascii=False))}</code></small>
+      </div>
+      <div class="dist">
+        <strong>PERCEPCIONES / RUMORES / PROPAGANDA</strong>
+        {perc_html}
+      </div>
+    </div>
+    <h2>Desglose de Roles (§16.3)</h2>
+    <p><strong>Actores:</strong> {_esc(', '.join((roles.get('actors') or []) + (roles.get('other') or [])) or '—')} ·
+       <strong>Afectados:</strong> {_esc(', '.join(roles.get('affected') or []) or '—')} ·
+       <strong>Testigos:</strong> {_esc(', '.join(roles.get('witnesses') or []) or 'ninguno')}</p>
+    <p><em>{_esc(dossier.get('causal_caution_note', ''))}</em></p>
+    <h2>Causas Directas e Indirectas ({len(anc)})</h2>
+    <ul>{anc_html}</ul>
+    <h2>Consecuencias Inmediatas y Diferidas ({len(desc)})</h2>
+    <ul>{desc_html}</ul>
+  </div>
+</body>
+</html>"""
+
+
+def export_event_dossier(dossier: Dict[str, Any], export_format: str = "markdown") -> Dict[str, Any]:
+    """Despacha la exportación de un expediente forense individual a `markdown`, `html` o `json`."""
+    fmt = (export_format or "markdown").strip().lower()
+    if fmt in ("html", "htm"):
+        return {
+            "format": "html",
+            "content_type": "text/html; charset=utf-8",
+            "extension": ".html",
+            "content": export_event_dossier_html(dossier),
+        }
+    if fmt == "json":
+        return {
+            "format": "json",
+            "content_type": "application/json; charset=utf-8",
+            "extension": ".json",
+            "content": json.dumps(dossier, ensure_ascii=False, indent=2, default=str),
+        }
+    return {
+        "format": "markdown",
+        "content_type": "text/markdown; charset=utf-8",
+        "extension": ".md",
+        "content": export_event_dossier_markdown(dossier),
+    }

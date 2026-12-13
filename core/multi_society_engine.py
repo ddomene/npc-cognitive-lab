@@ -389,7 +389,7 @@ class MultiSocietyEngine:
                         events_out.append(ev_hyb)
                         self.exchange_log.append(ev_hyb)
                         if world_server is not None and hasattr(world_server, "world_history"):
-                            world_server.world_history.record_event(
+                            hyb_ev = world_server.world_history.record_event(
                                 event_type="innovation",
                                 tick=tick,
                                 calendar_year=world_server.chronos.calendar_year,
@@ -399,8 +399,21 @@ class MultiSocietyEngine:
                                     f"Hibridación tecnológica entre '{sa.name}' ({spec_a}) y '{sb.name}' ({spec_b}): "
                                     f"emerge '{hybrid_id}' adoptada en ambas sociedades."
                                 ),
+                                sources=["diplomatic_dispatch", "scientific_trial"],
+                                certainty=0.92,
+                                duration_ticks=48,
                                 metadata=ev_hyb,
                             )
+                            cont_ref = getattr(world_server, "continuity", None)
+                            if cont_ref is not None and hasattr(cont_ref, "birth_emergent_cultural_practice") and len(cont_ref.cultural_practices) < 14:
+                                cont_ref.birth_emergent_cultural_practice(
+                                    world_server=world_server,
+                                    name=f"Encuentro de Saberes {sa.name.split()[0]}-{sb.name.split()[0]}",
+                                    original_meaning=f"Intercambio cultural nacido de la hibridación '{hybrid_id}' entre {sa.name} y {sb.name}",
+                                    tick=tick,
+                                    trigger_event_id=hyb_ev.event_id,
+                                    region="global",
+                                )
 
         # 3. Evaluación asíncrona de avance de época por sociedad (desfase real entre sociedades!)
         for soc in self.societies.values():

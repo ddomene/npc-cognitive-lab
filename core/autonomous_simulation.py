@@ -35,6 +35,8 @@ class AutonomousSimulationEngine:
 
     def __init__(self, world_server):
         self.world_server = world_server
+        w_seed = getattr(world_server, "world_seed", None)
+        self._rng = random.Random(int(w_seed) * 7919 + 17) if w_seed is not None else random.Random()
         self.is_running = False
         self.tick_delay_sec = 1.0
         self.autonomous_events_log: List[Dict[str, Any]] = []
@@ -650,7 +652,7 @@ class AutonomousSimulationEngine:
                     or (agent_obj is not None and goal_tag in ("STUDY_SELF_DIRECTED", "PURSUE_HOBBY", "PURSUE_ASPIRATION", "EXECUTE_HTN_STEP") and dec.get("utility_score", 0.0) >= 0.60)
                 )
                 prob = 1.0 if is_urgent else (0.65 if tier == 1 else 0.40)
-                if random.random() < prob:
+                if self._rng.random() < prob:
                     old_loc = self.world_server.locations.get(cur_loc_id)
                     new_loc = self.world_server.locations.get(target_loc_id)
                     if not old_loc or not new_loc:
@@ -760,7 +762,7 @@ class AutonomousSimulationEngine:
         # Priorizar salas del foco del jugador (Tier 1) + 1–2 salas aleatorias
         focus_rooms = [l for l in candidate_rooms if l.id == self.player_focus_location]
         other_rooms = [l for l in candidate_rooms if l.id != self.player_focus_location]
-        selected_rooms = focus_rooms + random.sample(other_rooms, min(len(other_rooms), random.randint(1, 2)))
+        selected_rooms = focus_rooms + self._rng.sample(other_rooms, min(len(other_rooms), self._rng.randint(1, 2)))
 
         llm_client = getattr(self.world_server, "llm_client", None)
         llm_ready = bool(llm_client and getattr(llm_client, "enable_local_llm", False) and getattr(llm_client, "_server_online", False))
@@ -770,7 +772,7 @@ class AutonomousSimulationEngine:
             if len(occupants) < 2:
                 continue
 
-            p_a_name, p_b_name = random.sample(occupants, 2)
+            p_a_name, p_b_name = self._rng.sample(occupants, 2)
             pair_key = tuple(sorted([p_a_name, p_b_name]))
             if cur_tick - self.last_interactions.get(pair_key, -999) < 8:
                 continue
@@ -1267,7 +1269,7 @@ class AutonomousSimulationEngine:
 
             # 4b. Natalidad orgánica acotada (solo si hay espacio bajo max_population y < 4 gestaciones activas)
             active_pregs = sum(1 for p in kin.pregnancies if p.status == "active")
-            if active_pregs < 4 and len(self.world_server.npcs) < kin.config.max_population and random.random() < 0.08:
+            if active_pregs < 4 and len(self.world_server.npcs) < kin.config.max_population and self._rng.random() < 0.08:
                 seen_couples = set()
                 for a, b in list(kin.spouses.items()):
                     pair = tuple(sorted([a, b]))

@@ -503,6 +503,8 @@ class SQLiteStateStore:
                     world_server.era_package = restored_era
                     world_server.era_coexistence = em.get("era_coexistence")
                     world_server.world_seed = em.get("world_seed")
+                    if world_server.world_seed is not None and hasattr(world_server.chronos, "seed_rng"):
+                        world_server.chronos.seed_rng(world_server.world_seed)
                     if hasattr(world_server, "governance"):
                         world_server.governance.era_package = restored_era
                         world_server.governance.factions_catalog = dict(restored_era.factions)

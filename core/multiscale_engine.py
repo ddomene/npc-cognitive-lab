@@ -25,6 +25,7 @@ from core.kinship_engine import CLOSE_BLOOD_CODES
 TIME_SCALES_TICKS: Dict[str, int] = {
     "tick": 1,
     "day": 96,
+    "week": 7 * 96,
     "month": 30 * 96,
     "year": 365 * 96,
     "decade": 10 * 365 * 96,
@@ -557,6 +558,8 @@ class MultiscaleSimulationEngine:
         self.total_marriages: int = 0
         self.total_interrupts: int = 0
         self._interval_counter: int = 0
+        self._pending_annual_ticks: int = 0
+        self._annual_pulse_counter: int = 0
 
     def advance_compressed(self,
                            world_server: Any,
@@ -584,7 +587,14 @@ class MultiscaleSimulationEngine:
             return {"success": True, "scale": "tick", "steps": steps, "simulation": sim_res}
 
         t0 = time.perf_counter()
-        rng = random.Random(seed if seed is not None else (world_server.chronos.tick + steps * 31 + len(scale)))
+        world_seed = getattr(world_server, "world_seed", None)
+        if seed is not None:
+            eff_seed = int(seed)
+        elif world_seed is not None:
+            eff_seed = int(world_seed) * 10007 + world_server.chronos.tick + steps * 31 + len(scale)
+        else:
+            eff_seed = world_server.chronos.tick + steps * 31 + len(scale)
+        rng = random.Random(eff_seed)
         start_tick = world_server.chronos.tick
         start_cal_year = world_server.chronos.calendar_year
         pop_start = len(world_server.npcs)
@@ -594,24 +604,28 @@ class MultiscaleSimulationEngine:
         dynamic_scales = {
             "tick": 1,
             "day": tpd,
+            "week": 7 * tpd,
             "month": max(1, int(round(dpy / 12.0))) * tpd if dpy != 365 else 30 * tpd,
             "year": dpy * tpd,
             "decade": 10 * dpy * tpd,
             "century": 100 * dpy * tpd,
         }
         total_ticks = steps * dynamic_scales[scale]
+        # Acumulador persistente de ticks anuales para invarianza de ritmo (`52xweek` / `13xmonth` == `1xyear`, PFC §15.4)
+        ticks_per_year = dynamic_scales["year"]
+        prev_pending = max(0, int(self._pending_annual_ticks))
+        effective_ticks = prev_pending + total_ticks
+        full_years = effective_ticks // ticks_per_year
+        new_pending = effective_ticks % ticks_per_year
+        rem_ticks = new_pending if full_years > 0 else total_ticks
+
         # Determinar si se activa mortalidad natural en este avance
         kin = world_server.kinship
         mortality_active = (
             enable_mortality
             if enable_mortality is not None
-            else (kin.config.mortality_enabled or scale in ("year", "decade", "century"))
+            else (kin.config.mortality_enabled or scale in ("year", "decade", "century") or full_years >= 1)
         )
-
-        # Dividir en pulsos anuales si el horizonte >= 1 año, o en un pulso sub-anual si day/month
-        ticks_per_year = dynamic_scales["year"]
-        full_years = total_ticks // ticks_per_year
-        rem_ticks = total_ticks % ticks_per_year
 
         births_count = 0
         deaths_count = 0
@@ -648,10 +662,13 @@ class MultiscaleSimulationEngine:
         world_server._in_compressed_mode = True
         try:
             for y_idx in range(full_years):
-                world_server.chronos.tick += ticks_per_year
-                executed_ticks += ticks_per_year
+                step_delta = (ticks_per_year - prev_pending) if (y_idx == 0 and prev_pending > 0) else ticks_per_year
+                world_server.chronos.tick += step_delta
+                executed_ticks += step_delta
                 cur_tick = world_server.chronos.tick
                 cur_year = world_server.chronos.calendar_year
+                self._annual_pulse_counter += 1
+                pulse_year_idx = self._annual_pulse_counter
 
                 yr_stats = self._run_annual_macro_pulse(
                     world_server=world_server,
@@ -659,7 +676,7 @@ class MultiscaleSimulationEngine:
                     calendar_year=cur_year,
                     mortality_active=mortality_active,
                     rng=rng,
-                    year_index=y_idx + 1,
+                    year_index=pulse_year_idx,
                     enable_autonomous_science=enable_autonomous_science,
                     pop_baseline=pop_start,
                 )
@@ -698,7 +715,12 @@ class MultiscaleSimulationEngine:
         finally:
             world_server._in_compressed_mode = prev_compressed
 
-        # Resto sub-anual (escalas intermedias `day` / `month`: liquida préstamos/contratos, mercado y clima, PFC §15.1)
+        if interrupted:
+            self._pending_annual_ticks = 0
+        else:
+            self._pending_annual_ticks = new_pending
+
+        # Resto sub-anual (escalas intermedias `day` / `week` / `month`: liquida préstamos/contratos, mercado y clima, PFC §15.1)
         if not interrupted and rem_ticks > 0:
             world_server.chronos.tick += rem_ticks
             executed_ticks += rem_ticks
@@ -811,7 +833,7 @@ class MultiscaleSimulationEngine:
         )
 
         # Registrar hito agregado en WorldHistory para trazabilidad macro-histórica
-        if executed_years >= 1.0 and hasattr(world_server, "world_history"):
+        if (full_years >= 1 or executed_years >= 1.0) and hasattr(world_server, "world_history"):
             ev = world_server.world_history.record_event(
                 event_type="demographic_shift",
                 tick=end_tick,
@@ -819,6 +841,8 @@ class MultiscaleSimulationEngine:
                 location_id="world",
                 region="global",
                 action_summary=summary,
+                sources=["demographic_census", "simulator_state"],
+                duration_ticks=max(1, int(executed_ticks)),
                 metadata={
                     "interval_id": interval_id,
                     "scale": scale,
@@ -939,16 +963,47 @@ class MultiscaleSimulationEngine:
                             npc["workplace_id"] = new_loc
                             npc["residence_id"] = new_loc
                             npc["current_location"] = new_loc
+                        # Cambio voluntario de facción política en la nueva generación (PFC §12.4)
+                        gov_ref = getattr(world_server, "governance", None)
+                        if cont is not None and gov_ref is not None and rng.random() < 0.32:
+                            cur_fac = gov_ref.npc_factions.get(name) or npc.get("faction_id")
+                            alt_facs = [fid for fid in (gov_ref.factions_catalog or {}).keys() if fid != cur_fac]
+                            if alt_facs:
+                                cont.change_political_faction(
+                                    world_server, name, rng.choice(alt_facs),
+                                    reason="convicción política propia de la nueva generación", tick=tick,
+                                )
+                        # Venta/cesión voluntaria de propiedad heredada si migró de taller (PFC §12.4)
+                        if cont is not None and rng.random() < 0.25:
+                            owned_loc = next(
+                                (lid for lid, lobj in world_server.locations.items()
+                                 if getattr(lobj, "owner_npc", None) == name and lid != npc.get("workplace_id")),
+                                None,
+                            )
+                            if owned_loc:
+                                buyer = next((bn for bn in world_server.npcs.keys() if bn != name), None)
+                                if buyer:
+                                    cont.transfer_or_sell_property(
+                                        world_server, name, buyer, owned_loc, price=35.0, tick=tick,
+                                        reason="venta voluntaria de propiedad heredada al cambiar de oficio",
+                                    )
                     else:
                         npc["role"] = inherited_role
                         npc["workplace_id"] = npc.get("parent_workplace_id", npc.get("residence_id"))
-                    # Incorporar jóvenes adultos a una práctica cultural viva para mantener continuidad
+                    # Incorporar jóvenes adultos a una práctica cultural viva o cuestionar una heredada (PFC §12.4)
                     if cont is not None and cont.cultural_practices:
                         active_pr = [p for p in cont.cultural_practices.values() if not p.is_extinct]
                         if active_pr and rng.random() < 0.55:
                             picked_pr = rng.choice(active_pr)
                             if name not in picked_pr.practitioners:
                                 picked_pr.practitioners.append(name)
+                        elif active_pr and rng.random() < 0.12:
+                            q_pr = rng.choice(active_pr)
+                            if len(q_pr.practitioners) >= 3:
+                                cont.abandon_cultural_tradition(
+                                    world_server, name, q_pr.practice_id,
+                                    reason="cuestionamiento generacional de antiguas costumbres", tick=tick,
+                                )
             # Evolución biográfica de objetivos vitales en hitos de edad (PFC §11.2)
             if cont is not None and new_age in (22, 33, 47) and hasattr(cont, "evolve_npc_life_goals"):
                 cont.evolve_npc_life_goals(world_server, name, tick)
@@ -1177,6 +1232,56 @@ class MultiscaleSimulationEngine:
                         cultural_shifts += 1
             if hasattr(cont, "evolve_institutions_cycle"):
                 cont.evolve_institutions_cycle(world_server, tick=tick, calendar_year=calendar_year)
+            # Monumentos físicos duraderos (§13.1), memorias en conflicto (§14.1) y génesis cultural emergente (§14.2)
+            tpy_gen = max(1, int(getattr(world_server.chronos, "ticks_per_day", 96)) * int(getattr(world_server.chronos, "days_per_year", 365)))
+            for m_rec in cont.monuments.values():
+                if (tick - int(m_rec.created_tick)) >= tpy_gen * 50:
+                    m_rec.author_known = False
+            hub_loc_id = next(iter(world_server.locations.keys()), "world")
+            if recent_ctx_ids and wh is not None:
+                anchor_eid = recent_ctx_ids[-1]
+                anchor_ev = wh.get_event(anchor_eid)
+                if anchor_ev is not None:
+                    # 1. Monumento conmemorativo de la generación (§13.1)
+                    if hasattr(cont, "erect_monument"):
+                        cont.erect_monument(
+                            world_server=world_server,
+                            name=f"Hito Memorial de la Generación {gen_num} (Año {calendar_year})",
+                            location_id=hub_loc_id,
+                            dedicated_to=anchor_ev.participants[0] if anchor_ev.participants else world_server.scenario.name,
+                            inscription=f"En memoria del hito {anchor_ev.event_type} ({anchor_ev.calendar_year}): {anchor_ev.action_summary[:95]}",
+                            tick=tick,
+                            origin_event_id=anchor_eid,
+                        )
+                    # 2. Relato familiar/comunitario en conflicto con el archivo oficial (§14.1)
+                    if hasattr(cont, "record_conflicting_family_narrative"):
+                        sample_fam = next(
+                            (d.get("family_name") or d.get("family") for d in world_server.npcs.values() if d.get("family_name") or d.get("family")),
+                            "Memoria Popular",
+                        )
+                        cont.record_conflicting_family_narrative(
+                            world_server=world_server,
+                            family_or_group=sample_fam,
+                            event_id=anchor_eid,
+                            claim=(
+                                f"La tradición oral de {sample_fam} sostiene que el mérito real tras '{anchor_ev.action_summary[:70]}' "
+                                f"fue omitido en las actas oficiales de la época."
+                            ),
+                            tick=tick,
+                            stance="disputed_credit",
+                            conflicts_with="official_archive",
+                        )
+                    # 3. Nacimiento de una práctica cultural NUEVA por hito emergente (§14.2)
+                    if hasattr(cont, "birth_emergent_cultural_practice") and len(cont.cultural_practices) < 12:
+                        cont.birth_emergent_cultural_practice(
+                            world_server=world_server,
+                            name=f"Conmemoración Generacional de {anchor_ev.event_type.replace('_', ' ').title()} ({calendar_year})",
+                            original_meaning=f"Rito colectivo nacido tras '{anchor_ev.action_summary[:75]}'",
+                            tick=tick,
+                            trigger_event_id=anchor_eid,
+                            region=anchor_ev.region,
+                        )
+                        cultural_shifts += 1
 
         # 5b. Ciencia e invención abierta autónoma de la generación viva (cada 3 años en compresión)
         if (
@@ -1390,6 +1495,8 @@ class MultiscaleSimulationEngine:
             "total_marriages": self.total_marriages,
             "total_interrupts": self.total_interrupts,
             "_interval_counter": self._interval_counter,
+            "_pending_annual_ticks": self._pending_annual_ticks,
+            "_annual_pulse_counter": self._annual_pulse_counter,
             "compression_logs": [l.to_dict() for l in self.compression_logs[-100:]],
         }
 
@@ -1403,6 +1510,8 @@ class MultiscaleSimulationEngine:
         self.total_marriages = int(data.get("total_marriages", 0))
         self.total_interrupts = int(data.get("total_interrupts", 0))
         self._interval_counter = int(data.get("_interval_counter", 0))
+        self._pending_annual_ticks = int(data.get("_pending_annual_ticks", 0))
+        self._annual_pulse_counter = int(data.get("_annual_pulse_counter", 0))
         self.compression_logs = [
             CompressionIntervalLog(**item) for item in data.get("compression_logs", [])
         ]
