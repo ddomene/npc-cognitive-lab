@@ -506,12 +506,14 @@ class UtilityGOAPPlanner:
 
     @classmethod
     def compute_cog_lod_distance(cls, npc_loc_id: str, npc_biome: str,
-                                 player_loc_id: str, player_biome: str) -> float:
+                                 player_loc_id: str, player_biome: str,
+                                 topology: Optional[Any] = None) -> float:
         """Distancia cognitiva virtual para CognitiveLODManager (Tier 1 <=30m, Tier 2 <=100m, Tier 3 >100m)."""
         if npc_loc_id == player_loc_id:
             return 5.0
         if npc_biome == player_biome:
             return 22.0
-        if npc_biome in SpatialTopologyNetwork.get_adjacent_biomes(player_biome):
+        topo = topology if topology is not None else SpatialTopologyNetwork
+        if npc_biome in topo.get_adjacent_biomes(player_biome):
             return 65.0
         return 180.0

@@ -26,12 +26,14 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*", "memory*", "experiments*", "scenarios*", "web*"]
+include = ["core*", "memory*", "experiments*", "scenarios*", "web*", "worlds*"]
 namespaces = true
 
 [tool.setuptools.package-data]
+"*" = ["*.json"]
 "core" = ["data/*.json"]
 "web" = ["*.html", "*.js", "*.css", "images/*"]
+"worlds" = ["*.json", "*/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

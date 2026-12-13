@@ -239,32 +239,29 @@ def _get_spatial_map(ctx: APIContext, params: Dict[str, Any]):
 
 def _get_spatial_transit(ctx: APIContext, params: Dict[str, Any]):
     ws = ctx.world_server
-    if not getattr(getattr(ws, "scenario", None), "use_default_aethelgard_catalog", True):
-        biomes = list((ws.scenario.biomes or {}).keys()) or list(ws.chronos.biome_weathers.keys())
-        from_b = params.get("from", [biomes[0] if biomes else "central"])[0]
-        to_b = params.get("to", [biomes[-1] if biomes else from_b])[0]
-        t_prof = ws.era_package.get_travel_profile()
-        w_to = ws.chronos.biome_weathers.get(to_b, "despejado")
-        resil = float(t_prof.get("weather_resilience", 0.25))
-        can_travel = not (w_to in ("tormenta", "nieve") and resil < 0.35)
-        return {
-            "era_id": ws.era_package.era_id,
-            "scenario_id": ws.scenario.scenario_id,
-            "from_biome": from_b,
-            "to_biome": to_b,
-            "can_travel": can_travel,
-            "travel_profile": t_prof,
-            "route": [from_b, to_b] if from_b != to_b else [from_b],
-            "weather_destination": w_to,
-        }, 200
-    from_b = params.get("from", ["valle"])[0]
-    to_b = params.get("to", ["montana"])[0]
-    return SpatialTopologyNetwork.find_travel_route(
+    topo = getattr(ws, "topology", SpatialTopologyNetwork)
+    biomes = list(getattr(topo, "biomes", SpatialTopologyNetwork.BIOMES).keys())
+    default_from = getattr(topo, "hub_biome_id", None) or (biomes[0] if biomes else "valle")
+    default_to = next((b for b in biomes if b != default_from), default_from)
+    from_b = params.get("from", [default_from])[0]
+    to_b = params.get("to", [default_to])[0]
+    t_prof = ws.era_package.get_travel_profile()
+    resil = float(t_prof.get("weather_resilience", 0.0))
+    route_res = topo.find_travel_route(
         from_b,
         to_b,
         ws.chronos.biome_weathers,
-        weather_resilience=float(ws.era_package.get_travel_profile().get("weather_resilience", 0.0)),
-    ), 200
+        weather_resilience=resil,
+    )
+    return {
+        "era_id": ws.era_package.era_id,
+        "scenario_id": ws.scenario.scenario_id,
+        "from_biome": from_b,
+        "to_biome": to_b,
+        "travel_profile": t_prof,
+        "weather_destination": ws.chronos.biome_weathers.get(to_b, "despejado"),
+        **route_res,
+    }, 200
 
 
 def _get_locations(ctx: APIContext, params: Dict[str, Any]):
@@ -520,6 +517,17 @@ def _get_v2_societies(ctx: APIContext, params: Dict[str, Any]):
     return ctx.world_server.multi_society.get_overview(), 200
 
 
+def _get_v2_worlds(ctx: APIContext, params: Dict[str, Any]):
+    from core.era_engine import EraRegistry
+    ws = ctx.world_server
+    return {
+        "active_scenario_id": ws.scenario.scenario_id,
+        "active_era_id": ws.era_package.era_id,
+        "active_society_id": getattr(ws.scenario, "society_id", None),
+        "worlds": EraRegistry.list_worlds_summary(),
+    }, 200
+
+
 def _get_v2_experiments(ctx: APIContext, params: Dict[str, Any]):
     from experiments.v2_experiments import V2ComparativeExperimentSuite
     return V2ComparativeExperimentSuite.run_all_v2_experiments(), 200
@@ -641,6 +649,7 @@ GET_V2_UNLOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]]
 
 GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
     "/api/v2/era": _get_v2_era,
+    "/api/v2/worlds": _get_v2_worlds,
     "/api/v2/history": _get_v2_history,
     "/api/v2/chronicle": _get_v2_chronicle,
     "/api/v2/continuity": _get_v2_continuity,
@@ -1114,17 +1123,22 @@ def _post_v2_era_switch(ctx: APIContext, data: Dict[str, Any]):
 def _post_v2_world_reset(ctx: APIContext, data: Dict[str, Any]):
     from core.era_engine import EraRegistry
     from core.services.era_world_service import reset_world_to_era
-    target_era = _parse_str(data.get("era_id", data.get("target_era_id")), "")
-    if not target_era:
-        return {"success": False, "error": "Falta 'era_id'."}, 400
-    valid_eras = set(EraRegistry.list_era_ids())
-    if target_era not in valid_eras:
-        return {"success": False, "error": f"Época desconocida: '{target_era}'. Válidas: {sorted(valid_eras)}"}, 400
-    scenario_id = _parse_str(data.get("scenario_id"), "") or None
+    target_era = _parse_str(data.get("era_id", data.get("target_era_id")), "") or None
+    scenario_id = _parse_str(data.get("scenario_id", data.get("world_id")), "") or None
+    if not target_era and not scenario_id:
+        return {"success": False, "error": "Falta 'era_id' o 'scenario_id'."}, 400
+    if target_era:
+        valid_eras = set(EraRegistry.list_era_ids())
+        if target_era not in valid_eras:
+            return {"success": False, "error": f"Época desconocida: '{target_era}'. Válidas: {sorted(valid_eras)}"}, 400
+    if scenario_id:
+        valid_scenarios = set(EraRegistry.list_scenario_ids())
+        if scenario_id not in valid_scenarios:
+            return {"success": False, "error": f"Escenario/mundo desconocido: '{scenario_id}'. Válidos: {sorted(valid_scenarios)}"}, 400
     demo_mode = _parse_str(data.get("demography_mode"), "") or None
     try:
         res = reset_world_to_era(
-            ctx.world_server, target_era, scenario_id=scenario_id,
+            ctx.world_server, era_id=target_era, scenario_id=scenario_id,
             city_market=ctx.city_market, demography_mode=demo_mode,
         )
     except ValueError as ve:

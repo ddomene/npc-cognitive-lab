@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ayuntamiento_central",
+    "name": "Ayuntamiento de Metrópolis Nova",
+    "region": "distrito_central",
+    "space_type": "public",
+    "owner_npc": "Marta Soler",
+    "description": "Sede del pleno municipal y presupuestos abiertos.",
+    "capacity": 40
+  },
+  {
+    "id": "biblioteca_civica",
+    "name": "Biblioteca y Hemeroteca Cívica",
+    "region": "distrito_central",
+    "space_type": "public",
+    "owner_npc": "Clara Vega",
+    "description": "Repositorio ciudadano y sala de investigación.",
+    "capacity": 30
+  },
+  {
+    "id": "cafe_central",
+    "name": "Café Coworking Central",
+    "region": "distrito_central",
+    "space_type": "commercial",
+    "owner_npc": "Hugo Méndez",
+    "description": "Espacio de encuentro entre técnicos, periodistas y emprendedores.",
+    "capacity": 30
+  },
+  {
+    "id": "residencia_centro",
+    "name": "Edificio Residencial Sol",
+    "region": "distrito_central",
+    "space_type": "private",
+    "owner_npc": "Marta Soler",
+    "description": "Bloque de apartamentos céntricos.",
+    "capacity": 24
+  },
+  {
+    "id": "laboratorio_campus",
+    "name": "Laboratorio Abierto del Campus",
+    "region": "campus_cientifico",
+    "space_type": "commercial",
+    "owner_npc": "Dra. Elena Rivas",
+    "description": "Laboratorio de ciencia de materiales y pruebas controladas.",
+    "capacity": 20
+  },
+  {
+    "id": "residencia_campus",
+    "name": "Residencia Universitaria Norte",
+    "region": "campus_cientifico",
+    "space_type": "private",
+    "owner_npc": "Dra. Elena Rivas",
+    "description": "Alojamiento de investigadores y doctorandos.",
+    "capacity": 24
+  },
+  {
+    "id": "planta_prototipos",
+    "name": "Planta de Prototipado Industrial",
+    "region": "parque_industrial",
+    "space_type": "commercial",
+    "owner_npc": "Javier Ortiz",
+    "description": "Talleres CNC, hornos de inducción y banco de pruebas.",
+    "capacity": 25
+  },
+  {
+    "id": "residencia_obrera",
+    "name": "Cooperativa de Viviendas Este",
+    "region": "parque_industrial",
+    "space_type": "private",
+    "owner_npc": "Javier Ortiz",
+    "description": "Bloque residencial de técnicos industriales.",
+    "capacity": 24
+  },
+  {
+    "id": "centro_logistico",
+    "name": "Centro de Control Logístico",
+    "region": "puerto_logistico",
+    "space_type": "commercial",
+    "owner_npc": "Sofía Pardo",
+    "description": "Gestión de cadenas de suministro y contenedores.",
+    "capacity": 20
+  },
+  {
+    "id": "clinica_urbana",
+    "name": "Clínica de Salud Comunitaria",
+    "region": "distrito_central",
+    "space_type": "commercial",
+    "owner_npc": "Dra. Nadia Benítez",
+    "description": "Centro médico de atención primaria y prevención.",
+    "capacity": 20
+  }
+]

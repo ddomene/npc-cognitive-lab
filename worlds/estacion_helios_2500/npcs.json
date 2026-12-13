@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Dr. Mateo Silva",
+    "age": 42,
+    "gender": "Masculino",
+    "role": "Físico de Materiales e Investigador",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "modulo_laboratorio",
+    "hobby": "Analizar anomalías térmicas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.45,
+      "arousal": 0.45,
+      "dominance": 0.68
+    },
+    "family_name": "Silva"
+  },
+  {
+    "name": "Ing. Sora Takahashi",
+    "age": 35,
+    "gender": "Femenino",
+    "role": "Ingeniera de Soporte Vital y Fusión",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "taller_soporte_vital",
+    "hobby": "Diseñar mecanismos resilientes",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.42,
+      "arousal": 0.48,
+      "dominance": 0.64
+    },
+    "family_name": "Takahashi"
+  },
+  {
+    "name": "Delegada Lyra Chen",
+    "age": 48,
+    "gender": "Femenino",
+    "role": "Delegada de Asamblea y Mediadora",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "agora_biodomo",
+    "hobby": "Historia comparada de civilizaciones",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.4,
+      "arousal": 0.4,
+      "dominance": 0.78
+    },
+    "family_name": "Chen"
+  },
+  {
+    "name": "Dra. Amina Okafor",
+    "age": 39,
+    "gender": "Femenino",
+    "role": "Médica y Bióloga de Biodomos",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "clinica_biodomo",
+    "hobby": "Cultivo hidropónico y medicina preventiva",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.46,
+      "arousal": 0.38,
+      "dominance": 0.65
+    },
+    "family_name": "Okafor"
+  },
+  {
+    "name": "Piloto Kael Vance",
+    "age": 34,
+    "gender": "Masculino",
+    "role": "Piloto de Lanzadera Logística",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "hangar_logistico",
+    "hobby": "Cartografía orbital",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.44,
+      "arousal": 0.54,
+      "dominance": 0.62
+    },
+    "family_name": "Vance"
+  },
+  {
+    "name": "Nora Silva",
+    "age": 22,
+    "gender": "Femenino",
+    "role": "Archivista Histórica Cuántica",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "agora_biodomo",
+    "hobby": "Preservar crónicas y ensayos",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.5,
+      "arousal": 0.44,
+      "dominance": 0.52
+    },
+    "family_name": "Silva"
+  },
+  {
+    "name": "Comandante Erik Lind",
+    "age": 46,
+    "gender": "Masculino",
+    "role": "Comandante de Seguridad de Estación",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "hangar_logistico",
+    "hobby": "Protocolos de emergencia",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.3,
+      "arousal": 0.5,
+      "dominance": 0.76
+    },
+    "family_name": "Lind"
+  },
+  {
+    "name": "Tomasz Kowalski",
+    "age": 31,
+    "gender": "Masculino",
+    "role": "Técnico de Suministros y Minería",
+    "residence_id": "habitaculos_alfa",
+    "workplace_id": "taller_soporte_vital",
+    "hobby": "Refinado de minerales espaciales",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.38,
+      "arousal": 0.46,
+      "dominance": 0.58
+    },
+    "family_name": "Kowalski"
+  }
+]

@@ -122,8 +122,9 @@ async function refreshV2Dashboard() {
   const targetEra = (sel && sel.value) || "contemporary_2026";
 
   try {
-    const [eraR, sciR, rulesR, socR, msR, histR] = await Promise.all([
+    const [eraR, worldsR, sciR, rulesR, socR, msR, histR] = await Promise.all([
       _v2FetchJson("/api/v2/era"),
+      _v2FetchJson("/api/v2/worlds"),
       _v2FetchJson("/api/v2/science"),
       _v2FetchJson("/api/v2/rules"),
       _v2FetchJson("/api/v2/societies"),
@@ -131,16 +132,35 @@ async function refreshV2Dashboard() {
       _v2FetchJson("/api/v2/history?limit=15"),
     ]);
 
+    if (worldsR.ok) {
+      const wSel = document.getElementById("v2-world-select");
+      if (wSel && Array.isArray(worldsR.data.worlds)) {
+        const prevChoice = wSel.dataset.userPicked ? wSel.value : worldsR.data.active_scenario_id;
+        wSel.innerHTML = "";
+        worldsR.data.worlds.forEach((w) => {
+          const opt = document.createElement("option");
+          opt.value = w.scenario_id;
+          const tag = w.society_id ? " [Sociedad]" : "";
+          opt.textContent = `${w.name}${tag} — ${w.biomes_count} biomas · ${w.locations_count} salas · ${w.plots_count} solares · ${w.npcs_count} NPCs`;
+          wSel.appendChild(opt);
+        });
+        if (prevChoice && worldsR.data.worlds.some((w) => w.scenario_id === prevChoice)) {
+          wSel.value = prevChoice;
+        }
+        wSel.onchange = () => { wSel.dataset.userPicked = "1"; };
+      }
+    }
+
     if (eraR.ok) {
       const e = eraR.data;
       const cm = e.communication_profile || {};
       const tr = e.travel_profile || {};
       statusEl.innerHTML =
-        `<div><strong>${_v2Esc(e.era_name)}</strong> (<code>${_v2Esc(e.era_id)}</code> · Motor v${_v2Esc(e.engine_version)})</div>` +
+        `<div><strong>${_v2Esc(e.scenario_name || e.era_name)}</strong> (<code>${_v2Esc(e.scenario_id)}</code> · <code>${_v2Esc(e.era_id)}</code> · Motor v${_v2Esc(e.engine_version)})</div>` +
         `<div style="margin-top:0.35rem; color:#94a3b8;">Año: <strong style="color:#fbbf24;">${_v2Esc(e.formatted_calendar_year)}</strong> · ` +
         `Moneda: <strong>${_v2Esc(e.currency && e.currency.name)} (${_v2Esc(e.currency && e.currency.symbol)})</strong> · ` +
-        `Población: <strong>${Number(e.npcs_count || 0)}</strong> · Instituciones: <strong>${Number(e.institutions_count || 0)}</strong> · Migraciones: <strong>${(e.migrations || []).length}</strong></div>` +
-        `<div style="margin-top:0.25rem; color:#94a3b8;">Difusión inter-regional: <strong>${cm.cross_region_enabled ? "Activa" : "Solo local/oral"}</strong> · Velocidad viaje: <strong>${Number(tr.speed_multiplier || 1)}x</strong></div>`;
+        `Biomas: <strong>${Number(e.biomes_count || 0)}</strong> · Salas: <strong>${Number(e.locations_count || 0)}</strong> · Solares: <strong>${Number(e.plots_count || 0)}</strong> · NPCs: <strong>${Number(e.npcs_count || 0)}</strong></div>` +
+        `<div style="margin-top:0.25rem; color:#94a3b8;">Difusión inter-regional: <strong>${cm.cross_region_enabled ? "Activa" : "Solo local/oral"}</strong> · Velocidad viaje: <strong>${Number(tr.speed_multiplier || 1)}x</strong> · Migraciones: <strong>${(e.migrations || []).length}</strong></div>`;
     }
 
     if (sciR.ok && sciEl) {
@@ -174,9 +194,12 @@ async function refreshV2Dashboard() {
 
     if (socR.ok && socEl) {
       const ov = socR.data;
-      const rows = (ov.societies || []).map((s) =>
-        `<li><strong>${_v2Esc(s.name)}</strong> [<code>${_v2Esc(s.era_id)}</code>] · Pob: ${Number(s.population || 0)} · Apertura: ${Number(s.openness || 0)} · Espec: ${_v2Esc((s.specializations || []).join(", ") || "en desarrollo")}</li>`
-      ).join("");
+      const rows = (ov.societies || []).map((s) => {
+        const visitBtn = s.scenario_id
+          ? ` <button class="btn btn-secondary btn-sm" style="padding:0.1rem 0.45rem; font-size:0.68rem;" onclick="v2LoadWorldById('${_v2Esc(s.scenario_id)}')">🧭 Visitar</button>`
+          : "";
+        return `<li><strong>${_v2Esc(s.name)}</strong> [<code>${_v2Esc(s.era_id)}</code>] · Pob: ${Number(s.population || 0)} · Apertura: ${Number(s.openness || 0)} · Espec: ${_v2Esc((s.specializations || []).join(", ") || "en desarrollo")}${visitBtn}</li>`;
+      }).join("");
       socEl.innerHTML =
         `<div>Desfase asíncrono de épocas: <strong style="color:${ov.has_asynchronous_era_lag ? "#fbbf24" : "#94a3b8"};">${ov.has_asynchronous_era_lag ? "SÍ (divergencia activa)" : "Alineadas"}</strong></div>` +
         `<ul style="margin:0.4rem 0 0 1.1rem; font-size:0.75rem;">${rows}</ul>`;
@@ -258,7 +281,38 @@ async function v2ResetScenario() {
       ? `Escenario nativo cargado: ${r.data.scenario_id} (${r.data.era_id}) · Sala inicial: ${r.data.default_location_id}`
       : `Error cargando escenario (${r.status}): ${(r.data && r.data.error) || JSON.stringify(r.data)}`;
   }
+  const wSel = document.getElementById("v2-world-select");
+  if (wSel) delete wSel.dataset.userPicked;
   await _v2SyncGlobalUI();
+}
+
+async function v2LoadWorldById(scenarioId) {
+  const out = document.getElementById("v2-multiscale-output");
+  if (!scenarioId) return;
+  const r = await _v2FetchJson("/api/v2/world/reset", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scenario_id: scenarioId }),
+  });
+  if (out) {
+    out.dataset.userRan = "1";
+    const st = (r.data && r.data.era_status) || {};
+    out.textContent = r.ok
+      ? `Mundo cargado: ${st.scenario_name || scenarioId} (${st.biomes_count || 0} biomas · ${st.locations_count || 0} salas · ${st.plots_count || 0} solares · ${st.npcs_count || 0} NPCs)`
+      : `Error cargando mundo (${r.status}): ${(r.data && r.data.error) || JSON.stringify(r.data)}`;
+  }
+  const wSel = document.getElementById("v2-world-select");
+  if (wSel) {
+    delete wSel.dataset.userPicked;
+    wSel.value = scenarioId;
+  }
+  await _v2SyncGlobalUI();
+}
+
+async function v2LoadSelectedWorld() {
+  const wSel = document.getElementById("v2-world-select");
+  if (!wSel || !wSel.value) return;
+  await v2LoadWorldById(wSel.value);
 }
 
 async function v2AdvanceMultiscale() {

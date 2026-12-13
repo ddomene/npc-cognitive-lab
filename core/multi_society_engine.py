@@ -35,6 +35,7 @@ class SocietyProfile:
     specializations: List[str] = field(default_factory=list)
     specialists: List[str] = field(default_factory=list)
     innovation_index: float = 0.0
+    scenario_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -83,6 +84,7 @@ class MultiSocietyEngine:
                 openness=0.72,
                 institutions_count=3,
                 specialists=["Maestra Ingrid", "Forjador Kael"],
+                scenario_id="soc_forja_alta",
             ),
             SocietyProfile(
                 society_id="soc_valle_fluvial",
@@ -95,6 +97,7 @@ class MultiSocietyEngine:
                 openness=0.78,
                 institutions_count=3,
                 specialists=["Hidróloga Mireia", "Agrónomo Darío"],
+                scenario_id="soc_valle_fluvial",
             ),
             SocietyProfile(
                 society_id="soc_isla_bruma",
@@ -107,6 +110,7 @@ class MultiSocietyEngine:
                 openness=0.22,
                 institutions_count=2,
                 specialists=["Navegante Orfeo"],
+                scenario_id="soc_isla_bruma",
             ),
         ]
         for s in defaults:

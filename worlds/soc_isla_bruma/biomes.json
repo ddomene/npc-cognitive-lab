@@ -1,0 +1,76 @@
+{
+  "biomes": [
+    {
+      "id": "rada_bruma",
+      "name": "Rada de la Bruma y Astilleros",
+      "short_name": "Rada Bruma",
+      "bioma": "Cala brumosa y arrecifes",
+      "icon": "🌫️",
+      "coords_2d": {
+        "x": 340,
+        "y": 330
+      },
+      "color": "#0ea5e9",
+      "description": "Puerto natural protegido por escollos y niebla marina casi permanente.",
+      "refuge_location_id": "casa_astrolabio",
+      "refuge_name": "Casa del Astrolabio",
+      "leisure_location_id": "muelle_bruma",
+      "terrain_type": "insular_arrecifes",
+      "temperature_offset": 2.0,
+      "initial_weather": "niebla",
+      "climate_weights": {
+        "niebla": 40,
+        "viento_fuerte": 25,
+        "lluvia_suave": 15,
+        "parcial_nublado": 10,
+        "despejado": 10
+      },
+      "neighbors": [
+        "acantilado_faro"
+      ]
+    },
+    {
+      "id": "acantilado_faro",
+      "name": "Acantilados del Faro y Observatorio",
+      "short_name": "Faro Alto",
+      "bioma": "Riscos marinos y atalaya astronómica",
+      "icon": "🗼",
+      "coords_2d": {
+        "x": 620,
+        "y": 270
+      },
+      "color": "#6366f1",
+      "description": "Cimas barridas por el viento marino desde donde se cartografían estrellas y corrientes.",
+      "refuge_location_id": "faro_observatorio_bruma",
+      "refuge_name": "Faro y Observatorio de la Bruma",
+      "leisure_location_id": "muelle_bruma",
+      "terrain_type": "maritimo_costero",
+      "temperature_offset": -0.5,
+      "initial_weather": "viento_fuerte",
+      "climate_weights": {
+        "viento_fuerte": 40,
+        "niebla": 25,
+        "despejado": 20,
+        "tormenta": 15
+      },
+      "neighbors": [
+        "rada_bruma"
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "pass_rada_faro",
+      "from_biome": "rada_bruma",
+      "to_biome": "acantilado_faro",
+      "name": "Escalinata de la Niebla",
+      "pass_type": "high_mountain_pass",
+      "distance_km": 2.2,
+      "blocked_by": [
+        "tormenta",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Golpes de mar y vendaval cierran la senda del acantilado."
+    }
+  ]
+}

@@ -69,13 +69,17 @@ class WorldServer:
         self.state_lock = threading.RLock()
         self.engine_version: str = ENGINE_VERSION
         self.schema_version: int = SCHEMA_VERSION
-        self.era_package: EraPackage = era_package if era_package is not None else EraRegistry.get_era(era_id)
-        self.scenario: Scenario = (
-            scenario
-            if scenario is not None
-            else EraRegistry.get_scenario(scenario_id=scenario_id, era_id=self.era_package.era_id)
-        )
+        if scenario is not None:
+            self.scenario: Scenario = scenario
+            self.era_package: EraPackage = era_package if era_package is not None else EraRegistry.get_era(scenario.era_id or era_id)
+        elif scenario_id is not None:
+            self.scenario = EraRegistry.get_scenario(scenario_id=scenario_id, era_id=era_id)
+            self.era_package = era_package if era_package is not None else EraRegistry.get_era(self.scenario.era_id)
+        else:
+            self.era_package = era_package if era_package is not None else EraRegistry.get_era(era_id)
+            self.scenario = EraRegistry.get_scenario(scenario_id=None, era_id=self.era_package.era_id)
         self.migrations: List[MigrationRecord] = []
+        self.topology: SpatialTopologyNetwork = SpatialTopologyNetwork.from_scenario(self.scenario)
 
         self.locations: Dict[str, LocationSpace] = {}
         self.buildable_plots: Dict[str, BuildablePlot] = {}
@@ -98,6 +102,8 @@ class WorldServer:
             start_year=start_year,
             year_suffix=self.era_package.calendar.year_suffix,
             custom_biomes=custom_biomes,
+            topology=self.topology,
+            hub_biome_id=self.topology.hub_biome_id,
         )
         self.governance = GovernanceEngine(
             factions_catalog=self.era_package.factions,
@@ -130,19 +136,7 @@ class WorldServer:
         self._initialize_world_state()
 
     def _initialize_world_state(self):
-        if self.scenario.use_default_aethelgard_catalog:
-            # 1. Cargar las 162 Ubicaciones en los 20 Biomas desde world_catalog
-            for loc in get_all_locations():
-                self.locations[loc.id] = loc
-
-            # 2. Cargar los 100 Solares Edificables en los 20 Biomas
-            for p in get_all_plots():
-                self.buildable_plots[p.id] = p
-
-            # 3. Cargar el Censo Completo de los 205 NPCs con Clanes y Familias
-            for n in get_all_npcs():
-                self.npcs[n["name"]] = n
-        else:
+        if self.scenario.locations:
             locs, plots = build_locations_and_plots_from_scenario(self.scenario)
             for loc in locs:
                 self.locations[loc.id] = loc
@@ -150,6 +144,13 @@ class WorldServer:
                 self.buildable_plots[p.id] = p
             for n in self.scenario.npcs:
                 self.npcs[n["name"]] = dict(n)
+        elif self.scenario.use_default_aethelgard_catalog:
+            for loc in get_all_locations():
+                self.locations[loc.id] = loc
+            for p in get_all_plots():
+                self.buildable_plots[p.id] = p
+            for n in get_all_npcs():
+                self.npcs[n["name"]] = n
 
         # 3b. Fase 6: Asignar facciones / gremios reales según el EraPackage vigente
         self.governance.register_population_factions(self.npcs, self.locations)
@@ -238,17 +239,18 @@ class WorldServer:
             from_loc = self.locations[from_location_id]
             if from_loc.region != loc.region:
                 resilience = float(self.era_package.get_travel_profile().get("weather_resilience", 0.0))
-                route_res = SpatialTopologyNetwork.find_travel_route(
+                route_res = self.topology.find_travel_route(
                     from_loc.region, loc.region, self.chronos.biome_weathers, weather_resilience=resilience
                 )
                 if not route_res.get("can_travel", True):
+                    dest_biome = self.topology.biomes.get(loc.region, loc)
                     return {
                         "allowed": False,
                         "weather_blocked": True,
                         "reason": "camino_cortado_por_temporal",
                         "blocked_reason": route_res.get("blocked_reason"),
                         "message": f"⛔ PASO BLOQUEADO POR TEMPORAL: {route_res.get('blocked_reason')}",
-                        "dialogue": f"Un retén de guardias y vecinos bloquea el paso: '¡Alto ahí, viajero! {route_res.get('blocked_reason')} Nadie puede cruzar hacia {SpatialTopologyNetwork.BIOMES.get(loc.region, loc).name} hasta que amanse el temporal. Se aconseja tomar refugio en {route_res.get('recommended_refuge_name')}.'",
+                        "dialogue": f"Un retén de guardias y vecinos bloquea el paso: '¡Alto ahí, viajero! {route_res.get('blocked_reason')} Nadie puede cruzar hacia {dest_biome.name} hasta que amanse el temporal. Se aconseja tomar refugio en {route_res.get('recommended_refuge_name')}.'",
                         "recommended_refuge_id": route_res.get("recommended_refuge_id"),
                         "recommended_refuge_name": route_res.get("recommended_refuge_name")
                     }

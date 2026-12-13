@@ -1,0 +1,133 @@
+{
+  "biomes": [
+    {
+      "id": "ribera_canales",
+      "name": "Ribera de los Canales y Molinos",
+      "short_name": "Ribera",
+      "bioma": "Cuenca fluvial irrigada",
+      "icon": "💧",
+      "coords_2d": {
+        "x": 450,
+        "y": 320
+      },
+      "color": "#06b6d4",
+      "description": "Compuertas hidráulicas, molinos harineros de agua y lonja de grano.",
+      "refuge_location_id": "casa_aguas_ribera",
+      "refuge_name": "Casa de las Aguas",
+      "leisure_location_id": "mercado_fluvial",
+      "terrain_type": "fluvial_lacustre",
+      "temperature_offset": 0.5,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "lluvia_suave": 20,
+        "niebla": 10,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "vegas_cereal",
+        "huertas_terrazas"
+      ]
+    },
+    {
+      "id": "vegas_cereal",
+      "name": "Vegas Doradas de Cereal",
+      "short_name": "Vegas",
+      "bioma": "Llanura aluvial fértil",
+      "icon": "🌾",
+      "coords_2d": {
+        "x": 690,
+        "y": 250
+      },
+      "color": "#eab308",
+      "description": "Extensas praderas de trigo, cebada y silos cooperativos.",
+      "refuge_location_id": "silo_cooperativo",
+      "refuge_name": "Gran Silo Cooperativo",
+      "leisure_location_id": "mercado_fluvial",
+      "terrain_type": "cultivo_tierras_altas",
+      "temperature_offset": 1.5,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 45,
+        "parcial_nublado": 25,
+        "lluvia_suave": 15,
+        "viento_fuerte": 10,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "ribera_canales",
+        "huertas_terrazas"
+      ]
+    },
+    {
+      "id": "huertas_terrazas",
+      "name": "Terrazas Botánicas y Viveros",
+      "short_name": "Terrazas",
+      "bioma": "Colinas aterrazadas con riego por gravedad",
+      "icon": "🌱",
+      "coords_2d": {
+        "x": 230,
+        "y": 370
+      },
+      "color": "#10b981",
+      "description": "Semilleros experimentales, injertos frutales y botánica aplicada.",
+      "refuge_location_id": "estacion_agronomia",
+      "refuge_name": "Estación de Agronomía",
+      "leisure_location_id": "mercado_fluvial",
+      "terrain_type": "pradera_templada",
+      "temperature_offset": 0.0,
+      "initial_weather": "parcial_nublado",
+      "climate_weights": {
+        "despejado": 30,
+        "parcial_nublado": 35,
+        "lluvia_suave": 25,
+        "niebla": 5,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "ribera_canales",
+        "vegas_cereal"
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "pass_ribera_vegas",
+      "from_biome": "ribera_canales",
+      "to_biome": "vegas_cereal",
+      "name": "Camino de Sirga del Canal Mayor",
+      "pass_type": "road",
+      "distance_km": 3.0,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Crecida del canal anega el camino de sirga."
+    },
+    {
+      "id": "pass_ribera_terrazas",
+      "from_biome": "ribera_canales",
+      "to_biome": "huertas_terrazas",
+      "name": "Puente del Acueducto Verde",
+      "pass_type": "road",
+      "distance_km": 2.7,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Desbordamiento temporal cierra el puente bajo."
+    },
+    {
+      "id": "pass_vegas_terrazas",
+      "from_biome": "vegas_cereal",
+      "to_biome": "huertas_terrazas",
+      "name": "Senda de los Semilleros",
+      "pass_type": "road",
+      "distance_km": 4.4,
+      "blocked_by": [
+        "tormenta",
+        "niebla"
+      ],
+      "hazard_narrative": "Barro espeso dificulta el paso de carretas."
+    }
+  ]
+}

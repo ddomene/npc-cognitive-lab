@@ -1,0 +1,175 @@
+{
+  "biomes": [
+    {
+      "id": "distrito_central",
+      "name": "Distrito Central",
+      "short_name": "Centro",
+      "icon": "🏙️",
+      "coords_2d": {
+        "x": 450,
+        "y": 300
+      },
+      "color": "#2563eb",
+      "description": "Núcleo cívico con el ayuntamiento, la hemeroteca digital y plazas peatonales.",
+      "refuge_location_id": "biblioteca_civica",
+      "refuge_name": "Biblioteca y Hemeroteca Cívica",
+      "terrain_type": "urbano",
+      "leisure_location_id": "cafe_central",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "campus_cientifico",
+        "parque_industrial",
+        "puerto_logistico"
+      ],
+      "bioma": "urbano",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    },
+    {
+      "id": "campus_cientifico",
+      "name": "Campus Universitario",
+      "short_name": "Campus",
+      "icon": "🔬",
+      "coords_2d": {
+        "x": 660,
+        "y": 220
+      },
+      "color": "#7c3aed",
+      "description": "Laboratorios abiertos de materiales, energía limpia y computación.",
+      "refuge_location_id": "laboratorio_campus",
+      "refuge_name": "Laboratorio Abierto del Campus",
+      "terrain_type": "urbano",
+      "leisure_location_id": "cafe_central",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "distrito_central",
+        "parque_industrial"
+      ],
+      "bioma": "urbano",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    },
+    {
+      "id": "parque_industrial",
+      "name": "Parque Industrial Limpio",
+      "short_name": "Industria",
+      "icon": "🏭",
+      "coords_2d": {
+        "x": 660,
+        "y": 420
+      },
+      "color": "#475569",
+      "description": "Plantas de prototipado, talleres CNC y subestaciones eléctricas.",
+      "refuge_location_id": "planta_prototipos",
+      "refuge_name": "Planta de Prototipado Industrial",
+      "terrain_type": "industrial",
+      "leisure_location_id": "cafe_central",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "distrito_central",
+        "campus_cientifico"
+      ],
+      "bioma": "industrial",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    },
+    {
+      "id": "puerto_logistico",
+      "name": "Terminal Portuaria Automatizada",
+      "short_name": "Puerto",
+      "icon": "🚢",
+      "coords_2d": {
+        "x": 220,
+        "y": 360
+      },
+      "color": "#0891b2",
+      "description": "Centro intermodal de contenedores, aduanas y comercio internacional.",
+      "refuge_location_id": "centro_logistico",
+      "refuge_name": "Centro de Control Logístico",
+      "terrain_type": "costa",
+      "leisure_location_id": "cafe_central",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "distrito_central"
+      ],
+      "bioma": "costa",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    }
+  ],
+  "passes": [
+    {
+      "id": "linea_metro_campus",
+      "from_biome": "distrito_central",
+      "to_biome": "campus_cientifico",
+      "name": "Línea Metro-Bús Universitaria",
+      "pass_type": "transit_corridor",
+      "distance_km": 3.2,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Incidencia eléctrica temporal en la línea de superficie."
+    },
+    {
+      "id": "anillo_industrial",
+      "from_biome": "distrito_central",
+      "to_biome": "parque_industrial",
+      "name": "Avenida Intermodal Este",
+      "pass_type": "road",
+      "distance_km": 4.5,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Retención por alerta meteorológica en los accesos industriales."
+    },
+    {
+      "id": "corredor_puerto",
+      "from_biome": "distrito_central",
+      "to_biome": "puerto_logistico",
+      "name": "Corredor Ferroviario del Puerto",
+      "pass_type": "transit_corridor",
+      "distance_km": 5.0,
+      "blocked_by": [
+        "tormenta",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Ráfagas extremas obligan a detener temporalmente las grúas y lanzaderas portuarias."
+    },
+    {
+      "id": "enlace_campus_industria",
+      "from_biome": "campus_cientifico",
+      "to_biome": "parque_industrial",
+      "name": "Pasarela de Transferencia Tecnológica",
+      "pass_type": "road",
+      "distance_km": 2.6,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Corte puntual por temporal eléctrico."
+    }
+  ]
+}

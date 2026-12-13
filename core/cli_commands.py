@@ -786,7 +786,7 @@ def _cmd_politics(cli: Any, args: str) -> bool:
         f"Arancel Caravanas: {int(g['caravan_tariff_rate']*100)}% | Tope Precios: {g['price_cap_multiplier']}x | "
         f"Subsidio Harina: {'ACTIVO' if g['flour_subsidy_active'] else 'inactivo'}"
     )
-    print("  Facciones (205 habitantes):", ", ".join(f"{f['icon']} {f['id']}={f['members_count']}" for f in g["factions"]))
+    print(f"  Facciones ({len(cli.world_server.npcs)} habitantes):", ", ".join(f"{f['icon']} {f['id']}={f['members_count']}" for f in g["factions"]))
     if st["climate_disrupted_biomes"]:
         print(f"  ⚠️ Biomas con rutas cortadas por temporal: {', '.join(st['climate_disrupted_biomes'])}")
     if g["boycotted_entities"]:
@@ -1020,13 +1020,54 @@ def _cmd_era(cli: Any, args: str) -> bool:
         except ValueError as ve:
             print(f"✖ {ve}")
         return True
+    if len(parts) >= 2 and parts[0].lower() == "reset":
+        from core.era_engine import EraRegistry
+        from core.services.era_world_service import reset_world_to_era
+        target = parts[1].strip()
+        try:
+            if target in set(EraRegistry.list_scenario_ids()):
+                res = reset_world_to_era(ws, scenario_id=target, city_market=cli.city_market)
+            else:
+                res = reset_world_to_era(ws, era_id=target, city_market=cli.city_market)
+            cli.player_location = res["default_location_id"]
+            if ws.active_agents:
+                cli.agent = next(iter(ws.active_agents.values()))
+            st_new = res["era_status"]
+            print(
+                f"✔ Mundo recargado: {st_new['scenario_name']} ({st_new['scenario_id']}) · "
+                f"{st_new['biomes_count']} biomas, {st_new['locations_count']} salas, "
+                f"{st_new['plots_count']} solares, {st_new['npcs_count']} NPCs."
+            )
+        except ValueError as ve:
+            print(f"✖ {ve}")
+        return True
     st = ws.get_era_status()
     print(
         f"\n=== Motor Multiépoca v{st['engine_version']} (Esquema v{st['schema_version']}) ===\n"
         f"  Época: {st['era_name']} ({st['era_id']}) | Escenario: {st['scenario_name']} ({st['scenario_id']})\n"
         f"  Año calendario: {st['formatted_calendar_year']} | Moneda: {st['currency']['name']} ({st['currency']['symbol']})\n"
-        f"  Población: {st['npcs_count']} | Lugares: {st['locations_count']} | Instituciones: {st['institutions_count']} | Migraciones: {len(st['migrations'])}"
+        f"  Biomas: {st['biomes_count']} | Pasos: {st['passes_count']} | Salas: {st['locations_count']} | Solares: {st['plots_count']} | Población: {st['npcs_count']}"
     )
+    return True
+
+
+def _cmd_worlds(cli: Any, args: str) -> bool:
+    from core.era_engine import EraRegistry
+    parts = args.split()
+    if len(parts) >= 2 and parts[0].lower() in ("load", "use", "reset"):
+        return _cmd_era(cli, f"reset {parts[1]}")
+    worlds = EraRegistry.list_worlds_summary()
+    active_sid = cli.world_server.scenario.scenario_id
+    print(f"\n=== Catálogo Declarativo de Mundos y Sociedades (`worlds/` — {len(worlds)} paquetes) ===")
+    for w in worlds:
+        mark = "★" if w["scenario_id"] == active_sid else "•"
+        soc_tag = f" [sociedad:{w['society_id']}]" if w.get("society_id") else ""
+        print(
+            f"  {mark} {w['scenario_id']:<26} | {w['name']} ({w['era_id']}{soc_tag}) — "
+            f"{w['biomes_count']} biomas, {w['passes_count']} pasos, {w['locations_count']} salas, "
+            f"{w['plots_count']} solares, {w['npcs_count']} NPCs"
+        )
+    print("  Usa `/worlds load <world_id>` para cargar cualquier mundo o sociedad en caliente.")
     return True
 
 
@@ -1232,6 +1273,7 @@ CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/crime": _cmd_crime,
     "/compare_baseline": _cmd_compare_baseline,
     "/era": _cmd_era,
+    "/worlds": _cmd_worlds,
     "/chronicle": _cmd_chronicle,
     "/science": _cmd_science,
     "/timeskip": _cmd_timeskip,

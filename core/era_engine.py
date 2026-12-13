@@ -13,7 +13,7 @@ Inspirado en los principios de diseño del Documento Conceptual
     Aethelgard Medieval 1200, Contemporáneo 2026) o migrar un mundo en evolución continua
     a otra época sin borrar NPCs, familias, relaciones ni historia registrada.
 """
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field, asdict, fields as dc_fields
 from typing import Any, Dict, List, Optional, Tuple
 import copy
 import json
@@ -21,6 +21,7 @@ import os
 import time
 
 from core.world_catalog import LocationSpace, BuildablePlot
+from core.world_loader import WORLDS_DIR, discover_world_ids, list_worlds_summary, load_world_package
 
 ENGINE_VERSION = "2.0.0"
 SCHEMA_VERSION = 2
@@ -68,6 +69,23 @@ class BiomeSpec:
         "despejado": 35, "parcial_nublado": 30, "nublado": 15, "lluvia_suave": 15, "tormenta": 5
     })
     neighbors: List[str] = field(default_factory=list)
+    bioma: str = ""
+    temperature_offset: float = 0.0
+    initial_weather: str = "despejado"
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "BiomeSpec":
+        valid = {f.name for f in dc_fields(cls)}
+        filtered = {k: copy.deepcopy(v) for k, v in data.items() if k in valid}
+        if "coords_2d" not in filtered or not isinstance(filtered["coords_2d"], dict):
+            filtered["coords_2d"] = {"x": 450, "y": 320}
+        filtered.setdefault("short_name", filtered.get("name", filtered.get("id", "Bioma")))
+        filtered.setdefault("icon", "🗺️")
+        filtered.setdefault("color", "#10b981")
+        filtered.setdefault("description", "")
+        filtered.setdefault("refuge_location_id", "")
+        filtered.setdefault("refuge_name", filtered.get("name", ""))
+        return cls(**filtered)
 
 
 @dataclass
@@ -178,7 +196,10 @@ class Scenario:
     seed: int = 42
     demography_mode: str = "lab"         # "lab" | "realistic"
     use_default_aethelgard_catalog: bool = False
+    society_id: Optional[str] = None
+    hub_biome_id: Optional[str] = None
     biomes: Dict[str, BiomeSpec] = field(default_factory=dict)
+    passes: List[Dict[str, Any]] = field(default_factory=list)
     locations: List[Dict[str, Any]] = field(default_factory=list)
     plots: List[Dict[str, Any]] = field(default_factory=list)
     npcs: List[Dict[str, Any]] = field(default_factory=list)
@@ -191,11 +212,23 @@ class Scenario:
     def from_dict(cls, data: Dict[str, Any]) -> "Scenario":
         d = copy.deepcopy(data)
         raw_biomes = d.get("biomes", {})
-        d["biomes"] = {
-            bid: (BiomeSpec(**b) if isinstance(b, dict) else b)
-            for bid, b in raw_biomes.items()
-        }
-        return cls(**d)
+        if isinstance(raw_biomes, list):
+            biomes_dict = {
+                b["id"]: (b if isinstance(b, BiomeSpec) else BiomeSpec.from_dict(b))
+                for b in raw_biomes
+                if (isinstance(b, BiomeSpec) or (isinstance(b, dict) and b.get("id")))
+            }
+        else:
+            biomes_dict = {
+                bid: (b if isinstance(b, BiomeSpec) else BiomeSpec.from_dict(b))
+                for bid, b in (raw_biomes or {}).items()
+            }
+        d["biomes"] = biomes_dict
+        if not d.get("hub_biome_id") and biomes_dict:
+            d["hub_biome_id"] = next(iter(biomes_dict.keys()))
+        valid = {f.name for f in dc_fields(cls)}
+        filtered = {k: v for k, v in d.items() if k in valid}
+        return cls(**filtered)
 
 
 @dataclass
@@ -222,7 +255,7 @@ def _build_aethelgard_medieval_era() -> EraPackage:
         era_id="aethelgard_medieval",
         version="1.0.0",
         name="Aethelgard — Plena Edad Media Gremial",
-        description="Sociedad preindustrial de 20 biomas con gremios artesanales, cámara mercantil, guardia comarcal y círculo erudito.",
+        description="Sociedad preindustrial multi-bioma con gremios artesanales, cámara mercantil, guardia comarcal y círculo erudito.",
         currency=CurrencySpec(name="Monedas de Plata", symbol="MP", unit_label="plata", exchange_scale_vs_silver=1.0),
         calendar=CalendarSpec(ticks_per_day=96, days_per_year=365, start_year=1200, year_suffix="d. C.", era_label="Edad Media Gremial"),
         factions={
@@ -614,260 +647,30 @@ def _build_future_2500_era() -> EraPackage:
     )
 
 
+def _load_scenario_from_world_pack(world_id: str, worlds_dir: str = WORLDS_DIR) -> Scenario:
+    """Construye un `Scenario` completo desde un paquete declarativo en `worlds/<world_id>/`."""
+    pkg = load_world_package(world_id, worlds_dir=worlds_dir)
+    return Scenario.from_dict(pkg)
+
+
 def _build_future_scenario() -> Scenario:
-    """Escenario independiente Año 2500: Estación Helios (3 sectores, 6 módulos, 8 NPCs)."""
-    biomes = {
-        "anillo_biodomo": BiomeSpec(
-            id="anillo_biodomo", name="Anillo Biodomo Alfa", short_name="Biodomo", icon="🌿",
-            coords_2d={"x": 420, "y": 300}, color="#10b981",
-            description="Jardines hidropónicos, ágora cívica y residencias presurizadas.",
-            refuge_location_id="agora_biodomo", refuge_name="Ágora del Biodomo Alfa",
-            leisure_location_id="agora_biodomo", terrain_type="urbano",
-            neighbors=["sector_ciencia", "muelle_orbital"],
-        ),
-        "sector_ciencia": BiomeSpec(
-            id="sector_ciencia", name="Sector de Ciencia y Fusión", short_name="Ciencia", icon="⚛️",
-            coords_2d={"x": 680, "y": 240}, color="#6366f1",
-            description="Laboratorios de materiales avanzados, reactores y banco experimental.",
-            refuge_location_id="modulo_laboratorio", refuge_name="Laboratorio de Fusión Helios",
-            leisure_location_id="agora_biodomo", terrain_type="industrial",
-            neighbors=["anillo_biodomo", "muelle_orbital"],
-        ),
-        "muelle_orbital": BiomeSpec(
-            id="muelle_orbital", name="Muelle de Lanzaderas", short_name="Muelle", icon="🛰️",
-            coords_2d={"x": 220, "y": 360}, color="#0ea5e9",
-            description="Atraque de cargueros interplanetarios y almacenes de regolito.",
-            refuge_location_id="hangar_logistico", refuge_name="Hangar Logístico Orbital",
-            leisure_location_id="agora_biodomo", terrain_type="costa",
-            neighbors=["anillo_biodomo", "sector_ciencia"],
-        ),
-    }
-    locations = [
-        {"id": "agora_biodomo", "name": "Ágora del Biodomo Alfa", "region": "anillo_biodomo", "space_type": "public", "owner_npc": "Delegada Lyra Chen", "description": "Centro cívico, archivo cuántico y punto de encuentro.", "capacity": 40},
-        {"id": "habitaculos_alfa", "name": "Módulos Residenciales Alfa", "region": "anillo_biodomo", "space_type": "private", "owner_npc": "Delegada Lyra Chen", "description": "Alojamientos familiares presurizados.", "capacity": 24},
-        {"id": "clinica_biodomo", "name": "Clínica Biomédica Helios", "region": "anillo_biodomo", "space_type": "commercial", "owner_npc": "Dra. Amina Okafor", "description": "Soporte médico y adaptación biológica.", "capacity": 20},
-        {"id": "modulo_laboratorio", "name": "Laboratorio de Fusión Helios", "region": "sector_ciencia", "space_type": "commercial", "owner_npc": "Dr. Mateo Silva", "description": "Investigación física, nuevos materiales y reactores.", "capacity": 25},
-        {"id": "taller_soporte_vital", "name": "Taller de Soporte Vital", "region": "sector_ciencia", "space_type": "commercial", "owner_npc": "Ing. Sora Takahashi", "description": "Fabricación aditiva y mantenimiento térmico.", "capacity": 20},
-        {"id": "hangar_logistico", "name": "Hangar Logístico Orbital", "region": "muelle_orbital", "space_type": "commercial", "owner_npc": "Piloto Kael Vance", "description": "Tráfico de materias primas y enlaces entre colonias.", "capacity": 25},
-    ]
-    plots = [
-        {"id": "solar_domo_beta", "name": "Anillo de Expansión Biodomo Beta", "region": "anillo_biodomo", "area_m2": 200, "required_wood": 20, "required_stone": 60},
-    ]
-    npcs = [
-        {"name": "Dr. Mateo Silva", "age": 42, "gender": "Masculino", "role": "Físico de Materiales e Investigador", "residence_id": "habitaculos_alfa", "workplace_id": "modulo_laboratorio", "hobby": "Analizar anomalías térmicas", "shift_type": "diurnal", "pad": {"pleasure": 0.45, "arousal": 0.45, "dominance": 0.68}, "family_name": "Silva"},
-        {"name": "Ing. Sora Takahashi", "age": 35, "gender": "Femenino", "role": "Ingeniera de Soporte Vital y Fusión", "residence_id": "habitaculos_alfa", "workplace_id": "taller_soporte_vital", "hobby": "Diseñar mecanismos resilientes", "shift_type": "diurnal", "pad": {"pleasure": 0.42, "arousal": 0.48, "dominance": 0.64}, "family_name": "Takahashi"},
-        {"name": "Delegada Lyra Chen", "age": 48, "gender": "Femenino", "role": "Delegada de Asamblea y Mediadora", "residence_id": "habitaculos_alfa", "workplace_id": "agora_biodomo", "hobby": "Historia comparada de civilizaciones", "shift_type": "diurnal", "pad": {"pleasure": 0.40, "arousal": 0.40, "dominance": 0.78}, "family_name": "Chen"},
-        {"name": "Dra. Amina Okafor", "age": 39, "gender": "Femenino", "role": "Médica y Bióloga de Biodomos", "residence_id": "habitaculos_alfa", "workplace_id": "clinica_biodomo", "hobby": "Cultivo hidropónico y medicina preventiva", "shift_type": "diurnal", "pad": {"pleasure": 0.46, "arousal": 0.38, "dominance": 0.65}, "family_name": "Okafor"},
-        {"name": "Piloto Kael Vance", "age": 34, "gender": "Masculino", "role": "Piloto de Lanzadera Logística", "residence_id": "habitaculos_alfa", "workplace_id": "hangar_logistico", "hobby": "Cartografía orbital", "shift_type": "nocturnal", "pad": {"pleasure": 0.44, "arousal": 0.54, "dominance": 0.62}, "family_name": "Vance"},
-        {"name": "Nora Silva", "age": 22, "gender": "Femenino", "role": "Archivista Histórica Cuántica", "residence_id": "habitaculos_alfa", "workplace_id": "agora_biodomo", "hobby": "Preservar crónicas y ensayos", "shift_type": "diurnal", "pad": {"pleasure": 0.50, "arousal": 0.44, "dominance": 0.52}, "family_name": "Silva"},
-        {"name": "Comandante Erik Lind", "age": 46, "gender": "Masculino", "role": "Comandante de Seguridad de Estación", "residence_id": "habitaculos_alfa", "workplace_id": "hangar_logistico", "hobby": "Protocolos de emergencia", "shift_type": "nocturnal", "pad": {"pleasure": 0.30, "arousal": 0.50, "dominance": 0.76}, "family_name": "Lind"},
-        {"name": "Tomasz Kowalski", "age": 31, "gender": "Masculino", "role": "Técnico de Suministros y Minería", "residence_id": "habitaculos_alfa", "workplace_id": "taller_soporte_vital", "hobby": "Refinado de minerales espaciales", "shift_type": "diurnal", "pad": {"pleasure": 0.38, "arousal": 0.46, "dominance": 0.58}, "family_name": "Kowalski"},
-    ]
-    return Scenario(
-        scenario_id="estacion_helios_2500",
-        era_id="future_2500",
-        name="Estación Helios (Año 2500)",
-        description="Escenario futurista orbital independiente con biodomos, laboratorios de fusión y redes cuánticas.",
-        mode="independent",
-        start_year=2500,
-        seed=42,
-        demography_mode="lab",
-        use_default_aethelgard_catalog=False,
-        biomes=biomes,
-        locations=locations,
-        plots=plots,
-        npcs=npcs,
-        initial_events=[
-            {"event_type": "founding", "summary": "Inicio del ciclo orbital 2500 en la Estación Helios.", "region": "anillo_biodomo"},
-        ],
-    )
+    """Escenario independiente Año 2500: Estación Helios (cargado desde worlds/estacion_helios_2500/)."""
+    return _load_scenario_from_world_pack("estacion_helios_2500")
 
 
 def _build_antiquity_scenario() -> Scenario:
-    """Escenario jugable completo para Año 100 d. C. (Ostia Nova — 4 biomas, 12 salas, 16 NPCs)."""
-    biomes = {
-        "foro_ciudad": BiomeSpec(
-            id="foro_ciudad", name="Foro de Ostia Nova", short_name="Foro", icon="🏛️",
-            coords_2d={"x": 450, "y": 300}, color="#d97706",
-            description="Corazón cívico porticado con la Curia, las termas y la biblioteca de papiros.",
-            refuge_location_id="termas_publicas", refuge_name="Termas Públicas del Foro",
-            leisure_location_id="termas_publicas", terrain_type="urbano",
-            neighbors=["puerto_antiguo", "campos_olivo", "cantera_marmol"],
-        ),
-        "puerto_antiguo": BiomeSpec(
-            id="puerto_antiguo", name="Puerto de Ánforas", short_name="Puerto", icon="⛵",
-            coords_2d={"x": 220, "y": 360}, color="#0284c7",
-            description="Muelles de piedra, almacenes de grano y astilleros mercantes del Mare Internum.",
-            refuge_location_id="almacen_anforas", refuge_name="Almacén Portuario de Ánforas",
-            leisure_location_id="taberna_marineros", terrain_type="costa",
-            neighbors=["foro_ciudad"],
-        ),
-        "campos_olivo": BiomeSpec(
-            id="campos_olivo", name="Colinas de Olivos", short_name="Olivares", icon="🫒",
-            coords_2d={"x": 680, "y": 240}, color="#65a30d",
-            description="Villas agrícolas, lagares de aceite y hornos cerámicos rurales.",
-            refuge_location_id="villa_olivar", refuge_name="Villa Agrícola de los Olivos",
-            leisure_location_id="termas_publicas", terrain_type="granja",
-            neighbors=["foro_ciudad", "cantera_marmol"],
-        ),
-        "cantera_marmol": BiomeSpec(
-            id="cantera_marmol", name="Cantera de Mármol y Arcilla", short_name="Cantera", icon="⛏️",
-            coords_2d={"x": 680, "y": 420}, color="#64748b",
-            description="Vetas de mármol blanco, arcillas refractarias y hornos de cal.",
-            refuge_location_id="barracones_cantera_antigua", refuge_name="Barracones de Canteros",
-            leisure_location_id="termas_publicas", terrain_type="cantera",
-            neighbors=["foro_ciudad", "campos_olivo"],
-        ),
-    }
-    locations = [
-        {"id": "curia_foro", "name": "Curia del Senado", "region": "foro_ciudad", "space_type": "public", "owner_npc": "Lucio Valerio", "description": "Sala columnada de deliberación y decretos.", "capacity": 30},
-        {"id": "termas_publicas", "name": "Termas Públicas del Foro", "region": "foro_ciudad", "space_type": "commercial", "owner_npc": "Livia", "description": "Centro de baño, tertulia cívica y descanso.", "capacity": 30},
-        {"id": "biblioteca_papiros", "name": "Biblioteca de Papiros del Pórtico", "region": "foro_ciudad", "space_type": "public", "owner_npc": "Hipatia de Ostia", "description": "Archivo de rollos sobre medicina, astronomía y técnica.", "capacity": 20},
-        {"id": "taller_anforas", "name": "Taller de Ánforas y Hornos", "region": "foro_ciudad", "space_type": "commercial", "owner_npc": "Flavia", "description": "Obrador de cerámica refractaria y alfarería fina.", "capacity": 16},
-        {"id": "casa_valerio", "name": "Domus de los Valerios", "region": "foro_ciudad", "space_type": "private", "owner_npc": "Lucio Valerio", "description": "Residencia urbana con atrio interior.", "capacity": 12},
-        {"id": "casa_alfareros", "name": "Ínsula de los Alfareros", "region": "foro_ciudad", "space_type": "private", "owner_npc": "Flavia", "description": "Viviendas familiares del Collegium.", "capacity": 16},
-        {"id": "muelle_antiguo", "name": "Muelles del Mare Internum", "region": "puerto_antiguo", "space_type": "public", "owner_npc": None, "description": "Atraque de naves mercantes y descarga de grano.", "capacity": 30},
-        {"id": "almacen_anforas", "name": "Almacén Portuario de Ánforas", "region": "puerto_antiguo", "space_type": "commercial", "owner_npc": "Cayo Navio", "description": "Bodega cubierta de aceite, vino y mineral.", "capacity": 20},
-        {"id": "taberna_marineros", "name": "Caupona del Faro", "region": "puerto_antiguo", "space_type": "commercial", "owner_npc": "Tulia", "description": "Posada marinera donde circulan noticias de ultramar.", "capacity": 24},
-        {"id": "villa_olivar", "name": "Villa Agrícola de los Olivos", "region": "campos_olivo", "space_type": "commercial", "owner_npc": "Quinto", "description": "Prensa de aceite, granero y albergue campesino.", "capacity": 20},
-        {"id": "cantera_marmol_frente", "name": "Frente de Cantera de Mármol", "region": "cantera_marmol", "space_type": "public", "owner_npc": None, "description": "Corte abierto de piedra caliza, sílice y arcilla.", "capacity": 20},
-        {"id": "barracones_cantera_antigua", "name": "Barracones de Canteros", "region": "cantera_marmol", "space_type": "private", "owner_npc": "Sexto", "description": "Refugio cubierto y taller de cuñas de bronce.", "capacity": 16},
-    ]
-    plots = [
-        {"id": "solar_acueducto", "name": "Solar del Acueducto Norte", "region": "foro_ciudad", "cost_silver": 80.0, "description": "Parcela para ampliar el suministro de agua al foro."},
-        {"id": "solar_horno_comunal", "name": "Solar del Gran Horno Cerámico", "region": "cantera_marmol", "cost_silver": 65.0, "description": "Espacio para un horno de alta temperatura junto a las vetas de sílice."},
-        {"id": "solar_faro_puerto", "name": "Solar de la Torre del Faro", "region": "puerto_antiguo", "cost_silver": 95.0, "description": "Torre costera para guiar trirremes nocturnos."},
-    ]
-    npcs = [
-        {"name": "Flavia", "age": 34, "gender": "Femenino", "role": "Maestra Alfarera de Ánforas", "residence_id": "casa_alfareros", "workplace_id": "taller_anforas", "hobby": "Estudiar arcillas y minerales al calor", "shift_type": "diurnal", "pad": {"pleasure": 0.40, "arousal": 0.45, "dominance": 0.62}, "family_name": "Fabia"},
-        {"name": "Marco Fabia", "age": 19, "gender": "Masculino", "role": "Aprendiz Alfarero", "residence_id": "casa_alfareros", "workplace_id": "taller_anforas", "hobby": "Experimentar con mezclas de horno", "shift_type": "diurnal", "pad": {"pleasure": 0.45, "arousal": 0.50, "dominance": 0.38}, "family_name": "Fabia"},
-        {"name": "Hipatia de Ostia", "age": 42, "gender": "Femenino", "role": "Filósofa Natural y Bibliotecaria", "residence_id": "casa_valerio", "workplace_id": "biblioteca_papiros", "hobby": "Lectura de tratados y astronomía", "shift_type": "diurnal", "pad": {"pleasure": 0.35, "arousal": 0.40, "dominance": 0.72}, "family_name": "Aurelia"},
-        {"name": "Lucio Valerio", "age": 54, "gender": "Masculino", "role": "Senador y Magistrado Local", "residence_id": "casa_valerio", "workplace_id": "curia_foro", "hobby": "Debate político y lectura histórica", "shift_type": "diurnal", "pad": {"pleasure": 0.30, "arousal": 0.35, "dominance": 0.85}, "family_name": "Valerio"},
-        {"name": "Livia", "age": 39, "gender": "Femenino", "role": "Administradora de Termas", "residence_id": "casa_valerio", "workplace_id": "termas_publicas", "hobby": "Tertulia y música de lira", "shift_type": "diurnal", "pad": {"pleasure": 0.55, "arousal": 0.45, "dominance": 0.60}, "family_name": "Valerio"},
-        {"name": "Cayo Navio", "age": 47, "gender": "Masculino", "role": "Naviero y Mercader Marítimo", "residence_id": "almacen_anforas", "workplace_id": "almacen_anforas", "hobby": "Navegar y tasar cargamentos", "shift_type": "diurnal", "pad": {"pleasure": 0.35, "arousal": 0.55, "dominance": 0.75}, "family_name": "Navio"},
-        {"name": "Tulia", "age": 31, "gender": "Femenino", "role": "Tabernera del Faro", "residence_id": "taberna_marineros", "workplace_id": "taberna_marineros", "hobby": "Canto y relatos de navegantes", "shift_type": "nocturnal", "pad": {"pleasure": 0.50, "arousal": 0.50, "dominance": 0.58}, "family_name": "Navio"},
-        {"name": "Galeno Menor", "age": 45, "gender": "Masculino", "role": "Médico Galénico", "residence_id": "casa_alfareros", "workplace_id": "biblioteca_papiros", "hobby": "Botánica y estudio de hierbas", "shift_type": "diurnal", "pad": {"pleasure": 0.30, "arousal": 0.35, "dominance": 0.65}, "family_name": "Aurelia"},
-        {"name": "Quinto", "age": 50, "gender": "Masculino", "role": "Campesino Olivarero", "residence_id": "villa_olivar", "workplace_id": "villa_olivar", "hobby": "Cuidar huertos y prensas", "shift_type": "diurnal", "pad": {"pleasure": 0.42, "arousal": 0.35, "dominance": 0.50}, "family_name": "Agricola"},
-        {"name": "Sexto", "age": 37, "gender": "Masculino", "role": "Cantero y Fundidor de Bronce", "residence_id": "barracones_cantera_antigua", "workplace_id": "barracones_cantera_antigua", "hobby": "Forjar cuñas de bronce y tallar piedra", "shift_type": "diurnal", "pad": {"pleasure": 0.30, "arousal": 0.48, "dominance": 0.60}, "family_name": "Petra"},
-        {"name": "Decio", "age": 29, "gender": "Masculino", "role": "Centurión de Cohorte Urbana", "residence_id": "casa_valerio", "workplace_id": "curia_foro", "hobby": "Patrullar caminos y entrenamiento", "shift_type": "nocturnal", "pad": {"pleasure": 0.25, "arousal": 0.55, "dominance": 0.78}, "family_name": "Valerio"},
-        {"name": "Sabina", "age": 27, "gender": "Femenino", "role": "Escriba y Retórica", "residence_id": "casa_alfareros", "workplace_id": "biblioteca_papiros", "hobby": "Escribir crónicas en papiro", "shift_type": "diurnal", "pad": {"pleasure": 0.48, "arousal": 0.42, "dominance": 0.55}, "family_name": "Fabia"},
-    ]
-    return Scenario(
-        scenario_id="ostia_nova_100ce",
-        era_id="antiquity_100ce",
-        name="Ostia Nova (Año 100 d. C.)",
-        description="Polis portuaria mediterránea ideal para probar ciencia emergente desde cerámica/bronce y evolución continua a través de siglos.",
-        mode="continuous",
-        start_year=100,
-        seed=42,
-        demography_mode="realistic",
-        use_default_aethelgard_catalog=False,
-        biomes=biomes,
-        locations=locations,
-        plots=plots,
-        npcs=npcs,
-        initial_events=[
-            {"event_type": "founding", "summary": "Se inaugura el registro cívico del Foro de Ostia Nova en el año 100 d. C.", "region": "foro_ciudad"},
-        ],
-    )
+    """Escenario jugable Año 100 d. C.: Ostia Nova (cargado desde worlds/ostia_nova_100ce/)."""
+    return _load_scenario_from_world_pack("ostia_nova_100ce")
 
 
 def _build_contemporary_scenario() -> Scenario:
-    """Escenario jugable completo para Año 2026 (Metrópolis Nova — 4 distritos, 10 salas, 12 NPCs)."""
-    biomes = {
-        "distrito_central": BiomeSpec(
-            id="distrito_central", name="Distrito Central", short_name="Centro", icon="🏙️",
-            coords_2d={"x": 450, "y": 300}, color="#2563eb",
-            description="Núcleo cívico con el ayuntamiento, la hemeroteca digital y plazas peatonales.",
-            refuge_location_id="biblioteca_civica", refuge_name="Biblioteca y Hemeroteca Cívica",
-            leisure_location_id="cafe_central", terrain_type="urbano",
-            neighbors=["campus_cientifico", "parque_industrial", "puerto_logistico"],
-        ),
-        "campus_cientifico": BiomeSpec(
-            id="campus_cientifico", name="Campus Universitario", short_name="Campus", icon="🔬",
-            coords_2d={"x": 660, "y": 220}, color="#7c3aed",
-            description="Laboratorios abiertos de materiales, energía limpia y computación.",
-            refuge_location_id="laboratorio_campus", refuge_name="Laboratorio Abierto del Campus",
-            leisure_location_id="cafe_central", terrain_type="urbano",
-            neighbors=["distrito_central", "parque_industrial"],
-        ),
-        "parque_industrial": BiomeSpec(
-            id="parque_industrial", name="Parque Industrial Limpio", short_name="Industria", icon="🏭",
-            coords_2d={"x": 660, "y": 420}, color="#475569",
-            description="Plantas de prototipado, talleres CNC y subestaciones eléctricas.",
-            refuge_location_id="planta_prototipos", refuge_name="Planta de Prototipado Industrial",
-            leisure_location_id="cafe_central", terrain_type="industrial",
-            neighbors=["distrito_central", "campus_cientifico"],
-        ),
-        "puerto_logistico": BiomeSpec(
-            id="puerto_logistico", name="Terminal Portuaria Automatizada", short_name="Puerto", icon="🚢",
-            coords_2d={"x": 220, "y": 360}, color="#0891b2",
-            description="Centro intermodal de contenedores, aduanas y comercio internacional.",
-            refuge_location_id="centro_logistico", refuge_name="Centro de Control Logístico",
-            leisure_location_id="cafe_central", terrain_type="costa",
-            neighbors=["distrito_central"],
-        ),
-    }
-    locations = [
-        {"id": "ayuntamiento_central", "name": "Ayuntamiento de Metrópolis Nova", "region": "distrito_central", "space_type": "public", "owner_npc": "Marta Soler", "description": "Sede del pleno municipal y presupuestos abiertos.", "capacity": 40},
-        {"id": "biblioteca_civica", "name": "Biblioteca y Hemeroteca Cívica", "region": "distrito_central", "space_type": "public", "owner_npc": "Clara Vega", "description": "Repositorio ciudadano y sala de investigación.", "capacity": 30},
-        {"id": "cafe_central", "name": "Café Coworking Central", "region": "distrito_central", "space_type": "commercial", "owner_npc": "Hugo Méndez", "description": "Espacio de encuentro entre técnicos, periodistas y emprendedores.", "capacity": 30},
-        {"id": "residencia_centro", "name": "Edificio Residencial Sol", "region": "distrito_central", "space_type": "private", "owner_npc": "Marta Soler", "description": "Bloque de apartamentos céntricos.", "capacity": 24},
-        {"id": "laboratorio_campus", "name": "Laboratorio Abierto del Campus", "region": "campus_cientifico", "space_type": "commercial", "owner_npc": "Dra. Elena Rivas", "description": "Laboratorio de ciencia de materiales y pruebas controladas.", "capacity": 20},
-        {"id": "residencia_campus", "name": "Residencia Universitaria Norte", "region": "campus_cientifico", "space_type": "private", "owner_npc": "Dra. Elena Rivas", "description": "Alojamiento de investigadores y doctorandos.", "capacity": 24},
-        {"id": "planta_prototipos", "name": "Planta de Prototipado Industrial", "region": "parque_industrial", "space_type": "commercial", "owner_npc": "Javier Ortiz", "description": "Talleres CNC, hornos de inducción y banco de pruebas.", "capacity": 25},
-        {"id": "residencia_obrera", "name": "Cooperativa de Viviendas Este", "region": "parque_industrial", "space_type": "private", "owner_npc": "Javier Ortiz", "description": "Bloque residencial de técnicos industriales.", "capacity": 24},
-        {"id": "centro_logistico", "name": "Centro de Control Logístico", "region": "puerto_logistico", "space_type": "commercial", "owner_npc": "Sofía Pardo", "description": "Gestión de cadenas de suministro y contenedores.", "capacity": 20},
-        {"id": "clinica_urbana", "name": "Clínica de Salud Comunitaria", "region": "distrito_central", "space_type": "commercial", "owner_npc": "Dra. Nadia Benítez", "description": "Centro médico de atención primaria y prevención.", "capacity": 20},
-    ]
-    plots = [
-        {"id": "solar_microrred", "name": "Solar de Microrred Solar Comunitaria", "region": "parque_industrial", "cost_silver": 120.0, "description": "Instalación de almacenamiento y generación limpia."},
-        {"id": "solar_incubadora", "name": "Solar de Incubadora Pública", "region": "campus_cientifico", "cost_silver": 100.0, "description": "Espacio para transferir prototipos universitarios a industria."},
-    ]
-    npcs = [
-        {"name": "Dra. Elena Rivas", "age": 38, "gender": "Femenino", "role": "Ingeniera de Materiales e Investigadora", "residence_id": "residencia_campus", "workplace_id": "laboratorio_campus", "hobby": "Estudiar física de materiales y lectura científica", "shift_type": "diurnal", "pad": {"pleasure": 0.45, "arousal": 0.48, "dominance": 0.70}, "family_name": "Rivas"},
-        {"name": "Javier Ortiz", "age": 41, "gender": "Masculino", "role": "Técnico Industrial y Sindicalista", "residence_id": "residencia_obrera", "workplace_id": "planta_prototipos", "hobby": "Fabricar prototipos mecánicos en taller", "shift_type": "diurnal", "pad": {"pleasure": 0.38, "arousal": 0.45, "dominance": 0.65}, "family_name": "Ortiz"},
-        {"name": "Marta Soler", "age": 46, "gender": "Femenino", "role": "Concejala de Urbanismo", "residence_id": "residencia_centro", "workplace_id": "ayuntamiento_central", "hobby": "Debate cívico y planificación comunitaria", "shift_type": "diurnal", "pad": {"pleasure": 0.35, "arousal": 0.42, "dominance": 0.80}, "family_name": "Soler"},
-        {"name": "Sofía Pardo", "age": 36, "gender": "Femenino", "role": "Gerente de Logística y Emprendedora", "residence_id": "residencia_centro", "workplace_id": "centro_logistico", "hobby": "Analizar mercados y rutas marítimas", "shift_type": "diurnal", "pad": {"pleasure": 0.42, "arousal": 0.55, "dominance": 0.76}, "family_name": "Pardo"},
-        {"name": "Clara Vega", "age": 33, "gender": "Femenino", "role": "Periodista de Investigación y Archivista", "residence_id": "residencia_campus", "workplace_id": "biblioteca_civica", "hobby": "Escribir crónicas y contrastar fuentes", "shift_type": "diurnal", "pad": {"pleasure": 0.44, "arousal": 0.50, "dominance": 0.62}, "family_name": "Vega"},
-        {"name": "Dra. Nadia Benítez", "age": 39, "gender": "Femenino", "role": "Médica de Atención Primaria", "residence_id": "residencia_centro", "workplace_id": "clinica_urbana", "hobby": "Botánica urbana y medicina preventiva", "shift_type": "diurnal", "pad": {"pleasure": 0.40, "arousal": 0.40, "dominance": 0.66}, "family_name": "Benítez"},
-        {"name": "Hugo Méndez", "age": 29, "gender": "Masculino", "role": "Operario de Servicios y Hostelería", "residence_id": "residencia_obrera", "workplace_id": "cafe_central", "hobby": "Música en directo y tertulia", "shift_type": "nocturnal", "pad": {"pleasure": 0.55, "arousal": 0.50, "dominance": 0.52}, "family_name": "Méndez"},
-        {"name": "Lucas Rivas", "age": 21, "gender": "Masculino", "role": "Investigador Junior de Datos", "residence_id": "residencia_campus", "workplace_id": "laboratorio_campus", "hobby": "Programación y astronomía", "shift_type": "diurnal", "pad": {"pleasure": 0.50, "arousal": 0.52, "dominance": 0.45}, "family_name": "Rivas"},
-        {"name": "Inspector Raúl Mora", "age": 44, "gender": "Masculino", "role": "Inspector de Protección Civil", "residence_id": "residencia_centro", "workplace_id": "ayuntamiento_central", "hobby": "Senderismo y vigilancia urbana", "shift_type": "nocturnal", "pad": {"pleasure": 0.28, "arousal": 0.52, "dominance": 0.74}, "family_name": "Mora"},
-        {"name": "Irene Ortiz", "age": 24, "gender": "Femenino", "role": "Técnica de Redes Eléctricas", "residence_id": "residencia_obrera", "workplace_id": "planta_prototipos", "hobby": "Energía solar y carpintería", "shift_type": "diurnal", "pad": {"pleasure": 0.46, "arousal": 0.46, "dominance": 0.58}, "family_name": "Ortiz"},
-    ]
-    return Scenario(
-        scenario_id="metropolis_nova_2026",
-        era_id="contemporary_2026",
-        name="Metrópolis Nova (Año 2026)",
-        description="Escenario contemporáneo independiente que demuestra el funcionamiento del mismo motor universal sin dependencias medievales.",
-        mode="independent",
-        start_year=2026,
-        seed=42,
-        demography_mode="lab",
-        use_default_aethelgard_catalog=False,
-        biomes=biomes,
-        locations=locations,
-        plots=plots,
-        npcs=npcs,
-        initial_events=[
-            {"event_type": "founding", "summary": "Inicio del ejercicio cívico 2026 en Metrópolis Nova.", "region": "distrito_central"},
-        ],
-    )
+    """Escenario jugable Año 2026: Metrópolis Nova (cargado desde worlds/metropolis_nova_2026/)."""
+    return _load_scenario_from_world_pack("metropolis_nova_2026")
 
 
 def _build_aethelgard_default_scenario() -> Scenario:
-    return Scenario(
-        scenario_id="aethelgard_oakhaven_1200",
-        era_id="aethelgard_medieval",
-        name="Aethelgard — Valle de Oakhaven (1200 d. C.)",
-        description="Escenario principal completo con 20 biomas, 162 ubicaciones, 100 solares y 205 NPCs orgánicos.",
-        mode="continuous",
-        start_year=1200,
-        seed=42,
-        demography_mode="lab",
-        use_default_aethelgard_catalog=True,
-    )
+    """Escenario principal Aethelgard (cargado desde worlds/aethelgard_oakhaven_1200/)."""
+    return _load_scenario_from_world_pack("aethelgard_oakhaven_1200")
 
 
 class EraRegistry:
@@ -905,12 +708,34 @@ class EraRegistry:
         return builder()
 
     @classmethod
-    def get_scenario(cls, scenario_id: Optional[str] = None, era_id: str = "aethelgard_medieval") -> Scenario:
+    def get_scenario(
+        cls,
+        scenario_id: Optional[str] = None,
+        era_id: str = "aethelgard_medieval",
+        worlds_dir: str = WORLDS_DIR,
+    ) -> Scenario:
         target_sid = scenario_id or cls._DEFAULT_SCENARIO_BY_ERA.get(era_id, "aethelgard_oakhaven_1200")
+        # 1. Descubrimiento dinámico en `worlds/<target_sid>/` o `worlds/<target_sid>.json`
+        if target_sid in discover_world_ids(worlds_dir):
+            return _load_scenario_from_world_pack(target_sid, worlds_dir=worlds_dir)
+        # 2. Fallback a escenarios registrados en código (si algún test inyecta uno custom)
         builder = cls._BUILTINS_SCENARIOS.get(target_sid)
-        if not builder:
-            raise ValueError(f"Scenario desconocido: '{target_sid}'. Disponibles: {list(cls._BUILTINS_SCENARIOS.keys())}")
-        return builder()
+        if builder:
+            return builder()
+        raise ValueError(
+            f"Scenario desconocido: '{target_sid}'. Disponibles: {cls.list_scenario_ids(worlds_dir)}"
+        )
+
+    @classmethod
+    def list_scenario_ids(cls, worlds_dir: str = WORLDS_DIR) -> List[str]:
+        """Lista dinámicamente todos los escenarios/sociedades disponibles en `worlds/` + builtins."""
+        ids = set(cls._BUILTINS_SCENARIOS.keys()) | set(discover_world_ids(worlds_dir))
+        return sorted(ids)
+
+    @classmethod
+    def list_worlds_summary(cls, worlds_dir: str = WORLDS_DIR) -> List[Dict[str, Any]]:
+        """Devuelve el catálogo dinámico con recuentos reales (biomas, pasos, salas, solares, NPCs)."""
+        return list_worlds_summary(worlds_dir=worlds_dir)
 
     @classmethod
     def list_era_ids(cls) -> List[str]:
@@ -1017,6 +842,13 @@ def build_locations_and_plots_from_scenario(scenario: Scenario) -> Tuple[List[Lo
             area_m2=int(pd.get("area_m2", 120)),
             required_wood=int(pd.get("required_wood", 40)),
             required_stone=int(pd.get("required_stone", 50)),
+            current_wood=int(pd.get("current_wood", 0)),
+            current_stone=int(pd.get("current_stone", 0)),
+            is_constructed=bool(pd.get("is_constructed", False)),
+            building_name=pd.get("building_name"),
+            builder_id=pd.get("builder_id"),
+            cost_silver=pd.get("cost_silver"),
+            description=pd.get("description", ""),
         )
         for pd in scenario.plots
     ]

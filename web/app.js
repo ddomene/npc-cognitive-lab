@@ -215,7 +215,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof rebuildCartoLocationIndex === 'function') rebuildCartoLocationIndex();
     if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
     if (typeof renderCartographyMap2D === 'function') renderCartographyMap2D();
-    if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: 'valle' });
+    const initKeys = Object.keys(WORLD_DATA.spatial_biomes || {});
+    if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: initKeys[0] || 'valle' });
     renderObservatoryView();
   }, 80);
 });
@@ -231,7 +232,8 @@ function switchTab(tabId) {
   if (tabId === 'cartography-tab') {
     setTimeout(() => {
       if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
-      if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: 'valle' });
+      const initKeys = Object.keys(WORLD_DATA.spatial_biomes || {});
+    if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: initKeys[0] || 'valle' });
       if (typeof renderCartographyMap2D === 'function') renderCartographyMap2D();
     }, 50);
   } else if (tabId === 'observatory-tab') {
@@ -249,19 +251,21 @@ function switchTab(tabId) {
 }
 
 async function loadWorldData(fullRefresh = true) {
-  // Sincronizar contadores de forma inmediata (soporta offline y online)
-  const locCount = WORLD_DATA.locations ? WORLD_DATA.locations.length : 160;
-  const npcCount = WORLD_DATA.npcs ? WORLD_DATA.npcs.length : 200;
-  const plotCount = WORLD_DATA.plots ? WORLD_DATA.plots.length : 100;
+  // Sincronizar contadores de forma inmediata (soporta offline y online, 1..N biomas / 0..K solares)
+  const locCount = WORLD_DATA.locations ? WORLD_DATA.locations.length : 0;
+  const npcCount = WORLD_DATA.npcs ? WORLD_DATA.npcs.length : 0;
+  const plotCount = WORLD_DATA.plots ? WORLD_DATA.plots.length : 0;
   const hLoc = document.getElementById('header-locs');
   if (hLoc) hLoc.textContent = locCount;
   const hNpc = document.getElementById('header-npcs');
   if (hNpc) hNpc.textContent = npcCount;
   const hPlot = document.getElementById('header-plots');
   if (hPlot) hPlot.textContent = plotCount;
+  const hBiomes = document.getElementById('header-biomes');
   const mapTitle = document.getElementById('map-title-badge');
-  const initBiomesCnt = Object.keys(WORLD_DATA.spatial_biomes || {}).length || 20;
-  if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${WORLD_DATA.era_name || 'Aethelgard'} (${locCount} Salas en ${initBiomesCnt} Biomas)`;
+  const initBiomesCnt = Object.keys(WORLD_DATA.spatial_biomes || {}).length;
+  if (hBiomes) hBiomes.textContent = initBiomesCnt;
+  if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${WORLD_DATA.era_name || 'Mundo Vivo'} (${locCount} Salas en ${initBiomesCnt} Biomas)`;
   if (WORLD_DATA.chronos) updateEnvironmentalHUD(WORLD_DATA.chronos);
 
   if (isOnlineServer) {
@@ -274,15 +278,18 @@ async function loadWorldData(fullRefresh = true) {
         WORLD_DATA.world_name = data.world_name || WORLD_DATA.world_name;
         WORLD_DATA.era_id = data.era_id || WORLD_DATA.era_id;
         WORLD_DATA.era_name = data.era_name || WORLD_DATA.era_name;
+        WORLD_DATA.scenario_id = data.scenario_id || WORLD_DATA.scenario_id;
+        WORLD_DATA.hub_biome_id = data.hub_biome_id || WORLD_DATA.hub_biome_id;
         WORLD_DATA.currency = data.currency || WORLD_DATA.currency;
         if (!WORLD_DATA.locations.some(l => l.id === currentLocationId)) {
-          currentLocationId = data.default_location_id || (WORLD_DATA.locations[0] && WORLD_DATA.locations[0].id) || 'plaza_valle';
+          currentLocationId = data.default_location_id || (WORLD_DATA.locations[0] && WORLD_DATA.locations[0].id) || '';
           lastRenderedChatLocId = null;
         }
-        const liveLocs = data.total_locations || WORLD_DATA.locations.length;
-        const liveBiomesCnt = Array.isArray(data.regions) ? data.regions.length : Object.keys(data.regions || {}).length;
+        const liveLocs = data.total_locations ?? WORLD_DATA.locations.length;
+        const liveBiomesCnt = data.total_biomes ?? (Array.isArray(data.regions) ? data.regions.length : Object.keys(data.regions || {}).length);
         if (hLoc) hLoc.textContent = liveLocs;
-        if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${data.era_name || 'Aethelgard'} (${liveLocs} Salas en ${liveBiomesCnt || initBiomesCnt} Biomas)`;
+        if (hBiomes) hBiomes.textContent = liveBiomesCnt;
+        if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${data.era_name || 'Mundo Vivo'} (${liveLocs} Salas en ${liveBiomesCnt} Biomas)`;
         const hPlots = document.getElementById('header-plots');
         if (hPlots) hPlots.textContent = data.total_plots ?? WORLD_DATA.plots.length;
         if (data.chronos) updateEnvironmentalHUD(data.chronos);
@@ -302,22 +309,20 @@ async function loadWorldData(fullRefresh = true) {
           const spData = await spRes.json();
           if (spData.biomes && Object.keys(spData.biomes).length > 0) {
             const nextBiomes = {};
-            const prevBiomes = WORLD_DATA.spatial_biomes || {};
             Object.keys(spData.biomes).forEach(bid => {
               const b = Object.assign({}, spData.biomes[bid]);
               if (b.coords && !b.coords_2d) b.coords_2d = b.coords;
-              nextBiomes[bid] = Object.assign({}, prevBiomes[bid] || {}, b);
+              nextBiomes[bid] = b;
             });
             WORLD_DATA.spatial_biomes = nextBiomes;
             const bKeys = Object.keys(nextBiomes);
-            if (window.selectedCartoNode && window.selectedCartoNode.type === 'biome' && !nextBiomes[window.selectedCartoNode.id] && bKeys.length) {
-              window.selectedCartoNode = { type: 'biome', id: bKeys[0] };
+            if (hBiomes) hBiomes.textContent = bKeys.length;
+            if (!window.selectedCartoNode || (window.selectedCartoNode.type === 'biome' && !nextBiomes[window.selectedCartoNode.id])) {
+              window.selectedCartoNode = { type: 'biome', id: spData.hub_biome_id || bKeys[0] };
             }
           }
           if (Array.isArray(spData.passes)) {
-            const existingById = {};
-            (WORLD_DATA.spatial_passes || []).forEach(p => { existingById[p.id] = p; });
-            WORLD_DATA.spatial_passes = spData.passes.map(p => Object.assign({}, existingById[p.id] || {}, p));
+            WORLD_DATA.spatial_passes = spData.passes.map(p => Object.assign({}, p));
           }
         }
       }
@@ -325,6 +330,7 @@ async function loadWorldData(fullRefresh = true) {
       console.warn("Fallback to simulated world data:", e);
     }
   }
+  syncDynamicBiomeSelectors();
   if (typeof rebuildCartoLocationIndex === 'function') rebuildCartoLocationIndex();
   if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
   if (typeof populateLabNPCSelector === 'function') populateLabNPCSelector(true);
@@ -336,6 +342,69 @@ async function loadWorldData(fullRefresh = true) {
   const cartoTab = document.getElementById('cartography-tab');
   if (cartoTab && cartoTab.classList.contains('active') && typeof renderCartographyMap2D === 'function') {
     renderCartographyMap2D();
+  }
+}
+
+function syncDynamicBiomeSelectors() {
+  const biomes = Object.values(WORLD_DATA.spatial_biomes || {});
+  const plots = WORLD_DATA.plots || [];
+  const locs = WORLD_DATA.locations || [];
+  const npcs = WORLD_DATA.npcs || [];
+  const bCnt = biomes.length;
+
+  const brandTitle = document.getElementById('brand-title');
+  if (brandTitle && WORLD_DATA.world_name) {
+    brandTitle.textContent = String(WORLD_DATA.world_name).split('[')[0].trim().toUpperCase().slice(0, 32);
+  }
+  const brandSub = document.getElementById('brand-subtitle');
+  if (brandSub) {
+    brandSub.textContent = `NPC Cognitive Lab v2 • ${bCnt} Biomas • ${locs.length} Salas • ${plots.length} Solares • ${npcs.length} NPCs`;
+  }
+  const censusBtn = document.getElementById('tab-btn-census');
+  if (censusBtn) censusBtn.textContent = `👥 Censo de ${npcs.length} NPCs`;
+  const obsTitle = document.getElementById('obs-microclimates-title');
+  if (obsTitle) obsTitle.textContent = `🌦️ Matriz de Microclimas Espaciales (${bCnt} Biomas)`;
+  const simTitle = document.getElementById('sim-telemetry-title');
+  if (simTitle) simTitle.textContent = `📡 Canal de Telemetría y Actividad Autónoma en Vivo (${npcs.length} NPCs):`;
+  const plotsTitle = document.getElementById('plots-section-title');
+  if (plotsTitle) plotsTitle.textContent = `🔨 Solares Edificables (${plots.length} Parcelas en ${bCnt} Biomas)`;
+
+  // 1. Filtro dinámico de solares por bioma (funciona con 1..N biomas y 0..K solares)
+  const plotFilter = document.getElementById('plot-region-filter');
+  if (plotFilter) {
+    const prevVal = plotFilter.value || 'all';
+    const plotsByRegion = {};
+    plots.forEach(p => { plotsByRegion[p.region] = (plotsByRegion[p.region] || 0) + 1; });
+    plotFilter.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = `🌐 Todos los Biomas (${bCnt}) — ${plots.length} Solares`;
+    plotFilter.appendChild(allOpt);
+    biomes.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = `${b.icon || '🗺️'} ${b.short_name || b.name} (${plotsByRegion[b.id] || 0})`;
+      plotFilter.appendChild(opt);
+    });
+    plotFilter.value = (prevVal === 'all' || biomes.some(b => b.id === prevVal)) ? prevVal : 'all';
+  }
+
+  // 2. Selector dinámico de salto de cámara cartográfica (1..N biomas)
+  const cartoJump = document.getElementById('carto-jump-biome');
+  if (cartoJump) {
+    const prevJump = cartoJump.value || 'fit';
+    cartoJump.innerHTML = '';
+    const fitOpt = document.createElement('option');
+    fitOpt.value = 'fit';
+    fitOpt.textContent = `🌐 Atlas Completo (${bCnt} Biomas)`;
+    cartoJump.appendChild(fitOpt);
+    biomes.forEach((b, idx) => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = `${b.icon || '🗺️'} ${idx + 1}. ${b.short_name || b.name}`;
+      cartoJump.appendChild(opt);
+    });
+    cartoJump.value = (prevJump === 'fit' || biomes.some(b => b.id === prevJump)) ? prevJump : 'fit';
   }
 }
 

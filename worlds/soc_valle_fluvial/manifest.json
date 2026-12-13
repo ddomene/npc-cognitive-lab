@@ -1,0 +1,20 @@
+{
+  "scenario_id": "soc_valle_fluvial",
+  "era_id": "aethelgard_medieval",
+  "society_id": "soc_valle_fluvial",
+  "name": "Liga Agraria del Valle Fluvial",
+  "description": "Federación agrícola e hidráulica con canales de riego, molinos de agua y escuela de agronomía.",
+  "mode": "continuous",
+  "start_year": 1200,
+  "seed": 209,
+  "demography_mode": "lab",
+  "hub_biome_id": "ribera_canales",
+  "use_default_aethelgard_catalog": false,
+  "initial_events": [
+    {
+      "event_type": "founding",
+      "summary": "La Liga Agraria del Valle Fluvial inaugura el sistema central de esclusas y canales.",
+      "region": "ribera_canales"
+    }
+  ]
+}

@@ -39,6 +39,7 @@ jobs:
                  tests/test_bloque7_hardening_and_parity.py \
                  tests/test_bloque8_v2_product_leap.py \
                  tests/test_bloque9_prerelease_v2.py \
+                 tests/test_bloque10_dynamic_worlds.py \
                  tests/test_v2_api_cli.py \
                  tests/test_v2_gaps_closure.py \
                  tests/test_block1_perf_security.py \
@@ -54,4 +55,4 @@ jobs:
           python -m venv /tmp/wheel_verify_venv
           /tmp/wheel_verify_venv/bin/pip install --upgrade pip
           /tmp/wheel_verify_venv/bin/pip install .
-          cd /tmp && /tmp/wheel_verify_venv/bin/python -c "import os, server, main, config, inspect_brain; assert os.path.isfile(os.path.join(server.BASE_DIR, 'web', 'index.html')); assert len(server.world_server.npcs) >= 10; print('Wheel OK')"
+          cd /tmp && /tmp/wheel_verify_venv/bin/python -c "import os, server, main, config, inspect_brain; from core.world_loader import discover_world_ids; assert os.path.isfile(os.path.join(server.BASE_DIR, 'web', 'index.html')); assert len(discover_world_ids()) >= 7; assert len(server.world_server.npcs) >= 10; print('Wheel OK:', len(discover_world_ids()), 'worlds')"

@@ -1,0 +1,20 @@
+{
+  "scenario_id": "estacion_helios_2500",
+  "era_id": "future_2500",
+  "society_id": null,
+  "name": "Estación Helios (Año 2500)",
+  "description": "Escenario futurista orbital independiente con biodomos, laboratorios de fusión y redes cuánticas.",
+  "mode": "independent",
+  "start_year": 2500,
+  "seed": 42,
+  "demography_mode": "lab",
+  "hub_biome_id": "anillo_biodomo",
+  "use_default_aethelgard_catalog": false,
+  "initial_events": [
+    {
+      "event_type": "founding",
+      "summary": "Inicio del ciclo orbital 2500 en la Estación Helios.",
+      "region": "anillo_biodomo"
+    }
+  ]
+}

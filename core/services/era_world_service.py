@@ -8,12 +8,15 @@ import math
 import os
 
 from core.era_engine import EraRegistry, MigrationRecord
-from core.spatial_topology import SpatialTopologyNetwork
-from core.world_catalog import REGIONS
+from core.spatial_topology import BiomeNode, SpatialPass, SpatialTopologyNetwork
+from core.world_catalog import LocationSpace, BuildablePlot
 
 
 def get_era_status(ws: Any) -> Dict[str, Any]:
-    """Devuelve el estado auditable del paquete de época, escenario y migraciones aplicadas."""
+    """Devuelve el estado auditable del paquete de época, escenario, topología dinámica y migraciones."""
+    topo = getattr(ws, "topology", SpatialTopologyNetwork)
+    biomes = getattr(topo, "biomes", SpatialTopologyNetwork.BIOMES)
+    passes = getattr(topo, "passes", SpatialTopologyNetwork.PASSES)
     return {
         "engine_version": ws.engine_version,
         "schema_version": ws.schema_version,
@@ -22,6 +25,8 @@ def get_era_status(ws: Any) -> Dict[str, Any]:
         "era_version": ws.era_package.version,
         "scenario_id": ws.scenario.scenario_id,
         "scenario_name": ws.scenario.name,
+        "society_id": getattr(ws.scenario, "society_id", None),
+        "hub_biome_id": getattr(topo, "hub_biome_id", next(iter(biomes.keys()), "valle")),
         "mode": ws.scenario.mode,
         "calendar_year": ws.chronos.calendar_year,
         "formatted_calendar_year": ws.chronos.formatted_calendar_year,
@@ -30,10 +35,14 @@ def get_era_status(ws: Any) -> Dict[str, Any]:
         "travel_profile": ws.era_package.get_travel_profile(),
         "factions_count": len(ws.era_package.factions),
         "institutions_count": len(ws.era_package.institutions),
+        "biomes_count": len(biomes),
+        "passes_count": len(passes),
         "locations_count": len(ws.locations),
+        "plots_count": len(ws.buildable_plots),
         "npcs_count": len(ws.npcs),
         "migrations": [m.to_dict() for m in ws.migrations],
         "available_eras": EraRegistry.list_eras_summary(),
+        "available_worlds": EraRegistry.list_worlds_summary(),
     }
 
 
@@ -105,13 +114,10 @@ def switch_era(ws: Any, target_era_id: str, force: bool = False, reason: str = "
 
 
 def get_spatial_map(ws: Any) -> Dict[str, Any]:
-    """Devuelve el Grafo Espacial Completo del escenario activo (20 biomas en Aethelgard o biomas del Scenario)."""
-    active_biomes = (
-        ws.scenario.biomes
-        if (not ws.scenario.use_default_aethelgard_catalog and ws.scenario.biomes)
-        else SpatialTopologyNetwork.BIOMES
-    )
-    default_biome_id = next(iter(active_biomes.keys()))
+    """Devuelve el Grafo Espacial Dinámico completo del mundo/sociedad activo (1..N biomas, 0..E pasos)."""
+    topo = getattr(ws, "topology", None) or SpatialTopologyNetwork.from_scenario(ws.scenario)
+    active_biomes = topo.biomes
+    default_biome_id = topo.hub_biome_id or next(iter(active_biomes.keys()))
     biomes_dict = {}
     for b_id, b_node in active_biomes.items():
         w_obj = ws.chronos.get_weather_for_biome(b_id)
@@ -120,13 +126,16 @@ def get_spatial_map(ws: Any) -> Dict[str, Any]:
             "id": b_id,
             "name": b_node.name,
             "short_name": b_node.short_name,
+            "bioma": b_node.bioma or b_node.terrain_type,
             "icon": b_node.icon,
             "coords": b_node.coords_2d,
             "color": b_node.color,
             "description": b_node.description,
             "refuge_id": b_node.refuge_location_id,
             "refuge_name": b_node.refuge_name,
+            "leisure_id": b_node.leisure_location_id or b_node.refuge_location_id,
             "terrain_type": b_node.terrain_type,
+            "neighbors": list(b_node.neighbors),
             "weather": {
                 "id": w_obj.id,
                 "name": w_obj.name,
@@ -138,37 +147,16 @@ def get_spatial_map(ws: Any) -> Dict[str, Any]:
             },
         }
 
-    if ws.scenario.use_default_aethelgard_catalog:
-        transit_info = SpatialTopologyNetwork.evaluate_transit_matrix(ws.chronos.biome_weathers)
-    else:
-        passes = []
-        seen_edges = set()
-        for b_id, b_node in active_biomes.items():
-            for nb in getattr(b_node, "neighbors", []):
-                edge = tuple(sorted((b_id, nb)))
-                if edge in seen_edges or nb not in active_biomes:
-                    continue
-                seen_edges.add(edge)
-                resilience = float(ws.era_package.get_travel_profile().get("weather_resilience", 0.0))
-                blocked = (
-                    resilience < 0.70
-                    and ws.chronos.biome_weathers.get(b_id) == "tormenta"
-                    and ws.chronos.biome_weathers.get(nb) == "tormenta"
-                )
-                passes.append({
-                    "id": f"pass_{edge[0]}_{edge[1]}",
-                    "from_biome": edge[0],
-                    "to_biome": edge[1],
-                    "is_open": not blocked,
-                    "status": "blocked" if blocked else "open",
-                })
-        open_cnt = sum(1 for p in passes if p["is_open"])
-        transit_info = {
-            "passes": passes,
-            "total_passes": len(passes),
-            "open_passes": open_cnt,
-            "blocked_passes": len(passes) - open_cnt,
-        }
+    transit_info = topo.evaluate_transit_matrix(ws.chronos.biome_weathers)
+    resilience = float(ws.era_package.get_travel_profile().get("weather_resilience", 0.0))
+    if resilience >= 0.70 and transit_info["blocked_passes"] > 0:
+        # En épocas con transporte de alta resiliencia climática, los corredores urbanos/orbitales siguen abiertos
+        for p in transit_info["passes"]:
+            p["is_open"] = True
+            p["status"] = "open"
+            p["block_reason"] = None
+        transit_info["open_passes"] = transit_info["total_passes"]
+        transit_info["blocked_passes"] = 0
 
     locations_data = []
     locs_by_biome: Dict[str, list] = {}
@@ -198,21 +186,26 @@ def get_spatial_map(ws: Any) -> Dict[str, Any]:
     return {
         "era_id": ws.era_package.era_id,
         "scenario_id": ws.scenario.scenario_id,
+        "society_id": getattr(ws.scenario, "society_id", None),
+        "hub_biome_id": default_biome_id,
         "travel_profile": ws.era_package.get_travel_profile(),
         "communication_profile": ws.era_package.get_communication_profile(),
         "biomes": biomes_dict,
+        "biomes_count": len(biomes_dict),
         "passes": transit_info["passes"],
         "total_passes": transit_info["total_passes"],
         "open_passes": transit_info["open_passes"],
         "blocked_passes": transit_info["blocked_passes"],
         "locations": locations_data,
         "total_locations": len(locations_data),
+        "total_plots": len(ws.buildable_plots),
         "chronos": ws.chronos.get_atmospheric_state(default_biome_id),
     }
 
 
 def get_world_map(ws: Any) -> Dict[str, Any]:
-    """Devuelve la topología uniforme de regiones (list[dict]), lugares y parcelas de construcción."""
+    """Devuelve la topología uniforme y dinámica de regiones (1..N), salas (1..M) y solares (0..K)."""
+    topo = getattr(ws, "topology", None) or SpatialTopologyNetwork.from_scenario(ws.scenario)
     is_default_medieval = bool(
         ws.scenario.use_default_aethelgard_catalog and ws.era_package.era_id == "aethelgard_medieval"
     )
@@ -221,30 +214,31 @@ def get_world_map(ws: Any) -> Dict[str, Any]:
         if is_default_medieval
         else f"{ws.scenario.name} [{ws.era_package.name}]"
     )
-    if ws.scenario.use_default_aethelgard_catalog:
-        regions_list = REGIONS
-    else:
-        regions_list = [
-            {
-                "id": bid,
-                "name": b.name,
-                "bioma": b.terrain_type,
-                "color": b.color,
-                "icon": b.icon,
-                "description": b.description,
-            }
-            for bid, b in ws.scenario.biomes.items()
-        ]
+    regions_list = [
+        {
+            "id": bid,
+            "name": b.name,
+            "short_name": b.short_name,
+            "bioma": b.bioma or b.terrain_type,
+            "color": b.color,
+            "icon": b.icon,
+            "description": b.description,
+        }
+        for bid, b in topo.biomes.items()
+    ]
     return {
         "world_name": world_title,
         "era_id": ws.era_package.era_id,
         "era_name": ws.era_package.name,
         "currency": asdict(ws.era_package.currency),
         "scenario_id": ws.scenario.scenario_id,
+        "society_id": getattr(ws.scenario, "society_id", None),
+        "hub_biome_id": topo.hub_biome_id,
         "default_location_id": next(iter(ws.locations.keys()), "plaza_valle"),
         "regions": regions_list,
         "locations": [asdict(loc) for loc in ws.locations.values()],
         "buildable_plots": [asdict(p) for p in ws.buildable_plots.values()],
+        "total_biomes": len(regions_list),
         "total_locations": len(ws.locations),
         "total_plots": len(ws.buildable_plots),
         "total_npcs": len(ws.npcs),
@@ -253,13 +247,60 @@ def get_world_map(ws: Any) -> Dict[str, Any]:
     }
 
 
-def reset_world_to_era(ws: Any, era_id: str, scenario_id: Optional[str] = None,
+def add_biome_to_world(ws: Any, biome_data: Dict[str, Any], passes: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Añade dinámicamente un bioma adicional (y sus pasos) a un mundo ya cargado."""
+    with ws.state_lock:
+        node = ws.topology.add_biome(biome_data, new_passes=passes)
+        ws.chronos.sync_biome(node.id)
+        return {"success": True, "biome_id": node.id, "biomes_count": len(ws.topology.biomes), "passes_count": len(ws.topology.passes)}
+
+
+def add_location_to_world(ws: Any, loc_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Añade dinámicamente una sala adicional a un bioma existente del mundo activo."""
+    with ws.state_lock:
+        reg = loc_data.get("region")
+        if reg not in ws.topology.biomes:
+            return {"success": False, "error": f"Bioma '{reg}' inexistente en el mundo activo."}
+        loc = LocationSpace(
+            id=loc_data["id"],
+            name=loc_data["name"],
+            region=reg,
+            space_type=loc_data.get("space_type", "public"),
+            owner_npc=loc_data.get("owner_npc"),
+            description=loc_data.get("description", ""),
+            capacity=int(loc_data.get("capacity", 30)),
+        )
+        ws.locations[loc.id] = loc
+        return {"success": True, "location_id": loc.id, "total_locations": len(ws.locations)}
+
+
+def add_plot_to_world(ws: Any, plot_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Añade dinámicamente un solar edificable adicional a un bioma existente del mundo activo."""
+    with ws.state_lock:
+        reg = plot_data.get("region")
+        if reg not in ws.topology.biomes:
+            return {"success": False, "error": f"Bioma '{reg}' inexistente en el mundo activo."}
+        plot = BuildablePlot(
+            id=plot_data["id"],
+            name=plot_data["name"],
+            region=reg,
+            area_m2=int(plot_data.get("area_m2", 100)),
+            required_wood=int(plot_data.get("required_wood", 40)),
+            required_stone=int(plot_data.get("required_stone", 40)),
+            cost_silver=plot_data.get("cost_silver"),
+            description=plot_data.get("description", ""),
+        )
+        ws.buildable_plots[plot.id] = plot
+        return {"success": True, "plot_id": plot.id, "total_plots": len(ws.buildable_plots)}
+
+
+def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optional[str] = None,
                        city_market: Optional[Any] = None,
                        demography_mode: Optional[str] = None) -> Dict[str, Any]:
     """
-    Reinicializa en sitio el WorldServer al escenario nativo completo de `era_id`
-    (mapa, biomas, clima, población, gobernanza, ciencia, historia y mercado) preservando
-    `state_lock`, `llm_client` y la identidad de `ws.active_agents` y `city_market`.
+    Reinicializa en sitio el WorldServer al escenario/sociedad nativo completo (`scenario_id` o `era_id`):
+    reconstruye `ws.topology`, biomas, pasos, salas, solares, clima, población, gobernanza, ciencia,
+    historia y mercado preservando `state_lock`, `llm_client`, `ws.active_agents` y `city_market`.
     """
     from core.chronos_weather import ChronosWeatherEngine
     from core.governance_engine import GovernanceEngine
@@ -277,12 +318,19 @@ def reset_world_to_era(ws: Any, era_id: str, scenario_id: Optional[str] = None,
     from core.autonomous_simulation import AutonomousSimulationEngine
     from core.memory_profiler import MemoryProfiler
 
-    target_era = EraRegistry.get_era(era_id)
-    target_scenario = EraRegistry.get_scenario(scenario_id=scenario_id, era_id=target_era.era_id)
+    if scenario_id:
+        target_scenario = EraRegistry.get_scenario(scenario_id=scenario_id, era_id=era_id or "aethelgard_medieval")
+        target_era = EraRegistry.get_era(era_id or target_scenario.era_id)
+    else:
+        if not era_id:
+            raise ValueError("Debe especificarse 'era_id' o 'scenario_id'.")
+        target_era = EraRegistry.get_era(era_id)
+        target_scenario = EraRegistry.get_scenario(scenario_id=None, era_id=target_era.era_id)
 
     with ws.state_lock:
         ws.era_package = target_era
         ws.scenario = target_scenario
+        ws.topology = SpatialTopologyNetwork.from_scenario(target_scenario)
         ws.migrations = []
         ws.locations = {}
         ws.buildable_plots = {}
@@ -298,6 +346,8 @@ def reset_world_to_era(ws: Any, era_id: str, scenario_id: Optional[str] = None,
             start_year=start_year,
             year_suffix=target_era.calendar.year_suffix,
             custom_biomes=custom_biomes,
+            topology=ws.topology,
+            hub_biome_id=ws.topology.hub_biome_id,
         )
         ws.governance = GovernanceEngine(
             factions_catalog=target_era.factions,
@@ -341,12 +391,13 @@ def reset_world_to_era(ws: Any, era_id: str, scenario_id: Optional[str] = None,
         }
 
 
-def parse_server_cli_args(argv: Optional[List[str]] = None) -> Tuple[int, str, Optional[str]]:
-    """Parsea argumentos CLI/entorno del servidor (`[port]`, `--port`, `--host`, `--era`)."""
+def parse_server_cli_options(argv: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Parsea argumentos CLI/entorno del servidor (`[port]`, `--port`, `--host`, `--era`, `--scenario`)."""
     args = list(argv or [])
     port = int(os.environ.get("NPC_PORT", "8000")) if os.environ.get("NPC_PORT", "").isdigit() else 8000
     host = os.environ.get("NPC_HOST", "127.0.0.1")
     era_id = os.environ.get("NPC_ERA") or None
+    scenario_id = os.environ.get("NPC_SCENARIO") or None
     i = 0
     while i < len(args):
         tok = args[i]
@@ -359,12 +410,21 @@ def parse_server_cli_args(argv: Optional[List[str]] = None) -> Tuple[int, str, O
         elif tok == "--era" and i + 1 < len(args):
             era_id = args[i + 1].strip() or era_id
             i += 2
+        elif tok == "--scenario" and i + 1 < len(args):
+            scenario_id = args[i + 1].strip() or scenario_id
+            i += 2
         elif tok.isdigit() and i == 0:
             port = int(tok)
             i += 1
         else:
             i += 1
-    return port, host, era_id
+    return {"port": port, "host": host, "era_id": era_id, "scenario_id": scenario_id}
+
+
+def parse_server_cli_args(argv: Optional[List[str]] = None) -> Tuple[int, str, Optional[str]]:
+    """Compatibilidad 3-tupla `(port, host, era_id)` sobre `parse_server_cli_options`."""
+    opts = parse_server_cli_options(argv)
+    return opts["port"], opts["host"], opts["era_id"]
 
 
 def build_era_and_tech_briefing(ws: Any, npc_name: str, query: str = "") -> Dict[str, Any]:

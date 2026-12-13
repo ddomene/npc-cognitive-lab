@@ -38,8 +38,8 @@ class AethelgardCLI:
     """Sesión interactiva CLI v2 Multi-Época alineada con el motor de NPC Cognitive Lab."""
 
     def __init__(self, enable_local_llm: bool = True, starter_npc: str = "Valia",
-                 era_id: str = "aethelgard_medieval"):
-        self.world_server = WorldServer(enable_local_llm=enable_local_llm, era_id=era_id)
+                 era_id: str = "aethelgard_medieval", scenario_id=None):
+        self.world_server = WorldServer(enable_local_llm=enable_local_llm, era_id=era_id, scenario_id=scenario_id)
         self.city_market = CityResourceMarket(era_package=self.world_server.era_package)
         self.world_server.city_market = self.city_market
         self.multiplayer_engine = MultiplayerInfluenceEngine()
@@ -105,7 +105,8 @@ class AethelgardCLI:
         print("  /save [db], /load [db], /export [json], /scenario <1|2|3>, /autonomy, /benchmark, /ablation")
         print("-" * 88)
         print("Motor Multiépoca v2 (Ciencia Autónoma, Multiescala, Historia Causal & Multi-Sociedad):")
-        print("  /era [switch <era_id> [--force] | readiness <era_id>], /chronicle [global|biography|family|local|institutional|technological] [sujeto]")
+        print("  /era [switch <era_id> [--force] | readiness <era_id> | reset <mundo|era>], /worlds [load <world_id>]")
+        print("  /chronicle [global|biography|family|local|institutional|technological] [sujeto]")
         print("  /science, /timeskip <N> <day|month|year|decade|century>, /rules")
         print("  /societies [step [años] | trade <soc_id> [import_specialty|export_tech|toggle_embargo] [tech_id]]")
         print("  /compare_seeds [era_id] [seed_a] [seed_b] [decades], /v2_benchmark, /help, /exit")
@@ -143,12 +144,17 @@ class AethelgardCLI:
 
 def main():
     era_id = "aethelgard_medieval"
+    scenario_id = None
     if "--era" in sys.argv:
         e_idx = sys.argv.index("--era")
         if e_idx + 1 < len(sys.argv):
             era_id = sys.argv[e_idx + 1].strip() or era_id
+    if "--scenario" in sys.argv:
+        s_idx = sys.argv.index("--scenario")
+        if s_idx + 1 < len(sys.argv):
+            scenario_id = sys.argv[s_idx + 1].strip() or None
     try:
-        cli = AethelgardCLI(enable_local_llm=("--no-llm" not in sys.argv), era_id=era_id)
+        cli = AethelgardCLI(enable_local_llm=("--no-llm" not in sys.argv), era_id=era_id, scenario_id=scenario_id)
     except ValueError as exc:
         print(f"✖ {exc}")
         return

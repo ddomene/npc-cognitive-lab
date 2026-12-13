@@ -1,0 +1,22 @@
+[
+  {
+    "id": "solar_astillero_bruma",
+    "name": "Solar del Astillero Cubierto",
+    "region": "rada_bruma",
+    "area_m2": 100,
+    "required_wood": 75,
+    "required_stone": 30,
+    "cost_silver": 85.0,
+    "description": "Grada protegida para construir veleros rápidos."
+  },
+  {
+    "id": "solar_lente_faro",
+    "name": "Solar de la Torre Óptica",
+    "region": "acantilado_faro",
+    "area_m2": 70,
+    "required_wood": 25,
+    "required_stone": 65,
+    "cost_silver": 95.0,
+    "description": "Basamento para espejos y lentes de mayor alcance."
+  }
+]

@@ -269,43 +269,48 @@ def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
 
 def get_climate_disrupted_biomes(ws) -> List[str]:
     """
-    Determina qué biomas proveedores de materias primas sufren cortes de ruta
-    por condiciones meteorológicas adversas (soportando escenarios multi-época).
+    Determina qué biomas proveedores sufren cortes de ruta hacia el nodo central (`hub_biome_id`)
+    por condiciones meteorológicas adversas, operando dinámicamente sobre `ws.topology`.
     """
     weathers = ws.chronos.biome_weathers
-    if not getattr(getattr(ws, "scenario", None), "use_default_aethelgard_catalog", True):
-        resil = float(ws.era_package.get_travel_profile().get("weather_resilience", 0.25))
-        if resil >= 0.70:
-            return []
-        return sorted(
-            b_id for b_id, w in weathers.items()
-            if w in ("tormenta", "nieve") and resil < 0.55
-        )
-    supply_biomes = {"granja", "bosque", "cantera", "costa"}
+    resil = float(ws.era_package.get_travel_profile().get("weather_resilience", 0.25)) if hasattr(ws, "era_package") else 0.0
+    if resil >= 0.70:
+        return []
+
+    topo = getattr(ws, "topology", None) or SpatialTopologyNetwork
+    biomes = getattr(topo, "biomes", SpatialTopologyNetwork.BIOMES)
+    hub = getattr(topo, "hub_biome_id", "valle") or next(iter(biomes.keys()), "valle")
+
+    supply_biomes = set()
     if ws.city_market is not None:
         for c in ws.city_market.commodities.values():
-            if getattr(c, "origin_biome", None):
-                supply_biomes.add(c.origin_biome)
+            ob = getattr(c, "origin_biome", None)
+            if ob and ob in biomes:
+                supply_biomes.add(ob)
+    for classic in ("granja", "bosque", "cantera", "costa"):
+        if classic in biomes:
+            supply_biomes.add(classic)
+    if not supply_biomes:
+        supply_biomes = {bid for bid in biomes if bid != hub}
 
     disrupted: List[str] = []
     for b_id in sorted(supply_biomes):
-        if b_id == "valle":
+        if b_id == hub:
             continue
-        route = SpatialTopologyNetwork.find_travel_route(b_id, "valle", weathers)
+        route = topo.find_travel_route(b_id, hub, weathers, weather_resilience=resil)
         if not route.get("can_travel", True):
             disrupted.append(b_id)
             continue
-        # Si el paso directo principal hacia el valle está cerrado (obliga a rodeo largo), hay cuello de botella
-        direct_pass = SpatialTopologyNetwork.get_pass_between(b_id, "valle")
+        direct_pass = topo.get_pass_between(b_id, hub)
         if direct_pass is not None:
             is_open, _ = SpatialTopologyNetwork.check_pass_transit(
-                direct_pass, weathers.get(b_id, "despejado"), weathers.get("valle", "despejado")
+                direct_pass, weathers.get(b_id, "despejado"), weathers.get(hub, "despejado")
             )
             if not is_open:
                 disrupted.append(b_id)
-        elif b_id == "costa":
-            p1 = SpatialTopologyNetwork.get_pass_between("costa", "lago")
-            p2 = SpatialTopologyNetwork.get_pass_between("lago", "valle")
+        elif b_id == "costa" and "lago" in biomes and hub == "valle":
+            p1 = topo.get_pass_between("costa", "lago")
+            p2 = topo.get_pass_between("lago", "valle")
             ok1 = SpatialTopologyNetwork.check_pass_transit(p1, weathers.get("costa", "despejado"), weathers.get("lago", "despejado"))[0] if p1 else True
             ok2 = SpatialTopologyNetwork.check_pass_transit(p2, weathers.get("lago", "despejado"), weathers.get("valle", "despejado"))[0] if p2 else True
             if not (ok1 and ok2):
@@ -328,12 +333,14 @@ def step_market_with_climate_and_politics(ws, city_market: Optional[Any] = None,
     )
     disruptions = list(getattr(mkt, "last_supply_disruptions", []))
     if disruptions and hasattr(ws.simulation, "narrative_fields"):
+        hub_biome = getattr(getattr(ws, "topology", None), "hub_biome_id", "valle")
+        hub_loc = next((l for l in ws.locations.values() if l.region == hub_biome), next(iter(ws.locations.values()), None))
         ws.simulation.narrative_fields.spawn_dynamic_attractor(
             attractor_id="attr_escasez_climatica",
             title="Carestía por Cortes Climáticos en el Mercado",
             description=f"Rutas de abastecimiento afectadas: {', '.join(disruptions[:3])}.",
-            location_id="plaza_valle",
-            location_name="Plaza Mayor del Valle",
+            location_id=hub_loc.id if hub_loc else "plaza_valle",
+            location_name=hub_loc.name if hub_loc else "Plaza Central",
             thematic_tags=["comercio", "harina", "gremio", "solidaridad", "precios"],
             valence_impact=-0.30,
             intensity=0.84,

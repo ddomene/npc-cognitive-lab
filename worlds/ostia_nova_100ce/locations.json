@@ -1,0 +1,110 @@
+[
+  {
+    "id": "curia_foro",
+    "name": "Curia del Senado",
+    "region": "foro_ciudad",
+    "space_type": "public",
+    "owner_npc": "Lucio Valerio",
+    "description": "Sala columnada de deliberación y decretos.",
+    "capacity": 30
+  },
+  {
+    "id": "termas_publicas",
+    "name": "Termas Públicas del Foro",
+    "region": "foro_ciudad",
+    "space_type": "commercial",
+    "owner_npc": "Livia",
+    "description": "Centro de baño, tertulia cívica y descanso.",
+    "capacity": 30
+  },
+  {
+    "id": "biblioteca_papiros",
+    "name": "Biblioteca de Papiros del Pórtico",
+    "region": "foro_ciudad",
+    "space_type": "public",
+    "owner_npc": "Hipatia de Ostia",
+    "description": "Archivo de rollos sobre medicina, astronomía y técnica.",
+    "capacity": 20
+  },
+  {
+    "id": "taller_anforas",
+    "name": "Taller de Ánforas y Hornos",
+    "region": "foro_ciudad",
+    "space_type": "commercial",
+    "owner_npc": "Flavia",
+    "description": "Obrador de cerámica refractaria y alfarería fina.",
+    "capacity": 16
+  },
+  {
+    "id": "casa_valerio",
+    "name": "Domus de los Valerios",
+    "region": "foro_ciudad",
+    "space_type": "private",
+    "owner_npc": "Lucio Valerio",
+    "description": "Residencia urbana con atrio interior.",
+    "capacity": 12
+  },
+  {
+    "id": "casa_alfareros",
+    "name": "Ínsula de los Alfareros",
+    "region": "foro_ciudad",
+    "space_type": "private",
+    "owner_npc": "Flavia",
+    "description": "Viviendas familiares del Collegium.",
+    "capacity": 16
+  },
+  {
+    "id": "muelle_antiguo",
+    "name": "Muelles del Mare Internum",
+    "region": "puerto_antiguo",
+    "space_type": "public",
+    "owner_npc": null,
+    "description": "Atraque de naves mercantes y descarga de grano.",
+    "capacity": 30
+  },
+  {
+    "id": "almacen_anforas",
+    "name": "Almacén Portuario de Ánforas",
+    "region": "puerto_antiguo",
+    "space_type": "commercial",
+    "owner_npc": "Cayo Navio",
+    "description": "Bodega cubierta de aceite, vino y mineral.",
+    "capacity": 20
+  },
+  {
+    "id": "taberna_marineros",
+    "name": "Caupona del Faro",
+    "region": "puerto_antiguo",
+    "space_type": "commercial",
+    "owner_npc": "Tulia",
+    "description": "Posada marinera donde circulan noticias de ultramar.",
+    "capacity": 24
+  },
+  {
+    "id": "villa_olivar",
+    "name": "Villa Agrícola de los Olivos",
+    "region": "campos_olivo",
+    "space_type": "commercial",
+    "owner_npc": "Quinto",
+    "description": "Prensa de aceite, granero y albergue campesino.",
+    "capacity": 20
+  },
+  {
+    "id": "cantera_marmol_frente",
+    "name": "Frente de Cantera de Mármol",
+    "region": "cantera_marmol",
+    "space_type": "public",
+    "owner_npc": null,
+    "description": "Corte abierto de piedra caliza, sílice y arcilla.",
+    "capacity": 20
+  },
+  {
+    "id": "barracones_cantera_antigua",
+    "name": "Barracones de Canteros",
+    "region": "cantera_marmol",
+    "space_type": "private",
+    "owner_npc": "Sexto",
+    "description": "Refugio cubierto y taller de cuñas de bronce.",
+    "capacity": 16
+  }
+]

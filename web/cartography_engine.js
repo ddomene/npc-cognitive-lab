@@ -81,6 +81,7 @@
 
   // Cachés de alto rendimiento
   let cartoTerrainCache = {};        // { dark: canvas, parchment: canvas }
+  let cartoTerrainSignature = '';    // Invalida el relieve si cambia la topología de biomas del mundo activo
   let cartoVectorOverlayCache = {};  // { dark: canvas, parchment: canvas }
   let cartoLocationsByBiome = {};    // { biomeId: [loc, ...] }
   let cartoBiomePopulation = {};     // { biomeId: int }
@@ -1028,6 +1029,11 @@
   function rebuildCartoLocationIndex() {
     const locations = getWD().locations || [];
     const biomes = getWD().spatial_biomes || {};
+    const topoSig = Object.keys(biomes).sort().join('|');
+    if (topoSig !== cartoTerrainSignature) {
+      cartoTerrainCache = {};
+      cartoTerrainSignature = topoSig;
+    }
     const byBiome = {};
     const popByBiome = {};
 
@@ -1138,7 +1144,10 @@
 
     let html = '';
     if (blocked.length === 0) {
-      html += '<div style="padding:0.5rem; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); border-radius:5px; color:#34d399;">✔ Los 30 pasos inter-bioma de Aethelgard están despejados.</div>';
+      const passMsg = passes.length > 0
+        ? `✔ Los ${passes.length} paso(s) inter-bioma del mundo activo están despejados.`
+        : '✔ Territorio sin pasos inter-bioma bloqueados.';
+      html += `<div style="padding:0.5rem; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); border-radius:5px; color:#34d399;">${passMsg}</div>`;
     } else {
       blocked.forEach(({ pass, reason }) => {
         const b1 = biomes[pass.from_biome];
@@ -1336,11 +1345,11 @@
     // --- 8. MARCO CARTOGRÁFICO DE PANTALLA, ROSA DE LOS VIENTOS Y ESCALA DINÁMICA ---
     drawScreenSpaceAtlasFrame(ctx, theme, W, H);
 
-    // Actualizar lectura de zoom/coordenadas
+    // Actualizar lectura de zoom/coordenadas y conteo dinámico
     const readout = document.getElementById('carto-coords-readout');
     if (readout) {
       const zoomPct = Math.round(cartoZoom * 100);
-      readout.textContent = `X:${Math.round(cartoMouseWorld.x)} Y:${Math.round(cartoMouseWorld.y)} • Zoom ${zoomPct}% • ${cartoTheme === 'dark' ? 'Nocturno' : 'Pergamino'}`;
+      readout.textContent = `X:${Math.round(cartoMouseWorld.x)} Y:${Math.round(cartoMouseWorld.y)} • Zoom ${zoomPct}% • ${Object.keys(biomes).length} Biomas · ${passes.length} Pasos • ${cartoTheme === 'dark' ? 'Nocturno' : 'Pergamino'}`;
     }
 
     setupCartographyCanvasEvents(canvas);
@@ -1826,14 +1835,20 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
+      const wd = getWD();
+      const bCnt = Object.keys(wd.spatial_biomes || {}).length;
+      const lCnt = (wd.locations || []).length;
+      const pCnt = (wd.plots || []).length;
+      const nCnt = (wd.npcs || []).length;
+      const atlasTitle = String(wd.world_name || 'ATLAS COGNITIVO').split('[')[0].trim().toUpperCase().slice(0, 28);
       ctx.fillStyle = theme.titleFill;
       ctx.font = '700 10.5px Cinzel, Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText('ORBIS AETHELGARDIS', W * 0.5, by + 13);
+      ctx.fillText(atlasTitle || 'ATLAS COGNITIVO', W * 0.5, by + 13);
 
       ctx.fillStyle = theme.titleSub;
-      ctx.font = '600 7.2px JetBrains Mono, monospace';
-      ctx.fillText('ATLAS COGNITIVO v40 • 20 BIOMAS • 162 SALAS • 205 NPCs', W * 0.5, by + 23.5);
+      ctx.font = '600 7.0px JetBrains Mono, monospace';
+      ctx.fillText(`ATLAS v2 • ${bCnt} BIOMAS • ${lCnt} SALAS • ${pCnt} SOLARES • ${nCnt} NPCs`, W * 0.5, by + 23.5);
     }
 
     ctx.restore();

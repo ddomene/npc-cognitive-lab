@@ -25,29 +25,12 @@ from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 
 
 class AutonomousSimulationEngine:
-    """Motor multi-agente con Utility/GOAP + Cognitive LOD para los 205 habitantes de Aethelgard."""
+    """Motor multi-agente con Utility/GOAP + Cognitive LOD adaptable a cualquier mundo/sociedad."""
 
-    LEISURE_SPOTS = {
-        "valle": "taberna_el_roble",
-        "costa": "plaza_mercaderes",
-        "cantera": "barracones_mineros",
-        "desierto": "oasis_caravasar",
-        "lago": "lago_muelle",
-        "granja": "granja_campos",
-        "bosque": "santuario_arbol_antiguo",
-        "montana": "refugio_frostborn",
-        "pantano": "cenaga_muelle_turba",
-        "volcan": "gran_fundicion_volcan",
-        "subterraneo": "bosque_esporas_luminosas",
-        "isla": "torre_faro_coral",
-        "fiordos": "puerto_fiordos",
-        "tundra": "campamento_taiga",
-        "monolitos": "santuario_monolitos",
-        "estepa": "campamento_nomada_yurtas",
-        "canon": "poblado_meseta_roja",
-        "ceniza": "fortaleza_basalto_ceniza",
-        "delta": "aldea_palafitos_delta",
-        "selva": "campamento_arqueologia_selva",
+    # Derivado dinámicamente del catálogo de biomas por defecto (solo fallback retrocompatible)
+    LEISURE_SPOTS: Dict[str, str] = {
+        bid: (b.leisure_location_id or b.refuge_location_id)
+        for bid, b in SpatialTopologyNetwork.BIOMES.items()
     }
 
     def __init__(self, world_server):
@@ -123,21 +106,26 @@ class AutonomousSimulationEngine:
         }
 
     def _refresh_cog_lod_tiers(self):
-        """Asigna Tiers CogLOD a los 205 NPCs según distancia topológica al foco del jugador."""
+        """Asigna Tiers CogLOD a todos los NPCs según distancia topológica al foco del jugador."""
         locs = self.world_server.locations
+        topo = getattr(self.world_server, "topology", SpatialTopologyNetwork)
+        hub = getattr(topo, "hub_biome_id", "valle")
         focus_loc_id = self.player_focus_location
+        if focus_loc_id not in locs and locs:
+            focus_loc_id = next(iter(locs.keys()))
+            self.player_focus_location = focus_loc_id
         p_loc = locs.get(focus_loc_id)
-        p_biome = p_loc.region if p_loc else "valle"
-        adjacent_biomes = SpatialTopologyNetwork.get_adjacent_biomes(p_biome)
+        p_biome = p_loc.region if p_loc else hub
+        adjacent_biomes = topo.get_adjacent_biomes(p_biome)
         update_dist = self.lod_manager.update_agent_distance
 
         for name, npc in self.world_server.npcs.items():
-            cur_loc_id = npc.get("current_location", "plaza_valle")
+            cur_loc_id = npc.get("current_location", focus_loc_id)
             if cur_loc_id == focus_loc_id:
                 dist = 5.0
             else:
                 cur_loc = locs.get(cur_loc_id)
-                npc_biome = cur_loc.region if cur_loc else "valle"
+                npc_biome = cur_loc.region if cur_loc else hub
                 if npc_biome == p_biome:
                     dist = 22.0
                 elif npc_biome in adjacent_biomes:
@@ -149,18 +137,19 @@ class AutonomousSimulationEngine:
     def _determine_target_location(self, npc: Dict[str, Any], hour: int, weather_id: str) -> str:
         """Determina el destino óptimo usando UtilityGOAPPlanner (compatible con inicialización)."""
         npc_name = npc["name"]
-        work_id = npc.get("workplace_id", "plaza_valle")
-        res_id = npc.get("residence_id", "plaza_valle")
-        work_loc = self.world_server.locations.get(work_id)
-        region = work_loc.region if work_loc else "valle"
-        custom_biomes = getattr(getattr(self.world_server, "scenario", None), "biomes", None)
-        if custom_biomes and region in custom_biomes:
-            b_node = custom_biomes[region]
-            refuge_id = b_node.refuge_location_id
+        default_loc = next(iter(self.world_server.locations.keys()), "plaza_valle")
+        work_id = npc.get("workplace_id", default_loc)
+        res_id = npc.get("residence_id", default_loc)
+        topo = getattr(self.world_server, "topology", SpatialTopologyNetwork)
+        hub = getattr(topo, "hub_biome_id", "valle")
+        work_loc = self.world_server.locations.get(work_id) or self.world_server.locations.get(res_id)
+        region = work_loc.region if work_loc else hub
+        b_node = getattr(topo, "biomes", SpatialTopologyNetwork.BIOMES).get(region)
+        if b_node is not None:
+            refuge_id = b_node.refuge_location_id or res_id
             leisure_id = b_node.leisure_location_id or refuge_id
         else:
-            b_node = SpatialTopologyNetwork.BIOMES.get(region)
-            refuge_id = b_node.refuge_location_id if b_node else res_id
+            refuge_id = res_id
             leisure_id = self.LEISURE_SPOTS.get(region, res_id)
 
         agent_obj = self.world_server.active_agents.get(npc_name)
@@ -668,7 +657,8 @@ class AutonomousSimulationEngine:
                         continue
 
                     resilience = float(self.world_server.era_package.get_travel_profile().get("weather_resilience", 0.0)) if hasattr(self.world_server, "era_package") else 0.0
-                    route_eval = SpatialTopologyNetwork.find_travel_route(
+                    topo = getattr(self.world_server, "topology", SpatialTopologyNetwork)
+                    route_eval = topo.find_travel_route(
                         old_loc.region, new_loc.region, self.world_server.chronos.biome_weathers, weather_resilience=resilience
                     )
                     if not route_eval.get("can_travel", True):

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "agora_biodomo",
+    "name": "Ágora del Biodomo Alfa",
+    "region": "anillo_biodomo",
+    "space_type": "public",
+    "owner_npc": "Delegada Lyra Chen",
+    "description": "Centro cívico, archivo cuántico y punto de encuentro.",
+    "capacity": 40
+  },
+  {
+    "id": "habitaculos_alfa",
+    "name": "Módulos Residenciales Alfa",
+    "region": "anillo_biodomo",
+    "space_type": "private",
+    "owner_npc": "Delegada Lyra Chen",
+    "description": "Alojamientos familiares presurizados.",
+    "capacity": 24
+  },
+  {
+    "id": "clinica_biodomo",
+    "name": "Clínica Biomédica Helios",
+    "region": "anillo_biodomo",
+    "space_type": "commercial",
+    "owner_npc": "Dra. Amina Okafor",
+    "description": "Soporte médico y adaptación biológica.",
+    "capacity": 20
+  },
+  {
+    "id": "modulo_laboratorio",
+    "name": "Laboratorio de Fusión Helios",
+    "region": "sector_ciencia",
+    "space_type": "commercial",
+    "owner_npc": "Dr. Mateo Silva",
+    "description": "Investigación física, nuevos materiales y reactores.",
+    "capacity": 25
+  },
+  {
+    "id": "taller_soporte_vital",
+    "name": "Taller de Soporte Vital",
+    "region": "sector_ciencia",
+    "space_type": "commercial",
+    "owner_npc": "Ing. Sora Takahashi",
+    "description": "Fabricación aditiva y mantenimiento térmico.",
+    "capacity": 20
+  },
+  {
+    "id": "hangar_logistico",
+    "name": "Hangar Logístico Orbital",
+    "region": "muelle_orbital",
+    "space_type": "commercial",
+    "owner_npc": "Piloto Kael Vance",
+    "description": "Tráfico de materias primas y enlaces entre colonias.",
+    "capacity": 25
+  }
+]

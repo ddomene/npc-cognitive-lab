@@ -1,0 +1,119 @@
+{
+  "biomes": [
+    {
+      "id": "ciudadela_forja",
+      "name": "Ciudadela de la Gran Forja",
+      "short_name": "Gran Forja",
+      "bioma": "Meseta rocosa de fundiciones",
+      "icon": "⚒️",
+      "coords_2d": {
+        "x": 460,
+        "y": 280
+      },
+      "color": "#dc2626",
+      "description": "Corazón metalúrgico con crisoles de alta presión, consejo de herreros y almacenes de lingotes.",
+      "refuge_location_id": "salon_fragua_mayor",
+      "refuge_name": "Salón de la Fragua Mayor",
+      "leisure_location_id": "salon_fragua_mayor",
+      "terrain_type": "cantera",
+      "temperature_offset": -3.0,
+      "initial_weather": "parcial_nublado",
+      "climate_weights": {
+        "parcial_nublado": 35,
+        "viento_fuerte": 25,
+        "nublado": 20,
+        "despejado": 10,
+        "nieve": 10
+      },
+      "neighbors": [
+        "vetas_hierro_azul",
+        "paso_carboneras"
+      ]
+    },
+    {
+      "id": "vetas_hierro_azul",
+      "name": "Galerías de Hierro Azul",
+      "short_name": "Vetas Altas",
+      "bioma": "Alta montaña mineral",
+      "icon": "⛏️",
+      "coords_2d": {
+        "x": 240,
+        "y": 210
+      },
+      "color": "#64748b",
+      "description": "Socavones alpinos ricos en mena de hierro, cuarzo refractario y mineral de carbón.",
+      "refuge_location_id": "barracones_cumbres",
+      "refuge_name": "Barracones de Cumbres Altas",
+      "leisure_location_id": "salon_fragua_mayor",
+      "terrain_type": "alta_montana_glaciar",
+      "temperature_offset": -9.0,
+      "initial_weather": "nieve",
+      "climate_weights": {
+        "nieve": 40,
+        "viento_fuerte": 30,
+        "nublado": 15,
+        "parcial_nublado": 10,
+        "despejado": 5
+      },
+      "neighbors": [
+        "ciudadela_forja"
+      ]
+    },
+    {
+      "id": "paso_carboneras",
+      "name": "Laderas de Carboneras y Caravanas",
+      "short_name": "Carboneras",
+      "bioma": "Bosque de coníferas y hornos de coque",
+      "icon": "🔥",
+      "coords_2d": {
+        "x": 690,
+        "y": 350
+      },
+      "color": "#d97706",
+      "description": "Carboneras industriales y aduana caravanera hacia el Valle Fluvial.",
+      "refuge_location_id": "posada_caravaneros_cumbre",
+      "refuge_name": "Posada del Yunque",
+      "leisure_location_id": "posada_caravaneros_cumbre",
+      "terrain_type": "bosque",
+      "temperature_offset": -1.5,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 30,
+        "parcial_nublado": 30,
+        "viento_fuerte": 20,
+        "lluvia_suave": 10,
+        "tormenta": 10
+      },
+      "neighbors": [
+        "ciudadela_forja"
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "pass_forja_vetas",
+      "from_biome": "ciudadela_forja",
+      "to_biome": "vetas_hierro_azul",
+      "name": "Rampa de Vagonetas Alpinas",
+      "pass_type": "high_mountain_pass",
+      "distance_km": 3.4,
+      "blocked_by": [
+        "nieve",
+        "tormenta"
+      ],
+      "hazard_narrative": "Ventisca alpina bloquea los raíles de mineral."
+    },
+    {
+      "id": "pass_forja_carboneras",
+      "from_biome": "ciudadela_forja",
+      "to_biome": "paso_carboneras",
+      "name": "Calzada del Carbón y Lingotes",
+      "pass_type": "road",
+      "distance_km": 4.1,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Desprendimientos por lluvia intensa cierran la calzada."
+    }
+  ]
+}

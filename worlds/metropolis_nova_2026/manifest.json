@@ -1,0 +1,20 @@
+{
+  "scenario_id": "metropolis_nova_2026",
+  "era_id": "contemporary_2026",
+  "society_id": null,
+  "name": "Metrópolis Nova (Año 2026)",
+  "description": "Escenario contemporáneo independiente que demuestra el funcionamiento del mismo motor universal sin dependencias medievales.",
+  "mode": "independent",
+  "start_year": 2026,
+  "seed": 42,
+  "demography_mode": "lab",
+  "hub_biome_id": "distrito_central",
+  "use_default_aethelgard_catalog": false,
+  "initial_events": [
+    {
+      "event_type": "founding",
+      "summary": "Inicio del ejercicio cívico 2026 en Metrópolis Nova.",
+      "region": "distrito_central"
+    }
+  ]
+}

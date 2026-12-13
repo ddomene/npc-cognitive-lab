@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aethelgard - Simulador de Mundo Vivo, Ecosistema Circadiano & 200 NPCs Autónomos (v28)</title>
+  <title>NPC Cognitive Lab — Simulador de Mundo Vivo, Ecosistema Circadiano & NPCs Autónomos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,8 +16,8 @@
     <div class="brand">
       <div class="brand-icon">A</div>
       <div>
-        <div class="brand-title">AETHELGARD</div>
-        <div class="brand-subtitle">NPC Cognitive Lab v40 • 205 NPCs Autónomos (GOAP + RRF + SQLite)</div>
+        <div class="brand-title" id="brand-title">AETHELGARD</div>
+        <div class="brand-subtitle" id="brand-subtitle">NPC Cognitive Lab v2 • Mundo Dinámico Multi-Bioma (GOAP + RRF + SQLite)</div>
       </div>
     </div>
 
@@ -71,7 +71,7 @@
     <button class="tab-btn" onclick="switchTab('map-tab')">📍 Exploración de Salas</button>
     <button class="tab-btn" onclick="switchTab('chat-tab')">💬 Chat Espacial (Sala & Susurro)</button>
     <button class="tab-btn" onclick="switchTab('profiler-tab')">🧠 Profiling & Memoria en Vivo</button>
-    <button class="tab-btn" onclick="switchTab('census-tab')">👥 Censo de 205 NPCs</button>
+    <button class="tab-btn" id="tab-btn-census" onclick="switchTab('census-tab')">👥 Censo de NPCs</button>
     <button class="tab-btn" onclick="switchTab('economy-tab')">⚖️ Mercado & Solares Libres</button>
     <button class="tab-btn" onclick="switchTab('config-tab')">⚡ Modelos LM Bionic & Benchmarks</button>
     <button class="tab-btn" onclick="switchTab('tester-tab')">🧪 Consola en Vivo LM Bionic</button>
@@ -84,7 +84,7 @@
 
     <!-- TAB 1: MAPA & EXPLORACIÓN -->
     
-    <!-- TAB 0.1: CARTOGRAFÍA 2D INTERACTIVA DEL MUNDO VIVO (20 BIOMAS & 30 PASOS) -->
+    <!-- TAB 0.1: CARTOGRAFÍA 2D INTERACTIVA DEL MUNDO VIVO (BIOMAS Y PASOS DINÁMICOS) -->
     <section id="cartography-tab" class="tab-content active">
       <div class="cartography-layout">
         <!-- Lienzo de Dibujo del Mapa Cartográfico 2D -->
@@ -98,7 +98,7 @@
           <div class="map-floating-controls">
             <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(1.22)" title="Acercar">+</button>
             <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(0.82)" title="Alejar">−</button>
-            <button class="btn btn-secondary btn-sm" onclick="resetCartographyMap()" title="Encuadrar los 20 biomas">⟲ Encuadrar</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetCartographyMap()" title="Encuadrar todos los biomas del mundo activo">⟲ Encuadrar</button>
             <button class="btn btn-gold btn-sm" id="btn-toggle-atlas-fullscreen" onclick="toggleAtlasFullscreen()" title="Modo Atlas Panorámico (ESC para salir)">🗖 Panorámico</button>
             <button class="btn btn-secondary btn-sm" id="btn-carto-theme" onclick="toggleCartoTheme()" title="Alternar estilo Nocturno / Pergamino Clásico">📜 Pergamino</button>
             <button class="btn btn-secondary btn-sm" onclick="exportCartographyPNG()" title="Exportar figura de alta resolución PNG para informes y artículos">📸 PNG</button>
@@ -111,27 +111,7 @@
             <label class="map-layer-pill"><input type="checkbox" id="chk-map-particles" checked onchange="toggleMapLayer('particles')"> Atmósfera</label>
             <span style="width: 1px; height: 16px; background: var(--border-color); margin: 0 0.1rem;"></span>
             <select id="carto-jump-biome" onchange="jumpCameraToBiome(this.value)" style="background: var(--bg-surface); color: var(--accent-gold); border: 1px solid rgba(245,158,11,0.35); padding: 0.22rem 0.5rem; border-radius: 4px; font-size: 0.71rem; font-family: var(--font-mono);">
-              <option value="fit">🌐 Atlas Completo (20 Biomas)</option>
-              <option value="valle">🌿 1. Valle de Oakhaven</option>
-              <option value="cantera">⛏️ 2. Cantera Peña Gris</option>
-              <option value="granja">🌾 3. Tierras Altas</option>
-              <option value="bosque">🌲 4. Sombraverde</option>
-              <option value="lago">💧 5. Lago Espejo</option>
-              <option value="costa">⚓ 6. Costa Bahiagris</option>
-              <option value="montana">❄️ 7. Picos Vientofrío</option>
-              <option value="pantano">🌫️ 8. Ciénaga Nieblas</option>
-              <option value="desierto">🏜️ 9. Dunas de Sílice</option>
-              <option value="volcan">🌋 10. Caldera Obsidiana</option>
-              <option value="subterraneo">💎 11. Galerías Abisales</option>
-              <option value="isla">🏝️ 12. Archipiélago Coral</option>
-              <option value="fiordos">⚓ 13. Fiordos Glaciares</option>
-              <option value="tundra">🌲 14. Tundra y Taiga</option>
-              <option value="monolitos">🔮 15. Valle Monolitos</option>
-              <option value="estepa">🐎 16. Estepas Vientolimpio</option>
-              <option value="canon">🏜️ 17. Cañón Rojo</option>
-              <option value="ceniza">🌋 18. Tierras de Ceniza</option>
-              <option value="delta">🦀 19. Delta Salino</option>
-              <option value="selva">🌴 20. Selva del Dosel</option>
+              <option value="fit">🌐 Atlas Completo (Todos los Biomas)</option>
             </select>
           </div>
 
@@ -151,7 +131,7 @@
           </div>
 
           <!-- Telemetría de Coordenadas y Zoom -->
-          <div class="map-coords-readout" id="carto-coords-readout">Zoom 100% • 20 Biomas • 30 Pasos</div>
+          <div class="map-coords-readout" id="carto-coords-readout">Zoom 100% • Atlas Dinámico</div>
         </div>
 
         <!-- Barra Lateral: Inspector Espacial & Estado de Tránsito -->
@@ -345,10 +325,10 @@
         </div>
       </div>
 
-      <!-- Fila 3: Matriz de Radares Meteorológicos de los 20 Biomas -->
+      <!-- Fila 3: Matriz de Radares Meteorológicos de Biomas Activos -->
       <div class="card" style="margin-bottom: 1.25rem;">
         <div class="card-header">
-          <span class="card-title">🌦️ Matriz de Microclimas Espaciales de los 20 Biomas</span>
+          <span class="card-title" id="obs-microclimates-title">🌦️ Matriz de Microclimas Espaciales</span>
           <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--accent-gold);">Propagación de Frentes en Red</span>
         </div>
         <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
@@ -425,7 +405,7 @@
         <!-- Feed en Vivo de Eventos Autónomos (Movimientos & Charlas) -->
         <div style="margin-top: 0.85rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">
-            <span>📡 Canal de Telemetría y Actividad Autónoma en Vivo (205 NPCs):</span>
+            <span id="sim-telemetry-title">📡 Canal de Telemetría y Actividad Autónoma en Vivo:</span>
             <span id="sim-events-counter" style="color: var(--accent-gold);">0 eventos registrados</span>
           </div>
           <div style="background: #080c14; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.6rem 0.85rem; max-height: 110px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.76rem; display: flex; flex-direction: column; gap: 0.3rem;" id="sim-events-feed">
@@ -465,11 +445,11 @@
         <!-- Biomes & Locations Grid -->
         <div class="card" style="min-height: 750px; max-height: 820px; overflow-y: auto;">
           <div class="card-header">
-            <span class="card-title" id="map-title-badge">📍 Exploración de Salas (162 Salas en 20 Biomas)</span>
+            <span class="card-title" id="map-title-badge">📍 Exploración de Salas y Biomas</span>
             <span style="font-size: 0.75rem; color: var(--text-muted);">Selecciona un lugar para desplazarte</span>
           </div>
           <div id="biomes-exploration-container" style="display: flex; flex-direction: column; gap: 1.25rem;">
-            <!-- Las 20 secciones de biomas con sus 160 salas se generan dinámicamente -->
+            <!-- Las secciones de biomas y sus salas se generan dinámicamente -->
           </div>
         </div>
       </div>
@@ -704,24 +684,12 @@
         <div class="card">
           <div class="card-header" style="flex-wrap: wrap; gap: 0.5rem;">
             <div>
-              <span class="card-title">🔨 Solares Edificables (100 Parcelas en 20 Biomas)</span>
+              <span class="card-title" id="plots-section-title">🔨 Solares Edificables</span>
               <span style="font-size: 0.75rem; color: var(--text-muted);">Aporta madera y piedra para erigir talleres comunales</span>
             </div>
             <div style="display: flex; gap: 0.5rem; align-items: center;">
               <select id="plot-region-filter" onchange="renderPlots()" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 0.35rem 0.65rem; border-radius: var(--radius-sm); font-size: 0.78rem;">
-                <option value="all">🌐 Todos los 20 Biomas (100 Solares)</option>
-                <option value="valle">🌿 Valle (9)</option>
-                <option value="cantera">⛏️ Cantera (8)</option>
-                <option value="granja">🌾 Granja (9)</option>
-                <option value="bosque">🌲 Bosque (8)</option>
-                <option value="lago">💧 Lago (8)</option>
-                <option value="costa">⚓ Costa (9)</option>
-                <option value="montana">❄️ Montaña (8)</option>
-                <option value="pantano">🌫️ Pantano (8)</option>
-                <option value="desierto">🏜️ Desierto (8)</option>
-                <option value="volcan">🌋 Volcán (8)</option>
-                <option value="subterraneo">💎 Subterráneo (8)</option>
-                <option value="isla">🏝️ Islas (9)</option>
+                <option value="all">🌐 Todos los Biomas</option>
               </select>
             </div>
           </div>
@@ -962,7 +930,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           <!-- Panel Autonomía GOAP & CogLOD -->
           <div class="panel">
             <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-              <div class="panel-title">🧭 Autonomía GOAP / Utilidad & Cognitive LOD (205 NPCs)</div>
+              <div class="panel-title">🧭 Autonomía GOAP / Utilidad & Cognitive LOD</div>
               <div style="display:flex; gap:0.5rem;">
                 <button class="btn btn-secondary btn-sm" onclick="refreshAutonomyPanel()">🔄 Actualizar</button>
                 <button class="btn btn-primary btn-sm" onclick="stepAndRefreshAutonomy(4)">▶ Avanzar +4 Ticks</button>
@@ -1014,7 +982,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
             </div>
             <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
               <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
-                Guarda atómicamente en <code style="color:#38bdf8;">data/aethelgard.db</code> el reloj circadiano, microclimas, solares, ubicaciones de los 205 NPCs y todas las capas del <code style="color:var(--accent-gold);">VanguardCognitiveCortex</code> (Core Memory, memorias con embeddings, hechos bi-temporales, relaciones y SkillLibrary).
+                Guarda atómicamente en <code style="color:#38bdf8;">data/aethelgard.db</code> el reloj circadiano, microclimas, solares, ubicaciones de los NPCs activos y todas las capas del <code style="color:var(--accent-gold);">VanguardCognitiveCortex</code> (Core Memory, memorias con embeddings, hechos bi-temporales, relaciones y SkillLibrary).
               </div>
               <div style="display:flex; flex-direction:column; gap:0.5rem;">
                 <button class="btn btn-primary" onclick="persistSaveSQLite()" style="justify-content:center;">💾 Guardar Sesión en SQLite</button>
@@ -1177,7 +1145,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <div class="panel-title">❤️ Familia, Genealogía, Matrimonios, Nacimientos, Vínculos & Secretos (Fase 7)</div>
-            <span id="lab-p7-demo-badge" class="loc-tag" style="background:rgba(236,72,153,0.16); color:#f472b6; border:1px solid rgba(236,72,153,0.35);">Población: 205 | Modo: lab</span>
+            <span id="lab-p7-demo-badge" class="loc-tag" style="background:rgba(236,72,153,0.16); color:#f472b6; border:1px solid rgba(236,72,153,0.35);">Población: — | Modo: lab</span>
           </div>
           <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
             <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
@@ -1266,7 +1234,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
           <div class="panel-body" style="display:flex; flex-direction:column; gap:0.9rem;">
             <div id="lab-bench-cards-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:0.85rem;">
-              <div style="color:var(--text-muted); font-size:0.8rem;">Pulsa "Ejecutar Suite Científica" para medir Bi-Temporal `as_of`, MRR Híbrido vs. Léxico, ToM F1 + Sally-Anne, Decision Gate p50/p95 ms, Deriva/Sueño y Escalabilidad CogLOD en 205 NPCs.</div>
+              <div style="color:var(--text-muted); font-size:0.8rem;">Pulsa "Ejecutar Suite Científica" para medir Bi-Temporal `as_of`, MRR Híbrido vs. Léxico, ToM F1 + Sally-Anne, Decision Gate p50/p95 ms, Deriva/Sueño y Escalabilidad CogLOD poblacional.</div>
             </div>
             <details id="lab-bench-raw-wrap" style="display:none; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.65rem;">
               <summary style="cursor:pointer; font-size:0.78rem; color:#38bdf8; font-family:var(--font-mono);">Ver JSON científico completo</summary>
@@ -1299,6 +1267,12 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
             <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('resist')">Resistir</button>
             <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('')">Forzar Cambio</button>
             <button class="btn btn-gold btn-sm" onclick="v2ResetScenario()" title="Reinicia el mapa y población al escenario nativo de la época seleccionada">🌍 Escenario Nativo</button>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center; margin-bottom:0.65rem;">
+            <select id="v2-world-select" style="flex:1; min-width:220px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+              <option value="aethelgard_oakhaven_1200">Catálogo worlds/ (pulsa Actualizar)...</option>
+            </select>
+            <button class="btn btn-gold btn-sm" onclick="v2LoadSelectedWorld()" title="Carga dinámicamente cualquier mundo o sociedad desde worlds/ con su propio número de biomas, salas y solares">🗺️ Cargar Mundo / Sociedad</button>
           </div>
           <div id="v2-readiness-box" style="font-size:0.74rem; color:#cbd5e1; margin-bottom:0.65rem; background:rgba(15,23,42,0.55); padding:0.5rem; border-radius:4px; border:1px solid var(--border-color);">—</div>
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">

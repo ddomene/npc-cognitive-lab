@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Maestra Ingrid",
+    "age": 45,
+    "gender": "Femenino",
+    "role": "Maestra Metalúrgica e Investigadora",
+    "residence_id": "casas_gremio_forja",
+    "workplace_id": "salon_fragua_mayor",
+    "hobby": "Probar aleaciones a altas temperaturas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.42,
+      "arousal": 0.46,
+      "dominance": 0.78
+    },
+    "family_name": "Krag"
+  },
+  {
+    "name": "Forjador Kael",
+    "age": 36,
+    "gender": "Masculino",
+    "role": "Herrero Forjador de Maquinaria",
+    "residence_id": "casas_gremio_forja",
+    "workplace_id": "taller_templado_kael",
+    "hobby": "Diseñar prensas y engranajes",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.44,
+      "arousal": 0.5,
+      "dominance": 0.68
+    },
+    "family_name": "Krag"
+  },
+  {
+    "name": "Bram",
+    "age": 41,
+    "gender": "Masculino",
+    "role": "Capataz Minero de Vetas",
+    "residence_id": "barracones_cumbres",
+    "workplace_id": "mina_hierro_azul",
+    "hobby": "Cartografiar galerías de cuarzo",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.36,
+      "arousal": 0.44,
+      "dominance": 0.66
+    },
+    "family_name": "Stone"
+  },
+  {
+    "name": "Helga",
+    "age": 33,
+    "gender": "Femenino",
+    "role": "Curandera y Boticaria de Montaña",
+    "residence_id": "barracones_cumbres",
+    "workplace_id": "salon_fragua_mayor",
+    "hobby": "Ungüentos contra quemaduras y frío",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.48,
+      "arousal": 0.36,
+      "dominance": 0.6
+    },
+    "family_name": "Stone"
+  },
+  {
+    "name": "Soren",
+    "age": 39,
+    "gender": "Masculino",
+    "role": "Maestro Carbonero y Químico",
+    "residence_id": "posada_caravaneros_cumbre",
+    "workplace_id": "hornos_coque_sur",
+    "hobby": "Medir poder calorífico de combustibles",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.38,
+      "arousal": 0.42,
+      "dominance": 0.58
+    },
+    "family_name": "Voss"
+  },
+  {
+    "name": "Greta Alta",
+    "age": 49,
+    "gender": "Femenino",
+    "role": "Posadera y Comerciante de Aduana",
+    "residence_id": "posada_caravaneros_cumbre",
+    "workplace_id": "posada_caravaneros_cumbre",
+    "hobby": "Negociar acuerdos con caravanas vecinas",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.52,
+      "arousal": 0.45,
+      "dominance": 0.7
+    },
+    "family_name": "Voss"
+  },
+  {
+    "name": "Ulrik",
+    "age": 31,
+    "gender": "Masculino",
+    "role": "Guardia de Pasos Alpinos",
+    "residence_id": "barracones_cumbres",
+    "workplace_id": "posada_caravaneros_cumbre",
+    "hobby": "Patrullar desfiladeros nevados",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.3,
+      "arousal": 0.54,
+      "dominance": 0.72
+    },
+    "family_name": "Krag"
+  },
+  {
+    "name": "Astrid",
+    "age": 24,
+    "gender": "Femenino",
+    "role": "Aprendiz de Fundición y Cronista",
+    "residence_id": "casas_gremio_forja",
+    "workplace_id": "taller_templado_kael",
+    "hobby": "Registrar recetas de temple y ensayos",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.5,
+      "arousal": 0.48,
+      "dominance": 0.5
+    },
+    "family_name": "Krag"
+  }
+]

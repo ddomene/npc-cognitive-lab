@@ -1,0 +1,10 @@
+[
+  {
+    "id": "solar_domo_beta",
+    "name": "Anillo de Expansión Biodomo Beta",
+    "region": "anillo_biodomo",
+    "area_m2": 200,
+    "required_wood": 20,
+    "required_stone": 60
+  }
+]
