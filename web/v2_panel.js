@@ -289,10 +289,15 @@ async function v2ResetScenario() {
 async function v2LoadWorldById(scenarioId) {
   const out = document.getElementById("v2-multiscale-output");
   if (!scenarioId) return;
+  const yrEl = document.getElementById("v2-custom-year");
+  const dmEl = document.getElementById("v2-custom-demo");
+  const body = { scenario_id: scenarioId };
+  if (yrEl && yrEl.value !== "") body.start_year = parseInt(yrEl.value, 10);
+  if (dmEl && dmEl.value) body.demography_mode = dmEl.value;
   const r = await _v2FetchJson("/api/v2/world/reset", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenario_id: scenarioId }),
+    body: JSON.stringify(body),
   });
   if (out) {
     out.dataset.userRan = "1";
@@ -353,14 +358,26 @@ async function v2AdvanceMultiscale() {
 async function v2LoadChronicle() {
   const lvlEl = document.getElementById("v2-chronicle-level");
   const subjEl = document.getElementById("v2-chronicle-subject");
+  const fmtEl = document.getElementById("v2-chronicle-format");
   const out = document.getElementById("v2-chronicle-output");
   const level = (lvlEl && lvlEl.value) || "global";
   const subject = encodeURIComponent((subjEl && subjEl.value.trim()) || "");
-  const r = await _v2FetchJson(`/api/v2/chronicle?level=${encodeURIComponent(level)}&subject=${subject}`);
+  const fmt = encodeURIComponent((fmtEl && fmtEl.value) || "structured");
+  const r = await _v2FetchJson(`/api/v2/chronicle?level=${encodeURIComponent(level)}&subject=${subject}&format=${fmt}`);
   if (out) {
     out.textContent = r.ok
-      ? `[${r.data.level} · ${r.data.subject} · ${r.data.events_count} eventos · grounded=${r.data.grounded_only_in_recorded_facts}]\n\n${r.data.narrative}`
+      ? `[${r.data.level} · ${r.data.format || "structured"} · ${r.data.subject} · ${r.data.events_count} eventos · grounded=${r.data.grounded_only_in_recorded_facts}]\n\n${r.data.narrative}`
       : `Error: ${JSON.stringify(r.data)}`;
+  }
+}
+
+async function v2LoadPfcMetrics() {
+  const out = document.getElementById("v2-chronicle-output");
+  const r = await _v2FetchJson("/api/v2/pfc_metrics");
+  if (out) {
+    out.textContent = r.ok
+      ? JSON.stringify(r.data, null, 2)
+      : `Error cargando métricas PFC: ${JSON.stringify(r.data)}`;
   }
 }
 

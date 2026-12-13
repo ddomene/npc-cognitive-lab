@@ -452,18 +452,24 @@ def _get_v2_history(ctx: APIContext, params: Dict[str, Any]):
 def _get_v2_chronicle(ctx: APIContext, params: Dict[str, Any]):
     level = params.get("level", ["global"])[0].strip().lower()
     subject = params.get("subject", [""])[0].strip()
+    fmt = params.get("format", ["structured"])[0].strip().lower()
+    format_mode = "narrative" if fmt == "narrative" else "structured"
     hist = ctx.world_server.historian
     if level == "biography" and subject:
-        return hist.generate_biography(subject), 200
+        return hist.generate_biography(subject, format_mode=format_mode), 200
     if level == "family" and subject:
-        return hist.generate_family_history(subject), 200
+        return hist.generate_family_history(subject, format_mode=format_mode), 200
     if level == "local" and subject:
-        return hist.generate_local_history(subject), 200
+        return hist.generate_local_history(subject, format_mode=format_mode), 200
     if level == "institutional" and subject:
-        return hist.generate_institutional_history(subject), 200
+        return hist.generate_institutional_history(subject, format_mode=format_mode), 200
     if level == "technological":
-        return hist.generate_technological_history(tech_id=subject or None), 200
-    return hist.generate_global_chronicle(), 200
+        return hist.generate_technological_history(tech_id=subject or None, format_mode=format_mode), 200
+    return hist.generate_global_chronicle(format_mode=format_mode), 200
+
+
+def _get_v2_pfc_metrics(ctx: APIContext, params: Dict[str, Any]):
+    return ctx.world_server.historian.compute_pfc_history_metrics(), 200
 
 
 def _get_v2_continuity(ctx: APIContext, params: Dict[str, Any]):
@@ -652,6 +658,7 @@ GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
     "/api/v2/worlds": _get_v2_worlds,
     "/api/v2/history": _get_v2_history,
     "/api/v2/chronicle": _get_v2_chronicle,
+    "/api/v2/pfc_metrics": _get_v2_pfc_metrics,
     "/api/v2/continuity": _get_v2_continuity,
     "/api/v2/science": _get_v2_science,
     "/api/v2/multiscale": _get_v2_multiscale,
@@ -1110,6 +1117,9 @@ def _post_v2_era_switch(ctx: APIContext, data: Dict[str, Any]):
         return {"success": False, "error": f"Época desconocida: '{target_era}'. Válidas: {sorted(valid_eras)}"}, 400
     choice = _parse_str(data.get("societal_choice"), "")
     reason = _parse_str(data.get("reason"), "api_v2_transition") or "api_v2_transition"
+    if choice == "auto":
+        res = ws.era_transitions.deliberate_era_transition_autonomously(ws, target_era, reason=reason)
+        return res, (200 if res.get("success") else 400)
     if choice:
         res = ws.era_transitions.enact_or_defer_transition(
             ws, target_era, societal_choice=choice,
@@ -1136,10 +1146,28 @@ def _post_v2_world_reset(ctx: APIContext, data: Dict[str, Any]):
         if scenario_id not in valid_scenarios:
             return {"success": False, "error": f"Escenario/mundo desconocido: '{scenario_id}'. Válidos: {sorted(valid_scenarios)}"}, 400
     demo_mode = _parse_str(data.get("demography_mode"), "") or None
+    mode_override = _parse_str(data.get("mode"), "") or None
+    start_yr = None
+    if data.get("start_year") is not None and data.get("start_year") != "":
+        start_yr, err_y = _parse_int(data.get("start_year"), 1200, -5000, 10000, "start_year")
+        if err_y:
+            return err_y
+    max_pop = None
+    if data.get("max_population") is not None and data.get("max_population") != "":
+        max_pop, err_p = _parse_int(data.get("max_population"), 260, 20, 1000, "max_population")
+        if err_p:
+            return err_p
+    seed_val = None
+    if data.get("seed") is not None and data.get("seed") != "":
+        seed_val, err_s = _parse_int(data.get("seed"), 42, 0, 10_000_000, "seed")
+        if err_s:
+            return err_s
     try:
         res = reset_world_to_era(
             ctx.world_server, era_id=target_era, scenario_id=scenario_id,
             city_market=ctx.city_market, demography_mode=demo_mode,
+            start_year_override=start_yr, mode_override=mode_override,
+            max_population=max_pop, world_seed=seed_val,
         )
     except ValueError as ve:
         return {"success": False, "error": str(ve)}, 400

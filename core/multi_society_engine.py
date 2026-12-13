@@ -36,6 +36,9 @@ class SocietyProfile:
     specialists: List[str] = field(default_factory=list)
     innovation_index: float = 0.0
     scenario_id: Optional[str] = None
+    status: str = "active"              # active | declining | collapsed
+    hybrid_tech_ids: List[str] = field(default_factory=list)
+    crisis_pressure: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -207,41 +210,128 @@ class MultiSocietyEngine:
         years = max(1, int(years))
         events_out: List[Dict[str, Any]] = []
 
-        # 1. Especialización divergente según recursos y restricciones locales
+        # 1. Especialización divergente dinámica (recursos + trayectorias pivoteables por crisis/contacto, PFC §7)
         for soc in self.societies.values():
+            if soc.status == "collapsed":
+                continue
             res = soc.resource_endowment
-            growth = 1.0 + 0.008 * years * (0.5 + res.get("fertile_land", 0.4) * 0.5)
-            soc.population = min(5000, max(15, int(round(soc.population * growth))))
-            soc.wealth = round(soc.wealth + years * (12.0 + 18.0 * soc.openness + 10.0 * len(soc.known_tech_ids)), 2)
+            crisis_drag = max(0.35, 1.0 - soc.crisis_pressure * 0.65)
+            growth = 1.0 + 0.008 * years * (0.5 + res.get("fertile_land", 0.4) * 0.5) * crisis_drag
+            if soc.crisis_pressure >= 0.70:
+                growth = max(0.70, 1.0 - 0.04 * years * soc.crisis_pressure)
+            soc.population = min(5000, max(5, int(round(soc.population * growth))))
+            wealth_delta = years * ((12.0 + 18.0 * soc.openness + 10.0 * len(soc.known_tech_ids)) * crisis_drag - 38.0 * soc.crisis_pressure)
+            soc.wealth = round(max(0.0, soc.wealth + wealth_delta), 2)
 
-            if res.get("minerals", 0.0) >= 0.75 and res.get("fuel", 0.0) >= 0.70:
+            # Orientación ponderada por recursos (sin determinismo absoluto: migración o crisis pueden pivotar trayectoria)
+            if res.get("minerals", 0.0) * 0.55 + res.get("fuel", 0.0) * 0.45 >= 0.72:
                 if "metalurgia_y_maquinaria" not in soc.specializations:
                     soc.specializations.append("metalurgia_y_maquinaria")
                 if "forja_alta_presion" not in soc.known_tech_ids:
                     soc.known_tech_ids.append("forja_alta_presion")
-                soc.innovation_index = round(soc.innovation_index + 0.14 * years, 3)
+                soc.innovation_index = round(soc.innovation_index + 0.14 * years * crisis_drag, 3)
 
-            if res.get("water", 0.0) >= 0.80 and res.get("fertile_land", 0.0) >= 0.80:
+            if res.get("water", 0.0) * 0.50 + res.get("fertile_land", 0.0) * 0.50 >= 0.78:
                 if "irrigacion_e_hidraulica" not in soc.specializations:
                     soc.specializations.append("irrigacion_e_hidraulica")
                 if "canales_hidraulicos" not in soc.known_tech_ids:
                     soc.known_tech_ids.append("canales_hidraulicos")
-                soc.innovation_index = round(soc.innovation_index + 0.12 * years, 3)
+                soc.innovation_index = round(soc.innovation_index + 0.12 * years * crisis_drag, 3)
 
             if soc.openness <= 0.30:
                 if "tradicion_local_autosuficiente" not in soc.specializations:
                     soc.specializations.append("tradicion_local_autosuficiente")
                 if "navegacion_estelar_local" not in soc.known_tech_ids:
                     soc.known_tech_ids.append("navegacion_estelar_local")
-                soc.innovation_index = round(soc.innovation_index + 0.04 * years, 3)
+                soc.innovation_index = round(soc.innovation_index + 0.04 * years * crisis_drag, 3)
 
-        # 2. Contacto, intercambio y resistencia cultural entre pares de sociedades conectadas
+            # Pivotaje orgánico ante presión de crisis si la sociedad tiene apertura suficiente
+            if soc.crisis_pressure >= 0.50 and soc.openness >= 0.45 and "resiliencia_y_logistica_emergencia" not in soc.specializations:
+                soc.specializations.append("resiliencia_y_logistica_emergencia")
+                soc.crisis_pressure = round(max(0.0, soc.crisis_pressure - 0.15), 3)
+                ev_piv = {
+                    "type": "society_trajectory_pivot",
+                    "society_id": soc.society_id,
+                    "new_specialization": "resiliencia_y_logistica_emergencia",
+                    "tick": tick,
+                }
+                events_out.append(ev_piv)
+                self.exchange_log.append(ev_piv)
+
+            # Declive y colapso orgánico (PFC §7.1)
+            if soc.wealth <= 20.0 or soc.population <= 12:
+                soc.status = "collapsed"
+                ev_col = {
+                    "type": "society_collapse",
+                    "society_id": soc.society_id,
+                    "society_name": soc.name,
+                    "population": soc.population,
+                    "wealth": soc.wealth,
+                    "tick": tick,
+                }
+                events_out.append(ev_col)
+                self.exchange_log.append(ev_col)
+                if world_server is not None and hasattr(world_server, "world_history"):
+                    causes = world_server.world_history.find_recent_events_by_type(["conflict", "economic_crisis", "society_divergence"], limit=2) if hasattr(world_server.world_history, "find_recent_events_by_type") else []
+                    world_server.world_history.record_event(
+                        event_type="crisis",
+                        tick=tick,
+                        calendar_year=world_server.chronos.calendar_year,
+                        location_id=soc.society_id,
+                        region=soc.society_id,
+                        action_summary=f"Colapso socioeconómico de '{soc.name}' (población={soc.population}, riqueza={soc.wealth:.1f}).",
+                        causes=causes,
+                        metadata=ev_col,
+                    )
+                # Emigración de especialistas supervivientes hacia una sociedad abierta vecina
+                refuge = next((o for o in self.societies.values() if o.society_id != soc.society_id and o.status == "active" and o.openness >= 0.50), None)
+                if refuge and soc.specialists:
+                    for sp_name in list(soc.specialists):
+                        carried = soc.known_tech_ids[0] if soc.known_tech_ids else None
+                        self.migrate_specialist(soc.society_id, refuge.society_id, sp_name, carried_tech_id=carried, tick=tick, world_server=world_server)
+            elif soc.wealth < 100.0 or soc.population < 25 or soc.crisis_pressure >= 0.65:
+                soc.status = "declining"
+            else:
+                soc.status = "active"
+
+        # 2. Contacto, conflictos, hibridación tecnológica y resistencia cultural (PFC §7.1)
         for rel in self.relations.values():
-            if not rel.route_open or rel.diplomacy < -0.35:
-                continue
             sa = self.societies.get(rel.society_a)
             sb = self.societies.get(rel.society_b)
-            if not sa or not sb:
+            if not sa or not sb or sa.status == "collapsed" or sb.status == "collapsed":
+                continue
+            # Conflicto activo por hostilidad o disputa de rutas
+            if rel.diplomacy <= -0.35:
+                rel.conflicts_count += 1
+                rel.route_open = False
+                rel.knowledge_barrier = round(min(1.0, max(rel.knowledge_barrier, 0.85)), 3)
+                sa.wealth = round(max(0.0, sa.wealth - 30.0 * years), 2)
+                sb.wealth = round(max(0.0, sb.wealth - 30.0 * years), 2)
+                sa.crisis_pressure = round(min(1.0, sa.crisis_pressure + 0.20), 3)
+                sb.crisis_pressure = round(min(1.0, sb.crisis_pressure + 0.20), 3)
+                ev_conf = {
+                    "type": "inter_society_conflict",
+                    "society_a": sa.society_id,
+                    "society_b": sb.society_id,
+                    "conflicts_count": rel.conflicts_count,
+                    "tick": tick,
+                }
+                events_out.append(ev_conf)
+                self.exchange_log.append(ev_conf)
+                if world_server is not None and hasattr(world_server, "world_history"):
+                    causes = world_server.world_history.find_recent_events_by_type(["society_divergence", "political_decision", "economic_crisis"], limit=2) if hasattr(world_server.world_history, "find_recent_events_by_type") else []
+                    world_server.world_history.record_event(
+                        event_type="conflict",
+                        tick=tick,
+                        calendar_year=world_server.chronos.calendar_year,
+                        location_id=sa.society_id,
+                        region="global",
+                        action_summary=f"Conflicto de rutas y recursos entre '{sa.name}' y '{sb.name}' (diplomacia={rel.diplomacy:.2f}, rutas cerradas).",
+                        causes=causes,
+                        metadata=ev_conf,
+                    )
+                continue
+            if not rel.route_open:
                 continue
             rel.trade_volume = round(rel.trade_volume + 2.5 * years * max(0.2, rel.diplomacy + 0.5), 2)
             for src, dst in ((sa, sb), (sb, sa)):
@@ -275,8 +365,47 @@ class MultiSocietyEngine:
                         events_out.append(ev_rej)
                         self.exchange_log.append(ev_rej)
 
+            # Hibridación tecnológica: dos sociedades abiertas con tradiciones distintas producen una tecnología híbrida nueva (PFC §7.1)
+            if rel.diplomacy >= 0.25 and rel.knowledge_barrier <= 0.50 and sa.openness >= 0.55 and sb.openness >= 0.55:
+                spec_a = next((sp for sp in sa.specializations if sp not in sb.specializations), None)
+                spec_b = next((sp for sp in sb.specializations if sp not in sa.specializations), None)
+                if spec_a and spec_b:
+                    pair_slug = "__".join(sorted((spec_a[:16], spec_b[:16])))
+                    hybrid_id = f"hybrid_{pair_slug}"
+                    if hybrid_id not in sa.hybrid_tech_ids and hybrid_id not in sb.hybrid_tech_ids:
+                        for s_obj in (sa, sb):
+                            s_obj.hybrid_tech_ids.append(hybrid_id)
+                            if hybrid_id not in s_obj.known_tech_ids:
+                                s_obj.known_tech_ids.append(hybrid_id)
+                            s_obj.innovation_index = round(s_obj.innovation_index + 0.40, 3)
+                        ev_hyb = {
+                            "type": "inter_society_hybridization",
+                            "society_a": sa.society_id,
+                            "society_b": sb.society_id,
+                            "hybrid_tech_id": hybrid_id,
+                            "source_specializations": [spec_a, spec_b],
+                            "tick": tick,
+                        }
+                        events_out.append(ev_hyb)
+                        self.exchange_log.append(ev_hyb)
+                        if world_server is not None and hasattr(world_server, "world_history"):
+                            world_server.world_history.record_event(
+                                event_type="innovation",
+                                tick=tick,
+                                calendar_year=world_server.chronos.calendar_year,
+                                location_id="world",
+                                region="global",
+                                action_summary=(
+                                    f"Hibridación tecnológica entre '{sa.name}' ({spec_a}) y '{sb.name}' ({spec_b}): "
+                                    f"emerge '{hybrid_id}' adoptada en ambas sociedades."
+                                ),
+                                metadata=ev_hyb,
+                            )
+
         # 3. Evaluación asíncrona de avance de época por sociedad (desfase real entre sociedades!)
         for soc in self.societies.values():
+            if soc.status == "collapsed":
+                continue
             if soc.era_id in ERA_STAGE_ORDER:
                 idx = ERA_STAGE_ORDER.index(soc.era_id)
                 if idx + 1 < len(ERA_STAGE_ORDER) and soc.innovation_index >= 1.6 and soc.wealth >= 800.0 and soc.openness >= 0.55 and len(soc.known_tech_ids) >= 2:
@@ -506,6 +635,22 @@ class MultiSocietyEngine:
             )
         return {"success": True, **entry}
 
+    def sync_society_with_world(self, world_server: Any) -> Optional[Dict[str, Any]]:
+        """Sincroniza el estado macro de MultiSocietyEngine con el escenario micro activo si coinciden (PFC §7)."""
+        soc_id = getattr(getattr(world_server, "scenario", None), "society_id", None)
+        if not soc_id or soc_id not in self.societies:
+            return None
+        soc = self.societies[soc_id]
+        soc.era_id = world_server.era_package.era_id
+        soc.population = max(len(world_server.npcs), soc.population)
+        if hasattr(world_server, "science"):
+            for tid, trec in world_server.science.technologies.items():
+                if trec.maturity in ("validated", "reproducible", "industrializable", "diffused") and tid not in soc.known_tech_ids:
+                    soc.known_tech_ids.append(tid)
+        if hasattr(world_server, "governance"):
+            soc.wealth = round(max(soc.wealth, float(world_server.governance.treasury_silver) * 2.0), 2)
+        return soc.to_dict()
+
     def get_overview(self) -> Dict[str, Any]:
         era_spread = {s.society_id: s.era_id for s in self.societies.values()}
         return {
@@ -513,6 +658,8 @@ class MultiSocietyEngine:
             "relations": [r.to_dict() for r in self.relations.values()],
             "era_spread": era_spread,
             "has_asynchronous_era_lag": len(set(era_spread.values())) > 1,
+            "hybrid_technologies_count": len({h for s in self.societies.values() for h in s.hybrid_tech_ids}),
+            "collapsed_societies": [s.society_id for s in self.societies.values() if s.status == "collapsed"],
             "recent_exchanges": self.exchange_log[-15:],
         }
 

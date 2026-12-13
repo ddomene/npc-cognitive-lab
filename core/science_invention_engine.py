@@ -1097,6 +1097,13 @@ class ScienceAndInventionEngine:
                     comm.origin_book = f"obsoleta_por:{superseded_by_tech_id or 'version_superior'}"
                     comm.update_price_from_scarcity()
         if world_server is not None and hasattr(world_server, "world_history"):
+            sup_causes: List[str] = []
+            if superseded_by_tech_id and superseded_by_tech_id in self.technologies:
+                sup_rec = self.technologies[superseded_by_tech_id]
+                if sup_rec.causal_chain:
+                    sup_causes.append(sup_rec.causal_chain[-1])
+            if rec.causal_chain and rec.causal_chain[-1] not in sup_causes:
+                sup_causes.append(rec.causal_chain[-1])
             world_server.world_history.record_event(
                 event_type="innovation",
                 tick=tick,
@@ -1104,7 +1111,7 @@ class ScienceAndInventionEngine:
                 location_id=rec.location_id,
                 region="global",
                 action_summary=f"La tecnología '{rec.name}' queda obsoleta ({reason}).",
-                causes=[superseded_by_tech_id] if superseded_by_tech_id else [],
+                causes=sup_causes,
                 metadata={"tech_id": tech_id, "superseded_by": superseded_by_tech_id},
             )
         return True

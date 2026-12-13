@@ -60,6 +60,9 @@ class CompressionIntervalLog:
     interrupted: bool = False
     interrupt_reasons: List[str] = field(default_factory=list)
     historical_event_ids: List[str] = field(default_factory=list)
+    resolved_processes: List[str] = field(default_factory=list)
+    uncertainties: List[str] = field(default_factory=list)
+    promoted_npcs: List[str] = field(default_factory=list)
     elapsed_wall_ms: float = 0.0
     summary: str = ""
 
@@ -422,6 +425,122 @@ class EraTransitionEvaluator:
             "readiness": readiness,
         }
 
+    @staticmethod
+    def deliberate_era_transition_autonomously(world_server: Any, target_era_id: str,
+                                               reason: str = "deliberacion_social_autonoma") -> Dict[str, Any]:
+        """
+        Deliberación social autónoma de transición de época (PFC §6.2):
+        los ciudadanos y facciones votan `adopt`, `debate` o `resist` según sus valores,
+        apertura tecnológica, liquidez y adopción real de innovaciones.
+        """
+        readiness = EraTransitionEvaluator.evaluate_transition_readiness(world_server, target_era_id)
+        gov = getattr(world_server, "governance", None)
+        sci = getattr(world_server, "science", None)
+        adopter_set = set()
+        if sci is not None:
+            for t in sci.technologies.values():
+                adopter_set.update(t.adopters)
+
+        living_names = [n for n, d in world_server.npcs.items() if d.get("alive", True)]
+        # Priorizar agentes hidratados + muestra representativa hasta 12 votantes
+        hydrated = [n for n in world_server.active_agents.keys() if n in world_server.npcs]
+        voters_pool = list(dict.fromkeys(hydrated + living_names))[:12]
+        if not voters_pool:
+            return {"success": False, "error": "No hay ciudadanos vivos para deliberar la transición."}
+
+        votes_detail: List[Dict[str, Any]] = []
+        counts = {"adopt": 0, "debate": 0, "resist": 0}
+        pro_kws = ("innov", "cienc", "progres", "conoci", "explor", "curios", "libert", "comerc")
+        con_kws = ("tradic", "orden", "estabil", "cautel", "honor", "disciplin", "segur")
+
+        for name in voters_pool:
+            npc = world_server.npcs[name]
+            ag = world_server.active_agents.get(name)
+            vals = " ".join(
+                (getattr(ag.sheet.identity, "core_values", []) if ag else npc.get("values", [])) or []
+            ).lower()
+            silver = float(ag.sheet.inventory.silver_coins) if ag else float(npc.get("pending_inheritance_silver", 35.0))
+            fid = gov.get_faction(name, npc.get("role", "")) if gov else "ciudadania"
+            prios = set(gov._faction_priorities(fid)) if (gov and hasattr(gov, "_faction_priorities")) else set()
+
+            stance = 0.0
+            rationale: List[str] = []
+            if readiness["eligible"]:
+                stance += 0.28
+                rationale.append("condiciones estructurales listas")
+            else:
+                stance -= 0.25
+                rationale.append("transición aún inmadura")
+            if name in adopter_set:
+                stance += 0.35
+                rationale.append("adoptante de tecnologías emergentes")
+            if any(k in vals for k in pro_kws) or bool(prios & {"innovacion", "libre_precio", "obras_comunales"}):
+                stance += 0.28
+                rationale.append("orientación innovadora")
+            if any(k in vals for k in con_kws) or bool(prios & {"orden", "tradicion", "tesoreria_solida"}):
+                stance -= 0.26
+                rationale.append("cautela institucional/tradicional")
+            if silver >= 65.0:
+                stance += 0.14
+                rationale.append("solvencia para invertir")
+            elif silver < 20.0:
+                stance -= 0.16
+                rationale.append("teme costes de reconversión")
+
+            if stance >= 0.22 and readiness["eligible"]:
+                choice = "adopt"
+            elif stance <= -0.18:
+                choice = "resist"
+            else:
+                choice = "debate"
+            counts[choice] += 1
+            votes_detail.append({
+                "voter": name,
+                "faction_id": fid,
+                "choice": choice,
+                "stance": round(stance, 3),
+                "rationale": "; ".join(rationale),
+            })
+
+        # Decisión colectiva sin imposición externa
+        if readiness["eligible"] and counts["adopt"] > (counts["resist"] + counts["debate"] * 0.5):
+            winning_choice = "adopt"
+        elif counts["resist"] > counts["adopt"] and counts["resist"] >= counts["debate"]:
+            winning_choice = "resist"
+        else:
+            winning_choice = "debate"
+
+        outcome = EraTransitionEvaluator.enact_or_defer_transition(
+            world_server=world_server,
+            target_era_id=target_era_id,
+            societal_choice=winning_choice,
+            reason=f"{reason} (adopt={counts['adopt']}, debate={counts['debate']}, resist={counts['resist']})",
+            force_override=False,
+        )
+        # Registrar percepción divergente de la minoría en WorldHistory
+        wh = getattr(world_server, "world_history", None)
+        if wh is not None and wh.event_order:
+            last_eid = wh.event_order[-1]
+            minority = [v for v in votes_detail if v["choice"] != winning_choice]
+            if minority:
+                m_v = minority[0]
+                wh.record_perception(
+                    event_id=last_eid,
+                    observer=f"Sector '{m_v['faction_id']}' ({m_v['voter']})",
+                    belief_text=(
+                        f"Disenso ante la resolución '{winning_choice}' hacia '{target_era_id}': "
+                        f"sostienen postura '{m_v['choice']}' ({m_v['rationale']})."
+                    ),
+                    tick=world_server.chronos.tick,
+                    distortion_type="interpretation",
+                )
+        return {
+            **outcome,
+            "autonomous_deliberation": True,
+            "vote_tally": counts,
+            "votes": votes_detail,
+        }
+
 
 class MultiscaleSimulationEngine:
     """
@@ -507,6 +626,9 @@ class MultiscaleSimulationEngine:
         interrupted = False
         interrupt_reasons: List[str] = []
         hist_event_ids: List[str] = []
+        resolved_processes: List[str] = []
+        uncertainties: List[str] = []
+        promoted_npcs: List[str] = []
         executed_ticks = 0
 
         # Determinar siguiente época candidata para comprobar elegibilidad orgánica sin calendario
@@ -568,18 +690,76 @@ class MultiscaleSimulationEngine:
         finally:
             world_server._in_compressed_mode = prev_compressed
 
-        # Resto sub-anual (si no hubo interrupción crítica)
+        # Resto sub-anual (escalas intermedias `day` / `month`: liquida préstamos/contratos, mercado y clima, PFC §15.1)
         if not interrupted and rem_ticks > 0:
             world_server.chronos.tick += rem_ticks
             executed_ticks += rem_ticks
-            # Actualizar partos pendientes si corresponden
-            for b in kin.deliver_due_births(world_server, world_server.chronos.tick):
+            cur_sub_tick = world_server.chronos.tick
+            for b in kin.deliver_due_births(world_server, cur_sub_tick):
                 births_count += 1
-            # Sincronizar microclimas tras el salto sub-anual sin duplicar ticks (Fix B1)
+                resolved_processes.append(f"parto_completado:{b.get('baby_name', 'recien_nacido')}")
             if hasattr(world_server.chronos, "sync_weather_after_jump"):
                 world_server.chronos.sync_weather_after_jump(rem_ticks)
             else:
                 world_server.chronos.get_atmospheric_state()
+            if hasattr(world_server, "governance"):
+                pol_notes = world_server.governance.tick_policies(cur_sub_tick)
+                if pol_notes:
+                    resolved_processes.extend(f"politica:{n[:60]}" for n in pol_notes[:4])
+            if getattr(world_server, "city_market", None) is not None and hasattr(world_server, "step_market_with_climate_and_politics"):
+                mk_res = world_server.step_market_with_climate_and_politics(elapsed_ticks=rem_ticks)
+                resolved_processes.append(f"mercado_actualizado:{rem_ticks}_ticks")
+                if mk_res.get("crisis_event_id"):
+                    hist_event_ids.append(mk_res["crisis_event_id"])
+            # Liquidar préstamos vencidos en modo sub-anual sin necesitar micro-simulación tick a tick
+            tb = getattr(world_server, "agency_toolbox", None)
+            if tb is not None and hasattr(tb, "loans"):
+                settled_loans = 0
+                for ln in tb.loans:
+                    if ln.status == "active" and cur_sub_tick >= ln.due_tick:
+                        b_ag = world_server.active_agents.get(ln.borrower)
+                        l_ag = world_server.active_agents.get(ln.lender)
+                        if b_ag and b_ag.sheet.inventory.silver_coins >= ln.repayment_due:
+                            b_ag.sheet.inventory.silver_coins = round(b_ag.sheet.inventory.silver_coins - ln.repayment_due, 2)
+                            if l_ag:
+                                l_ag.sheet.inventory.silver_coins = round(l_ag.sheet.inventory.silver_coins + ln.repayment_due, 2)
+                            elif ln.lender == "Tesorería Comunal" and hasattr(world_server, "governance"):
+                                world_server.governance.deposit_tithe(ln.repayment_due)
+                            ln.status = "repaid"
+                        else:
+                            ln.status = "defaulted"
+                        settled_loans += 1
+                if settled_loans:
+                    resolved_processes.append(f"prestamos_liquidados:{settled_loans}")
+            # Registrar límites e incertidumbres de aproximación comprimida (PFC §15.4)
+            unhydrated_cnt = max(0, len(world_server.npcs) - len(world_server.active_agents))
+            if unhydrated_cnt > 0:
+                uncertainties.append(
+                    f"micro_rutinas_resumidas_para_{unhydrated_cnt}_agentes_no_hidratados_en_escala_{scale}"
+                )
+
+        # Promoción por relevancia: hidratar hasta 2 protagonistas clave de eventos críticos/innovaciones (PFC §15.3)
+        if hasattr(world_server, "world_history") and (interrupted or inventions_count > 0 or legacies_processed > 0):
+            wh_ref = world_server.world_history
+            for eid in reversed(hist_event_ids[-8:]):
+                ev_p = wh_ref.get_event(eid)
+                if not ev_p:
+                    continue
+                for actor in ev_p.participants:
+                    if len(promoted_npcs) >= 2:
+                        break
+                    if actor in world_server.npcs and actor not in world_server.active_agents:
+                        if world_server.get_or_create_full_agent(actor) is not None:
+                            promoted_npcs.append(actor)
+                if len(promoted_npcs) >= 2:
+                    break
+        if full_years > 0:
+            resolved_processes.append(f"pulsos_anuales_completados:{full_years}")
+            unhydrated_cnt = max(0, len(world_server.npcs) - len(world_server.active_agents))
+            if unhydrated_cnt > 0 and not uncertainties:
+                uncertainties.append(
+                    f"demografia_y_comercio_agregados_para_{unhydrated_cnt}_ciudadanos_comprimidos"
+                )
 
         # Mantener coherente el reloj anual interno de KinshipEngine
         kin._last_aged_year = world_server.chronos.year
@@ -646,6 +826,9 @@ class MultiscaleSimulationEngine:
             interrupted=interrupted,
             interrupt_reasons=interrupt_reasons,
             historical_event_ids=hist_event_ids[-30:],
+            resolved_processes=resolved_processes,
+            uncertainties=uncertainties,
+            promoted_npcs=promoted_npcs,
             elapsed_wall_ms=elapsed_ms,
             summary=summary,
         )
@@ -889,6 +1072,11 @@ class MultiscaleSimulationEngine:
 
         if hasattr(world_server, "multi_society") and year_index % 5 == 0:
             world_server.multi_society.step_inter_society_cycle(world_server=world_server, years=5, tick=tick)
+            if hasattr(world_server.multi_society, "sync_society_with_world"):
+                world_server.multi_society.sync_society_with_world(world_server)
+        if getattr(world_server, "era_coexistence", None) and world_server.era_coexistence.get("active"):
+            from core.services.era_world_service import advance_era_coexistence
+            advance_era_coexistence(world_server, years=1)
         if cont is not None and year_index % 25 == 0:
             gen_num = max(2, 1 + (year_index // 25))
             recent_ctx_ids = wh.find_recent_events_by_type(

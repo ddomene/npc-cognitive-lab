@@ -1263,14 +1263,21 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
               <option value="future_2500">Orbital (2500)</option>
             </select>
             <button class="btn btn-primary btn-sm" onclick="v2SwitchEra('adopt')">Adoptar</button>
+            <button class="btn btn-gold btn-sm" onclick="v2SwitchEra('auto')" title="Deliberación autónoma de ciudadanos y facciones (PFC §6.2)">🗳️ Voto Autónomo</button>
             <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('debate')">Debatir</button>
             <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('resist')">Resistir</button>
             <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('')">Forzar Cambio</button>
             <button class="btn btn-gold btn-sm" onclick="v2ResetScenario()" title="Reinicia el mapa y población al escenario nativo de la época seleccionada">🌍 Escenario Nativo</button>
           </div>
           <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center; margin-bottom:0.65rem;">
-            <select id="v2-world-select" style="flex:1; min-width:220px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+            <select id="v2-world-select" style="flex:1; min-width:200px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
               <option value="aethelgard_oakhaven_1200">Catálogo worlds/ (pulsa Actualizar)...</option>
+            </select>
+            <input id="v2-custom-year" type="number" placeholder="Año inicio" style="width:88px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Año inicial opcional (Modalidad A: mundo independiente)">
+            <select id="v2-custom-demo" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Régimen demográfico">
+              <option value="">Demografía por defecto</option>
+              <option value="realistic">Realista (mortalidad)</option>
+              <option value="lab">Laboratorio</option>
             </select>
             <button class="btn btn-gold btn-sm" onclick="v2LoadSelectedWorld()" title="Carga dinámicamente cualquier mundo o sociedad desde worlds/ con su propio número de biomas, salas y solares">🗺️ Cargar Mundo / Sociedad</button>
           </div>
@@ -1332,8 +1339,13 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
                 <option value="local">Historia Local</option>
                 <option value="institutional">Historia Institucional</option>
               </select>
-              <input id="v2-chronicle-subject" type="text" placeholder="Sujeto opcional (NPC / familia / región)..." style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem 0.5rem; border-radius:4px; font-size:0.76rem; min-width:210px;">
+              <input id="v2-chronicle-subject" type="text" placeholder="Sujeto opcional (NPC / familia / región)..." style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem 0.5rem; border-radius:4px; font-size:0.76rem; min-width:190px;">
+              <select id="v2-chronicle-format" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.76rem;">
+                <option value="structured">Estructurada</option>
+                <option value="narrative">Capítulos Narrativos</option>
+              </select>
               <button class="btn btn-primary btn-sm" onclick="v2LoadChronicle()">📜 Generar Crónica</button>
+              <button class="btn btn-secondary btn-sm" onclick="v2LoadPfcMetrics()">📊 Métricas PFC</button>
               <button class="btn btn-secondary btn-sm" onclick="v2CompareSeeds()">⚖️ Diff Semillas</button>
               <button class="btn btn-secondary btn-sm" onclick="v2RunExperiments()">🧪 Ejecutar Experimentos v2</button>
             </div>

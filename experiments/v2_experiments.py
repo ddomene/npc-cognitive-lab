@@ -164,7 +164,29 @@ class V2ComparativeExperimentSuite:
         )
         soc_ov = ws_long.multi_society.get_overview()
 
-        # 4. Invarianza de pausa/reanudación SQLite
+        # 4. Prueba de acontecimiento causal (PFC §18.2): tormenta -> escasez -> ley -> crónica narrativa
+        ws_ev = WorldServer(enable_local_llm=False, era_id="aethelgard_medieval")
+        ws_ev.city_market = CityResourceMarket(era_package=ws_ev.era_package)
+        ws_ev.chronos.biome_weathers["granja"] = "tormenta"
+        ws_ev.chronos.tick = 144
+        ws_ev.city_market.commodities["harina"].total_stock = 1.0
+        st_mk = ws_ev.step_market_with_climate_and_politics(city_market=ws_ev.city_market, elapsed_ticks=48)
+        crisis_eid = st_mk.get("crisis_event_id")
+        voters = [ws_ev.get_or_create_full_agent(n) for n in list(ws_ev.npcs.keys())[:7]]
+        mot = ws_ev.governance.propose_contextual_motion(voters[0], ws_ev, ws_ev.city_market, current_tick=160, forced_type="EMERGENCY_SUBSIDY")
+        ws_ev.governance.conduct_assembly_vote(mot, voters, ws_ev, ws_ev.city_market, current_tick=160)
+        law_evs = ws_ev.world_history.query_events(event_type="political_law")
+        chron_narr = ws_ev.historian.generate_global_chronicle(format_mode="narrative")
+        event_proof_ok = bool(
+            crisis_eid
+            and law_evs
+            and crisis_eid in law_evs[-1].causes
+            and chron_narr.get("grounded_only_in_recorded_facts") is True
+            and len(chron_narr.get("chapters", [])) >= 1
+        )
+
+        # 5. Invarianza de pausa/reanudación SQLite + Métricas PFC §18.1
+        pfc_metrics = ws_long.historian.compute_pfc_history_metrics()
         with tempfile.TemporaryDirectory() as tmpdir:
             db_path = os.path.join(tmpdir, "v2_exp_roundtrip.db")
             store = SQLiteStateStore(db_path)
@@ -183,6 +205,9 @@ class V2ComparativeExperimentSuite:
         passed = bool(
             len(eras_checked) == 4
             and twin_diverged
+            and event_proof_ok
+            and pfc_metrics["biographical_coherence"]["contradictions_count"] == 0
+            and pfc_metrics["causal_traceability"]["integrity_ok"] is True
             and ms_res["interval"]["births_count"] >= 5
             and ms_res["interval"]["deaths_count"] >= 5
             and redisc.get("success") is True
@@ -195,12 +220,43 @@ class V2ComparativeExperimentSuite:
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
             "eras_checked": eras_checked,
             "twin_worlds_diverged": twin_diverged,
+            "event_causal_proof_ok": event_proof_ok,
             "compressed_interval": ms_res["interval"],
             "rediscovery_success": bool(redisc.get("success")),
             "multi_society_era_spread": soc_ov["era_spread"],
             "multi_society_asynchronous_lag": soc_ov["has_asynchronous_era_lag"],
             "sqlite_pause_resume_invariant": sqlite_invariant,
             "history_metrics": ws_long.world_history.get_metrics(),
+            "pfc_metrics": pfc_metrics,
+        }
+
+    @staticmethod
+    def run_five_generation_emergent_simulation(era_id: str = "aethelgard_medieval", seed: int = 2026) -> Dict[str, Any]:
+        """Simulación longitudinal emergente de 5 generaciones (125 años, PFC §17) con auditoría §18.1."""
+        t0 = time.perf_counter()
+        ws = WorldServer(enable_local_llm=False, era_id=era_id, demography_mode="realistic")
+        ws.city_market = CityResourceMarket(era_package=ws.era_package)
+        ms_res = ws.multiscale.advance_compressed(ws, steps=125, scale="year", enable_mortality=True, seed=seed)
+        pfc = ws.historian.compute_pfc_history_metrics()
+        chron = ws.historian.generate_global_chronicle(format_mode="narrative")
+        passed = bool(
+            ms_res.get("success")
+            and ms_res["interval"]["births_count"] >= 10
+            and ms_res["interval"]["deaths_count"] >= 10
+            and pfc["biographical_coherence"]["contradictions_count"] == 0
+            and pfc["causal_traceability"]["integrity_ok"] is True
+            and pfc["generational_continuity"]["zero_auto_cloned_skills"] is True
+            and pfc["cultural_and_institutional_evolution"]["reinterpretations_total"] >= 1
+            and pfc["historical_diversity"]["multi_society_hybrid_techs"] >= 1
+        )
+        return {
+            "experiment": "pfc_section17_five_generation_emergent_simulation",
+            "era_id": era_id,
+            "passed": passed,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "interval": ms_res["interval"],
+            "pfc_metrics": pfc,
+            "narrative_chapters_count": len(chron.get("chapters", [])),
         }
 
     @classmethod

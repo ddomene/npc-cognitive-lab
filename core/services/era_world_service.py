@@ -40,6 +40,7 @@ def get_era_status(ws: Any) -> Dict[str, Any]:
         "locations_count": len(ws.locations),
         "plots_count": len(ws.buildable_plots),
         "npcs_count": len(ws.npcs),
+        "era_coexistence": getattr(ws, "era_coexistence", None),
         "migrations": [m.to_dict() for m in ws.migrations],
         "available_eras": EraRegistry.list_eras_summary(),
         "available_worlds": EraRegistry.list_worlds_summary(),
@@ -97,6 +98,23 @@ def switch_era(ws: Any, target_era_id: str, force: bool = False, reason: str = "
             compatibility_mode=compat.get("mode", "transition_rule"),
         )
         ws.migrations.append(rec)
+
+        # Coexistencia regional gradual: el centro adopta la nueva época mientras zonas periféricas conservan prácticas previas (PFC §6.3, §8.2)
+        topo = getattr(ws, "topology", None)
+        all_biomes = list(getattr(topo, "biomes", {}).keys()) if topo else []
+        hub_id = getattr(topo, "hub_biome_id", all_biomes[0] if all_biomes else "global")
+        adopted_regs = [hub_id] if hub_id in all_biomes else (all_biomes[:1] if all_biomes else ["global"])
+        trad_regs = [b for b in all_biomes if b not in adopted_regs]
+        ws.era_coexistence = {
+            "active": bool(trad_regs),
+            "previous_era_id": old_era_id,
+            "new_era_id": target_era.era_id,
+            "adopted_regions": adopted_regs,
+            "traditional_regions": trad_regs,
+            "started_tick": ws.chronos.tick,
+            "integration_progress": round(len(adopted_regs) / float(max(1, len(all_biomes))), 3),
+        }
+
         if hasattr(ws, "world_history"):
             ws.world_history.record_event(
                 event_type="era_transition",
@@ -106,16 +124,66 @@ def switch_era(ws: Any, target_era_id: str, force: bool = False, reason: str = "
                 region="global",
                 action_summary=(
                     f"Transición de época '{old_era_id}' -> '{target_era.era_id}' ({reason}); "
-                    f"{remapped} habitantes migrados sin pérdida de historia."
+                    f"{remapped} habitantes migrados sin pérdida de historia "
+                    f"(coexistencia gradual: {len(adopted_regs)} región(es) adoptadas, {len(trad_regs)} tradicionales)."
                 ),
-                metadata={"migration_id": rec.migration_id, "from_era": old_era_id, "to_era": target_era.era_id},
+                metadata={
+                    "migration_id": rec.migration_id,
+                    "from_era": old_era_id,
+                    "to_era": target_era.era_id,
+                    "era_coexistence": ws.era_coexistence,
+                },
             )
         return {
             "success": True,
             "migration": rec.to_dict(),
             "remapped_npcs": remapped,
+            "era_coexistence": ws.era_coexistence,
             "era_status": get_era_status(ws),
         }
+
+
+def advance_era_coexistence(ws: Any, years: int = 1) -> Optional[Dict[str, Any]]:
+    """
+    Difunde gradualmente la nueva época hacia regiones tradicionales tras una transición,
+    manteniendo coexistencia real de prácticas viejas y nuevas hasta completarse (PFC §6.3, §8.2).
+    """
+    coex = getattr(ws, "era_coexistence", None)
+    if not isinstance(coex, dict) or not coex.get("active"):
+        return coex
+    trad = list(coex.get("traditional_regions") or [])
+    adopted = list(coex.get("adopted_regions") or [])
+    if not trad:
+        coex["active"] = False
+        coex["integration_progress"] = 1.0
+        return coex
+    # Cada ~5 años (o 1 región cada pulso >= 3 años) una región tradicional adopta las prácticas nuevas
+    steps_to_integrate = max(1, int(years) // 3) if years >= 3 else (1 if (ws.chronos.year % 4 == 0) else 0)
+    newly_adopted: List[str] = []
+    for _ in range(min(steps_to_integrate, len(trad))):
+        reg = trad.pop(0)
+        adopted.append(reg)
+        newly_adopted.append(reg)
+    total = max(1, len(adopted) + len(trad))
+    coex["adopted_regions"] = adopted
+    coex["traditional_regions"] = trad
+    coex["integration_progress"] = round(len(adopted) / float(total), 3)
+    coex["active"] = bool(trad)
+    if newly_adopted and hasattr(ws, "world_history"):
+        ws.world_history.record_event(
+            event_type="cultural_shift" if trad else "era_transition",
+            tick=ws.chronos.tick,
+            calendar_year=ws.chronos.calendar_year,
+            location_id=newly_adopted[0],
+            region=newly_adopted[0],
+            action_summary=(
+                f"Difusión gradual de época '{coex['new_era_id']}' hacia {', '.join(newly_adopted)} "
+                f"(integración: {int(coex['integration_progress'] * 100)}%)"
+                + ("; coexistencia tradicional completada." if not trad else f"; persisten prácticas previas en {', '.join(trad)}.")
+            ),
+            metadata={"newly_adopted": newly_adopted, "integration_progress": coex["integration_progress"]},
+        )
+    return coex
 
 
 def rollback_last_migration(ws: Any) -> Dict[str, Any]:
@@ -336,7 +404,11 @@ def add_plot_to_world(ws: Any, plot_data: Dict[str, Any]) -> Dict[str, Any]:
 
 def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optional[str] = None,
                        city_market: Optional[Any] = None,
-                       demography_mode: Optional[str] = None) -> Dict[str, Any]:
+                       demography_mode: Optional[str] = None,
+                       start_year_override: Optional[int] = None,
+                       mode_override: Optional[str] = None,
+                       max_population: Optional[int] = None,
+                       world_seed: Optional[int] = None) -> Dict[str, Any]:
     """
     Reinicializa en sitio el WorldServer al escenario/sociedad nativo completo (`scenario_id` o `era_id`):
     reconstruye `ws.topology`, biomas, pasos, salas, solares, clima, población, gobernanza, ciencia,
@@ -370,6 +442,10 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
     with ws.state_lock:
         ws.era_package = target_era
         ws.scenario = target_scenario
+        if mode_override in ("closed_era", "continuous_evolution"):
+            ws.scenario.mode = mode_override
+        ws.world_seed = int(world_seed) if world_seed is not None else getattr(ws, "world_seed", None)
+        ws.era_coexistence = None
         ws.topology = SpatialTopologyNetwork.from_scenario(target_scenario)
         ws.migrations = []
         ws.locations = {}
@@ -379,7 +455,11 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
         ws.location_dialogue_history = {}
         ws.whisper_dialogue_history = {}
 
-        start_year = target_scenario.start_year if target_scenario.start_year is not None else target_era.calendar.start_year
+        start_year = (
+            int(start_year_override)
+            if start_year_override is not None
+            else (target_scenario.start_year if target_scenario.start_year is not None else target_era.calendar.start_year)
+        )
         custom_biomes = target_scenario.biomes if (not target_scenario.use_default_aethelgard_catalog and target_scenario.biomes) else None
         ws.chronos = ChronosWeatherEngine(
             start_tick=0,
@@ -396,8 +476,9 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
             era_package=target_era,
         )
         eff_demo = demography_mode or target_scenario.demography_mode or "lab"
+        eff_max_pop = max(20, min(1000, int(max_population))) if max_population is not None else 260
         ws.kinship = KinshipEngine(
-            DemographyConfig(mode=eff_demo, mortality_enabled=(eff_demo == "realistic"), max_population=260)
+            DemographyConfig(mode=eff_demo, mortality_enabled=(eff_demo == "realistic"), max_population=eff_max_pop)
         )
         ws.social_bonds = SocialBondsEngine()
         ws.secrets_drama = SecretsAndDramaEngine()
