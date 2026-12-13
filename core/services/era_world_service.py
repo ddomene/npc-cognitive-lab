@@ -484,6 +484,7 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
         ws.secrets_drama = SecretsAndDramaEngine()
         ws.health_justice = HealthAndJusticeEngine()
         ws.world_history = WorldHistoryEngine()
+        ws.world_history.bind_world_server(ws)
         ws.continuity = GenerationalContinuityEngine()
         ws.historian = WorldHistorian(ws)
         ws.science = ScienceAndInventionEngine(era_id=target_era.era_id)

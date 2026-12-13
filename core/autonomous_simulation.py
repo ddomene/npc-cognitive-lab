@@ -959,7 +959,7 @@ class AutonomousSimulationEngine:
             return events
 
         # 1. Liquidar contratos y préstamos que vencen en este tick
-        for ev in toolbox.settle_due_contracts(active_agents, city_market, gov, cur_tick):
+        for ev in toolbox.settle_due_contracts(active_agents, city_market, gov, cur_tick, world_server=self.world_server):
             events.append({
                 "type": ev["type"],
                 "tick": cur_tick,
@@ -975,7 +975,7 @@ class AutonomousSimulationEngine:
         from core.era_engine import era_terms
         terms = era_terms(self.world_server)
         csym = terms["currency_symbol"]
-        for ev in toolbox.settle_due_loans(active_agents, gov, cur_tick):
+        for ev in toolbox.settle_due_loans(active_agents, gov, cur_tick, world_server=self.world_server):
             events.append({
                 "type": ev["type"],
                 "tick": cur_tick,

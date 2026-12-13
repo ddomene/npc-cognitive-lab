@@ -156,6 +156,19 @@ def ingest_treatise_and_update_offer(ws, npc_name: str, book_title: str, author:
             label="active_task",
             content=f"- Oferta comercial ampliada (T-{cur_tick}): ofrecer {names_str} en mi puesto.",
         )
+        if hasattr(ws, "world_history"):
+            loc_id = ws.npcs.get(agent.name, {}).get("current_location", "world")
+            ws.world_history.record_event(
+                event_type="knowledge_transmission",
+                tick=cur_tick,
+                calendar_year=ws.chronos.calendar_year,
+                location_id=loc_id,
+                region="global",
+                action_summary=f"{agent.name} asimila el tratado '{book_title}' (autor: {author}) e incorpora {names_str} a la economía local.",
+                participants=[agent.name],
+                participant_roles={agent.name: "learner"},
+                metadata={"book_title": book_title, "author": author, "products": [p["id"] for p in market_products_added]},
+            )
 
     return {
         "success": True,

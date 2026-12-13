@@ -565,7 +565,8 @@ class MultiscaleSimulationEngine:
                            stop_on_critical_event: bool = False,
                            enable_mortality: Optional[bool] = None,
                            seed: Optional[int] = None,
-                           enable_autonomous_science: bool = True) -> Dict[str, Any]:
+                           enable_autonomous_science: bool = True,
+                           auto_deliberate_era: bool = False) -> Dict[str, Any]:
         """
         Avanza el mundo vivo `steps` unidades de la escala `scale`.
         - En `tick`, ejecuta `world_server.advance_simulation(steps)` en micro-resolución.
@@ -681,6 +682,13 @@ class MultiscaleSimulationEngine:
                         yr_stats["critical_triggers"].append(
                             f"transicion_epoca_habilitada:{next_era_target}_año_{cur_year}"
                         )
+                        if auto_deliberate_era and getattr(world_server.scenario, "mode", "continuous_evolution") == "continuous_evolution":
+                            delib = EraTransitionEvaluator.deliberate_era_transition_autonomously(
+                                world_server, next_era_target, reason="deliberacion_automatica_evolucion_continua"
+                            )
+                            if delib.get("transitioned"):
+                                next_era_target = next_era_map.get(world_server.era_package.era_id)
+                                was_eligible_before = False
 
                 if stop_on_critical_event and yr_stats["critical_triggers"]:
                     interrupted = True
@@ -755,6 +763,28 @@ class MultiscaleSimulationEngine:
                     break
         if full_years > 0:
             resolved_processes.append(f"pulsos_anuales_completados:{full_years}")
+            # Sincronizar estado micro de agentes ya hidratados supervivientes tras salto comprimido (PFC §15.3)
+            synced_hydrated = 0
+            for aname, ag in list(world_server.active_agents.items()):
+                nd = world_server.npcs.get(aname)
+                if not nd:
+                    continue
+                if nd.get("role") and ag.role != nd["role"]:
+                    ag.role = nd["role"]
+                if nd.get("existential_longing") and hasattr(ag.sheet, "identity"):
+                    ag.sheet.identity.existential_longing = nd["existential_longing"]
+                pend = float(nd.pop("pending_inheritance_silver", 0.0) or 0.0)
+                if pend > 0.0:
+                    ag.sheet.inventory.silver_coins = round(ag.sheet.inventory.silver_coins + pend, 2)
+                cx = getattr(getattr(ag, "memory", None), "cortex", None)
+                if cx is not None and hasattr(cx, "core_memory") and full_years >= 5:
+                    cx.core_memory.append(
+                        label="world_context",
+                        content=f"- Transcurrieron {full_years} años hasta {world_server.chronos.calendar_year} (edad actual: {nd.get('age', '?')}, oficio: {ag.role}).",
+                    )
+                synced_hydrated += 1
+            if synced_hydrated:
+                resolved_processes.append(f"agentes_hidratados_sincronizados:{synced_hydrated}")
             unhydrated_cnt = max(0, len(world_server.npcs) - len(world_server.active_agents))
             if unhydrated_cnt > 0 and not uncertainties:
                 uncertainties.append(
@@ -954,6 +984,38 @@ class MultiscaleSimulationEngine:
                     # Retirar del censo vivo y actualizar viudez en KinshipEngine
                     self._remove_deceased_from_active_world(world_server, name, tick)
                     deaths += 1
+                    # Tutela/adopción automática de menores huérfanos si ambos progenitores han fallecido (PFC §12.1)
+                    for child_name in list(kin.children_of.get(name, [])):
+                        c_npc = world_server.npcs.get(child_name)
+                        if not c_npc or int(c_npc.get("age", 30)) >= 16:
+                            continue
+                        living_parents = [p for p in kin.parents_of.get(child_name, []) if p in world_server.npcs and world_server.npcs[p].get("alive", True)]
+                        if not living_parents:
+                            # Buscar hermano adulto o miembro de la misma familia o adulto del bioma como tutor
+                            c_fam = c_npc.get("family_name") or c_npc.get("family") or ""
+                            guardian = next(
+                                (an for an, ad in world_server.npcs.items()
+                                 if an != child_name and int(ad.get("age", 0)) >= 20 and (ad.get("family_name") or ad.get("family")) == c_fam),
+                                next((an for an, ad in world_server.npcs.items() if an != child_name and int(ad.get("age", 0)) >= 22), None),
+                            )
+                            if guardian:
+                                wards = kin.adopted_children_of.setdefault(guardian, [])
+                                if child_name not in wards:
+                                    wards.append(child_name)
+                                c_npc["residence_id"] = world_server.npcs[guardian].get("residence_id", c_npc.get("residence_id"))
+                                if wh is not None:
+                                    ev_g = wh.record_event(
+                                        event_type="family_guardianship",
+                                        tick=tick,
+                                        calendar_year=calendar_year,
+                                        location_id=c_npc.get("residence_id", "world"),
+                                        region="global",
+                                        action_summary=f"{guardian} asume la tutela y crianza del menor huérfano {child_name} tras el fallecimiento de {name}.",
+                                        participants=[guardian, child_name],
+                                        participant_roles={guardian: "guardian", child_name: "ward"},
+                                        causes=[h_eid] if (cont is not None and leg_res.get("success") and h_eid) else [],
+                                    )
+                                    event_ids.append(ev_g.event_id)
 
         # 3. Matrimonios orgánicos no consanguíneos entre adultos solteros (adaptativo en comunidades pequeñas)
         small_colony = len(world_server.npcs) < 28
@@ -988,6 +1050,21 @@ class MultiscaleSimulationEngine:
                 world_server.npcs[partner]["marital_status"] = "casado"
                 world_server.npcs[partner]["spouse_name"] = ma
                 marriages += 1
+                if wh is not None and marriages <= 2:
+                    ev_m = wh.record_event(
+                        event_type="marriage",
+                        tick=tick,
+                        calendar_year=calendar_year,
+                        location_id=loc_id,
+                        region="global",
+                        action_summary=(
+                            f"Alianza matrimonial entre {ma} ({world_server.npcs[ma].get('family_name') or world_server.npcs[ma].get('family', 'Comunidad')}) "
+                            f"y {partner} ({world_server.npcs[partner].get('family_name') or world_server.npcs[partner].get('family', 'Comunidad')})."
+                        ),
+                        participants=[ma, partner],
+                        participant_roles={ma: "spouse", partner: "spouse"},
+                    )
+                    event_ids.append(ev_m.event_id)
 
         # 4. Nacimientos orgánicos en parejas casadas (manteniendo la población viable en siglos)
         seen_pairs = set()
@@ -1057,10 +1134,12 @@ class MultiscaleSimulationEngine:
                 )
                 event_ids.append(ev.event_id)
 
-        # 5. Acoplamiento demográfico-económico anual (PFC §12.5), evolución cultural causal y ciclo institucional (PFC §14.3-§14.4)
+        # 5. Acoplamiento demográfico-económico anual con densidad laboral por oficios (PFC §12.5)
         mkt = getattr(world_server, "city_market", None)
         if mkt is not None and hasattr(mkt, "simulate_consumption_and_replenishment"):
-            pop_scale = round(max(0.25, min(3.0, len(world_server.npcs) / max(1.0, float(pop_baseline)))), 3)
+            distinct_roles = len({str(d.get("role", "")).strip().lower() for d in world_server.npcs.values() if d.get("role")})
+            labor_factor = min(1.15, max(0.55, distinct_roles / max(4.0, min(12.0, float(pop_baseline) * 0.4))))
+            pop_scale = round(max(0.25, min(3.0, (len(world_server.npcs) / max(1.0, float(pop_baseline))) / labor_factor)), 3)
             mkt.simulate_consumption_and_replenishment(
                 elapsed_ticks=int(getattr(world_server.chronos, "ticks_per_day", 96)),
                 tariff_rate=world_server.governance.caravan_tariff_rate if hasattr(world_server, "governance") else 0.05,

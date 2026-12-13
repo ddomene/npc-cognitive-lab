@@ -47,16 +47,26 @@ class NPCAgencyToolbox:
         self.communal_builds_log: List[Dict[str, Any]] = []
         self._loan_counter: int = 0
 
+    @staticmethod
+    def _currency_symbol(world_server: Optional[Any], governance: Optional[Any] = None) -> str:
+        if world_server is not None and getattr(world_server, "era_package", None) is not None:
+            return world_server.era_package.currency.symbol
+        if governance is not None and getattr(governance, "era_package", None) is not None:
+            return governance.era_package.currency.symbol
+        return "MP"
+
     # --- 1. COMERCIO BILATERAL DIRECTO NPC <-> NPC ---
     def trade_with_npc(self, buyer_agent: Any, seller_agent: Any,
                        commodity_id: str, quantity: float,
                        city_market: Any, governance: Optional[Any],
-                       current_tick: int) -> Dict[str, Any]:
+                       current_tick: int,
+                       world_server: Optional[Any] = None) -> Dict[str, Any]:
         if buyer_agent.name == seller_agent.name:
             return {"success": False, "reason": "No puede comerciar consigo mismo."}
         if city_market is None:
             return {"success": False, "reason": "Mercado no disponible."}
 
+        csym = self._currency_symbol(world_server, governance)
         buyer_cortex = getattr(buyer_agent.memory, "cortex", None)
         seller_cortex = getattr(seller_agent.memory, "cortex", None)
 
@@ -66,7 +76,7 @@ class NPCAgencyToolbox:
             return {
                 "success": False,
                 "blocked": True,
-                "reason": f"{seller_agent.name} rechaza comerciar con {buyer_agent.name} por desconfianza o boicot gremial.",
+                "reason": f"{seller_agent.name} rechaza comerciar con {buyer_agent.name} por desconfianza o boicot oficial.",
             }
 
         comm = city_market.get_commodity(commodity_id)
@@ -76,9 +86,9 @@ class NPCAgencyToolbox:
         unit_price = round(max(comm.min_price, comm.current_price * pol.price_multiplier), 2)
         gross_cost = round(unit_price * quantity, 2)
         if buyer_agent.sheet.inventory.silver_coins < gross_cost:
-            return {"success": False, "reason": f"{buyer_agent.name} no tiene {gross_cost:.2f} MP."}
+            return {"success": False, "reason": f"{buyer_agent.name} no tiene {gross_cost:.2f} {csym}."}
 
-        # Ejecutar transferencia real de stock, plata e impuesto fiscal hacia la tesorería comunal
+        # Ejecutar transferencia real de stock, moneda e impuesto fiscal hacia la tesorería comunal
         comm.total_stock = round(comm.total_stock - quantity, 3)
         comm.update_price_from_scarcity()
         tax_paid = governance.collect_tax(gross_cost, reason="comercio_bilateral") if governance else 0.0
@@ -91,7 +101,7 @@ class NPCAgencyToolbox:
         if buyer_cortex:
             buyer_cortex.add_entity_relation(buyer_agent.name, seller_agent.name, "TRADES_WITH", weight=0.75, sentiment=+0.25, tick=current_tick, notes=f"Compró {comm.name}")
             buyer_cortex.record_event(
-                event_text=f"Comercio bilateral (T-{current_tick}): compré {quantity:g}x '{comm.name}' a {seller_agent.name} por {gross_cost:.2f} MP (impuesto {tax_paid:.2f} MP).",
+                event_text=f"Comercio bilateral (T-{current_tick}): compré {quantity:g}x '{comm.name}' a {seller_agent.name} por {gross_cost:.2f} {csym} (impuesto {tax_paid:.2f} {csym}).",
                 tick=current_tick, importance=0.56, valence=+0.22,
                 entities=[buyer_agent.name, seller_agent.name, comm.name, "comercio"],
                 provenance="direct_experience", source_agent=seller_agent.name, lazy_embed=True,
@@ -99,7 +109,7 @@ class NPCAgencyToolbox:
         if seller_cortex:
             seller_cortex.add_entity_relation(seller_agent.name, buyer_agent.name, "TRADES_WITH", weight=0.75, sentiment=+0.25, tick=current_tick, notes=f"Vendió {comm.name}")
             seller_cortex.record_event(
-                event_text=f"Comercio bilateral (T-{current_tick}): vendí {quantity:g}x '{comm.name}' a {buyer_agent.name} recibiendo {net_to_seller:.2f} MP netos (impuesto {tax_paid:.2f} MP).",
+                event_text=f"Comercio bilateral (T-{current_tick}): vendí {quantity:g}x '{comm.name}' a {buyer_agent.name} recibiendo {net_to_seller:.2f} {csym} netos (impuesto {tax_paid:.2f} {csym}).",
                 tick=current_tick, importance=0.56, valence=+0.28,
                 entities=[seller_agent.name, buyer_agent.name, comm.name, "comercio"],
                 provenance="direct_experience", source_agent=buyer_agent.name, lazy_embed=True,
@@ -120,16 +130,36 @@ class NPCAgencyToolbox:
         if len(self.bilateral_trades_log) > 80:
             self.bilateral_trades_log = self.bilateral_trades_log[-80:]
 
+        if world_server is not None and hasattr(world_server, "world_history") and gross_cost >= 20.0:
+            loc_id = world_server.npcs.get(buyer_agent.name, {}).get("current_location", "world")
+            world_server.world_history.record_event(
+                event_type="economic_event",
+                tick=current_tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=loc_id,
+                region="global",
+                action_summary=(
+                    f"Operación comercial destacada: {buyer_agent.name} adquiere {quantity:g}x '{comm.name}' "
+                    f"de {seller_agent.name} por {gross_cost:.2f} {csym}."
+                ),
+                participants=[buyer_agent.name, seller_agent.name],
+                participant_roles={buyer_agent.name: "buyer", seller_agent.name: "seller"},
+                preconditions={"unit_price": unit_price, "commodity_id": comm.id},
+                metadata=rec,
+            )
+
         return {"success": True, **rec}
 
     # --- 2. CONTRATOS BILATERALES FORMALES (SocialInstitutionsManager) ---
     def propose_contract(self, initiator_agent: Any, counterparty_agent: Any,
                          terms: str, compensation_silver: float,
-                         current_tick: int, duration_ticks: int = 96) -> Dict[str, Any]:
+                         current_tick: int, duration_ticks: int = 96,
+                         world_server: Optional[Any] = None) -> Dict[str, Any]:
+        csym = self._currency_symbol(world_server)
         c_init = initiator_agent.sheet.institutions.create_contract(
             counterparty=counterparty_agent.name,
             terms=terms,
-            compensation=f"{compensation_silver:.2f} MP",
+            compensation=f"{compensation_silver:.2f} {csym}",
             current_tick=current_tick,
             duration_ticks=duration_ticks,
         )
@@ -137,7 +167,7 @@ class NPCAgencyToolbox:
         c_cp = counterparty_agent.sheet.institutions.create_contract(
             counterparty=initiator_agent.name,
             terms=terms,
-            compensation=f"{compensation_silver:.2f} MP",
+            compensation=f"{compensation_silver:.2f} {csym}",
             current_tick=current_tick,
             duration_ticks=duration_ticks,
         )
@@ -149,7 +179,7 @@ class NPCAgencyToolbox:
             cortex = getattr(ag.memory, "cortex", None)
             if cortex:
                 cortex.record_event(
-                    event_text=f"Contrato firmado (T-{current_tick}): '{terms}' con {other.name} por {compensation_silver:.2f} MP (vence T-{c_init.deadline_tick}).",
+                    event_text=f"Contrato firmado (T-{current_tick}): '{terms}' con {other.name} por {compensation_silver:.2f} {csym} (vence T-{c_init.deadline_tick}).",
                     tick=current_tick, importance=0.68, valence=+0.15,
                     entities=[ag.name, other.name, "contrato"],
                     provenance="direct_experience", source_agent=other.name, lazy_embed=True,
@@ -157,7 +187,8 @@ class NPCAgencyToolbox:
         return {"success": True, "contract": asdict(c_init)}
 
     def settle_due_contracts(self, active_agents: Dict[str, Any], city_market: Optional[Any],
-                             governance: Optional[Any], current_tick: int) -> List[Dict[str, Any]]:
+                             governance: Optional[Any], current_tick: int,
+                             world_server: Optional[Any] = None) -> List[Dict[str, Any]]:
         """Evalúa contratos próximos a vencer: liquida cumplimiento si hay fondos/stock o registra incumplimiento real."""
         events: List[Dict[str, Any]] = []
         processed_ids = set()
@@ -218,13 +249,27 @@ class NPCAgencyToolbox:
                         "initiator": init_ag.name,
                         "counterparty": cp_ag.name,
                     })
+                    if world_server is not None and hasattr(world_server, "world_history"):
+                        loc_id = world_server.npcs.get(init_ag.name, {}).get("current_location", "world")
+                        world_server.world_history.record_event(
+                            event_type="conflict",
+                            tick=current_tick,
+                            calendar_year=world_server.chronos.calendar_year,
+                            location_id=loc_id,
+                            region="global",
+                            action_summary=f"Incumplimiento contractual entre {init_ag.name} y {cp_ag.name} ('{c.description_terms}').",
+                            participants=[init_ag.name, cp_ag.name],
+                            participant_roles={init_ag.name: "actor", cp_ag.name: "affected"},
+                            metadata={"contract_id": c.id},
+                        )
         return events
 
     # --- 3. PRÉSTAMOS FORMALES Y MORA ---
     def request_loan(self, borrower_agent: Any, amount_silver: float,
                      lender_agent: Optional[Any], governance: Optional[Any],
                      current_tick: int, duration_ticks: int = 192,
-                     kinship: Optional[Any] = None) -> Dict[str, Any]:
+                     kinship: Optional[Any] = None,
+                     world_server: Optional[Any] = None) -> Dict[str, Any]:
         # Impedir préstamos múltiples simultáneos activos para el mismo deudor
         if any(l.borrower == borrower_agent.name and l.status == "active" for l in self.loans):
             return {"success": False, "reason": f"{borrower_agent.name} ya tiene un préstamo activo."}
@@ -265,17 +310,18 @@ class NPCAgencyToolbox:
         if len(self.loans) > 80:
             self.loans = self.loans[-80:]
 
+        csym = self._currency_symbol(world_server, governance)
         b_cortex = getattr(borrower_agent.memory, "cortex", None)
         if b_cortex:
             b_cortex.bi_temporal.assert_fact(
                 subject=borrower_agent.name,
                 predicate="deuda_formal",
-                object_value=f"{repay_due:.2f} MP con {lender_name} (vence T-{loan.due_tick})",
+                object_value=f"{repay_due:.2f} {csym} con {lender_name} (vence T-{loan.due_tick})",
                 tick=current_tick, source_type="direct_observation", source_agent=lender_name, confidence=0.98,
                 tags=["deuda", "prestamo", "economia"],
             )
             b_cortex.record_event(
-                event_text=f"Préstamo formal (T-{current_tick}): recibí {amt:.2f} MP de {lender_name}; debo devolver {repay_due:.2f} MP antes de T-{loan.due_tick}.",
+                event_text=f"Préstamo formal (T-{current_tick}): recibí {amt:.2f} {csym} de {lender_name}; debo devolver {repay_due:.2f} {csym} antes de T-{loan.due_tick}.",
                 tick=current_tick, importance=0.72, valence=+0.10,
                 entities=[borrower_agent.name, lender_name, "prestamo", "deuda"],
                 provenance="direct_experience", source_agent=lender_name, lazy_embed=True,
@@ -284,7 +330,9 @@ class NPCAgencyToolbox:
         return {"success": True, "loan": asdict(loan)}
 
     def settle_due_loans(self, active_agents: Dict[str, Any], governance: Optional[Any],
-                         current_tick: int) -> List[Dict[str, Any]]:
+                         current_tick: int,
+                         world_server: Optional[Any] = None) -> List[Dict[str, Any]]:
+        csym = self._currency_symbol(world_server, governance)
         events: List[Dict[str, Any]] = []
         for loan in self.loans:
             if loan.status != "active" or current_tick < loan.due_tick:
@@ -299,7 +347,7 @@ class NPCAgencyToolbox:
                 if lender is not None:
                     lender.sheet.inventory.silver_coins = round(lender.sheet.inventory.silver_coins + loan.repayment_due, 2)
                     lender.sheet.institutions.moral_ledger.record_favor(
-                        borrower.name, 0.35, f"Devolvió puntualmente el préstamo de {loan.repayment_due:.2f} MP."
+                        borrower.name, 0.35, f"Devolvió puntualmente el préstamo de {loan.repayment_due:.2f} {csym}."
                     )
                 elif governance is not None:
                     governance.treasury_silver = round(governance.treasury_silver + loan.repayment_due, 2)
@@ -315,11 +363,25 @@ class NPCAgencyToolbox:
                 loan.status = "defaulted"
                 if lender is not None:
                     lender.sheet.institutions.moral_ledger.record_grievance(
-                        borrower.name, 0.55, f"Impagó préstamo vencido de {loan.repayment_due:.2f} MP (T-{current_tick})."
+                        borrower.name, 0.55, f"Impagó préstamo vencido de {loan.repayment_due:.2f} {csym} (T-{current_tick})."
                     )
                     if hasattr(lender.sheet, "tom"):
                         tm = lender.sheet.tom.get_or_create_model(borrower.name, default_intent="Deudor moroso")
                         tm.suspicion_level = min(1.0, tm.suspicion_level + 0.30)
+                if world_server is not None and hasattr(world_server, "world_history"):
+                    loc_id = world_server.npcs.get(loan.borrower, {}).get("current_location", "world")
+                    parts = [loan.borrower] + ([loan.lender] if loan.lender in world_server.npcs else [])
+                    world_server.world_history.record_event(
+                        event_type="economic_event",
+                        tick=current_tick,
+                        calendar_year=world_server.chronos.calendar_year,
+                        location_id=loc_id,
+                        region="global",
+                        action_summary=f"Impago de préstamo formal: {loan.borrower} incurre en mora de {loan.repayment_due:.2f} {csym} con {loan.lender}.",
+                        participants=parts,
+                        participant_roles={loan.borrower: "debtor", **({loan.lender: "creditor"} if loan.lender in world_server.npcs else {})},
+                        metadata={"loan_id": loan.loan_id, "amount": loan.repayment_due},
+                    )
                 events.append({"type": "loan_defaulted", "loan_id": loan.loan_id, "borrower": loan.borrower, "lender": loan.lender, "amount": loan.repayment_due})
         return events
 
@@ -353,10 +415,16 @@ class NPCAgencyToolbox:
             stone=stone_add,
             building_name=f"Obra Gremial de {agent.name}",
         )
+        csym = self._currency_symbol(world_server)
+        era_id_now = getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval")
+        mat_label = (
+            "módulos estructurales y aleación" if era_id_now == "future_2500"
+            else ("acero y hormigón" if era_id_now == "contemporary_2026" else "madera y piedra")
+        )
         cortex = getattr(agent.memory, "cortex", None)
         if cortex:
             cortex.record_event(
-                event_text=f"Obra comunal (T-{current_tick}): patrociné {wood_add} madera y {stone_add} piedra (-{silver_budget:.0f} MP) para '{target_plot.name}'.",
+                event_text=f"Obra comunal (T-{current_tick}): patrociné {wood_add + stone_add} uds de {mat_label} (-{silver_budget:.0f} {csym}) para '{target_plot.name}'.",
                 tick=current_tick, importance=0.66, valence=+0.40,
                 entities=[agent.name, target_plot.name, "obra_comunal"],
                 provenance="direct_experience", lazy_embed=True,
@@ -374,6 +442,18 @@ class NPCAgencyToolbox:
         self.communal_builds_log.append(rec)
         if len(self.communal_builds_log) > 60:
             self.communal_builds_log = self.communal_builds_log[-60:]
+        if rec["completed"] and hasattr(world_server, "world_history"):
+            world_server.world_history.record_event(
+                event_type="infrastructure_built",
+                tick=current_tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=target_plot.id,
+                region=target_plot.region,
+                action_summary=f"{agent.name} culmina la construcción de '{target_plot.building_name or target_plot.name}' en {target_plot.region}.",
+                participants=[agent.name],
+                participant_roles={agent.name: "patron_builder"},
+                metadata=rec,
+            )
         return {"success": True, **rec, "plot_result": res}
 
     # --- DISPATCHER UNIFICADO DE HERRAMIENTAS DE AGENCIA ---
@@ -381,22 +461,26 @@ class NPCAgencyToolbox:
                             world_server: Any, city_market: Optional[Any],
                             governance: Optional[Any], current_tick: int) -> Dict[str, Any]:
         t = (tool_name or "").strip().upper()
+        fallback_peer = next((n for n in world_server.npcs if n != agent.name), agent.name)
+        fallback_comm = next(iter(city_market.commodities.keys()), "harina") if (city_market and getattr(city_market, "commodities", None)) else "harina"
         if t == "TRADE_WITH_NPC":
-            seller = world_server.get_or_create_full_agent(params.get("seller_name", "Bruno"))
+            seller = world_server.get_or_create_full_agent(params.get("seller_name", fallback_peer))
             if not seller:
                 return {"success": False, "reason": "Vendedor no encontrado."}
             return self.trade_with_npc(
-                agent, seller, params.get("commodity_id", "harina"),
-                float(params.get("quantity", 1.0)), city_market, governance, current_tick
+                agent, seller, params.get("commodity_id", fallback_comm),
+                float(params.get("quantity", 1.0)), city_market, governance, current_tick,
+                world_server=world_server,
             )
         if t == "PROPOSE_CONTRACT":
-            cp = world_server.get_or_create_full_agent(params.get("counterparty_name", "Bruno"))
+            cp = world_server.get_or_create_full_agent(params.get("counterparty_name", fallback_peer))
             if not cp:
                 return {"success": False, "reason": "Contraparte no encontrada."}
             return self.propose_contract(
-                agent, cp, params.get("terms", "Suministro gremial acordado"),
+                agent, cp, params.get("terms", "Acuerdo de suministro acordado"),
                 float(params.get("compensation_silver", 12.0)),
                 current_tick, int(params.get("duration_ticks", 96)),
+                world_server=world_server,
             )
         if t == "REQUEST_LOAN":
             lender_name = params.get("lender_name")
@@ -405,6 +489,7 @@ class NPCAgencyToolbox:
                 agent, float(params.get("amount_silver", 18.0)),
                 lender, governance, current_tick, int(params.get("duration_ticks", 192)),
                 kinship=getattr(world_server, "kinship", None),
+                world_server=world_server,
             )
         if t == "CONTRIBUTE_COMMUNAL_BUILD":
             return self.contribute_to_communal_build(

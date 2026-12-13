@@ -236,6 +236,7 @@ class SQLiteStateStore:
                     "scenario": world_server.scenario.to_dict() if hasattr(world_server, "scenario") and hasattr(world_server.scenario, "to_dict") else None,
                     "migrations": [m.to_dict() for m in getattr(world_server, "migrations", [])],
                     "era_coexistence": getattr(world_server, "era_coexistence", None),
+                    "world_seed": getattr(world_server, "world_seed", None),
                 },
                 "chronos": {
                     "tick": world_server.chronos.tick,
@@ -501,6 +502,7 @@ class SQLiteStateStore:
                     restored_era = EraPackage.from_dict(em["era_package"])
                     world_server.era_package = restored_era
                     world_server.era_coexistence = em.get("era_coexistence")
+                    world_server.world_seed = em.get("world_seed")
                     if hasattr(world_server, "governance"):
                         world_server.governance.era_package = restored_era
                         world_server.governance.factions_catalog = dict(restored_era.factions)

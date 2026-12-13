@@ -216,6 +216,10 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
 
     # Crear agente cognitivo dual y registrarlo en el registro único
     new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role, world_name=world_label)
+    # Acreditar herencia monetaria acumulada mientras el NPC no estaba hidratado (PFC §12.2, §15.3)
+    pending_inh = float(npc_info.pop("pending_inheritance_silver", 0.0) or 0.0)
+    if pending_inh > 0.0:
+        new_agent.sheet.inventory.silver_coins = round(new_agent.sheet.inventory.silver_coins + pending_inh, 2)
     # Sincronizar árbol genealógico real y estado civil en el Córtex (Fase 7)
     ws.kinship.sync_kinship_to_cortex(new_agent, ws.npcs, tick=ws.chronos.tick)
     ws.active_agents[clean_name] = new_agent

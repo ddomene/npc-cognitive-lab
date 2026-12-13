@@ -8,7 +8,7 @@ Implementa Parte II §§9–10 del documento *Motor para cualquier época e hist
     (lo que cada NPC, familia o facción cree que ocurrió: rumores, propaganda, leyendas).
   - Reconstrucción de grafos causales (ancestros y descendientes) y métricas de trazabilidad histórica.
 """
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field, asdict, fields as dataclass_fields
 from typing import Any, Dict, List, Optional, Set, Tuple
 from collections import deque
 
@@ -28,6 +28,7 @@ class HistoricalEvent:
     schema_version: str = HISTORY_SCHEMA_VERSION
     duration_ticks: int = 1
     participants: List[str] = field(default_factory=list)
+    participant_roles: Dict[str, str] = field(default_factory=dict)  # npc -> actor | affected | witness | beneficiary | proposer | spouse
     families: List[str] = field(default_factory=list)
     institutions: List[str] = field(default_factory=list)
     preconditions: Dict[str, Any] = field(default_factory=dict)
@@ -42,7 +43,9 @@ class HistoricalEvent:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "HistoricalEvent":
-        return cls(**data)
+        valid = {f.name for f in dataclass_fields(cls)}
+        clean = {k: v for k, v in (data or {}).items() if k in valid}
+        return cls(**clean)
 
 
 class WorldHistoryEngine:
@@ -58,6 +61,48 @@ class WorldHistoryEngine:
         self.archived_digests: List[Dict[str, Any]] = []
         self._counter: int = 0
         self.max_events: int = max_events
+        self._world_server: Optional[Any] = None
+
+    def bind_world_server(self, world_server: Any):
+        """Vincula el WorldServer para auto-resolver bioma, apellidos familiares y testigos presenciales."""
+        self._world_server = world_server
+
+    def _enrich_context(self, location_id: str, region: str, participants: List[str],
+                        families: List[str], witnesses: List[str],
+                        participant_roles: Dict[str, str]) -> Tuple[str, List[str], List[str], Dict[str, str]]:
+        ws = self._world_server
+        eff_region = region or "global"
+        fam_list = list(dict.fromkeys(f for f in families if f))
+        wit_list = list(dict.fromkeys(w for w in witnesses if w))
+        roles_map = dict(participant_roles or {})
+
+        if ws is not None:
+            # 1. Auto-resolver bioma real desde location_id si se pasó "global" o vacío (H4)
+            loc_obj = getattr(ws, "locations", {}).get(location_id)
+            if loc_obj is not None and (not eff_region or eff_region == "global"):
+                eff_region = getattr(loc_obj, "region", eff_region) or eff_region
+            # 2. Auto-resolver apellidos familiares desde ws.npcs / kinship.dynamic_npcs (H3)
+            npcs_map = getattr(ws, "npcs", {})
+            kin = getattr(ws, "kinship", None)
+            dyn_map = getattr(kin, "dynamic_npcs", {}) if kin is not None else {}
+            for p in participants:
+                info = npcs_map.get(p) or dyn_map.get(p)
+                if info:
+                    fn = info.get("family_name") or info.get("family")
+                    if fn and fn not in fam_list:
+                        fam_list.append(fn)
+                if p not in roles_map:
+                    roles_map[p] = "participant"
+            # 3. Auto-capturar testigos presenciales (no protagonistas) en la sala sin atribuirles causalidad (PFC §16.3)
+            if not wit_list and loc_obj is not None:
+                part_low = {p.lower() for p in participants}
+                for occ in getattr(loc_obj, "occupants", []) or []:
+                    if occ.lower() not in part_low:
+                        wit_list.append(occ)
+                        roles_map.setdefault(occ, "witness")
+                        if len(wit_list) >= 4:
+                            break
+        return eff_region, fam_list, wit_list, roles_map
 
     def record_event(self,
                      event_type: str,
@@ -76,21 +121,29 @@ class WorldHistoryEngine:
                      witnesses: Optional[List[str]] = None,
                      certainty: float = 1.0,
                      duration_ticks: int = 1,
+                     participant_roles: Optional[Dict[str, str]] = None,
                      metadata: Optional[Dict[str, Any]] = None) -> HistoricalEvent:
         """Registra un acontecimiento histórico real y enlaza sus causas previas bidireccionalmente."""
         self._counter += 1
         eid = f"evt_{tick:06d}_{self._counter:04d}"
         cause_list = list(causes or [])
+        part_list = list(participants or [])
+        loc_clean = location_id or "world"
+        eff_region, eff_families, eff_witnesses, eff_roles = self._enrich_context(
+            loc_clean, region or "global", part_list, list(families or []),
+            list(witnesses or []), dict(participant_roles or {}),
+        )
         ev = HistoricalEvent(
             event_id=eid,
             event_type=event_type,
             tick=int(tick),
             calendar_year=int(calendar_year),
             duration_ticks=int(duration_ticks),
-            location_id=location_id or "world",
-            region=region or "global",
-            participants=list(participants or []),
-            families=list(families or []),
+            location_id=loc_clean,
+            region=eff_region,
+            participants=part_list,
+            participant_roles=eff_roles,
+            families=eff_families,
             institutions=list(institutions or []),
             action_summary=action_summary,
             preconditions=dict(preconditions or {}),
@@ -98,7 +151,7 @@ class WorldHistoryEngine:
             consequences=list(consequences or []),
             evidence={
                 "sources": list(sources or ["simulator_state"]),
-                "witnesses": list(witnesses or []),
+                "witnesses": eff_witnesses,
                 "certainty": round(max(0.0, min(1.0, float(certainty))), 3),
             },
             perceptions={},
@@ -336,15 +389,20 @@ class WorldHistoryEngine:
                      tick_from: Optional[int] = None,
                      tick_to: Optional[int] = None,
                      min_certainty: float = 0.0,
-                     limit: int = 200) -> List[HistoricalEvent]:
-        """Consulta filtrada y cronológicamente ordenada del registro histórico."""
+                     limit: int = 200,
+                     include_archived: bool = True) -> List[HistoricalEvent]:
+        """Consulta filtrada y cronológicamente ordenada del registro histórico (activos y archivados)."""
         out: List[HistoricalEvent] = []
         p_low = participant.lower() if participant else None
         f_low = family.lower() if family else None
+        ordered_stream: List[HistoricalEvent] = []
+        if include_archived and self.archived_events:
+            ordered_stream.extend(sorted(self.archived_events.values(), key=lambda e: (e.tick, e.event_id)))
         for eid in self.event_order:
             ev = self.events.get(eid)
-            if not ev:
-                continue
+            if ev is not None:
+                ordered_stream.append(ev)
+        for ev in ordered_stream:
             if event_type and ev.event_type != event_type:
                 continue
             if tick_from is not None and ev.tick < tick_from:
@@ -357,8 +415,11 @@ class WorldHistoryEngine:
                 continue
             if ev.evidence.get("certainty", 1.0) < min_certainty:
                 continue
-            if p_low and not any(p_low == x.lower() for x in ev.participants):
-                continue
+            if p_low:
+                in_part = any(p_low == x.lower() for x in ev.participants)
+                in_wit = any(p_low == x.lower() for x in (ev.evidence.get("witnesses") or []))
+                if not (in_part or in_wit):
+                    continue
             if f_low and not any(f_low == x.lower() for x in ev.families):
                 continue
             if institution and institution not in ev.institutions:

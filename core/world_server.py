@@ -125,6 +125,7 @@ class WorldServer:
         self.health_justice = HealthAndJusticeEngine()
         # v2 Bloque 2: Historia causal, continuidad generacional en 7 capas e Historiador de solo lectura
         self.world_history = WorldHistoryEngine()
+        self.world_history.bind_world_server(self)
         self.continuity = GenerationalContinuityEngine()
         self.historian = WorldHistorian(self)
         # v2 Bloque 3: Ciencia, invención composable y validación física determinista
