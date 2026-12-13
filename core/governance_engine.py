@@ -469,6 +469,19 @@ class GovernanceEngine:
                     score += s_delta
                     if s_reason:
                         reasons.append(s_reason)
+            # v2 Bloque 12: Sesgo por reputación regional y familiar heredada del proponente (PFC §11.3, §12.2)
+            if world_server is not None and hasattr(world_server, "continuity") and hasattr(world_server.continuity, "get_effective_reputation"):
+                v_loc = world_server.locations.get(world_server.npcs.get(v_name, {}).get("current_location", ""))
+                v_reg = v_loc.region if v_loc else None
+                p_info = world_server.npcs.get(motion.proposer_name, {})
+                p_fam = p_info.get("family_name") or p_info.get("family")
+                rep_data = world_server.continuity.get_effective_reputation(
+                    entity_name=motion.proposer_name, region=v_reg, family_name=p_fam
+                )
+                pol_bias = round(float(rep_data.get("commercial_bias", 0.0)) * 0.65, 3)
+                if abs(pol_bias) >= 0.03:
+                    score += pol_bias
+                    reasons.append(f"prestigio {rep_data.get('source', 'comunitario')} de {motion.proposer_name} ({pol_bias:+.2f})")
 
         score = round(max(-1.0, min(1.0, score)), 3)
         if score >= 0.15:
@@ -508,9 +521,18 @@ class GovernanceEngine:
         if len(self.motions_history) > 60:
             self.motions_history = self.motions_history[-60:]
 
-        # v2 Bloque 2: Registrar la deliberación legislativa en el grafo histórico causal
+        # v2 Bloque 2 & 12: Registrar la deliberación legislativa con encadenamiento causal y percepciones divergentes
         if world_server is not None and hasattr(world_server, "world_history"):
-            world_server.world_history.record_event(
+            wh = world_server.world_history
+            tpd = int(getattr(world_server.chronos, "ticks_per_day", 96))
+            cause_types = (
+                ["crime", "conflict"] if motion.motion_type == "GUILD_BOYCOTT"
+                else ["economic_crisis", "crisis", "climate_disruption", "institution_change"]
+            )
+            auto_causes = wh.find_recent_events_by_type(
+                cause_types, current_tick=current_tick, max_age_ticks=tpd * 14, limit=3
+            ) if hasattr(wh, "find_recent_events_by_type") else []
+            ev_law = wh.record_event(
                 event_type="political_law",
                 tick=current_tick,
                 calendar_year=world_server.chronos.calendar_year,
@@ -521,8 +543,33 @@ class GovernanceEngine:
                     f"{'APROBADA' if passed else 'RECHAZADA'} ({motion.yes_count} Sí / {motion.no_count} No / {motion.abstain_count} Abst.). {enacted_effect}"
                 ),
                 participants=[motion.proposer_name] + [v.voter_name for v in motion.votes],
+                preconditions={
+                    "motion_type": motion.motion_type,
+                    "treasury_silver": round(self.treasury_silver, 2),
+                    "yes_count": motion.yes_count,
+                    "no_count": motion.no_count,
+                    "abstain_count": motion.abstain_count,
+                },
+                causes=auto_causes,
                 metadata={"motion_id": motion.motion_id, "motion_type": motion.motion_type, "passed": passed},
             )
+            # Percepciones divergentes activas cuando existe disenso o controversia política (PFC §10.4)
+            dissenters = [v for v in motion.votes if (v.vote == "NO" if passed else v.vote == "YES")]
+            if dissenters:
+                d_fac = dissenters[0].faction_id
+                d_fac_name = self.factions_catalog.get(d_fac, {}).get("name", d_fac)
+                belief_txt = (
+                    f"La facción '{d_fac_name}' sostiene que '{motion.title}' responde a intereses particulares de {motion.proposer_name} ({dissenters[0].rationale})."
+                    if passed
+                    else f"Los partidarios de '{d_fac_name}' denuncian que el rechazo de '{motion.title}' bloquea medidas urgentes para la comunidad."
+                )
+                wh.record_perception(
+                    event_id=ev_law.event_id,
+                    observer=d_fac_name,
+                    belief_text=belief_txt,
+                    tick=current_tick,
+                    distortion_type="propaganda" if motion.motion_type in ("RAISE_TAXES", "GUILD_BOYCOTT", "EMERGENCY_SUBSIDY") else "interpretation",
+                )
 
         # Registrar resultado en la memoria bi-temporal y diario de los votantes
         for ag in voter_agents:

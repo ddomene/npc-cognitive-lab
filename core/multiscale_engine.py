@@ -685,7 +685,15 @@ class MultiscaleSimulationEngine:
         event_ids: List[str] = []
         critical_triggers: List[str] = []
 
-        # 1. Envejecimiento anual + transiciones de etapa vital
+        # 1. Envejecimiento anual + transiciones de etapa vital + variación vocacional autónoma (PFC §12.4)
+        era_profs = [
+            p.get("name") for p in (getattr(world_server.era_package, "professions", None) or [])
+            if isinstance(p, dict) and p.get("name")
+        ]
+        apprenticeship_req = bool((getattr(world_server.era_package, "social_norms", None) or {}).get("apprenticeship_required", True))
+        divergence_prob = 0.28 if apprenticeship_req else 0.42
+        all_loc_ids = list(world_server.locations.keys())
+
         for name, npc in list(world_server.npcs.items()):
             new_age = int(npc.get("age", 30)) + 1
             npc["age"] = new_age
@@ -697,8 +705,40 @@ class MultiscaleSimulationEngine:
                     npc["role"] = f"Aprendiz de {npc.get('inherited_role_potential', 'Oficio Local')}"
                     npc["workplace_id"] = npc.get("parent_workplace_id", npc.get("residence_id"))
                 elif new_stage == "adulto":
-                    npc["role"] = npc.get("inherited_role_potential", npc.get("role", "Ciudadano"))
-                    npc["workplace_id"] = npc.get("parent_workplace_id", npc.get("residence_id"))
+                    inherited_role = npc.get("inherited_role_potential", npc.get("role", "Ciudadano"))
+                    if era_profs and rng.random() < divergence_prob:
+                        alt_roles = [r for r in era_profs if r != inherited_role] or era_profs
+                        chosen_role = rng.choice(alt_roles)
+                        npc["role"] = inherited_role
+                        if cont is not None:
+                            cont.change_generational_vocation(
+                                world_server=world_server,
+                                npc_name=name,
+                                new_role=chosen_role,
+                                reason="vocación autónoma y demanda laboral generacional",
+                                tick=tick,
+                            )
+                        else:
+                            npc["role"] = chosen_role
+                        # Posible migración a otro bioma/taller al emanciparse
+                        if len(all_loc_ids) > 1 and rng.random() < 0.45:
+                            new_loc = rng.choice(all_loc_ids)
+                            npc["workplace_id"] = new_loc
+                            npc["residence_id"] = new_loc
+                            npc["current_location"] = new_loc
+                    else:
+                        npc["role"] = inherited_role
+                        npc["workplace_id"] = npc.get("parent_workplace_id", npc.get("residence_id"))
+                    # Incorporar jóvenes adultos a una práctica cultural viva para mantener continuidad
+                    if cont is not None and cont.cultural_practices:
+                        active_pr = [p for p in cont.cultural_practices.values() if not p.is_extinct]
+                        if active_pr and rng.random() < 0.55:
+                            picked_pr = rng.choice(active_pr)
+                            if name not in picked_pr.practitioners:
+                                picked_pr.practitioners.append(name)
+            # Evolución biográfica de objetivos vitales en hitos de edad (PFC §11.2)
+            if cont is not None and new_age in (22, 33, 47) and hasattr(cont, "evolve_npc_life_goals"):
+                cont.evolve_npc_life_goals(world_server, name, tick)
 
         # 2. Mortalidad natural con herencia real en 7 capas (PDF 2 §§12–13)
         if mortality_active:
@@ -834,16 +874,42 @@ class MultiscaleSimulationEngine:
                 )
                 event_ids.append(ev.event_id)
 
-        # 5. Deriva y reinterpretación cultural cada ~25 años (1 generación) + evolución multi-sociedad cada 5 años
+        # 5. Acoplamiento demográfico-económico anual (PFC §12.5), evolución cultural causal y ciclo institucional (PFC §14.3-§14.4)
+        mkt = getattr(world_server, "city_market", None)
+        if mkt is not None and hasattr(mkt, "simulate_consumption_and_replenishment"):
+            pop_scale = round(max(0.25, min(3.0, len(world_server.npcs) / max(1.0, float(pop_baseline)))), 3)
+            mkt.simulate_consumption_and_replenishment(
+                elapsed_ticks=int(getattr(world_server.chronos, "ticks_per_day", 96)),
+                tariff_rate=world_server.governance.caravan_tariff_rate if hasattr(world_server, "governance") else 0.05,
+                flour_subsidy=world_server.governance.flour_subsidy_active if hasattr(world_server, "governance") else False,
+                price_cap_multiplier=world_server.governance.price_cap_multiplier if hasattr(world_server, "governance") else 3.5,
+                ticks_per_day=int(getattr(world_server.chronos, "ticks_per_day", 96)),
+                population_scale=pop_scale,
+            )
+
         if hasattr(world_server, "multi_society") and year_index % 5 == 0:
             world_server.multi_society.step_inter_society_cycle(world_server=world_server, years=5, tick=tick)
         if cont is not None and year_index % 25 == 0:
             gen_num = max(2, 1 + (year_index // 25))
+            recent_ctx_ids = wh.find_recent_events_by_type(
+                ["invention", "economic_crisis", "era_transition", "demographic_shift", "political_law"],
+                limit=2,
+            ) if (wh is not None and hasattr(wh, "find_recent_events_by_type")) else []
+            ctx_note = ""
+            if recent_ctx_ids and wh is not None:
+                ev_ctx = wh.get_event(recent_ctx_ids[-1])
+                if ev_ctx:
+                    ctx_note = f" bajo el influjo de '{ev_ctx.action_summary[:64]}'"
             for pid, pr in list(cont.cultural_practices.items()):
                 if not pr.is_extinct:
-                    new_m = f"{pr.original_meaning} (reinterpretado en generación {gen_num}, año {calendar_year})"
-                    if cont.reinterpret_practice(pid, new_m, generation=gen_num, tick=tick, world_history=wh, calendar_year=calendar_year):
+                    new_m = f"{pr.original_meaning} (reinterpretado en generación {gen_num}, año {calendar_year}{ctx_note})"
+                    if cont.reinterpret_practice(
+                        pid, new_m, generation=gen_num, tick=tick, world_history=wh,
+                        calendar_year=calendar_year, cause_event_ids=recent_ctx_ids,
+                    ):
                         cultural_shifts += 1
+            if hasattr(cont, "evolve_institutions_cycle"):
+                cont.evolve_institutions_cycle(world_server, tick=tick, calendar_year=calendar_year)
 
         # 5b. Ciencia e invención abierta autónoma de la generación viva (cada 3 años en compresión)
         if (

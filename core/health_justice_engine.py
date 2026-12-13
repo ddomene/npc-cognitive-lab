@@ -82,6 +82,7 @@ class AilmentRecord:
     treated_by: Optional[str] = None
     treated_tick: Optional[int] = None
     status: str = "active"          # "active", "recovered"
+    history_event_id: Optional[str] = None
 
 
 @dataclass
@@ -98,6 +99,7 @@ class CrimeIncident:
     resolved_tick: Optional[int] = None
     fine_collected: float = 0.0
     detained_until_tick: Optional[int] = None
+    history_event_id: Optional[str] = None
 
 
 class HealthAndJusticeEngine:
@@ -232,7 +234,7 @@ class HealthAndJusticeEngine:
 
         if hasattr(world_server, "world_history"):
             loc_id = world_server.npcs[npc_name].get("current_location", "world")
-            world_server.world_history.record_event(
+            ev_h = world_server.world_history.record_event(
                 event_type="crisis" if active_sick >= 3 else "health_event",
                 tick=tick,
                 calendar_year=world_server.chronos.calendar_year,
@@ -240,8 +242,10 @@ class HealthAndJusticeEngine:
                 region=world_server.locations[loc_id].region if loc_id in world_server.locations else "global",
                 action_summary=f"{npc_name} contrae '{spec['name']}' por {cause} (enfermos activos: {active_sick}).",
                 participants=[npc_name],
+                preconditions={"cause": cause, "active_sick": active_sick},
                 metadata={"ailment_id": rec.ailment_id, "ailment_type": rec.ailment_type, "active_sick": active_sick},
             )
+            rec.history_event_id = ev_h.event_id
         return {"success": True, "ailment": asdict(rec)}
 
     def treat_patient(self, healer_name: str, patient_name: str,
@@ -325,16 +329,22 @@ class HealthAndJusticeEngine:
             self.treatments_log = self.treatments_log[-60:]
         if hasattr(world_server, "world_history"):
             loc_id = world_server.npcs[patient_name].get("current_location", "world")
+            reg = world_server.locations[loc_id].region if loc_id in world_server.locations else "global"
+            causes_h = [ail.history_event_id] if getattr(ail, "history_event_id", None) else []
             world_server.world_history.record_event(
                 event_type="social_aid",
                 tick=tick,
                 calendar_year=world_server.chronos.calendar_year,
                 location_id=loc_id,
-                region=world_server.locations[loc_id].region if loc_id in world_server.locations else "global",
+                region=reg,
                 action_summary=f"{healer_name} cura a {patient_name} de '{spec['name']}' con {spec['remedy_name']}.",
                 participants=[healer_name, patient_name],
+                causes=causes_h,
                 metadata={"ailment": ail.ailment_type, "fee_paid": paid},
             )
+            cont = getattr(world_server, "continuity", None)
+            if cont is not None and hasattr(cont, "update_regional_reputation"):
+                cont.update_regional_reputation(reg, healer_name, +0.12, f"curación solidaria de {patient_name}", tick)
         return {"success": True, **rec_log}
 
     # =========================================================================
@@ -376,15 +386,32 @@ class HealthAndJusticeEngine:
                 )
 
         if hasattr(world_server, "world_history"):
-            world_server.world_history.record_event(
+            wh = world_server.world_history
+            reg = world_server.locations[location_id].region if location_id in world_server.locations else "global"
+            tpd = int(getattr(world_server.chronos, "ticks_per_day", 96))
+            crime_causes = wh.find_recent_events_by_type(
+                ["economic_crisis", "conflict"], current_tick=tick, max_age_ticks=tpd * 14, limit=2
+            ) if hasattr(wh, "find_recent_events_by_type") else []
+            ev_c = wh.record_event(
                 event_type="crime",
                 tick=tick,
                 calendar_year=world_server.chronos.calendar_year,
                 location_id=location_id,
-                region=world_server.locations[location_id].region if location_id in world_server.locations else "global",
+                region=reg,
                 action_summary=f"Denuncia de {CRIME_SPECS[ctype]['label']}: {offender_name} contra {victim_name} ({description}).",
                 participants=[offender_name, victim_name],
+                preconditions={"crime_type": ctype, "location_id": location_id},
+                causes=crime_causes,
                 metadata={"incident_id": inc.incident_id, "crime_type": ctype},
+            )
+            inc.history_event_id = ev_c.event_id
+            # Rumor local divergente: la rumorología exagera el incidente sin alterar el hecho real (PFC §10.4)
+            wh.record_perception(
+                event_id=ev_c.event_id,
+                observer=f"Rumores de {reg}",
+                belief_text=f"Corre el rumor en {reg} de que {offender_name} protagonizó un grave escándalo contra {victim_name}.",
+                tick=tick,
+                distortion_type="rumor",
             )
         return {"success": True, "incident": asdict(inc)}
 
@@ -471,19 +498,25 @@ class HealthAndJusticeEngine:
         inc.detained_until_tick = detained_until
 
         if hasattr(world_server, "world_history"):
+            reg = world_server.locations[inc.location_id].region if inc.location_id in world_server.locations else "global"
+            causes_enf = [inc.history_event_id] if getattr(inc, "history_event_id", None) else []
             world_server.world_history.record_event(
                 event_type="legal_enforcement",
                 tick=tick,
                 calendar_year=world_server.chronos.calendar_year,
                 location_id=inc.location_id,
-                region=world_server.locations[inc.location_id].region if inc.location_id in world_server.locations else "global",
+                region=reg,
                 action_summary=(
                     f"{guard_name} resuelve incidente '{inc.incident_id}' ({spec['label']}) contra {inc.offender}: "
                     f"multa {fine_paid:.1f}" + (f", detención hasta T-{detained_until}." if detained_until else ".")
                 ),
                 participants=[guard_name, inc.offender, inc.victim],
+                causes=causes_enf,
                 metadata={"incident_id": inc.incident_id, "fine_collected": fine_paid, "detained_until": detained_until},
             )
+            cont = getattr(world_server, "continuity", None)
+            if cont is not None and hasattr(cont, "update_regional_reputation"):
+                cont.update_regional_reputation(reg, inc.offender, -0.22, f"sanción por {spec['label']}", tick)
 
         return {
             "success": True,

@@ -19,7 +19,13 @@ def get_reputation_status(ws, npc_name: str, player_name: str = "Aventurero",
     if not agent:
         return {"error": f"NPC '{npc_name}' no encontrado."}
     cortex = getattr(agent.memory, "cortex", None)
-    policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
+    npc_loc = ws.locations.get(ws.npcs.get(agent.name, {}).get("current_location", ""))
+    npc_reg = npc_loc.region if npc_loc else None
+    p_fam = ws.npcs.get(player_name, {}).get("family_name") or ws.npcs.get(player_name, {}).get("family")
+    policy = SocialReputationEngine.evaluate_commercial_policy(
+        agent, cortex, player_name,
+        continuity=getattr(ws, "continuity", None), region=npc_reg, family_name=p_fam,
+    )
     artisan_products = []
     if city_market is not None:
         for c in city_market.get_products_by_producer(agent.name):
@@ -171,7 +177,13 @@ def execute_player_trade(ws, npc_name: str, player_name: str, commodity_id: str,
         return {"success": False, "error": f"NPC '{npc_name}' no encontrado."}
 
     cortex = agent.memory.cortex
-    policy = SocialReputationEngine.evaluate_commercial_policy(agent, cortex, player_name)
+    npc_loc = ws.locations.get(ws.npcs.get(agent.name, {}).get("current_location", ""))
+    npc_reg = npc_loc.region if npc_loc else None
+    p_fam = ws.npcs.get(player_name, {}).get("family_name") or ws.npcs.get(player_name, {}).get("family")
+    policy = SocialReputationEngine.evaluate_commercial_policy(
+        agent, cortex, player_name,
+        continuity=getattr(ws, "continuity", None), region=npc_reg, family_name=p_fam,
+    )
 
     from core.era_engine import era_terms
     terms = era_terms(ws)
@@ -336,10 +348,12 @@ def step_market_with_climate_and_politics(ws, city_market: Optional[Any] = None,
         population_scale=pop_scale,
     )
     disruptions = list(getattr(mkt, "last_supply_disruptions", []))
+    crisis_event_id = None
     if disruptions and hasattr(ws.simulation, "narrative_fields"):
         hub_biome = getattr(getattr(ws, "topology", None), "hub_biome_id", "valle")
         hub_loc = next((l for l in ws.locations.values() if l.region == hub_biome), next(iter(ws.locations.values()), None))
         staple_tags = list(getattr(mkt, "staple_commodity_ids", ["suministro"]))[:2]
+        tpd = int(getattr(ws.chronos, "ticks_per_day", 96))
         ws.simulation.narrative_fields.spawn_dynamic_attractor(
             attractor_id="attr_escasez_climatica",
             title="Carestía por Cortes Climáticos en el Mercado",
@@ -349,9 +363,39 @@ def step_market_with_climate_and_politics(ws, city_market: Optional[Any] = None,
             thematic_tags=["comercio", *staple_tags, "solidaridad", "precios"],
             valence_impact=-0.30,
             intensity=0.84,
-            expires_at_tick=ws.chronos.tick + int(getattr(ws.chronos, "ticks_per_day", 96)),
+            expires_at_tick=ws.chronos.tick + tpd,
         )
-    return {"blocked_biomes": blocked, "disruptions": disruptions}
+        # Registrar crisis de abastecimiento en WorldHistory (con deduplicación temporal) para encadenar leyes/delitos
+        if hasattr(ws, "world_history"):
+            last_crisis_tick = int(getattr(ws, "_last_supply_crisis_tick", -9999))
+            last_crisis_biomes = tuple(getattr(ws, "_last_supply_crisis_biomes", ()))
+            cur_biomes_key = tuple(sorted(blocked))
+            if (ws.chronos.tick - last_crisis_tick) >= max(24, tpd // 2) or cur_biomes_key != last_crisis_biomes:
+                clim_causes = ws.world_history.find_recent_events_by_type(
+                    ["climate_disruption", "crisis"], current_tick=ws.chronos.tick, max_age_ticks=tpd * 3, limit=2
+                )
+                ev_c = ws.world_history.record_event(
+                    event_type="economic_crisis",
+                    tick=ws.chronos.tick,
+                    calendar_year=ws.chronos.calendar_year,
+                    location_id=hub_loc.id if hub_loc else "world",
+                    region=hub_biome or "global",
+                    action_summary=(
+                        f"Escasez en el mercado por cortes climáticos en rutas ({', '.join(blocked[:3])}): "
+                        f"{'; '.join(disruptions[:3])}."
+                    ),
+                    preconditions={
+                        "blocked_biomes": list(blocked),
+                        "weathers": {b: ws.chronos.biome_weathers.get(b, "despejado") for b in blocked},
+                        "population_scale": pop_scale,
+                    },
+                    causes=clim_causes,
+                    metadata={"disruptions": disruptions[:4], "blocked_biomes": list(blocked)},
+                )
+                crisis_event_id = ev_c.event_id
+                ws._last_supply_crisis_tick = ws.chronos.tick
+                ws._last_supply_crisis_biomes = cur_biomes_key
+    return {"blocked_biomes": blocked, "disruptions": disruptions, "crisis_event_id": crisis_event_id}
 
 def get_political_status(ws, city_market: Optional[Any] = None) -> Dict[str, Any]:
     """Devuelve estado completo de Gobernanza, Tesorería, Facciones, Leyes, Préstamos y Agencia (Fase 6)."""

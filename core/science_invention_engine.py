@@ -1021,13 +1021,36 @@ class ScienceAndInventionEngine:
 
         if world_server is not None:
             skill = self._deploy_technology_to_npc_and_market(world_server, adopter_npc, rec, tick)
-            if institution_id and hasattr(world_server, "continuity") and skill is not None:
+            # Formación orgánica de institución/gremio al alcanzar masa crítica de >=3 adoptantes (PFC §14.3, §17)
+            auto_inst_id = institution_id
+            if not auto_inst_id and n_adp >= 3 and hasattr(world_server, "continuity"):
+                cand_iid = f"inst_tech_{tech_id}"
+                if cand_iid not in world_server.continuity.institutions:
+                    world_server.continuity.register_institution(
+                        institution_id=cand_iid,
+                        name=f"Asociación Técnica de {rec.name}",
+                        kind="guild",
+                        location_id=rec.location_id or "world",
+                        founder_npc=rec.inventor_npc,
+                        tick=tick,
+                        members=list(rec.adopters),
+                        standards=[f"Estándar técnico y replicación de {rec.name}"],
+                        world_history=getattr(world_server, "world_history", None),
+                        calendar_year=world_server.chronos.calendar_year,
+                        cause_event_ids=rec.causal_chain[-2:] if rec.causal_chain else [],
+                    )
+                else:
+                    inst_obj = world_server.continuity.institutions[cand_iid]
+                    if adopter_npc not in inst_obj.members:
+                        inst_obj.members.append(adopter_npc)
+                auto_inst_id = cand_iid
+            if auto_inst_id and hasattr(world_server, "continuity") and skill is not None:
                 world_server.continuity.create_document_from_skill(
                     author_npc=rec.inventor_npc,
                     skill=skill,
                     tick=tick,
                     owner_npc=adopter_npc,
-                    institution_id=institution_id,
+                    institution_id=auto_inst_id,
                     tech_id=tech_id,
                 )
             if hasattr(world_server, "world_history"):
@@ -1042,7 +1065,7 @@ class ScienceAndInventionEngine:
                         f"(madurez actual: {rec.maturity}; adoptantes: {n_adp})."
                     ),
                     participants=[rec.inventor_npc, adopter_npc],
-                    institutions=[institution_id] if institution_id else [],
+                    institutions=[auto_inst_id] if auto_inst_id else [],
                     causes=rec.causal_chain[-1:] if rec.causal_chain else [],
                     metadata={"tech_id": tech_id, "channel": channel, "maturity": rec.maturity},
                 )

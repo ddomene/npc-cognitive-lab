@@ -107,9 +107,9 @@ class WorldHistoryEngine:
         self.events[eid] = ev
         self.event_order.append(eid)
 
-        # Enlazar automáticamente como consecuencia diferida/inmediata de cada evento causa existente
+        # Enlazar automáticamente como consecuencia diferida/inmediata de cada evento causa existente (activo o archivado)
         for cid in cause_list:
-            cause_ev = self.events.get(cid)
+            cause_ev = self.get_event(cid)
             if cause_ev and eid not in cause_ev.consequences:
                 cause_ev.consequences.append(eid)
 
@@ -143,9 +143,9 @@ class WorldHistoryEngine:
             self.archived_digests = self.archived_digests[-2000:]
 
     def link_causal_chain(self, cause_event_id: str, effect_event_id: str) -> bool:
-        """Conecta una causa directa o diferida con un acontecimiento posterior."""
-        c_ev = self.events.get(cause_event_id)
-        e_ev = self.events.get(effect_event_id)
+        """Conecta una causa directa o diferida con un acontecimiento posterior (activos o archivados)."""
+        c_ev = self.get_event(cause_event_id)
+        e_ev = self.get_event(effect_event_id)
         if not c_ev or not e_ev or cause_event_id == effect_event_id:
             return False
         if cause_event_id not in e_ev.causes:
@@ -154,13 +154,43 @@ class WorldHistoryEngine:
             c_ev.consequences.append(effect_event_id)
         return True
 
+    def find_recent_events_by_type(self,
+                                   event_types: List[str],
+                                   current_tick: Optional[int] = None,
+                                   max_age_ticks: Optional[int] = None,
+                                   region: Optional[str] = None,
+                                   participant: Optional[str] = None,
+                                   limit: int = 3) -> List[str]:
+        """Devuelve hasta `limit` event_ids recientes que coincidan para encadenamiento causal automático."""
+        wanted = set(event_types or [])
+        p_low = participant.lower() if participant else None
+        matched: List[str] = []
+        for eid in reversed(self.event_order):
+            ev = self.events.get(eid)
+            if ev is None:
+                continue
+            if wanted and ev.event_type not in wanted:
+                continue
+            if current_tick is not None and max_age_ticks is not None:
+                if (current_tick - ev.tick) > max_age_ticks or ev.tick > current_tick:
+                    continue
+            if region and ev.region not in (region, "global"):
+                continue
+            if p_low and not any(p_low == x.lower() for x in ev.participants):
+                continue
+            matched.append(eid)
+            if len(matched) >= limit:
+                break
+        matched.reverse()
+        return matched
+
     def record_perception(self, event_id: str, observer: str, belief_text: str,
                           tick: int, distortion_type: str = "interpretation") -> bool:
         """
         Registra lo que un personaje, familia o facción CREE que sucedió, sin alterar el hecho real.
         Permite propaganda, leyendas, malentendidos y disputas históricas (PDF 2 §10.4).
         """
-        ev = self.events.get(event_id)
+        ev = self.get_event(event_id)
         if not ev:
             return False
         ev.perceptions[observer] = {
@@ -170,6 +200,66 @@ class WorldHistoryEngine:
             "recorded_tick": int(tick),
         }
         return True
+
+    def propagate_social_perception(self,
+                                    world_server: Any,
+                                    event_id: str,
+                                    observer: str,
+                                    belief_text: str,
+                                    tick: int,
+                                    distortion_type: str = "rumor",
+                                    target_entity: Optional[str] = None,
+                                    trust_delta: float = -0.25,
+                                    region: Optional[str] = None) -> Dict[str, Any]:
+        """
+        Difunde una percepción subjetiva o rumor en el tejido social con consecuencias reales
+        (desconfianza comercial, reputación regional o memoria social) sin corromper el hecho objetivo (PFC §10.4).
+        """
+        ok = self.record_perception(event_id, observer, belief_text, tick, distortion_type=distortion_type)
+        if not ok:
+            return {"success": False, "error": f"Evento '{event_id}' no encontrado."}
+        ev = self.get_event(event_id)
+        eff_region = region or (ev.region if ev else "global")
+        affected_agents: List[str] = []
+
+        if target_entity and world_server is not None:
+            cont = getattr(world_server, "continuity", None)
+            if cont is not None and hasattr(cont, "update_regional_reputation"):
+                cont.update_regional_reputation(
+                    region=eff_region,
+                    entity_name=target_entity,
+                    delta=trust_delta,
+                    reason=f"{distortion_type} de {observer}: {belief_text[:90]}",
+                    tick=tick,
+                )
+            for aname, ag in list(getattr(world_server, "active_agents", {}).items()):
+                if aname.lower() == target_entity.lower():
+                    continue
+                if len(affected_agents) >= 4:
+                    break
+                cx = getattr(ag.memory, "cortex", None)
+                if cx is not None and hasattr(cx, "bi_temporal"):
+                    pred = "alerta_estafa" if trust_delta <= -0.25 else "reputacion_comercial"
+                    val = f"{distortion_type} ({observer}): {belief_text[:100]}"
+                    cx.bi_temporal.assert_fact(
+                        subject=target_entity,
+                        predicate=pred,
+                        object_value=val,
+                        tick=tick,
+                        source_type="social_transmission",
+                        source_agent=observer,
+                        confidence=0.45 if distortion_type in ("rumor", "propaganda", "legend") else 0.72,
+                        tags=["percepcion_social", distortion_type],
+                    )
+                    affected_agents.append(aname)
+        return {
+            "success": True,
+            "event_id": event_id,
+            "observer": observer,
+            "distortion_type": distortion_type,
+            "region": eff_region,
+            "affected_agents": affected_agents,
+        }
 
     def get_event(self, event_id: str) -> Optional[HistoricalEvent]:
         return self.events.get(event_id) or self.archived_events.get(event_id)

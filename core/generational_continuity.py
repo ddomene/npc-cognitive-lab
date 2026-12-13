@@ -82,11 +82,115 @@ class GenerationalContinuityEngine:
         self.legacy_records: List[Dict[str, Any]] = []
         self.lost_knowledge_records: List[Dict[str, Any]] = []
         self.inherited_reputations: Dict[str, Dict[str, Any]] = {}   # family_name -> {score, notes}
+        self.regional_reputations: Dict[str, Dict[str, Dict[str, Any]]] = {}  # region -> entity_name -> {score, notes}
         self._doc_counter: int = 0
 
+    def update_regional_reputation(self, region: str, entity_name: str, delta: float,
+                                   reason: str, tick: int = 0) -> float:
+        """Actualiza reputación específica de una persona o familia dentro de un bioma/región (PFC §11.3)."""
+        reg = (region or "global").strip() or "global"
+        ent = (entity_name or "").strip()
+        if not ent:
+            return 0.0
+        reg_bucket = self.regional_reputations.setdefault(reg, {})
+        rec = reg_bucket.setdefault(ent, {"score": 0.0, "notes": []})
+        rec["score"] = round(max(-1.0, min(1.0, float(rec.get("score", 0.0)) + float(delta))), 3)
+        rec["notes"].append(f"T-{tick}: {reason} ({delta:+.2f})")
+        if len(rec["notes"]) > 20:
+            rec["notes"] = rec["notes"][-20:]
+        return rec["score"]
+
+    def get_effective_reputation(self, entity_name: str, region: Optional[str] = None,
+                                 family_name: Optional[str] = None) -> Dict[str, Any]:
+        """Combina reputación regional local y reputación familiar heredada para sesgo comercial/político."""
+        reg_score = 0.0
+        has_reg = False
+        if region and region in self.regional_reputations:
+            for k, rec in self.regional_reputations[region].items():
+                if k.lower() == (entity_name or "").lower():
+                    reg_score = float(rec.get("score", 0.0))
+                    has_reg = True
+                    break
+        fam_score = 0.5
+        has_fam = False
+        if family_name and family_name in self.inherited_reputations:
+            fam_score = float(self.inherited_reputations[family_name].get("score", 0.5))
+            has_fam = True
+        fam_centered = (fam_score - 0.5) * 0.45 if has_fam else 0.0
+        bias = round(max(-0.35, min(0.35, reg_score * 0.45 + fam_centered)), 3)
+        src = "regional+familiar" if (has_reg and has_fam) else ("regional" if has_reg else ("familiar" if has_fam else "neutral"))
+        return {
+            "regional_score": round(reg_score, 3),
+            "family_score": round(fam_score, 3),
+            "commercial_bias": bias,
+            "source": src,
+        }
+
+    def evolve_npc_life_goals(self, world_server: Any, npc_name: str, tick: int) -> Optional[Dict[str, Any]]:
+        """Evoluciona etapa de carrera y objetivo vital (`existential_longing`) a partir de experiencia real (PFC §11.2)."""
+        npc = world_server.npcs.get(npc_name)
+        if not npc or not npc.get("alive", True):
+            return None
+        age = int(npc.get("age", 25))
+        ag = world_server.active_agents.get(npc_name)
+        silver = float(ag.sheet.inventory.silver_coins) if ag else float(npc.get("pending_inheritance_silver", 30.0))
+        skills_cnt = len(ag.memory.cortex.skill_library.skills) if (ag and getattr(ag.memory, "cortex", None)) else 0
+        kin = getattr(world_server, "kinship", None)
+        kids_cnt = len(kin.children_of.get(npc_name, [])) if kin else 0
+        leads_inst = any(npc_name in inst.leaders for inst in self.institutions.values() if inst.status == "active")
+
+        if age < 22:
+            new_tier = "aprendiz"
+        elif leads_inst or (age >= 46 and (silver >= 120.0 or skills_cnt >= 3)):
+            new_tier = "patrocinador_referente"
+        elif age >= 32 and (silver >= 65.0 or skills_cnt >= 2 or kids_cnt >= 1):
+            new_tier = "maestro"
+        else:
+            new_tier = "especialista"
+
+        old_tier = npc.get("career_tier")
+        if old_tier == new_tier:
+            return None
+
+        tier_goals = {
+            "aprendiz": f"Dominar los fundamentos de {npc.get('role', 'mi oficio')} y ganar autonomía.",
+            "especialista": f"Consolidar mi reputación como {npc.get('role', 'especialista')} y sostener mi taller.",
+            "maestro": f"Perfeccionar técnicas propias de {npc.get('role', 'mi disciplina')} y formar sucesores.",
+            "patrocinador_referente": f"Asegurar el legado institucional y comunitario de {npc.get('family_name') or npc.get('family') or 'mi comunidad'}.",
+        }
+        new_longing = tier_goals[new_tier]
+        npc["career_tier"] = new_tier
+        npc["existential_longing"] = new_longing
+        if ag and hasattr(ag.sheet, "identity"):
+            ag.sheet.identity.existential_longing = new_longing
+
+        ev_id = None
+        wh = getattr(world_server, "world_history", None)
+        if wh is not None and old_tier is not None:
+            causes = wh.find_recent_events_by_type(
+                ["invention", "knowledge_transmission", "political_law", "birth", "institution_change"],
+                participant=npc_name, limit=2,
+            ) if hasattr(wh, "find_recent_events_by_type") else []
+            loc_id = npc.get("current_location") or npc.get("residence_id", "world")
+            reg = world_server.locations[loc_id].region if loc_id in world_server.locations else "global"
+            ev = wh.record_event(
+                event_type="biographical_milestone",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=loc_id,
+                region=reg,
+                action_summary=f"{npc_name} alcanza el estadio vital '{new_tier}' (edad {age}, oficio '{npc.get('role', '')}').",
+                participants=[npc_name],
+                families=[npc.get("family_name") or npc.get("family")] if (npc.get("family_name") or npc.get("family")) else [],
+                causes=causes,
+                metadata={"old_tier": old_tier, "new_tier": new_tier, "age": age},
+            )
+            ev_id = ev.event_id
+        return {"npc": npc_name, "old_tier": old_tier, "new_tier": new_tier, "existential_longing": new_longing, "event_id": ev_id}
+
     def initialize_from_era(self, era_package: Any, world_history: Optional[Any] = None,
-                            calendar_year: int = 1200):
-        """Crea las instituciones fundacionales definidas en el EraPackage activo."""
+                            calendar_year: int = 1200, npcs: Optional[Dict[str, Any]] = None):
+        """Crea las instituciones fundacionales y prácticas culturales iniciales del EraPackage activo."""
         for inst in getattr(era_package, "institutions", []) or []:
             iid = inst["id"]
             if iid not in self.institutions:
@@ -97,6 +201,36 @@ class GenerationalContinuityEngine:
                     location_id=inst.get("location_id", "world"),
                     founded_tick=0,
                     founder_npc=era_package.lexicon.get("settlement_name", "Comunidad"),
+                )
+        # Sembrar prácticas culturales vivas de partida si aún no hay ninguna registrada (PFC §14.4)
+        if not self.cultural_practices:
+            era_id = getattr(era_package, "era_id", "aethelgard_medieval")
+            default_practices = {
+                "antiquity_100ce": [
+                    ("ludi_foro", "Juegos y Oratoria del Foro", "Celebración cívica del comercio marítimo y concordia ciudadana"),
+                    ("ofrenda_puerto", "Bendición de la Flota de Ostia", "Ritual de gratitud a los navegantes al abrir la temporada"),
+                ],
+                "contemporary_2026": [
+                    ("foro_civico", "Foro Cívico Anual de Metrópolis", "Rendición abierta de cuentas y propuestas vecinales"),
+                    ("feria_innovacion", "Jornada Abierta de Ciencia Urbana", "Encuentro intergeneracional de prototipos y oficios digitales"),
+                ],
+                "future_2500": [
+                    ("conmemoracion_orbita", "Vigilia del Ciclo Orbital", "Conmemoración de la supervivencia colectiva y reciclaje cerrado"),
+                    ("asamblea_hidroponica", "Fiesta de la Cosecha Hidropónica", "Agradecimiento mutuo a bioingenieros y soporte vital"),
+                ],
+            }.get(era_id, [
+                ("feria_cosecha", "Feria de la Cosecha y el Pan", "Encuentro anual de oficios para compartir el primer grano"),
+                ("vigilia_forja", "Vigilia de los Maestros de Taller", "Ceremonia de paso donde aprendices presentan su primera obra"),
+            ])
+            sample_practitioners = list((npcs or {}).keys())[:6]
+            for pid, pname, meaning in default_practices:
+                self.register_cultural_practice(
+                    practice_id=pid,
+                    name=pname,
+                    original_meaning=meaning,
+                    tick=0,
+                    region="global",
+                    practitioners=list(sample_practitioners),
                 )
 
     def register_institution(self, institution_id: str, name: str, kind: str,
@@ -251,8 +385,9 @@ class GenerationalContinuityEngine:
 
     def reinterpret_practice(self, practice_id: str, new_meaning: str, generation: int,
                              tick: int, world_history: Optional[Any] = None,
-                             calendar_year: int = 1200) -> bool:
-        """Una tradición perdura entre generaciones pero su significado evoluciona (PDF 2 §14.4)."""
+                             calendar_year: int = 1200,
+                             cause_event_ids: Optional[List[str]] = None) -> bool:
+        """Una tradición perdura entre generaciones pero su significado evoluciona causalmente (PDF 2 §14.4)."""
         pr = self.cultural_practices.get(practice_id)
         if not pr or pr.is_extinct:
             return False
@@ -266,6 +401,9 @@ class GenerationalContinuityEngine:
             "new_meaning": new_meaning,
         })
         if world_history is not None:
+            causes = list(cause_event_ids or [])
+            if pr.origin_event_id and pr.origin_event_id not in causes:
+                causes.append(pr.origin_event_id)
             world_history.record_event(
                 event_type="cultural_shift",
                 tick=tick,
@@ -273,10 +411,64 @@ class GenerationalContinuityEngine:
                 location_id=pr.region,
                 region=pr.region,
                 action_summary=f"La tradición '{pr.name}' se reinterpreta en la generación {generation}: pasa de '{prev_meaning}' a '{new_meaning}'.",
-                causes=[pr.origin_event_id] if pr.origin_event_id else [],
+                causes=causes,
                 metadata={"practice_id": practice_id, "generation": generation},
             )
         return True
+
+    def evolve_institutions_cycle(self, world_server: Any, tick: int, calendar_year: int) -> Dict[str, Any]:
+        """
+        Ciclo orgánico institucional (PFC §14.3, §17):
+        - Evoluciona gremios/talleres maduros con archivos y miembros activos hacia escuelas/academias.
+        - Disuelve orgánicamente instituciones no fundacionales que se queden sin miembros vivos.
+        """
+        tpy = int(getattr(world_server.chronos, "ticks_per_day", 96)) * int(getattr(world_server.chronos, "days_per_year", 365))
+        evolved: List[str] = []
+        dissolved: List[str] = []
+        wh = getattr(world_server, "world_history", None)
+
+        for iid, inst in list(self.institutions.items()):
+            if inst.status != "active":
+                continue
+            living_members = [m for m in inst.members if m in world_server.npcs and world_server.npcs[m].get("alive", True)]
+            inst.members = living_members
+            inst.leaders = [l for l in inst.leaders if l in living_members]
+            if not inst.leaders and living_members:
+                inst.leaders = [living_members[0]]
+
+            age_ticks = tick - int(inst.founded_tick)
+            # Evolución orgánica: taller/gremio maduro con archivos -> escuela/academia
+            if inst.kind in ("guild", "workshop") and len(living_members) >= 3 and len(inst.stored_doc_ids) >= 2 and age_ticks >= tpy * 10:
+                old_kind = inst.kind
+                inst.kind = "school"
+                if "Escuela" not in inst.name and "Academia" not in inst.name:
+                    inst.name = f"Escuela y {inst.name}"
+                evolved.append(iid)
+                if wh is not None:
+                    causes = wh.find_recent_events_by_type(["institution_change", "knowledge_transmission"], limit=2) if hasattr(wh, "find_recent_events_by_type") else []
+                    wh.record_event(
+                        event_type="institution_change",
+                        tick=tick,
+                        calendar_year=calendar_year,
+                        location_id=inst.location_id,
+                        region="global",
+                        action_summary=f"La institución '{inst.name}' evoluciona orgánicamente de '{old_kind}' a 'school' tras acumular {len(inst.stored_doc_ids)} documentos y {len(living_members)} miembros activos.",
+                        participants=living_members[:6],
+                        institutions=[iid],
+                        causes=causes,
+                        metadata={"old_kind": old_kind, "new_kind": "school"},
+                    )
+            # Disolución orgánica si nació en la simulación y pierde a todos sus miembros vivos tras >= 1 generación
+            elif inst.founded_tick > 0 and len(living_members) == 0 and age_ticks >= tpy * 15:
+                self.dissolve_institution(
+                    institution_id=iid,
+                    tick=tick,
+                    reason="extinción orgánica por ausencia de miembros vivos",
+                    world_history=wh,
+                    calendar_year=calendar_year,
+                )
+                dissolved.append(iid)
+        return {"evolved": evolved, "dissolved": dissolved}
 
     def process_npc_death_legacy(self, world_server: Any, deceased_name: str,
                                  tick: int, cause_of_death: str = "vejez",
@@ -327,16 +519,109 @@ class GenerationalContinuityEngine:
         npc["alive"] = False
         npc["death_tick"] = tick
 
-        # 2. Capa Económica: transferir saldo líquido y taller (NO habilidades)
+        # 2. Capa Económica: régimen de herencia según EraPackage + saldo, préstamos, contratos y propiedades (NO habilidades)
+        ep = getattr(world_server, "era_package", None)
+        inheritance_regime = (getattr(ep, "social_norms", None) or {}).get("inheritance_regime", "primogeniture")
         agent = world_server.active_agents.get(deceased_name)
-        estate_silver = float(agent.sheet.inventory.silver_coins) if agent else 25.0
+        estate_silver = float(agent.sheet.inventory.silver_coins) if agent else float(npc.get("pending_inheritance_silver", 25.0))
         inherited_workplace = npc.get("workplace_id")
-        if transfer_silver and primary_heir and estate_silver > 0.0:
-            heir_agent = world_server.active_agents.get(primary_heir)
-            if heir_agent:
-                heir_agent.sheet.inventory.silver_coins = round(heir_agent.sheet.inventory.silver_coins + estate_silver, 2)
+        estate_distribution: Dict[str, float] = {}
+
+        if transfer_silver and estate_silver > 0.0:
+            if inheritance_regime == "communal_trust":
+                communal_share = round(estate_silver * 0.50, 2)
+                if hasattr(world_server, "governance"):
+                    world_server.governance.deposit_tithe(communal_share)
+                estate_distribution["Tesorería Comunal"] = communal_share
+                rem = round(estate_silver - communal_share, 2)
+                if heirs and rem > 0.0:
+                    each = round(rem / len(heirs), 2)
+                    for h in heirs:
+                        hag = world_server.active_agents.get(h)
+                        if hag:
+                            hag.sheet.inventory.silver_coins = round(hag.sheet.inventory.silver_coins + each, 2)
+                        elif h in world_server.npcs:
+                            world_server.npcs[h]["pending_inheritance_silver"] = round(
+                                float(world_server.npcs[h].get("pending_inheritance_silver", 0.0)) + each, 2
+                            )
+                        estate_distribution[h] = each
+            elif inheritance_regime == "equal_split" and heirs:
+                each = round(estate_silver / len(heirs), 2)
+                for h in heirs:
+                    hag = world_server.active_agents.get(h)
+                    if hag:
+                        hag.sheet.inventory.silver_coins = round(hag.sheet.inventory.silver_coins + each, 2)
+                    elif h in world_server.npcs:
+                        world_server.npcs[h]["pending_inheritance_silver"] = round(
+                            float(world_server.npcs[h].get("pending_inheritance_silver", 0.0)) + each, 2
+                        )
+                    estate_distribution[h] = each
+            elif primary_heir:
+                heir_agent = world_server.active_agents.get(primary_heir)
+                if heir_agent:
+                    heir_agent.sheet.inventory.silver_coins = round(heir_agent.sheet.inventory.silver_coins + estate_silver, 2)
+                elif primary_heir in world_server.npcs:
+                    world_server.npcs[primary_heir]["pending_inheritance_silver"] = round(
+                        float(world_server.npcs[primary_heir].get("pending_inheritance_silver", 0.0)) + estate_silver, 2
+                    )
+                estate_distribution[primary_heir] = round(estate_silver, 2)
             if agent:
                 agent.sheet.inventory.silver_coins = 0.0
+
+        # 2b. Herencia real de préstamos/deudas, contratos, deudas morales y propiedades físicas (PFC §12.2)
+        inherited_loans: List[str] = []
+        toolbox = getattr(world_server, "agency_toolbox", None)
+        if toolbox is not None and hasattr(toolbox, "loans"):
+            for ln in toolbox.loans:
+                if ln.status != "active":
+                    continue
+                if ln.borrower == deceased_name:
+                    if primary_heir:
+                        ln.borrower = primary_heir
+                        inherited_loans.append(f"{ln.loan_id}:deudor->{primary_heir}")
+                    else:
+                        ln.status = "defaulted"
+                elif ln.lender == deceased_name:
+                    if primary_heir:
+                        ln.lender = primary_heir
+                        inherited_loans.append(f"{ln.loan_id}:acreedor->{primary_heir}")
+
+        inherited_properties: List[str] = []
+        if primary_heir:
+            for loc in getattr(world_server, "locations", {}).values():
+                if getattr(loc, "owner_npc", None) == deceased_name:
+                    loc.owner_npc = primary_heir
+                    inherited_properties.append(f"loc:{loc.id}")
+            for plot in getattr(world_server, "buildable_plots", {}).values():
+                if getattr(plot, "builder_id", None) == deceased_name:
+                    plot.builder_id = primary_heir
+                    inherited_properties.append(f"plot:{plot.id}")
+
+        inherited_contracts: List[str] = []
+        inherited_moral_obligations: int = 0
+        if agent and primary_heir:
+            heir_ag = world_server.active_agents.get(primary_heir)
+            if heir_ag and hasattr(agent.sheet, "institutions") and hasattr(heir_ag.sheet, "institutions"):
+                for ctr in list(agent.sheet.institutions.active_contracts):
+                    if ctr.status == "active":
+                        if ctr.initiator_name == deceased_name:
+                            ctr.initiator_name = primary_heir
+                        if ctr.counterparty_name == deceased_name:
+                            ctr.counterparty_name = primary_heir
+                        heir_ag.sheet.institutions.active_contracts.append(ctr)
+                        inherited_contracts.append(ctr.id)
+                for md in list(agent.sheet.institutions.moral_ledger.entries)[-6:]:
+                    if md.agent_name != primary_heir:
+                        mag = round(md.magnitude * 0.60, 2)
+                        if md.debt_type == "favor":
+                            heir_ag.sheet.institutions.moral_ledger.record_favor(
+                                md.agent_name, mag, f"Legado moral heredado de {deceased_name}: {md.narrative_reason}"
+                            )
+                        else:
+                            heir_ag.sheet.institutions.moral_ledger.record_grievance(
+                                md.agent_name, mag, f"Agravio familiar heredado de {deceased_name}: {md.narrative_reason}"
+                            )
+                        inherited_moral_obligations += 1
 
         # 3. Capa Documental vs. Conocimiento Individual (Heredar documentos != heredar skills)
         inherited_docs: List[str] = []
@@ -405,11 +690,51 @@ class GenerationalContinuityEngine:
         fam_rep["notable_ancestors"].append(deceased_name)
         fam_rep["score"] = round(min(1.0, fam_rep["score"] + (0.08 if preserved_via_others_or_docs else 0.03)), 3)
 
-        # 6. Capa Cultural: prácticas en las que participaba
-        cultural_links = [
-            pr.practice_id for pr in self.cultural_practices.values()
-            if deceased_name in pr.practitioners
-        ]
+        # 6. Capa Cultural: prácticas en las que participaba y detección de extinción (PFC §14.4)
+        cultural_links: List[str] = []
+        extinct_practices: List[str] = []
+        for pr in self.cultural_practices.values():
+            if deceased_name in pr.practitioners:
+                cultural_links.append(pr.practice_id)
+                pr.practitioners = [p for p in pr.practitioners if p != deceased_name]
+                living_pract = [p for p in pr.practitioners if p in world_server.npcs and world_server.npcs[p].get("alive", True)]
+                if not living_pract and not pr.is_extinct:
+                    pr.is_extinct = True
+                    extinct_practices.append(pr.practice_id)
+                    if wh is not None:
+                        wh.record_event(
+                            event_type="cultural_shift",
+                            tick=tick,
+                            calendar_year=cal_year,
+                            location_id=pr.region,
+                            region=pr.region,
+                            action_summary=f"La tradición '{pr.name}' se extingue al fallecer su último practicante activo ({deceased_name}).",
+                            participants=[deceased_name],
+                            causes=[pr.origin_event_id] if pr.origin_event_id else [],
+                            metadata={"practice_id": pr.practice_id, "extinct": True},
+                        )
+
+        # 6b. Legado individual en los córtex de herederos y allegados hidratados (separado del archivo oficial, PFC §13.2/§14.1)
+        remembered_by_survivors: List[str] = []
+        for surv in list(dict.fromkeys(heirs[:3] + close_contacts[:4])):
+            s_ag = world_server.active_agents.get(surv)
+            s_cx = getattr(getattr(s_ag, "memory", None), "cortex", None) if s_ag else None
+            if s_cx is not None and hasattr(s_cx, "record_event"):
+                mem_ev = s_cx.record_event(
+                    event_text=(
+                        f"Memoria familiar/personal (T-{tick}, año {cal_year}): falleció {deceased_name} "
+                        f"({npc.get('role', 'Habitante')}, causa: {cause_of_death}). "
+                        f"Conservo su recuerdo en nuestra historia familiar {family_name}."
+                    ),
+                    tick=tick,
+                    importance=0.88,
+                    valence=-0.45,
+                    entities=[deceased_name, family_name, "legado_familiar"],
+                    provenance="family_memory",
+                    lazy_embed=True,
+                )
+                mem_ev.metadata["protected_landmark"] = True
+                remembered_by_survivors.append(surv)
 
         # 7. Ensamblar las 7 capas de continuidad + distinguir legado individual vs. colectivo
         legacy_entry = {
@@ -418,14 +743,27 @@ class GenerationalContinuityEngine:
             "tick": tick,
             "calendar_year": cal_year,
             "cause_of_death": cause_of_death,
+            "inheritance_regime": inheritance_regime,
             "primary_heir": primary_heir,
             "all_heirs": heirs,
             "layers": {
                 "familiar": {"family_name": family_name, "heirs": heirs, "inherited_reputation": fam_rep["score"]},
-                "social": {"contacts_network": close_contacts[:10]},
-                "economica": {"estate_transferred": round(estate_silver, 2), "workplace_id": inherited_workplace},
+                "social": {
+                    "contacts_network": close_contacts[:10],
+                    "inherited_moral_obligations": inherited_moral_obligations,
+                    "remembered_by_survivors": remembered_by_survivors,
+                },
+                "economica": {
+                    "inheritance_regime": inheritance_regime,
+                    "estate_transferred": round(estate_silver, 2),
+                    "distribution": estate_distribution,
+                    "workplace_id": inherited_workplace,
+                    "inherited_loans": inherited_loans,
+                    "inherited_contracts": inherited_contracts,
+                    "inherited_properties": inherited_properties,
+                },
                 "institucional": {"successions": institution_successions},
-                "cultural": {"practices": cultural_links},
+                "cultural": {"practices": cultural_links, "extinct_practices": extinct_practices},
                 "cientifica_tecnologica": {
                     "inherited_doc_ids": inherited_docs,
                     "preserved_skills": preserved_via_others_or_docs,
@@ -434,10 +772,10 @@ class GenerationalContinuityEngine:
                 },
                 "historica": {"event_id": None},
             },
-            "individual_legacy": f"Recuerdo de {deceased_name} ({npc.get('role', 'Habitante')}) entre {len(close_contacts)} allegados y la familia {family_name}.",
+            "individual_legacy": f"Recuerdo de {deceased_name} ({npc.get('role', 'Habitante')}) entre {len(close_contacts)} allegados ({len(remembered_by_survivors)} en memoria personal activa) y la familia {family_name}.",
             "collective_legacy": (
-                f"Procedimientos preservados ({len(preserved_via_others_or_docs)}), documentos heredados ({len(inherited_docs)}) "
-                f"y sucesión en {len(institution_successions)} instituciones."
+                f"Procedimientos preservados ({len(preserved_via_others_or_docs)}), documentos heredados ({len(inherited_docs)}), "
+                f"propiedades/préstamos transferidos ({len(inherited_properties) + len(inherited_loans)}) y sucesión en {len(institution_successions)} instituciones."
             ),
         }
 
@@ -570,6 +908,7 @@ class GenerationalContinuityEngine:
             "legacy_records": list(self.legacy_records),
             "lost_knowledge_records": list(self.lost_knowledge_records),
             "inherited_reputations": dict(self.inherited_reputations),
+            "regional_reputations": dict(self.regional_reputations),
         }
 
     def load_dict(self, data: Dict[str, Any]):
@@ -582,3 +921,4 @@ class GenerationalContinuityEngine:
         self.legacy_records = list(data.get("legacy_records", []))
         self.lost_knowledge_records = list(data.get("lost_knowledge_records", []))
         self.inherited_reputations = dict(data.get("inherited_reputations", {}))
+        self.regional_reputations = dict(data.get("regional_reputations", {}))

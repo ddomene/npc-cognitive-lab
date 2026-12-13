@@ -168,6 +168,7 @@ class WorldServer:
             self.era_package,
             world_history=self.world_history,
             calendar_year=self.chronos.calendar_year,
+            npcs=self.npcs,
         )
         for init_ev in getattr(self.scenario, "initial_events", []) or []:
             self.world_history.record_event(
