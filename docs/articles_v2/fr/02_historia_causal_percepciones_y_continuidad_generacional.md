@@ -1,7 +1,7 @@
 # Article V2-02 — Histoire Causale, Perceptions Divergentes et Continuité Générationnelle en 7 Couches
 
 > ⬅️ [Retour au README principal](../../../README.fr.md) · 📚 [Index de la Série Scientifique v2](README.md) · ◀️ [Article V2-01 : Moteur Universel Multi-Époques](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Article V2-03 : Science Autonome et Sandbox DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ⏳ [Études de Cas Longitudinales (90j → 300a)](estudios_longitudinales/README.md)  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../02_historia_causal_percepciones_y_continuidad_generacional.md) · [🇬🇧 English](../en/02_historia_causal_percepciones_y_continuidad_generacional.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../02_historia_causal_percepciones_y_continuidad_generacional.md) · [🇬🇧 English](../en/02_historia_causal_percepciones_y_continuidad_generacional.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../de/02_historia_causal_percepciones_y_continuidad_generacional.md)
 >
 > **Série :** NPC Cognitive Lab v2.0 — Documentation Scientifique Intégrale (Article **V2-02** sur 06)  
 > **Modules audités :** [`core/world_history.py`](../../../core/world_history.py) · [`core/generational_continuity.py`](../../../core/generational_continuity.py) · [`core/kinship_engine.py`](../../../core/kinship_engine.py) · [`core/conversational_arbiter.py`](../../../core/conversational_arbiter.py) · [`core/multiscale_engine.py`](../../../core/multiscale_engine.py)  

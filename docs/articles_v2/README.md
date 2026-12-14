@@ -1,7 +1,7 @@
 # 🚀 Serie de Artículos Científicos v2 — Motor Multiépoca, Ciencia Autónoma e Historia Emergente
 
 > ⬅️ [Volver al README principal](../../README.md) · 📚 [Ver Serie v1 (Aethelgard v40, 12/12 publicados)](../articles/README.md)  
-> 🌐 **Idiomas / Languages:** 🇪🇸 **Español** · [🇬🇧 English](en/README.md) · [🇫🇷 Français](fr/README.md) · [🇩🇪 Deutsch](de/README.md) *(en curso: V2-01)*
+> 🌐 **Idiomas / Languages:** 🇪🇸 **Español** · [🇬🇧 English](en/README.md) · [🇫🇷 Français](fr/README.md) · [🇩🇪 Deutsch](de/README.md) *(en curso: V2-01–V2-02)*
 
 Esta serie documenta de forma rigurosa, reproducible y basada en datos empíricos reales del simulador el salto arquitectónico de **NPC Cognitive Lab v2.0** (Bloques `0–18`): desde el motor universal multiépoca y topología 100 % declarativa hasta la ciencia autónoma composable, la simulación multiescala de siglos, el **Historiador del Mundo (§16)** con verificación matemática anti-alucinación y el endurecimiento integral de seguridad y persistencia.
 

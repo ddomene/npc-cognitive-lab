@@ -1,6 +1,6 @@
 # Artikel V2-01 — Von der Mittelalterwelt zur Universellen Multi-Epochen-Engine & 100 % Deklarativen Topologie
 
-> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ▶️ [Artikel V2-02: Kausale Geschichte & 7-Schichten-Kontinuität (🇪🇸)](../02_historia_causal_percepciones_y_continuidad_generacional.md) · ⏳ [Langzeit-Fallstudien (Aethelgard 90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md)  
+> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ▶️ [Artikel V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · ⏳ [Langzeit-Fallstudien (Aethelgard 90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md)  
 > 🌐 **Sprache / Language:** [🇪🇸 Español](../01_motor_multiepoca_y_topologia_declarativa.md) · [🇬🇧 English](../en/01_motor_multiepoca_y_topologia_declarativa.md) · [🇫🇷 Français](../fr/01_motor_multiepoca_y_topologia_declarativa.md) · 🇩🇪 **Deutsch**
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Umfassende Wissenschaftliche Dokumentation (Artikel **V2-01** von 06)  
@@ -388,7 +388,7 @@ Der Übergang von einer festen Mittelalterwelt zu einer universellen deklarative
 1. **Parität der Bevölkerungsdichte zwischen Szenarien:** Während `aethelgard_oakhaven_1200` über `205` sorgfältig biografierte NPCs und `162` Orte verfügt, werden die drei alternativen Epochenszenarien (`ostia_nova_100ce`, `metropolis_nova_2026`, `estacion_helios_2500`) und die drei Nachbargesellschaften als *kompakte Startpakete* (`6–12` NPCs) für schnelle Mechanismustests und demografisches Wachstum ausgeliefert; jede langfristige Demografiestudie kann deren Startpopulation allein durch Bearbeiten der jeweiligen `npcs.json` skalieren, ohne die Engine anzufassen.
 2. **Listenbasierte Reihenfolge der regionalen Koexistenz:** In der aktuellen Fassung befördert [`advance_era_coexistence()`](../../../core/services/era_world_service.py#L147-L187) Traditionsregionen in deterministischer Katalogreihenfolge; eine natürliche Erweiterung besteht darin, die Diffusionswelle direkt nach geodätischer BFS-Distanz in `ws.topology` und bilateralem Handelsvolumen zwischen Biomen zu gewichten.
 3. **Brücke zu den Folgeartikeln der Serie v2:**
-   - **[V2-02 (🇪🇸)](../02_historia_causal_percepciones_y_continuidad_generacional.md)** seziert, wie auf dieser Universal-Engine der Kausalgraph `WorldHistoryEngine`, divergente Wahrnehmungen (Propaganda/Gerücht) und die 7-Schichten-Generationenkontinuität operieren.
+   - **[V2-02](02_historia_causal_percepciones_y_continuidad_generacional.md)** seziert, wie auf dieser Universal-Engine der Kausalgraph `WorldHistoryEngine`, divergente Wahrnehmungen (Propaganda/Gerücht) und die 7-Schichten-Generationenkontinuität operieren.
    - **[V2-03 (🇪🇸)](../03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)** behandelt die 3-Schichten-Wissenschaftsengine, komponierbare Erfindung und die Weltregel-Sandbox-DSL.
    - **[V2-04 (🇪🇸)](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md)** analysiert die Multiskalen-Simulation (`tick → century`), die Zeitrhythmus-Invarianz (`53×week == 1×year`) und das Multi-Gesellschafts-Ökosystem rund um `soc_forja_alta`, `soc_valle_fluvial` und `soc_isla_bruma`.
    - **[V2-05 (🇪🇸)](../05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** und **[V2-06 (🇪🇸)](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md)** dokumentieren den **Welthistoriker (§16)** (`14/14` live akzeptierte `llm_verified`-Chroniken mit `grounding = 1,00`) sowie das forensische Sicherheitshardening und die PFC §18-Evaluation.
@@ -435,4 +435,4 @@ Der Übergang von einer festen Mittelalterwelt zu einer universellen deklarative
 
 ---
 
-[🏠 Index Serie V2](README.md) · [▶️ V2-02: Kausale Geschichte & 7-Schichten-Kontinuität (🇪🇸)](../02_historia_causal_percepciones_y_continuidad_generacional.md) · [⏳ Langzeitstudien (90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[🏠 Index Serie V2](README.md) · [▶️ V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · [⏳ Langzeitstudien (90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
