@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrV" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="680" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1178" height="678" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="18.5" font-weight="700">Multiscale Architecture, Non-Deterministic Transitions &amp; Multi-Society Ecosystem</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.5">Invariant temporal compression (core/multiscale_engine.py) · Citizen deliberation (EraTransitionEvaluator) · Async coexistence (core/multi_society_engine.py)</text>
+
+  <!-- TOP BAND: 7 Time Scales + Invariant Annual Pulse -->
+  <rect x="26" y="74" width="1128" height="170" rx="10" fill="#0f1b2d" stroke="#38bdf8" stroke-width="1.7"/>
+  <rect x="26" y="74" width="1128" height="30" rx="10" fill="#0c2d4d"/>
+  <text x="42" y="94" fill="#7dd3fc" font-size="13" font-weight="700">1. Continuous Time Ladder (TIME_SCALES_TICKS · 7 scales · Auditable CompressionIntervalLog)</text>
+
+  <!-- 7 scale pills -->
+  <rect x="44" y="118" width="130" height="50" rx="7" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="109" y="138" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="700">tick</text>
+  <text x="109" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">1 tick (15 min)</text>
+  <line x1="174" y1="143" x2="196" y2="143" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrC)"/>
+
+  <rect x="200" y="118" width="130" height="50" rx="7" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="265" y="138" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="700">day</text>
+  <text x="265" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">96 ticks (24 h)</text>
+  <line x1="330" y1="143" x2="352" y2="143" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrC)"/>
+
+  <rect x="356" y="118" width="130" height="50" rx="7" fill="#0b1322" stroke="#10b981"/>
+  <text x="421" y="138" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">week</text>
+  <text x="421" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">672 ticks (7 d)</text>
+  <line x1="486" y1="143" x2="508" y2="143" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrE)"/>
+
+  <rect x="512" y="118" width="130" height="50" rx="7" fill="#0b1322" stroke="#10b981"/>
+  <text x="577" y="138" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">month</text>
+  <text x="577" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">2,880 ticks (30 d)</text>
+  <line x1="642" y1="143" x2="664" y2="143" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arrA)"/>
+
+  <rect x="668" y="118" width="130" height="50" rx="7" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="733" y="138" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">year</text>
+  <text x="733" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">35,040 ticks (365 d)</text>
+  <line x1="798" y1="143" x2="820" y2="143" stroke="#a855f7" stroke-width="1.8" marker-end="url(#arrV)"/>
+
+  <rect x="824" y="118" width="144" height="50" rx="7" fill="#0b1322" stroke="#a855f7"/>
+  <text x="896" y="138" text-anchor="middle" fill="#d8b4fe" font-size="11.5" font-weight="700">decade</text>
+  <text x="896" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">350,400 t (10 y)</text>
+  <line x1="968" y1="143" x2="990" y2="143" stroke="#a855f7" stroke-width="1.8" marker-end="url(#arrV)"/>
+
+  <rect x="994" y="118" width="144" height="50" rx="7" fill="#18122b" stroke="#c084fc" stroke-width="1.6"/>
+  <text x="1066" y="138" text-anchor="middle" fill="#f3e8ff" font-size="11.5" font-weight="700">century</text>
+  <text x="1066" y="155" text-anchor="middle" fill="#d8b4fe" font-size="9.5">3,504,000 t (100 y)</text>
+
+  <!-- Invariance guarantee bar -->
+  <rect x="44" y="182" width="1094" height="48" rx="7" fill="#08241d" stroke="#10b981"/>
+  <text x="58" y="201" fill="#6ee7b7" font-size="11" font-weight="700">Temporal Rhythm Invariance (§15.4): Annual Pulse Accumulator (_annual_pulse_counter) + per-pulse deterministic RNG</text>
+  <text x="58" y="219" fill="#d1fae5" font-size="10">Advancing 53×week, 13×month, or 1×year under the same seed fires EXACTLY 1 identical annual pulse (Year 1201 · Pop=206 · Births=1 · Deaths=0)</text>
+
+  <!-- Connectors down -->
+  <line x1="305" y1="244" x2="305" y2="280" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrA)"/>
+  <line x1="875" y1="244" x2="875" y2="280" stroke="#a855f7" stroke-width="2.2" marker-end="url(#arrV)"/>
+
+  <!-- BOTTOM LEFT: EraTransitionEvaluator -->
+  <rect x="26" y="284" width="554" height="370" rx="10" fill="#231807" stroke="#f59e0b" stroke-width="1.7"/>
+  <rect x="26" y="284" width="554" height="30" rx="10" fill="#451a03"/>
+  <text x="42" y="304" fill="#fde68a" font-size="13" font-weight="700">2. Non-Deterministic Transitions — EraTransitionEvaluator (§6)</text>
+
+  <rect x="42" y="326" width="522" height="32" rx="6" fill="#0b1322" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="303" y="346" text-anchor="middle" fill="#fef3c7" font-size="10.8" font-weight="700">INVARIANT §6.1: forced_by_calendar = False — No calendar date forces an era change</text>
+
+  <!-- 6 Structural Conditions Grid -->
+  <rect x="42" y="370" width="254" height="44" rx="6" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="54" y="388" fill="#7dd3fc" font-size="10.5" font-weight="700">1. Technical Capacity (REQUIRED)</text>
+  <text x="54" y="404" fill="#cbd5e1" font-size="9.2">techs, materials, v2+, energy/electricity</text>
+
+  <rect x="310" y="370" width="254" height="44" rx="6" fill="#0b1322" stroke="#10b981"/>
+  <text x="322" y="388" fill="#6ee7b7" font-size="10.5" font-weight="700">2. Economic Capacity</text>
+  <text x="322" y="404" fill="#cbd5e1" font-size="9.2">market goods diversity + mean liquidity</text>
+
+  <rect x="42" y="422" width="254" height="44" rx="6" fill="#0b1322" stroke="#a855f7"/>
+  <text x="54" y="440" fill="#d8b4fe" font-size="10.5" font-weight="700">3. Institutional Capacity</text>
+  <text x="54" y="456" fill="#cbd5e1" font-size="9.2">active institutions (schools, archives, councils)</text>
+
+  <rect x="310" y="422" width="254" height="44" rx="6" fill="#0b1322" stroke="#fbbf24"/>
+  <text x="322" y="440" fill="#fde68a" font-size="10.5" font-weight="700">4. Social Pressure / Demand</text>
+  <text x="322" y="456" fill="#cbd5e1" font-size="9.2">solved problems, motions &amp; population</text>
+
+  <rect x="42" y="474" width="254" height="44" rx="6" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="54" y="492" fill="#7dd3fc" font-size="10.5" font-weight="700">5. Diffusion Reach</text>
+  <text x="54" y="508" fill="#cbd5e1" font-size="9.2">total adopters + archived documents</text>
+
+  <rect x="310" y="474" width="254" height="44" rx="6" fill="#0b1322" stroke="#10b981"/>
+  <text x="322" y="492" fill="#6ee7b7" font-size="10.5" font-weight="700">6. Historical Continuity</text>
+  <text x="322" y="508" fill="#cbd5e1" font-size="9.2">traceable history events + population mass</text>
+
+  <!-- Deliberation outcomes -->
+  <rect x="42" y="532" width="522" height="106" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="56" y="553" fill="#fbbf24" font-size="11.5" font-weight="700">Autonomous Social Deliberation: deliberate_era_transition_autonomously()</text>
+  <text x="56" y="571" fill="#cbd5e1" font-size="10">Living NPCs vote based on their faction, technology adoption, and liquidity:</text>
+
+  <rect x="56" y="584" width="154" height="40" rx="6" fill="#08241d" stroke="#10b981"/>
+  <text x="133" y="601" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">ADOPT</text>
+  <text x="133" y="616" text-anchor="middle" fill="#a7f3d0" font-size="9">switch_era() + coexistence</text>
+
+  <rect x="224" y="584" width="154" height="40" rx="6" fill="#172554" stroke="#38bdf8"/>
+  <text x="301" y="601" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">DEBATE</text>
+  <text x="301" y="616" text-anchor="middle" fill="#bae6fd" font-size="9">defers + political evt</text>
+
+  <rect x="392" y="584" width="158" height="40" rx="6" fill="#2a1114" stroke="#f87171"/>
+  <text x="471" y="601" text-anchor="middle" fill="#fca5a5" font-size="10.5" font-weight="700">RESIST</text>
+  <text x="471" y="616" text-anchor="middle" fill="#fecaca" font-size="9">blocks guild change</text>
+
+  <!-- BOTTOM RIGHT: MultiSocietyEngine -->
+  <rect x="600" y="284" width="554" height="370" rx="10" fill="#18122b" stroke="#a855f7" stroke-width="1.7"/>
+  <rect x="600" y="284" width="554" height="30" rx="10" fill="#2e1065"/>
+  <text x="616" y="304" fill="#e9d5ff" font-size="13" font-weight="700">3. Multi-Society Ecosystem — MultiSocietyEngine (§7)</text>
+
+  <!-- 3 Society Cards -->
+  <rect x="616" y="326" width="166" height="122" rx="7" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="699" y="346" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">Forja Alta</text>
+  <text x="626" y="364" fill="#cbd5e1" font-size="9.5">• mineral_montana</text>
+  <text x="626" y="379" fill="#cbd5e1" font-size="9.5">• openness: 0.72</text>
+  <text x="626" y="394" fill="#cbd5e1" font-size="9.5">• metallurgy + forge</text>
+  <text x="626" y="409" fill="#34d399" font-size="9.5" font-weight="600">→ future_2500</text>
+  <text x="626" y="425" fill="#94a3b8" font-size="9">Pop 416 · Wealth 16,978</text>
+  <text x="626" y="439" fill="#94a3b8" font-size="9">Innov. 40.0</text>
+
+  <rect x="794" y="326" width="166" height="122" rx="7" fill="#0b1322" stroke="#10b981"/>
+  <text x="877" y="346" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">Valle Fluvial</text>
+  <text x="804" y="364" fill="#cbd5e1" font-size="9.5">• fluvial_agraria</text>
+  <text x="804" y="379" fill="#cbd5e1" font-size="9.5">• openness: 0.78</text>
+  <text x="804" y="394" fill="#cbd5e1" font-size="9.5">• irrigation + canals</text>
+  <text x="804" y="409" fill="#34d399" font-size="9.5" font-weight="600">→ future_2500</text>
+  <text x="804" y="425" fill="#94a3b8" font-size="9">Pop 1,378 · Wealth 17,382</text>
+  <text x="804" y="439" fill="#94a3b8" font-size="9">Innov. 34.0</text>
+
+  <rect x="972" y="326" width="166" height="122" rx="7" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="1055" y="346" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="700">Isla de la Bruma</text>
+  <text x="982" y="364" fill="#cbd5e1" font-size="9.5">• aislada_costera</text>
+  <text x="982" y="379" fill="#fca5a5" font-size="9.5">• openness: 0.22</text>
+  <text x="982" y="394" fill="#cbd5e1" font-size="9.5">• maritime tradition</text>
+  <text x="982" y="409" fill="#fbbf24" font-size="9.5" font-weight="600">→ medieval (LAG!)</text>
+  <text x="982" y="425" fill="#94a3b8" font-size="9">Pop 306 · Wealth 8,048</text>
+  <text x="982" y="439" fill="#fca5a5" font-size="9">3 techs rejected</text>
+
+  <!-- Inter-society dynamics box -->
+  <rect x="616" y="462" width="522" height="176" rx="8" fill="#0b1322" stroke="#a855f7"/>
+  <text x="630" y="484" fill="#d8b4fe" font-size="11.5" font-weight="700">Verified Inter-Civilizational Mechanics (step_inter_society_cycle)</text>
+  <text x="630" y="504" fill="#e2e8f0" font-size="10">• Adoption equation: drive = openness × (1 - barrier) × (0.6 + 0.4·max(0, dipl))</text>
+  <text x="630" y="522" fill="#34d399" font-size="10">• Hybridization: Forja Alta + Valle Fluvial → hybrid_irrigacion_e_hid__metalurgia_y_maq</text>
+  <text x="630" y="540" fill="#fbbf24" font-size="10">• Real async lag (has_asynchronous_era_lag = True): medieval + future_2500</text>
+  <text x="630" y="558" fill="#7dd3fc" font-size="10">• Live trade: imports to CityResourceMarket, royalty exports &amp; embargoes</text>
+  <text x="630" y="576" fill="#fca5a5" font-size="10">• Conflict (dipl ≤ -0.35): route closure, barrier ≥ 0.85, crisis_pressure +0.20</text>
+  <text x="630" y="594" fill="#c084fc" font-size="10">• Collapse &amp; diaspora (wealth ≤ 20 or pop ≤ 12): specialists migrate with skills</text>
+  <text x="630" y="616" fill="#94a3b8" font-size="9.5">Each society also ships with its own JSON package under worlds/soc_*/</text>
+</svg>

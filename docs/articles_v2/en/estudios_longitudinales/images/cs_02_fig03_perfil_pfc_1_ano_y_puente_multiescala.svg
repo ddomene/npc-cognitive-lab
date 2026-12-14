@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#10b981" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#070d1a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 3 · PFC §18.1 Profile at Year 1 &amp; Honest Contrast CS-01 vs. CS-02 vs. CS-03</text>
+  <text x="36" y="70" class="subtitle">Zero artificial scripting in CS-02: 11 confirmed facts without fabricated edges · Organic bridge to generational scale</text>
+
+  <!-- Panel A -->
+  <rect x="34" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="116" class="sec-title">Panel A · Organic Taxonomy &amp; Epistemic Certainty (CS-02)</text>
+  <text x="52" y="135" class="muted">4 emergent types · 7 heterogeneous sources · 10/11 multi-tick events</text>
+  <rect x="52" y="154" width="244" height="34" rx="6" fill="#0b1526" stroke="#38bdf8" stroke-width="1.2"/><text x="66" y="175" class="mono" font-size="11" font-weight="700" fill="#38bdf8">#1 · birth</text><rect x="310" y="154" width="244" height="34" rx="6" fill="#0b1526" stroke="#a855f7" stroke-width="1.2"/><text x="324" y="175" class="mono" font-size="11" font-weight="700" fill="#a855f7">#2 · demographic_shift</text><rect x="52" y="198" width="244" height="34" rx="6" fill="#0b1526" stroke="#f59e0b" stroke-width="1.2"/><text x="66" y="219" class="mono" font-size="11" font-weight="700" fill="#f59e0b">#3 · economic_crisis</text><rect x="310" y="198" width="244" height="34" rx="6" fill="#0b1526" stroke="#10b981" stroke-width="1.2"/><text x="324" y="219" class="mono" font-size="11" font-weight="700" fill="#10b981">#4 · marriage</text>
+
+  <rect x="52" y="256" width="504" height="106" rx="8" fill="#06281e" stroke="#10b981" stroke-width="1.2"/>
+  <text x="66" y="279" fill="#34d399" font-size="11.8" font-weight="700">Certainty &amp; Historiographic Fidelity at Year 1</text>
+  <rect x="66" y="294" width="474" height="18" rx="4" fill="#10b981"/>
+  <text x="303" y="307" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#06281e">11 / 11 confirmed facts (100% · 0 unconfirmed rumors)</text>
+  <text x="66" y="334" class="label">• Verifiable citations in global chronicle: <tspan class="mono" font-weight="700" fill="#6ee7b7">11/11</tspan> · grounding = <tspan class="mono" font-weight="700" fill="#34d399">1.0000</tspan></text>
+  <text x="66" y="352" class="muted">• 0 fabricated causal links: climate crises, wedding &amp; birth are real roots</text>
+
+  <rect x="52" y="378" width="504" height="220" rx="8" fill="#0b1526" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="66" y="402" fill="#38bdf8" font-size="11.8" font-weight="700">Demographic Milestones Verified at Pulse M12 (T-35040)</text>
+  <text x="66" y="428" class="label">• <tspan fill="#10b981" font-weight="700">Marriage (cert 97%):</tspan> Union between Leoncio (Sterling Family)</text>
+  <text x="66" y="445" class="muted">  and Tressa (El Roble Community) → active marriages 11 → 12.</text>
+  <text x="66" y="472" class="label">• <tspan fill="#38bdf8" font-weight="700">Birth (cert 98%):</tspan> Aarón is born, son of Mira and Torcuato</text>
+  <text x="66" y="489" class="muted">  (Lindqvist Family) → active population 205 → 206 (+1 dynamic).</text>
+  <text x="66" y="516" class="label">• <tspan fill="#a855f7" font-weight="700">Annual census (cert 95%):</tspan> 0 deaths, 0 contradictions,</text>
+  <text x="66" y="533" class="muted">  0 hydrated agents in RAM (hydrated_agents_count = 0).</text>
+  <text x="66" y="568" class="mono" font-size="10.2" fill="#fbbf24">7 sources: market_ledger · climate · civil_registry · witness ·</text>
+  <text x="66" y="584" class="mono" font-size="10.2" fill="#fbbf24">family_memory · demographic_census · simulator_state</text>
+
+  <!-- Panel B -->
+  <rect x="600" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="116" class="sec-title">Panel B · Honest Regime Contrast: CS-01 vs. CS-02 vs. CS-03</text>
+  <text x="618" y="135" class="muted">Why 1 organic year differs from a guided test and precedes the 25y takeoff</text>
+  <text x="622" y="164" class="muted">Metric</text>
+  <text x="862" y="164" text-anchor="end" class="muted">CS-01 (90d)</text>
+  <text x="996" y="164" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">CS-02 (1y)</text>
+  <text x="1122" y="164" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">CS-03 (25y)</text>
+  <rect x="614" y="172" width="516" height="28" rx="4" fill="#0b1526"/><text x="622" y="190" class="label" font-size="10.2">Simulated horizon</text><text x="862" y="190" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">90 days (8,832 t)</text><text x="996" y="190" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">1 yr (35,040 t)</text><text x="1122" y="190" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">25 yrs (876k t)</text><rect x="614" y="206" width="516" height="28" rx="4" fill="#101b2e"/><text x="622" y="224" class="label" font-size="10.2">Test interventions</text><text x="862" y="224" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">Yes (D15/D45/D60)</text><text x="996" y="224" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">None (100% org.)</text><text x="1122" y="224" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">None (org.)</text><rect x="614" y="240" width="516" height="28" rx="4" fill="#0b1526"/><text x="622" y="258" class="label" font-size="10.2">Final population</text><text x="862" y="258" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">205 (0 b./0 d.)</text><text x="996" y="258" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">206 (+1 b./0 d.)</text><text x="1122" y="258" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">193 (47 legacies)</text><rect x="614" y="274" width="516" height="28" rx="4" fill="#101b2e"/><text x="622" y="292" class="label" font-size="10.2">Active marriages</text><text x="862" y="292" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">11</text><text x="996" y="292" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">12 (+1 real wed.)</text><text x="1122" y="292" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">Dynamic G1→G2</text><rect x="614" y="308" width="516" height="28" rx="4" fill="#0b1526"/><text x="622" y="326" class="label" font-size="10.2">Historical events</text><text x="862" y="326" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">20 (8 types)</text><text x="996" y="326" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">11 (4 types)</text><text x="1122" y="326" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">173 (15 types)</text><rect x="614" y="342" width="516" height="28" rx="4" fill="#101b2e"/><text x="622" y="360" class="label" font-size="10.2">Causal edges (broken)</text><text x="862" y="360" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">6 (0 broken)</text><text x="996" y="360" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">0 (root events)</text><text x="1122" y="360" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">60 (0 broken)</text><rect x="614" y="376" width="516" height="28" rx="4" fill="#0b1526"/><text x="622" y="394" class="label" font-size="10.2">Emergent techs</text><text x="862" y="394" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">2 (D60 pulses)</text><text x="996" y="394" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">0 (organic pace)</text><text x="1122" y="394" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">6 (5 materials)</text><rect x="614" y="410" width="516" height="28" rx="4" fill="#101b2e"/><text x="622" y="428" class="label" font-size="10.2">Biog. contradictions</text><text x="862" y="428" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">0</text><text x="996" y="428" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">0</text><text x="1122" y="428" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">0</text><rect x="614" y="444" width="516" height="28" rx="4" fill="#0b1526"/><text x="622" y="462" class="label" font-size="10.2">Historian grounding</text><text x="862" y="462" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">1.00 (100%)</text><text x="996" y="462" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">1.00 (100%)</text><text x="1122" y="462" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">1.00 (100%)</text><rect x="614" y="478" width="516" height="28" rx="4" fill="#101b2e"/><text x="622" y="496" class="label" font-size="10.2">Compression cost</text><text x="862" y="496" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">38.54 ms/yr</text><text x="996" y="496" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#38bdf8">18.31 ms/yr</text><text x="1122" y="496" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">32.63 ms/yr</text>
+  <rect x="614" y="536" width="516" height="62" rx="7" fill="#0b1526" stroke="#f59e0b" stroke-width="1"/>
+  <text x="626" y="557" fill="#fbbf24" font-size="11" font-weight="700">Key Methodological Takeaway</text>
+  <text x="626" y="575" class="muted">Over 1 unforced organic year, macro science still accumulates observations before</text>
+  <text x="626" y="590" class="muted">the first technological breakthrough (which crystallizes by Year 2–3 in CS-03).</text>
+</svg>

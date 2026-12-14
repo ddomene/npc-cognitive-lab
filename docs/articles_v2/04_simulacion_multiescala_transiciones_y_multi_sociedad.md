@@ -1,7 +1,7 @@
 # Artículo V2-04 — Simulación Multiescala, Transiciones No Deterministas y Ecosistema Multi-Sociedad
 
 > ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie Científica v2](README.md) · ◀️ [Artículo V2-03: Ciencia Autónoma y Sandbox DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ▶️ [Artículo V2-05: El Historiador del Mundo (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · ⏳ [Casos de Estudio Longitudinales (90d → 300a)](estudios_longitudinales/README.md)  
-> 🌐 **Idioma / Language:** 🇪🇸 **Español** *(validación integral de la Serie v2 primero en español; traducción posterior a 🇬🇧 EN · 🇫🇷 FR · 🇩🇪 DE)*
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) *(🇫🇷 Français & 🇩🇪 Deutsch próximamente)*
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Documentación Científica Integral (Artículo **V2-04** de 06)  
 > **Módulos auditados:** [`core/multiscale_engine.py`](../../core/multiscale_engine.py) · [`core/multi_society_engine.py`](../../core/multi_society_engine.py) · [`core/services/era_world_service.py`](../../core/services/era_world_service.py) · [`core/resource_market.py`](../../core/resource_market.py)  

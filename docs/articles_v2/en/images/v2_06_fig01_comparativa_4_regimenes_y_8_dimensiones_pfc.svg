@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="violetGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.5px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11.2px; fill: #cbd5e1; }
+    .muted { font-size: 10.2px; fill: #94a3b8; }
+    .kpi { font-size: 15.5px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 1 · 4 Scientific Regimes Comparison &amp; 8-Dimension PFC §18.1 Matrix</text>
+  <text x="36" y="70" class="subtitle">Controlled experiment pdf1_four_regime_science_comparison (5 sim days) + Full CS-05 telemetry (300 years · Year 1500)</text>
+
+  <!-- Panel A -->
+  <rect x="34" y="90" width="548" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="114" class="sec-title">Panel A · Controlled Comparison of 4 Scientific Regimes</text>
+  <!-- Legend -->
+  <rect x="52" y="126" width="11" height="10" rx="2" fill="#f59e0b"/><text x="68" y="135" class="muted">Decorative ideas</text>
+  <rect x="176" y="126" width="11" height="10" rx="2" fill="#10b981"/><text x="192" y="135" class="muted">Validated techs</text>
+  <rect x="296" y="126" width="11" height="10" rx="2" fill="#38bdf8"/><text x="312" y="135" class="muted">Materials</text>
+  <rect x="386" y="126" width="11" height="10" rx="2" fill="#a855f7"/><text x="402" y="135" class="muted">Physical trials</text>
+
+  <!-- Gridlines Panel A -->
+  <line x1="72" y1="195" x2="560" y2="195" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="72" y1="255" x2="560" y2="255" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="72" y1="315" x2="560" y2="315" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="72" y1="375" x2="560" y2="375" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="72" y1="435" x2="560" y2="435" stroke="#475569" stroke-width="1.3"/>
+  <text x="64" y="199" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">24</text>
+  <text x="64" y="259" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">18</text>
+  <text x="64" y="319" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">12</text>
+  <text x="64" y="379" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">6</text>
+  <text x="64" y="438" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">0</text>
+
+  <rect x="88" y="433" width="18" height="2" rx="3" fill="#f59e0b" opacity="0.25"/><rect x="110" y="433" width="18" height="2" rx="3" fill="#10b981" opacity="0.25"/><rect x="132" y="433" width="18" height="2" rx="3" fill="#38bdf8" opacity="0.25"/><rect x="154" y="433" width="18" height="2" rx="3" fill="#a855f7" opacity="0.25"/><text x="130" y="454" text-anchor="middle" class="label" font-size="10.5" font-weight="700" fill="#64748b">1. Control</text><text x="130" y="469" text-anchor="middle" class="muted" font-size="9.5">(no science)</text><text x="130" y="485" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">Validity: 0%</text><text x="130" y="499" text-anchor="middle" class="mono" font-size="9" fill="#64748b">Mkt: 0 · 3.06s</text><rect x="206" y="315" width="18" height="120" rx="3" fill="#f59e0b" opacity="0.92"/><text x="215" y="310" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#f59e0b">12</text><rect x="228" y="433" width="18" height="2" rx="3" fill="#10b981" opacity="0.25"/><rect x="250" y="433" width="18" height="2" rx="3" fill="#38bdf8" opacity="0.25"/><rect x="272" y="433" width="18" height="2" rx="3" fill="#a855f7" opacity="0.25"/><text x="248" y="454" text-anchor="middle" class="label" font-size="10.5" font-weight="700" fill="#f59e0b">2. Expressive Only</text><text x="248" y="469" text-anchor="middle" class="muted" font-size="9.5">(narrative)</text><text x="248" y="485" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">Validity: 0%</text><text x="248" y="499" text-anchor="middle" class="mono" font-size="9" fill="#64748b">Mkt: 0 · 1.87s</text><rect x="324" y="433" width="18" height="2" rx="3" fill="#f59e0b" opacity="0.25"/><rect x="346" y="355" width="18" height="80" rx="3" fill="#10b981" opacity="0.92"/><text x="355" y="350" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#10b981">8</text><rect x="368" y="375" width="18" height="60" rx="3" fill="#38bdf8" opacity="0.92"/><text x="377" y="370" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">6</text><rect x="390" y="215" width="18" height="220" rx="3" fill="#a855f7" opacity="0.92"/><text x="399" y="210" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#a855f7">22</text><text x="366" y="454" text-anchor="middle" class="label" font-size="10.5" font-weight="700" fill="#10b981">3. Scientific Auton.</text><text x="366" y="469" text-anchor="middle" class="muted" font-size="9.5"></text><text x="366" y="485" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">Validity: 100%</text><text x="366" y="499" text-anchor="middle" class="mono" font-size="9" fill="#64748b">Mkt: 8 · 2.78s</text><rect x="442" y="433" width="18" height="2" rx="3" fill="#f59e0b" opacity="0.25"/><rect x="464" y="335" width="18" height="100" rx="3" fill="#10b981" opacity="0.92"/><text x="473" y="330" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#10b981">10</text><rect x="486" y="345" width="18" height="90" rx="3" fill="#38bdf8" opacity="0.92"/><text x="495" y="340" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">9</text><rect x="508" y="235" width="18" height="200" rx="3" fill="#a855f7" opacity="0.92"/><text x="517" y="230" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#a855f7">20</text><text x="484" y="454" text-anchor="middle" class="label" font-size="10.5" font-weight="700" fill="#38bdf8">4. Mixed Society</text><text x="484" y="469" text-anchor="middle" class="muted" font-size="9.5"></text><text x="484" y="485" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">Validity: 100%</text><text x="484" y="499" text-anchor="middle" class="mono" font-size="9" fill="#64748b">Mkt: 10 · 2.31s</text>
+
+  <rect x="52" y="520" width="512" height="82" rx="8" fill="#0b1526" stroke="#10b981" stroke-width="1.1"/>
+  <text x="66" y="542" fill="#34d399" font-size="11.5" font-weight="700">Empirical Conclusion (Real Falsification vs. Narrative Theater)</text>
+  <text x="66" y="562" class="label" font-size="10.6">• Expressive Only produces 12 verbal ideas but 0 valid techs and 0 market products.</text>
+  <text x="66" y="580" class="label" font-size="10.4">• Scientific Autonomous &amp; Mixed Society falsify 10–11 hypotheses &amp; validate 8–10 techs (100%)</text>
+  <text x="66" y="595" class="muted">  evolving the physical model from v1.0.0 → v1.2.0 with 20 active adopters.</text>
+
+  <!-- Panel B -->
+  <rect x="600" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="114" class="sec-title">Panel B · The 8 Formal PFC §18.1 Dimensions (CS-05 · 300 Years)</text>
+  <text x="618" y="132" class="muted">Evaluated by WorldHistorian.compute_pfc_history_metrics() · all_invariants_ok = true</text>
+  <rect x="618" y="148" width="244" height="98" rx="8" fill="#0b1526" stroke="#38bdf8" stroke-width="1.2"/><text x="630" y="170" fill="#38bdf8" font-size="11.2" font-weight="700">1. Causal Traceability</text><text x="630" y="200" class="kpi" fill="#f8fafc">3,100 ev.</text><text x="630" y="226" class="muted" font-size="10">1,649 edges · 0 broken</text><rect x="874" y="148" width="244" height="98" rx="8" fill="#0b1526" stroke="#10b981" stroke-width="1.2"/><text x="886" y="170" fill="#10b981" font-size="11.2" font-weight="700">2. Biographical Coherence</text><text x="886" y="200" class="kpi" fill="#f8fafc">0 contrad.</text><text x="886" y="226" class="muted" font-size="10">score = 1.00 (5/5 horizons)</text><rect x="618" y="260" width="244" height="98" rx="8" fill="#0b1526" stroke="#a855f7" stroke-width="1.2"/><text x="630" y="282" fill="#a855f7" font-size="11.2" font-weight="700">3. Generational Continuity</text><text x="630" y="312" class="kpi" fill="#f8fafc">795 legacies</text><text x="630" y="338" class="muted" font-size="10">0 SkillLibrary clone: ✔ · 278 drifts</text><rect x="874" y="260" width="244" height="98" rx="8" fill="#0b1526" stroke="#f59e0b" stroke-width="1.2"/><text x="886" y="282" fill="#f59e0b" font-size="11.2" font-weight="700">4. Culture &amp; Institutions</text><text x="886" y="312" class="kpi" fill="#f8fafc">12 monum.</text><text x="886" y="338" class="muted" font-size="10">12 tales · 99 reinterp.</text><rect x="618" y="372" width="244" height="98" rx="8" fill="#0b1526" stroke="#f87171" stroke-width="1.2"/><text x="630" y="394" fill="#f87171" font-size="11.2" font-weight="700">5. Loss &amp; Rediscovery</text><text x="630" y="424" class="kpi" fill="#f8fafc">10 forg. auth.</text><text x="630" y="450" class="muted" font-size="10">CS-05: 0 lost · CS-04: 1 rediscov.</text><rect x="874" y="372" width="244" height="98" rx="8" fill="#0b1526" stroke="#38bdf8" stroke-width="1.2"/><text x="886" y="394" fill="#38bdf8" font-size="11.2" font-weight="700">6. Historical Diversity</text><text x="886" y="424" class="kpi" fill="#f8fafc">15 types</text><text x="886" y="450" class="muted" font-size="10">15 sources · multi-soc. lag</text><rect x="618" y="484" width="244" height="98" rx="8" fill="#0b1526" stroke="#10b981" stroke-width="1.2"/><text x="630" y="506" fill="#10b981" font-size="11.2" font-weight="700">7. Historian Fidelity</text><text x="630" y="536" class="kpi" fill="#f8fafc">100% Gate</text><text x="630" y="562" class="muted" font-size="10">14/14 live LLM · 0 free halluc.</text><rect x="874" y="484" width="244" height="98" rx="8" fill="#0b1526" stroke="#fbbf24" stroke-width="1.2"/><text x="886" y="506" fill="#fbbf24" font-size="11.2" font-weight="700">8. Performance &amp; Scale</text><text x="886" y="536" class="kpi" fill="#f8fafc">52.0 ms/yr</text><text x="886" y="562" class="muted" font-size="10">13.91 MB RAM · 1,900 arch.</text>
+  <rect x="618" y="596" width="500" height="10" rx="5" fill="#064e3b"/>
+</svg>

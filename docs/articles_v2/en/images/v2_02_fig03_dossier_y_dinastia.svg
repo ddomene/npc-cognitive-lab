@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 630" width="1180" height="630" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1180" height="630" rx="14" fill="url(#bg3)"/>
+  <rect x="1" y="1" width="1178" height="628" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="18.5" font-weight="700">Real Forensic Cases: Causal Dossier §18.2 (CS-01), Thorne Dynasty &amp; Monument Forgetting (CS-04)</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.5">Verbatim traces from data/v2_aethelgard_longitudinal_report.json (seed=2026 + live LLM validation command-a / command-r7b)</text>
+
+  <!-- LEFT PANEL: PFC §18.2 Causal Chain -->
+  <rect x="24" y="74" width="552" height="532" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="42" y="100" fill="#f8fafc" font-size="13.5" font-weight="700">A. Verified Causal Dossier PFC §18.2 (CS-01 · Days 15–45)</text>
+  <text x="42" y="118" fill="#94a3b8" font-size="10.5">Real chain: weather → shortage → assembly → propaganda + living memory in dialogue</text>
+
+  <!-- Cause 1 & 2 -->
+  <rect x="40" y="134" width="250" height="62" rx="7" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="52" y="152" fill="#7dd3fc" font-size="10.5" font-weight="700">[evt_001440_0001] · economic_crisis</text>
+  <text x="52" y="168" fill="#cbd5e1" font-size="9.5">Weather cuts trade route (bosque):</text>
+  <text x="52" y="182" fill="#94a3b8" font-size="9.5">madera_roble shortage · certainty 0.94</text>
+
+  <rect x="306" y="134" width="254" height="62" rx="7" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="318" y="152" fill="#7dd3fc" font-size="10.5" font-weight="700">[evt_001440_0002] · economic_crisis</text>
+  <text x="318" y="168" fill="#cbd5e1" font-size="9.5">Storm in granja + bosque cuts routes:</text>
+  <text x="318" y="182" fill="#94a3b8" font-size="9.5">wheat + flour (stock 1.0) · certainty 0.94</text>
+
+  <line x1="165" y1="196" x2="255" y2="226" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+  <line x1="433" y1="196" x2="345" y2="226" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrC)"/>
+
+  <!-- Central Political Law -->
+  <rect x="40" y="230" width="520" height="84" rx="8" fill="#08241d" stroke="#10b981" stroke-width="1.6"/>
+  <text x="54" y="250" fill="#34d399" font-size="11.5" font-weight="700">[evt_001440_0003] · political_law · OBJECTIVE FACT (certainty 0.98)</text>
+  <text x="54" y="268" fill="#e2e8f0" font-size="10">Assembly passes 'Communal Flour &amp; Grain Subsidy' (proposed by Bruno):</text>
+  <text x="54" y="284" fill="#a7f3d0" font-size="10">6 Yes / 0 No / 1 Abst. · -20.0 MP treasury · +8 supply units · 7 days</text>
+  <text x="54" y="300" fill="#94a3b8" font-size="9.5">Sources: assembly_record, institutional_archive · 4 families · 7 voters</text>
+
+  <!-- Bifurcation arrows -->
+  <line x1="175" y1="314" x2="175" y2="346" stroke="#f87171" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="425" y1="314" x2="425" y2="346" stroke="#10b981" stroke-width="2" marker-end="url(#arrE)"/>
+
+  <!-- Left branch: Propaganda -->
+  <rect x="40" y="350" width="256" height="122" rx="8" fill="#2a1114" stroke="#f87171" stroke-width="1.4"/>
+  <text x="52" y="370" fill="#fca5a5" font-size="10.5" font-weight="700">[evt_001442_0004] · rumor_indication</text>
+  <text x="52" y="387" fill="#fecaca" font-size="9.8">Propaganda (Speculative Merchant Faction):</text>
+  <text x="52" y="403" fill="#e2e8f0" font-size="9.5">"Rumor has it Bruno hoarded sacks of</text>
+  <text x="52" y="417" fill="#e2e8f0" font-size="9.5">flour to drive up the price of bread."</text>
+  <text x="52" y="437" fill="#f87171" font-size="9.5" font-weight="600">• Certainty: 0.42 (rumor_o_indicio)</text>
+  <text x="52" y="452" fill="#f87171" font-size="9.5" font-weight="600">• trust_delta=-0.35 + alerta_estafa in cortex</text>
+
+  <!-- Right branch: Monument + Narrative -->
+  <rect x="308" y="350" width="252" height="122" rx="8" fill="#1e1532" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="320" y="370" fill="#d8b4fe" font-size="10.5" font-weight="700">Day 45 · Monument &amp; Oral Dispute</text>
+  <text x="320" y="387" fill="#e9d5ff" font-size="9.8">• Oakhaven Granary Stone (0.99)</text>
+  <text x="320" y="403" fill="#e2e8f0" font-size="9.5">• Miller Lineage dispute vs. archive (0.45):</text>
+  <text x="320" y="418" fill="#cbd5e1" font-size="9.3">"The bakers sustained Oakhaven."</text>
+  <text x="320" y="438" fill="#34d399" font-size="9.5" font-weight="600">✓ Cited in live /say and /whisper</text>
+  <text x="320" y="453" fill="#7dd3fc" font-size="9.5" font-weight="600">✓ Dialogue TTR: 0.5484 → 0.7730</text>
+
+  <!-- Bottom summary CS-01 -->
+  <rect x="40" y="486" width="520" height="104" rx="8" fill="#0b1322" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="54" y="506" fill="#7dd3fc" font-size="11" font-weight="700">Live verbatim sample (Bruno · command-a | primary · CS-01):</text>
+  <text x="54" y="525" fill="#e2e8f0" font-size="10" font-style="italic">"The Oakhaven Granary Stone is not merely a monument, it is a reminder</text>
+  <text x="54" y="541" fill="#e2e8f0" font-size="10" font-style="italic">of our craft's resilience. In times of scarcity, when the merchants</text>
+  <text x="54" y="557" fill="#e2e8f0" font-size="10" font-style="italic">hoarded grain to speculate, the bakery's bakers sustained Oakhaven."</text>
+  <text x="54" y="577" fill="#94a3b8" font-size="9.5">Simultaneous secondary turn: Hal (command-r7b | fast) · Dreaming + System 2 aligned</text>
+
+  <!-- RIGHT PANEL: Dynasty Thorne & Monument Forgetting -->
+  <rect x="596" y="74" width="560" height="532" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="614" y="100" fill="#f8fafc" font-size="13.5" font-weight="700">B. Thorne Family Dynasty &amp; Authorship Forgetting (CS-04 · 125 Years)</text>
+  <text x="614" y="118" fill="#94a3b8" font-size="10.5">44 living · 17 deceased (✝) · 8 generations · 179 events · grounding = 1.00</text>
+
+  <!-- Mini genealogy tree box -->
+  <rect x="612" y="134" width="528" height="162" rx="8" fill="#0b1322" stroke="#10b981" stroke-opacity="0.65"/>
+  <text x="626" y="153" fill="#34d399" font-size="11" font-weight="700">Verified Real Genealogical Tree (First Branches — Thorne Family)</text>
+
+  <!-- Gen 1 -->
+  <rect x="760" y="164" width="232" height="24" rx="5" fill="#1e293b" stroke="#64748b"/>
+  <text x="876" y="180" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">Gen 1 (✝): Ronald + Remedios</text>
+  <line x1="876" y1="188" x2="876" y2="202" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="704" y1="202" x2="1048" y2="202" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="704" y1="202" x2="704" y2="212" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="876" y1="202" x2="876" y2="212" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="1048" y1="202" x2="1048" y2="212" stroke="#64748b" stroke-width="1.5"/>
+
+  <!-- Gen 2 -->
+  <rect x="628" y="212" width="152" height="24" rx="5" fill="#172554" stroke="#38bdf8"/>
+  <text x="704" y="228" text-anchor="middle" fill="#bae6fd" font-size="9.6">Gen 2 (✝): Jarek (4 children)</text>
+  <rect x="800" y="212" width="152" height="24" rx="5" fill="#172554" stroke="#38bdf8"/>
+  <text x="876" y="228" text-anchor="middle" fill="#bae6fd" font-size="9.6">Gen 2 (✝): Nalia (2 children)</text>
+  <rect x="972" y="212" width="152" height="24" rx="5" fill="#172554" stroke="#38bdf8"/>
+  <text x="1048" y="228" text-anchor="middle" fill="#bae6fd" font-size="9.8">Gen 2 (✝): Braulio → Pau</text>
+
+  <!-- Gen 3..8 summary -->
+  <line x1="704" y1="236" x2="704" y2="252" stroke="#10b981" stroke-width="1.5"/>
+  <line x1="876" y1="236" x2="876" y2="252" stroke="#10b981" stroke-width="1.5"/>
+  <line x1="1048" y1="236" x2="1048" y2="252" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="628" y="252" width="496" height="34" rx="6" fill="#064e3b" stroke="#10b981"/>
+  <text x="876" y="267" text-anchor="middle" fill="#d1fae5" font-size="10" font-weight="700">Gen 3 → Gen 8 (Year 1325): Aurelia, Cosme, Fael, Omar, Celia, Darío, Pau [evt_4134720_1061] ...</text>
+  <text x="876" y="281" text-anchor="middle" fill="#6ee7b7" font-size="9.5">Genealogy llm_verified (command-a): 14 verified [evt_...] citations · 0 biographical contradictions</text>
+
+  <!-- Monuments Forgetting Timeline -->
+  <text x="614" y="320" fill="#f8fafc" font-size="12.5" font-weight="700">Monument &amp; Authorship Forgetting Timeline (CS-04 · 1200 → 1325)</text>
+
+  <rect x="612" y="332" width="528" height="32" rx="6" fill="#1f1608" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="624" y="352" fill="#f8fafc" font-size="10.5" font-weight="700">1200</text>
+  <text x="668" y="352" fill="#e2e8f0" font-size="10">Arch of the River Press</text>
+  <text x="952" y="352" text-anchor="end" fill="#94a3b8" font-size="9.5">(Bruno)</text>
+  <rect x="966" y="338" width="164" height="20" rx="4" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b"/>
+  <text x="1048" y="352" text-anchor="middle" fill="#f59e0b" font-size="9.2" font-weight="700">AUTHOR FORGOTTEN</text>
+  <rect x="612" y="370" width="528" height="32" rx="6" fill="#1f1608" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="624" y="390" fill="#f8fafc" font-size="10.5" font-weight="700">1225</text>
+  <text x="668" y="390" fill="#e2e8f0" font-size="10">Gen. 2 Memorial Landmark (Year 1225)</text>
+  <text x="952" y="390" text-anchor="end" fill="#94a3b8" font-size="9.5">(Hassan)</text>
+  <rect x="966" y="376" width="164" height="20" rx="4" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b"/>
+  <text x="1048" y="390" text-anchor="middle" fill="#f59e0b" font-size="9.2" font-weight="700">AUTHOR FORGOTTEN</text>
+  <rect x="612" y="408" width="528" height="32" rx="6" fill="#1f1608" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="624" y="428" fill="#f8fafc" font-size="10.5" font-weight="700">1250</text>
+  <text x="668" y="428" fill="#e2e8f0" font-size="10">Gen. 3 Memorial Landmark (Year 1250)</text>
+  <text x="952" y="428" text-anchor="end" fill="#94a3b8" font-size="9.5">(Hugo)</text>
+  <rect x="966" y="414" width="164" height="20" rx="4" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b"/>
+  <text x="1048" y="428" text-anchor="middle" fill="#f59e0b" font-size="9.2" font-weight="700">AUTHOR FORGOTTEN</text>
+  <rect x="612" y="446" width="528" height="32" rx="6" fill="#1f1608" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="624" y="466" fill="#f8fafc" font-size="10.5" font-weight="700">1275</text>
+  <text x="668" y="466" fill="#e2e8f0" font-size="10">Gen. 4 Memorial Landmark (Year 1275)</text>
+  <text x="952" y="466" text-anchor="end" fill="#94a3b8" font-size="9.5">(Joel)</text>
+  <rect x="966" y="452" width="164" height="20" rx="4" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b"/>
+  <text x="1048" y="466" text-anchor="middle" fill="#f59e0b" font-size="9.2" font-weight="700">AUTHOR FORGOTTEN</text>
+  <rect x="612" y="484" width="528" height="32" rx="6" fill="#08241d" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="624" y="504" fill="#f8fafc" font-size="10.5" font-weight="700">1300</text>
+  <text x="668" y="504" fill="#e2e8f0" font-size="10">Gen. 5 Memorial Landmark (Year 1300)</text>
+  <text x="952" y="504" text-anchor="end" fill="#94a3b8" font-size="9.5">(Oakhaven Valley)</text>
+  <rect x="966" y="490" width="164" height="20" rx="4" fill="#10b981" fill-opacity="0.2" stroke="#10b981"/>
+  <text x="1048" y="504" text-anchor="middle" fill="#10b981" font-size="9.2" font-weight="700">AUTHOR REMEMBERED</text>
+  <rect x="612" y="522" width="528" height="32" rx="6" fill="#08241d" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="624" y="542" fill="#f8fafc" font-size="10.5" font-weight="700">1325</text>
+  <text x="668" y="542" fill="#e2e8f0" font-size="10">Gen. 6 Memorial Landmark (Year 1325)</text>
+  <text x="952" y="542" text-anchor="end" fill="#94a3b8" font-size="9.5">(Oakhaven Valley)</text>
+  <rect x="966" y="528" width="164" height="20" rx="4" fill="#10b981" fill-opacity="0.2" stroke="#10b981"/>
+  <text x="1048" y="542" text-anchor="middle" fill="#10b981" font-size="9.2" font-weight="700">AUTHOR REMEMBERED</text>
+
+  <rect x="612" y="564" width="528" height="30" rx="6" fill="#1e1532" stroke="#a855f7"/>
+  <text x="876" y="583" text-anchor="middle" fill="#e9d5ff" font-size="10.2" font-weight="700">300-year progression (CS-05): 12 monuments erected → 10 forgotten author (83.3%) · 12 conflicting tales</text>
+</svg>

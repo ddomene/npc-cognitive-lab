@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="violetGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.5px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11.2px; fill: #cbd5e1; }
+    .muted { font-size: 10.2px; fill: #94a3b8; }
+    .kpi { font-size: 15.5px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 3 · Forensic Security Hardening Post-Mortem (Blocks 7, 9 &amp; 18)</text>
+  <text x="36" y="70" class="subtitle">14 empirically reproduced vulnerabilities &amp; latent bugs locked out with permanent regression tests (182/182 PASS)</text>
+
+  <!-- Panel A: Severity & Audit Coverage -->
+  <rect x="34" y="90" width="380" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="116" class="sec-title">Panel A · Findings Taxonomy (Block 18)</text>
+  <text x="52" y="134" class="muted">14/14 remediated (100%) + prior B7 &amp; B9 defense</text>
+  <text x="52" y="162" fill="#f87171" font-size="11.5" font-weight="700">CRITICAL (C1–C2)</text><text x="394" y="162" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#f8fafc">2 / 2 ✔</text><rect x="52" y="170" width="342" height="12" rx="6" fill="#1e293b"/><rect x="52" y="170" width="114.0" height="12" rx="6" fill="#f87171"/><text x="52" y="198" class="muted" font-size="10">SVG Reflected XSS + SQLite PK collision</text><text x="52" y="230" fill="#f59e0b" font-size="11.5" font-weight="700">HIGH (H1–H6)</text><text x="394" y="230" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#f8fafc">6 / 6 ✔</text><rect x="52" y="238" width="342" height="12" rx="6" fill="#1e293b"/><rect x="52" y="238" width="342.0" height="12" rx="6" fill="#f59e0b"/><text x="52" y="266" class="muted" font-size="10">DOM XSS, SSRF/CRLF, Traversal, H4, H5, SSE</text><text x="52" y="298" fill="#38bdf8" font-size="11.5" font-weight="700">MEDIUM (M1–M4)</text><text x="394" y="298" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#f8fafc">4 / 4 ✔</text><rect x="52" y="306" width="342" height="12" rx="6" fill="#1e293b"/><rect x="52" y="306" width="228.0" height="12" rx="6" fill="#38bdf8"/><text x="52" y="334" class="muted" font-size="10">RLock, DSL energy, demography, CLI caps</text><text x="52" y="366" fill="#a855f7" font-size="11.5" font-weight="700">LOW (L1–L2)</text><text x="394" y="366" text-anchor="end" class="mono" font-size="11.5" font-weight="700" fill="#f8fafc">2 / 2 ✔</text><rect x="52" y="374" width="342" height="12" rx="6" fill="#1e293b"/><rect x="52" y="374" width="114.0" height="12" rx="6" fill="#a855f7"/><text x="52" y="402" class="muted" font-size="10">Duplicate SVG branches + 11 DOM IDs</text>
+
+  <rect x="52" y="446" width="344" height="154" rx="8" fill="#06281e" stroke="#10b981" stroke-width="1.2"/>
+  <text x="66" y="468" fill="#34d399" font-size="12" font-weight="700">Secret Hygiene &amp; Redaction (LLM)</text>
+  <text x="66" y="490" class="label" font-size="10.6">• Bearer API key via env NPC_LLM_API_KEY only</text>
+  <text x="66" y="508" class="label" font-size="10.6">• get_router_status() redacts via has_api_key</text>
+  <text x="66" y="526" class="label" font-size="10.6">• 0 leaked tokens in repo or empirical JSON</text>
+  <text x="66" y="544" class="label" font-size="10.6">• DSL proof: 0.88 × 1.166 = 1.026 &gt; 1.0 blocked</text>
+  <text x="66" y="566" class="mono" font-size="10" font-weight="700" fill="#6ee7b7">Suites B7+B9+B17+B18: 27 forensic tests PASS</text>
+  <text x="66" y="586" class="muted">Exhaustive HTTP fuzzing (nulls / types): 0 HTTP 500s</text>
+
+  <!-- Panel B: Vector vs Mitigation Matrix -->
+  <rect x="432" y="90" width="714" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="450" y="116" class="sec-title">Panel B · Forensic Matrix: Reproduced Vector → Permanent Mitigation</text>
+  <text x="450" y="133" class="muted">Each mitigation ships with a dedicated automated test in tests/test_bloque18_security_and_bugfixes.py</text>
+  <rect x="448" y="144" width="680" height="46" rx="6" fill="#0b1526" stroke="#1e293b" stroke-width="1"/><rect x="456" y="152" width="54" height="22" rx="4" fill="#f87171" opacity="0.18" stroke="#f87171" stroke-width="0.9"/><text x="483" y="167" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#f87171">C1</text><text x="520" y="161" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">Reflected XSS in /api/avatar &amp; /location/image</text><text x="520" y="179" class="mono" font-size="9.8" fill="#6ee7b7">✔ _safe_svg_token(hash) + CSP default-src &#x27;none&#x27;; sandbox</text><text x="1116" y="166" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">CWE-79</text><rect x="448" y="198" width="680" height="46" rx="6" fill="#101b2e" stroke="#1e293b" stroke-width="1"/><rect x="456" y="206" width="54" height="22" rx="4" fill="#f87171" opacity="0.18" stroke="#f87171" stroke-width="0.9"/><text x="483" y="221" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#f87171">C2</text><text x="520" y="215" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">IntegrityError crash (31 Mira/Mirabel collisions)</text><text x="520" y="233" class="mono" font-size="9.8" fill="#6ee7b7">✔ PRIMARY KEY (agent_name, id) + safe migration</text><text x="1116" y="220" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">DB-PK</text><rect x="448" y="252" width="680" height="46" rx="6" fill="#0b1526" stroke="#1e293b" stroke-width="1"/><rect x="456" y="260" width="54" height="22" rx="4" fill="#f59e0b" opacity="0.18" stroke="#f59e0b" stroke-width="0.9"/><text x="483" y="275" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#f59e0b">H1</text><text x="520" y="269" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">DOM XSS in 19 onclick + innerHTML brain_modal</text><text x="520" y="287" class="mono" font-size="9.8" fill="#6ee7b7">✔ data-* attributes (this.dataset) + _bmEsc()</text><text x="1116" y="274" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">CWE-79</text><rect x="448" y="306" width="680" height="46" rx="6" fill="#101b2e" stroke="#1e293b" stroke-width="1"/><rect x="456" y="314" width="54" height="22" rx="4" fill="#f59e0b" opacity="0.18" stroke="#f59e0b" stroke-width="0.9"/><text x="483" y="329" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#f59e0b">H2</text><text x="520" y="323" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">SSRF ::ffff:169.254.169.254, octal &amp; CRLF \r\n</text><text x="520" y="341" class="mono" font-size="9.8" fill="#6ee7b7">✔ Unwrap ipv4_mapped + metadata/DNS/CRLF block</text><text x="1116" y="328" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">CWE-918</text><rect x="448" y="360" width="680" height="46" rx="6" fill="#0b1526" stroke="#1e293b" stroke-width="1"/><rect x="456" y="368" width="54" height="22" rx="4" fill="#f59e0b" opacity="0.18" stroke="#f59e0b" stroke-width="0.9"/><text x="483" y="383" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#f59e0b">H3</text><text x="520" y="377" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">Path Traversal in load_world_package(&#x27;../eras&#x27;)</text><text x="520" y="395" class="mono" font-size="9.8" fill="#6ee7b7">✔ Reject /,\,.. + commonpath(realpath) in worlds/</text><text x="1116" y="382" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">CWE-22</text><rect x="448" y="414" width="680" height="46" rx="6" fill="#101b2e" stroke="#1e293b" stroke-width="1"/><rect x="456" y="422" width="54" height="22" rx="4" fill="#f59e0b" opacity="0.18" stroke="#f59e0b" stroke-width="0.9"/><text x="483" y="437" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#f59e0b">H4/M1</text><text x="520" y="431" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">Broken --llm Historian + state_lock retention</text><text x="520" y="449" class="mono" font-size="9.8" fill="#6ee7b7">✔ generate_response() + lock-free Phase 2 + RLock</text><text x="1116" y="436" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">CONC</text><rect x="448" y="468" width="680" height="46" rx="6" fill="#0b1526" stroke="#1e293b" stroke-width="1"/><rect x="456" y="476" width="54" height="22" rx="4" fill="#f59e0b" opacity="0.18" stroke="#f59e0b" stroke-width="0.9"/><text x="483" y="491" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#f59e0b">H5</text><text x="520" y="485" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">Multi-era SQLite desync (MP in year 2500)</text><text x="520" y="503" class="mono" font-size="9.8" fill="#6ee7b7">✔ Restores city_market, calendar &amp; live topology</text><text x="1116" y="490" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">STATE</text><rect x="448" y="522" width="680" height="46" rx="6" fill="#101b2e" stroke="#1e293b" stroke-width="1"/><rect x="456" y="530" width="54" height="22" rx="4" fill="#38bdf8" opacity="0.18" stroke="#38bdf8" stroke-width="0.9"/><text x="483" y="545" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#38bdf8">H6/M2</text><text x="520" y="539" class="label" font-size="10.8" font-weight="600" fill="#f8fafc">Unbounded SSE + cumulative DSL energy &gt; 1.0</text><text x="520" y="557" class="mono" font-size="9.8" fill="#6ee7b7">✔ Semaphore(16) (429) + rejects 1.026 &gt; 1.0</text><text x="1116" y="544" text-anchor="end" class="mono" font-size="9.5" fill="#94a3b8">DoS/DSL</text>
+  <text x="450" y="602" class="muted">Prior blocks (B7 &amp; B9): data/ confinement in /api/persistence/*, bounded LRU cache, zero medieval leaks &amp; multi-era sync.</text>
+</svg>

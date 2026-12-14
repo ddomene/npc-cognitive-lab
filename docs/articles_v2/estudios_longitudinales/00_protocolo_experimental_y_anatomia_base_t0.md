@@ -1,6 +1,7 @@
 # CS-00 · Protocolo Experimental Longitudinal y Anatomía Base de Aethelgard v2 (`T = 0`)
 
 > **Subserie de Casos de Estudio Longitudinales sobre Aethelgard v2 (`CS-00` de `05`)**  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) *(🇫🇷 Français & 🇩🇪 Deutsch próximamente)*  
 > **Horizonte:** `T = 0` (`Año 1200 d. C.`, `tick = 0`) · **Estado:** ✅ Publicado · **Motor:** `NPC Cognitive Lab v2.0.0` (`182/182` tests `pytest` PASS)  
 > **Script reproducible:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py) · **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`report_version = 2.1.0`, `seed = 2026`, `twin_seed = 7777`, `all_invariants_ok = true`)
 
