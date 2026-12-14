@@ -1,6 +1,6 @@
 # Artículo V2-01 — Del Mundo Medieval al Motor Universal Multiépoca y Topología 100 % Declarativa
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie Científica v2](README.md) · ⏳ [Casos de Estudio Longitudinales (Aethelgard 90d → 300a)](estudios_longitudinales/README.md) · 📖 [Serie v1 (Aethelgard v40)](../articles/README.md)  
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie Científica v2](README.md) · ▶️ [Artículo V2-02: Historia Causal y Continuidad en 7 Capas](02_historia_causal_percepciones_y_continuidad_generacional.md) · ⏳ [Casos de Estudio Longitudinales (Aethelgard 90d → 300a)](estudios_longitudinales/README.md)  
 > 🌐 **Idioma / Language:** 🇪🇸 **Español** *(validación integral de la Serie v2 primero en español; traducción posterior a 🇬🇧 EN · 🇫🇷 FR · 🇩🇪 DE)*
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Documentación Científica Integral (Artículo **V2-01** de 06)  
