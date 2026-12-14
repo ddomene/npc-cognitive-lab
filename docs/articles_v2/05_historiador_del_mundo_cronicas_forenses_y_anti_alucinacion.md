@@ -4,7 +4,7 @@
 > **Documento:** `V2-05` · **Estado:** ✅ Publicado · **Motor evaluado:** `NPC Cognitive Lab v2` (rama `v2`, `181/181` tests en verde)  
 > **Dataset empírico:** [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`14/14` crónicas LLM en vivo verificadas con `command-a` · `grounding_score = 1.0000` · `0` alucinaciones no bloqueadas)
 
-[⬅️ V2-04: Simulación Multiescala, Transiciones y Multi-Sociedad](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Índice Serie V2](README.md) · [📚 README Principal](../../README.md)
+[⬅️ V2-04: Simulación Multiescala, Transiciones y Multi-Sociedad](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Índice Serie V2](README.md) · [▶️ V2-06: Evaluación PFC §18, Ingeniería y Seguridad](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 README Principal](../../README.md)
 
 ---
 
@@ -396,4 +396,4 @@ Cada afirmación, ecuación y cifra de este artículo enlaza directamente con su
 
 ---
 
-[⬅️ V2-04: Simulación Multiescala, Transiciones y Multi-Sociedad](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Índice Serie V2](README.md) · [📚 README Principal](../../README.md)
+[⬅️ V2-04: Simulación Multiescala, Transiciones y Multi-Sociedad](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Índice Serie V2](README.md) · [▶️ V2-06: Evaluación PFC §18, Ingeniería y Seguridad](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 README Principal](../../README.md)

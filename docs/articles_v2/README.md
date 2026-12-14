@@ -9,7 +9,7 @@ Cada entrega incluirá figuras vectoriales SVG generadas a partir de corridas re
 
 ---
 
-## Parte I · Serie Troncal v2 — Novedades y Arquitectura (`5/6`)
+## Parte I · Serie Troncal v2 — Novedades y Arquitectura (`6/6`)
 
 | # | Artículo | Alcance Técnico y Científico (Bloques 0–18) | Estado |
 |---:|---|---|---|
@@ -18,7 +18,7 @@ Cada entrega incluirá figuras vectoriales SVG generadas a partir de corridas re
 | **V2-03** | [**Ciencia Autónoma, Invención Composable y Sandbox DSL de Reglas del Mundo**](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) | Física determinista en 3 capas (realidad física, saber individual, saber institucional), ciclo científico de 8 fases (hipótesis, falsación y ensayos), `OpenInventionGenerator`, adopción económica en `CityResourceMarket`, obsolescencia/redescubrimiento y `world_rules_dsl.py` (4 puertas en sandbox sin `eval`/`exec` y conservación acumulada de energía). | ✅ Publicado |
 | **V2-04** | [**Simulación Multiescala, Transiciones No Deterministas y Ecosistema Multi-Sociedad**](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) | Escalas `tick → day → week → month → year → decade → century` con invariancia de pulso anual (`53×week == 1×year`), deliberación social autónoma de transición de época (`societal_choice="auto"`), desfase asíncrono inter-civilizatorio, comercio/regalías/embargos, hibridación tecnológica y diáspora por colapso. | ✅ Publicado |
 | **V2-05** | [**El Historiador del Mundo (§16): Crónicas Forenses, Anti-Alucinación y Estudio Interactivo**](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) | Observador estricto de solo lectura en 6 niveles y 6 estilos editoriales, distinción causalidad vs. mera presencia (`witnesses`), expedientes forenses exportables (`.html`/`.md`/`.json`), Fact-Checking Gate matemático (`grounding_score = 1.0`), redacción opcional LLM *lock-free* y Estudio Web + CLI (`/demo`, `/event`, `/chronicle`). | ✅ Publicado |
-| **V2-06** | **Evaluación PFC §18, Ingeniería de Producción y Auditoría Forense de Seguridad** | Comparativa de 4 regímenes científicos, las 8 dimensiones PFC §18.1, streaming SSE, empaquetado wheel no editable + CI multi-versión, y post-mortem técnico del hardening integral (Bloques 7, 9 y 18: SVG XSS + CSP, PK compuesta SQLite, SSRF/CRLF, DOM XSS `data-*`, `180/180` tests). | 📝 Planificado |
+| **V2-06** | [**Evaluación PFC §18, Ingeniería de Producción y Auditoría Forense de Seguridad**](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) | Comparativa de 4 regímenes científicos, las 8 dimensiones PFC §18.1, streaming SSE, empaquetado wheel no editable + CI multi-versión, y post-mortem técnico del hardening integral (Bloques 7, 9 y 18: SVG XSS + CSP, PK compuesta SQLite, SSRF/CRLF, DOM XSS `data-*`, `181/181` tests). | ✅ Publicado |
 
 ---
 
