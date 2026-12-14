@@ -1,7 +1,7 @@
 # Article V2-04 — Multiscale Simulation, Non-Deterministic Transitions, and Multi-Society Ecosystem
 
 > ⬅️ [Back to Main README](../../../README.en.md) · 📚 [V2 Scientific Series Index](README.md) · ◀️ [Article V2-03: Autonomous Science & DSL Sandbox](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ▶️ [Article V2-05: The World Historian (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · ⏳ [Longitudinal Case Studies (90d → 300y)](estudios_longitudinales/README.md)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · 🇬🇧 **English** *(🇫🇷 Français & 🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) *(🇩🇪 Deutsch coming next)*
 >
 > **Series:** NPC Cognitive Lab v2.0 — Comprehensive Scientific Documentation (Article **V2-04** of 06)  
 > **Audited modules:** [`core/multiscale_engine.py`](../../../core/multiscale_engine.py) · [`core/multi_society_engine.py`](../../../core/multi_society_engine.py) · [`core/services/era_world_service.py`](../../../core/services/era_world_service.py) · [`core/resource_market.py`](../../../core/resource_market.py)  

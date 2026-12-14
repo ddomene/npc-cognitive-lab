@@ -1,7 +1,7 @@
 # CS-04 · Horizonte 125 Años (5 Generaciones) — Dinastías, Monumentos con Olvido de Autoría y Redescubrimiento Técnico
 
 > **Subserie de Casos de Estudio Longitudinales sobre Aethelgard v2 (`CS-04` de `05`)**  
-> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) *(🇫🇷 Français & 🇩🇪 Deutsch próximamente)*  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [🇫🇷 Français](../fr/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) *(🇩🇪 Deutsch próximamente)*  
 > **Horizonte:** `125 Años` (`5 Generaciones` · `4.380.000` ticks · `Año 1200 → 1325 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`CS-04_125_years`, `1.242,47 ms` compresión pura = **`9,94 ms/año`**, `48` capítulos causales, `3/3` sondas `command-a`, `0` contradicciones)
 

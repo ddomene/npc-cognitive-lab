@@ -1,7 +1,7 @@
 # Article V2-03 — Autonomous Science, Composable Invention, and World-Rules DSL Sandbox
 
 > ⬅️ [Back to main README](../../../README.en.md) · 📚 [Scientific Series v2 Index](README.md) · ◀️ [Article V2-02: Causal History and 7-Layer Continuity](02_historia_causal_percepciones_y_continuidad_generacional.md) · ▶️ [Article V2-04: Multiscale and Multi-Society](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · ⏳ [Longitudinal Case Studies (90d → 300y)](estudios_longitudinales/README.md)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · 🇬🇧 **English** *(🇫🇷 Français & 🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) *(🇩🇪 Deutsch coming next)*
 >
 > **Series:** NPC Cognitive Lab v2.0 — Comprehensive Scientific Documentation (Article **V2-03** of 06)  
 > **Audited modules:** [`core/science_invention_engine.py`](../../../core/science_invention_engine.py) · [`core/open_invention_generator.py`](../../../core/open_invention_generator.py) · [`core/science_autonomy.py`](../../../core/science_autonomy.py) · [`core/world_rules_dsl.py`](../../../core/world_rules_dsl.py) · [`core/resource_market.py`](../../../core/resource_market.py)  

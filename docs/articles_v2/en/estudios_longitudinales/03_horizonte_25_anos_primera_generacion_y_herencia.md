@@ -1,6 +1,6 @@
 # CS-03 · 25-Year Horizon (1 Generation) — 7-Layer Inheritance, Organic Science, and Generational Turnover
 
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · 🇬🇧 **English** *(🇫🇷 Français & 🇩🇪 Deutsch coming next)*  
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) *(🇩🇪 Deutsch coming next)*  
 > **Longitudinal Case Studies Subseries on Aethelgard v2 (`CS-03` of `05`)**  
 > **Horizon:** `25 Years` (`1 Generation` · `876,000` ticks · `Year 1200 → 1225 CE`) · **Status:** ✅ Published · **Seed:** `seed = 2026`  
 > **Official dataset:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-03_25_years`, `815.67 ms` pure compression + `4/4` live `command-a` probes · `grounding_score = 1.0000`)

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 610" width="1180" height="610" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1180" height="610" rx="14" fill="url(#bg3)"/>
+  <rect x="1" y="1" width="1178" height="608" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="17.8" font-weight="700">Audit du Sandbox DSL (Conservation Cumulée) et Technologies Réelles Émergentes (CS-03 / CS-04)</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.1">Blocage exact d'empilement mobile perpétuel (dsl_sandbox_audit) + fiches réelles émergentes et cycle perte/redécouverte</text>
+
+  <!-- LEFT PANEL: DSL Cumulative Energy Conservation Audit -->
+  <rect x="24" y="74" width="540" height="512" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="42" y="100" fill="#f8fafc" font-size="13.5" font-weight="700">A. Audit Thermodynamique Cumulé du Sandbox DSL</text>
+  <text x="42" y="118" fill="#94a3b8" font-size="10.2">Source évaluée : 'red_electrica' · rendement base = 0,88 · plafond physique universel = 1,000</text>
+
+  <!-- Visual bar meter up to 1.15 -->
+  <rect x="42" y="138" width="504" height="170" rx="8" fill="#0b1322" stroke="#334155"/>
+  <text x="56" y="158" fill="#cbd5e1" font-size="10.3" font-weight="700">Rendement effectif cumulé (src.efficiency × Π mult_i) face à la limite 1,000</text>
+
+  <!-- 1.00 threshold dashed line at x = 421 -->
+  <line x1="421" y1="168" x2="421" y2="292" stroke="#f87171" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="421" y="304" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="700">LIMITE PHYSIQUE 1,000</text>
+
+  <!-- Bar 1: Base 0.88 -->
+  <text x="56" y="186" fill="#94a3b8" font-size="10">Base v1.0.0</text>
+  <rect x="164" y="175" width="320" height="18" rx="4" fill="#1e293b"/>
+  <rect x="164" y="175" width="226" height="18" rx="4" fill="#38bdf8"/>
+  <text x="492" y="188" fill="#7dd3fc" font-size="10.5" font-weight="700">0,880</text>
+
+  <!-- Bar 2: Patch 1 (0.88 * 1.08 = 0.950) -->
+  <text x="56" y="224" fill="#34d399" font-size="10" font-weight="600">Patch 1 (×1,08)</text>
+  <rect x="164" y="213" width="320" height="18" rx="4" fill="#1e293b"/>
+  <rect x="164" y="213" width="244" height="18" rx="4" fill="#10b981"/>
+  <text x="492" y="226" fill="#6ee7b7" font-size="10.5" font-weight="700">0,950 ✓</text>
+
+  <!-- Bar 3: Stacked Patch 2 (0.88 * 1.166 = 1.026 > 1.0) -->
+  <text x="56" y="262" fill="#f87171" font-size="10" font-weight="600">Empilé (×1,166)</text>
+  <rect x="164" y="251" width="320" height="18" rx="4" fill="#1e293b"/>
+  <rect x="164" y="251" width="263" height="18" rx="4" fill="#ef4444"/>
+  <text x="492" y="264" fill="#fca5a5" font-size="10.5" font-weight="700">1,026 ✗</text>
+
+  <!-- Rule 1 Accepted Card -->
+  <rect x="42" y="324" width="504" height="106" rx="8" fill="#08241d" stroke="#10b981" stroke-width="1.4"/>
+  <text x="56" y="346" fill="#34d399" font-size="11.0" font-weight="700">✓ Règle 1 · « Amélioration Hydraulique Bornée » → ACTIVÉE (v1.0.0 → v1.1.0)</text>
+  <text x="56" y="366" fill="#e2e8f0" font-size="10">• Domaine : energy_conversion | Effet : efficiency_multiplier = 1.08</text>
+  <text x="56" y="383" fill="#cbd5e1" font-size="9.8">• Passe les 4 portes : anomalie + 2 hypothèses + essai + sandbox + régression</text>
+  <text x="56" y="400" fill="#a7f3d0" font-size="9.7">• Rendement effectif : 0,88 × 1,08 = 0,950 ≤ 1,000 · Événement rule_extension inscrit</text>
+  <text x="56" y="417" fill="#6ee7b7" font-size="9.5">valid_rule_activated = True</text>
+
+  <!-- Rule 2 Rejected Card -->
+  <rect x="42" y="444" width="504" height="126" rx="8" fill="#2a1114" stroke="#f87171" stroke-width="1.4"/>
+  <text x="56" y="466" fill="#fca5a5" font-size="11.0" font-weight="700">✗ Règle 2 · « Empilement Mobile Perpétuel » → REJETÉE (0 mutation au monde)</text>
+  <text x="56" y="486" fill="#fecaca" font-size="10">• Tente d'empiler un second multiplicateur ×1,08 (cumulé ×1,166)</text>
+  <text x="56" y="505" fill="#e2e8f0" font-size="9.8" font-weight="600">Erreur exacte renvoyée par Porte 3 (core/world_rules_dsl.py:260) :</text>
+  <rect x="56" y="514" width="476" height="44" rx="5" fill="#0b1322" stroke="#ef4444" stroke-opacity="0.7"/>
+  <text x="66" y="532" fill="#fca5a5" font-size="9.5">« Violation de conservation d'énergie cumulée : 'red_electrica' (0.88)</text>
+  <text x="66" y="548" fill="#fca5a5" font-size="9.5"> * 1.166 = 1.026 &gt; 1.0. »  →  stacked_violation_rejected = True</text>
+
+  <!-- RIGHT PANEL: Real Emergent Technologies (CS-03) + Loss/Rediscovery (CS-04) -->
+  <rect x="584" y="74" width="572" height="512" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="602" y="100" fill="#f8fafc" font-size="13.5" font-weight="700">B. Inventions Réelles Émergentes (CS-03) et Redécouverte (CS-04)</text>
+  <text x="602" y="118" fill="#94a3b8" font-size="10.5">Technologies nées de la composition ouverte de matériaux et mécanismes (seed=2026)</text>
+
+  <rect x="600" y="134" width="540" height="24" rx="5" fill="#1e293b"/>
+  <text x="612" y="150" fill="#e2e8f0" font-size="9.8" font-weight="700">TECHNOLOGIE ÉMERGENTE (CS-03 · AN 1225)</text>
+  <text x="988" y="150" text-anchor="end" fill="#7dd3fc" font-size="9.8" font-weight="700">INVENTEUR</text>
+  <text x="1054" y="150" text-anchor="end" fill="#fbbf24" font-size="9.8" font-weight="700">VER.</text>
+  <text x="1130" y="150" text-anchor="end" fill="#34d399" font-size="9.8" font-weight="700">STATUT</text>
+
+  <rect x="600" y="164" width="540" height="36" rx="6" fill="#0b1322" stroke="#1e293b"/>
+  <text x="612" y="179" fill="#f8fafc" font-size="10" font-weight="600">Presse à Levier en Composite Bois-Fer</text>
+  <text x="612" y="193" fill="#64748b" font-size="8.8">tech_105120_0001 · adoptants : 2</text>
+  <text x="988" y="186" text-anchor="end" fill="#7dd3fc" font-size="10">Elena</text>
+  <text x="1054" y="186" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="186" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="206" width="540" height="36" rx="6" fill="#0f192b" stroke="#1e293b"/>
+  <text x="612" y="221" fill="#f8fafc" font-size="10" font-weight="600">Procédé de Tissage Filé Mécanique</text>
+  <text x="612" y="235" fill="#64748b" font-size="8.8">tech_210240_0002 · adoptants : 2</text>
+  <text x="988" y="228" text-anchor="end" fill="#7dd3fc" font-size="10">Tariq</text>
+  <text x="1054" y="228" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="228" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="248" width="540" height="36" rx="6" fill="#0b1322" stroke="#1e293b"/>
+  <text x="612" y="263" fill="#f8fafc" font-size="10" font-weight="600">Chambre de Four en Argile au Graphite Technique</text>
+  <text x="612" y="277" fill="#64748b" font-size="8.8">tech_315360_0003 · adoptants : 2</text>
+  <text x="988" y="270" text-anchor="end" fill="#7dd3fc" font-size="10">Herminio</text>
+  <text x="1054" y="270" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="270" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="290" width="540" height="36" rx="6" fill="#0f192b" stroke="#1e293b"/>
+  <text x="612" y="305" fill="#f8fafc" font-size="10" font-weight="600">Four en Argile d'Alliage Eau-Fer v2</text>
+  <text x="612" y="319" fill="#64748b" font-size="8.8">tech_525600_0004 · adoptants : 2</text>
+  <text x="988" y="312" text-anchor="end" fill="#7dd3fc" font-size="10">Teodosio</text>
+  <text x="1054" y="312" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v2</text>
+  <text x="1130" y="312" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="332" width="540" height="36" rx="6" fill="#0b1322" stroke="#1e293b"/>
+  <text x="612" y="347" fill="#f8fafc" font-size="10" font-weight="600">Procédé de Tissage Filé Mécanique v2</text>
+  <text x="612" y="361" fill="#64748b" font-size="8.8">tech_630720_0005 · adoptants : 2</text>
+  <text x="988" y="354" text-anchor="end" fill="#7dd3fc" font-size="10">Guillermo</text>
+  <text x="1054" y="354" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v2</text>
+  <text x="1130" y="354" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="374" width="540" height="36" rx="6" fill="#0f192b" stroke="#1e293b"/>
+  <text x="612" y="389" fill="#f8fafc" font-size="10" font-weight="600">Roue Hydraulique à Aubes en Graphite Technique</text>
+  <text x="612" y="403" fill="#64748b" font-size="8.8">tech_735840_0006 · adoptants : 2</text>
+  <text x="988" y="396" text-anchor="end" fill="#7dd3fc" font-size="10">Einar</text>
+  <text x="1054" y="396" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="396" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="428" width="540" height="142" rx="8" fill="#18122b" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="616" y="450" fill="#e9d5ff" font-size="12" font-weight="700">Cycle Réel de Perte et Redécouverte Technique (CS-04 · 125 Ans)</text>
+  <text x="616" y="467" fill="#94a3b8" font-size="10">Cas vérifié : « Presse Hydraulique d'Oakhaven » (rueda_hidraulica + prensa_palanca)</text>
+
+  <rect x="616" y="480" width="154" height="58" rx="6" fill="#08241d" stroke="#10b981"/>
+  <text x="693" y="498" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">1. Invention (1200)</text>
+  <text x="693" y="514" text-anchor="middle" fill="#cbd5e1" font-size="9.2">Bruno valide le design</text>
+  <text x="693" y="528" text-anchor="middle" fill="#6ee7b7" font-size="9">Arche Presse Fluviale</text>
+
+  <line x1="770" y1="509" x2="796" y2="509" stroke="#f87171" stroke-width="2" marker-end="url(#arrR)"/>
+
+  <rect x="800" y="480" width="154" height="58" rx="6" fill="#2a1114" stroke="#f87171"/>
+  <text x="877" y="498" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">2. Perte (Gén. 2)</text>
+  <text x="877" y="514" text-anchor="middle" fill="#fecaca" font-size="9.2">Incendie d'atelier</text>
+  <text x="877" y="528" text-anchor="middle" fill="#f87171" font-size="9">maturity = 'lost'</text>
+
+  <line x1="954" y1="509" x2="980" y2="509" stroke="#10b981" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <rect x="984" y="480" width="142" height="58" rx="6" fill="#0c2d4d" stroke="#38bdf8"/>
+  <text x="1055" y="498" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">3. Redécouv. (Gén. 4)</text>
+  <text x="1055" y="514" text-anchor="middle" fill="#e0f2fe" font-size="9.2">Reconstruite 50a</text>
+  <text x="1055" y="528" text-anchor="middle" fill="#38bdf8" font-size="9">evt rediscovery (0,94)</text>
+
+  <text x="616" y="558" fill="#cbd5e1" font-size="8.9">CS-04 : 38 technologies, 31 matériaux émergents (Laminé Eau-Fer-Cuivre Gén. 3) et 7 obsolescences.</text>
+</svg>

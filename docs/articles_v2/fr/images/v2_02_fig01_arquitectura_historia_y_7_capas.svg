@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="680" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1178" height="678" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="18.0" font-weight="700">Architecture d'Histoire Causale, Perceptions Divergentes et Continuité Générationnelle en 7 Couches</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.1">Séparation stricte Fait Objectif vs Perception Sociale (core/world_history.py) et Règle HÉRITER ≠ APPRENDRE (core/generational_continuity.py)</text>
+
+  <!-- BAND 1: WorldHistoryEngine -->
+  <rect x="26" y="74" width="1128" height="232" rx="10" fill="#0f1b2d" stroke="#38bdf8" stroke-width="1.7"/>
+  <rect x="26" y="74" width="1128" height="32" rx="10" fill="#0c2d4d"/>
+  <text x="42" y="95" fill="#7dd3fc" font-size="13.2" font-weight="700">1. Moteur d'Événements et Graphe Causal — WorldHistoryEngine (core/world_history.py · 36 profils épistémiques)</text>
+
+  <rect x="42" y="118" width="346" height="172" rx="8" fill="#0b1322" stroke="#0284c7"/>
+  <text x="56" y="138" fill="#38bdf8" font-size="12" font-weight="700">A. Registre Vérifiable (HistoricalEvent)</text>
+  <text x="56" y="157" fill="#e2e8f0" font-size="10.5">• ID canonique : evt_&lt;tick:06d&gt;_&lt;seq:04d&gt;</text>
+  <text x="56" y="174" fill="#cbd5e1" font-size="10.5">• Auto-enrichissement (_enrich_context) :</text>
+  <text x="66" y="190" fill="#94a3b8" font-size="10">biome réel + patronymes + témoins oculaires</text>
+  <text x="56" y="207" fill="#cbd5e1" font-size="10.5">• Ventilation de rôle : actor / affected / witness</text>
+  <text x="56" y="224" fill="#cbd5e1" font-size="10.5">• 3 bandes épistémiques de certitude :</text>
+  <text x="66" y="241" fill="#34d399" font-size="9.8">■ hecho_confirmado (≥ 0,80 · actes, essais)</text>
+  <text x="66" y="256" fill="#fbbf24" font-size="9.8">■ testimonio (0,50–0,79 · oral, délits)</text>
+  <text x="66" y="271" fill="#f87171" font-size="9.8">■ rumor_o_indicio (&lt; 0,50 · propagande)</text>
+
+  <line x1="388" y1="204" x2="416" y2="204" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <rect x="420" y="118" width="342" height="172" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="434" y="138" fill="#fbbf24" font-size="12" font-weight="700">B. Fait Objectif vs Perception Sociale</text>
+  <text x="434" y="157" fill="#e2e8f0" font-size="10.5">• propagate_social_perception() (§10.4) :</text>
+  <text x="444" y="174" fill="#fde68a" font-size="10">1. Note ev.perceptions[observer] sans jamais</text>
+  <text x="454" y="188" fill="#fde68a" font-size="10">muter le champ objectif action_summary.</text>
+  <text x="444" y="205" fill="#fde68a" font-size="10">2. Modifie regional_reputations (trust_delta)</text>
+  <text x="444" y="221" fill="#fde68a" font-size="10">3. Injecte alerta_estafa dans BiTemporal</text>
+  <text x="454" y="235" fill="#94a3b8" font-size="9.8">(confidence=0.45, source=social_transmission)</text>
+  <text x="444" y="252" fill="#fde68a" font-size="10">4. Enregistre l'événement fils rumor_indication</text>
+  <text x="454" y="268" fill="#94a3b8" font-size="9.8">(causes=[event_id], certainty=0.38–0.42)</text>
+
+  <line x1="762" y1="204" x2="790" y2="204" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <rect x="794" y="118" width="344" height="172" rx="8" fill="#0b1322" stroke="#a855f7"/>
+  <text x="808" y="138" fill="#d8b4fe" font-size="12" font-weight="700">C. DAG Causal et Archive Non Destructive</text>
+  <text x="808" y="157" fill="#e2e8f0" font-size="10.5">• Lien bidirectionnel causes ↔ consequences</text>
+  <text x="808" y="174" fill="#cbd5e1" font-size="10.5">• trace_causal_ancestry() / descendants()</text>
+  <text x="818" y="190" fill="#94a3b8" font-size="10">BFS multi-sauts (profondeur max. 8)</text>
+  <text x="808" y="208" fill="#cbd5e1" font-size="10.3">• Au-delà de max_events → _archive_oldest() :</text>
+  <text x="818" y="224" fill="#c084fc" font-size="10">déplace vers archived_events + archived_digests</text>
+  <text x="818" y="240" fill="#c084fc" font-size="10">sans rompre aucune arête causale antérieure</text>
+  <rect x="808" y="254" width="316" height="24" rx="5" fill="#2e1065" stroke="#a855f7"/>
+  <text x="966" y="270" text-anchor="middle" fill="#f3e8ff" font-size="10" font-weight="700">Vérifié à 300 ans : 1 900 archivés · 0 arête rompue</text>
+
+  <!-- Vertical Connectors -->
+  <line x1="300" y1="306" x2="300" y2="342" stroke="#10b981" stroke-width="2.2" marker-end="url(#arrEmerald)"/>
+  <line x1="590" y1="306" x2="590" y2="342" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+  <line x1="880" y1="306" x2="880" y2="342" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrCyan)"/>
+
+  <!-- BAND 2: 7-Layer Generational Continuity -->
+  <rect x="26" y="346" width="1128" height="310" rx="10" fill="#08241d" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="26" y="346" width="1128" height="32" rx="10" fill="#064e3b"/>
+  <text x="42" y="367" fill="#6ee7b7" font-size="13.0" font-weight="700">2. Moteur de Continuité Générationnelle en 7 Couches — GenerationalContinuityEngine (core/generational_continuity.py)</text>
+
+  <!-- Golden Rule Banner -->
+  <rect x="42" y="388" width="1096" height="34" rx="7" fill="#0b1322" stroke="#34d399" stroke-width="1.2"/>
+  <text x="590" y="409" text-anchor="middle" fill="#a7f3d0" font-size="11.0" font-weight="700">INVARIANT §12.3 (HÉRITER ≠ APPRENDRE) : On hérite biens, dettes, réputation, contacts et carnets physiques — JAMAIS de clonage de SkillLibrary (maîtrise initiale = 24 %)</text>
+
+  <!-- Row 1 of Layers (4 cards) -->
+  <rect x="42" y="434" width="264" height="98" rx="8" fill="#0b1322" stroke="#10b981"/>
+  <text x="54" y="454" fill="#34d399" font-size="11.5" font-weight="700">Couche 1 · Familiale (Kinship)</text>
+  <text x="54" y="472" fill="#cbd5e1" font-size="9.4">• Héritiers vivants : enfants &gt; conjoint &gt; fratrie</text>
+  <text x="54" y="488" fill="#cbd5e1" font-size="10">• Réputation de lignée héritée</text>
+  <text x="54" y="504" fill="#cbd5e1" font-size="10">• Mémoire familiale (protected_landmark)</text>
+  <text x="54" y="520" fill="#94a3b8" font-size="9.5">• Variation vocationnelle autonome</text>
+
+  <rect x="320" y="434" width="264" height="98" rx="8" fill="#0b1322" stroke="#10b981"/>
+  <text x="332" y="454" fill="#34d399" font-size="11.5" font-weight="700">Couche 2 · Sociale et Réputation</text>
+  <text x="332" y="472" fill="#cbd5e1" font-size="10">• Réseau de proches (SocialBondsEngine)</text>
+  <text x="332" y="488" fill="#cbd5e1" font-size="10">• Dettes morales héritées</text>
+  <text x="332" y="504" fill="#cbd5e1" font-size="10">• regional_reputations[biome][entité]</text>
+  <text x="332" y="520" fill="#94a3b8" font-size="9.5">• Biais commercial réel [-0,35, +0,35]</text>
+
+  <rect x="598" y="434" width="264" height="98" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="610" y="454" fill="#fbbf24" font-size="11.5" font-weight="700">Couche 3 · Économique (3 Régimes)</text>
+  <text x="610" y="472" fill="#cbd5e1" font-size="10">• primogeniture (100 % héritier principal)</text>
+  <text x="610" y="488" fill="#cbd5e1" font-size="10">• equal_split (partage équitable)</text>
+  <text x="610" y="504" fill="#cbd5e1" font-size="10">• communal_trust (50 % trésorerie + 50 %)</text>
+  <text x="610" y="520" fill="#94a3b8" font-size="9.5">• Transfert de prêts, contrats et ateliers</text>
+
+  <rect x="876" y="434" width="262" height="98" rx="8" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="888" y="454" fill="#7dd3fc" font-size="11.2" font-weight="700">Couche 4 · Institutionnelle (Mém. Ext.)</text>
+  <text x="888" y="472" fill="#cbd5e1" font-size="10">• Ateliers, guildes, écoles, archives</text>
+  <text x="888" y="488" fill="#cbd5e1" font-size="10">• Succession : senior / elected / hereditary</text>
+  <text x="888" y="504" fill="#cbd5e1" font-size="10">• Évolution organique : guild → school</text>
+  <text x="888" y="520" fill="#94a3b8" font-size="9.5">• Dissolution → perte documentaire réelle</text>
+
+  <!-- Row 2 of Layers (3 wider cards) -->
+  <rect x="42" y="544" width="356" height="98" rx="8" fill="#0b1322" stroke="#a855f7"/>
+  <text x="54" y="564" fill="#d8b4fe" font-size="11.3" font-weight="700">Couche 5 · Culturelle Vivante (CulturalPractice)</text>
+  <text x="54" y="582" fill="#cbd5e1" font-size="10">• Pratiques fondatrices par époque + genèse émergente</text>
+  <text x="54" y="598" fill="#cbd5e1" font-size="10">• reinterpret_practice() : le sens mute entre générations</text>
+  <text x="54" y="614" fill="#cbd5e1" font-size="9.7">• abandon_cultural_tradition() : remise en cause et extinction</text>
+  <text x="54" y="630" fill="#94a3b8" font-size="9.5">• Vérifié à 300 ans : 12 pratiques · 99 réinterprétations</text>
+
+  <rect x="412" y="544" width="356" height="98" rx="8" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="424" y="564" fill="#7dd3fc" font-size="11.0" font-weight="700">Couche 6 · Scientifique &amp; Documentaire (InheritedDocument)</text>
+  <text x="424" y="582" fill="#cbd5e1" font-size="10">• Carnets et plans physiques hérités ou archivés</text>
+  <text x="424" y="598" fill="#cbd5e1" font-size="9.8">• study_inherited_document() : reconstruit à 24 % de maîtrise</text>
+  <text x="424" y="614" fill="#cbd5e1" font-size="10">• Si nul ne réplique ni n'archive → lost_individual_skills</text>
+  <text x="424" y="630" fill="#94a3b8" font-size="9.5">• Vérifié à 300 ans : 78 documents · 0 clone automatique</text>
+
+  <rect x="782" y="544" width="356" height="98" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="794" y="564" fill="#fbbf24" font-size="11.3" font-weight="700">Couche 7 · Historique, Monuments et Récits Contestés</text>
+  <text x="794" y="582" fill="#cbd5e1" font-size="10">• MonumentRecord : jalons physiques à paternité oubliée</text>
+  <text x="794" y="598" fill="#cbd5e1" font-size="10">• FamilyNarrativeRecord : mémoires opposées à l'archive</text>
+  <text x="794" y="614" fill="#cbd5e1" font-size="10">• Injection directe dans /say et /whisper du PNJ en salle</text>
+  <text x="794" y="630" fill="#94a3b8" font-size="9.5">• Vérifié à 300 ans : 12 monuments (10 oubliés) · 12 conflits</text>
+</svg>

@@ -3,7 +3,7 @@
 > **Longitudinal Case Studies Sub-Series on Aethelgard v2 (`CS-01` of `05`)**  
 > **Horizon:** `90 Days` (`8,832` ticks · `Year 1200 CE`) · **Status:** ✅ Published · **Seed:** `seed = 2026`  
 > **Contrasted datasets:** V2 [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) vs. V1 [`data/seasonal_llm_vs_heuristic_report.json`](../../../../data/seasonal_llm_vs_heuristic_report.json) · [`data/salon_de_las_rosas_90d_report.json`](../../../../data/salon_de_las_rosas_90d_report.json) · [`data/comparative_eval_report.json`](../../../../data/comparative_eval_report.json)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · 🇬🇧 **English** *(🇫🇷 Français & 🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) *(🇩🇪 Deutsch coming next)*
 
 [⬅️ CS-00: Baseline Protocol (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Longitudinal Studies Index](README.md) · [▶️ CS-02: 1-Year Horizon & Invariance](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Series V2 Index](../README.md) · [🌹 Series V1 (El Salón de las Rosas, 90d)](../../../articles/en/salon_de_las_rosas/README.md) · [🏠 Main README](../../../../README.en.md)
 

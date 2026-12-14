@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 3 · Synthèse Tricentenaire (16,64× TTR) et Grand Consolidé Longitudinal (CS-00 → CS-05)</text>
+  <text x="36" y="70" class="subtitle">An 1500 : 3/3 chroniques vérifiées (98 Ko → 1,3 Ko) + dialogue de Gael 276 + bilan complet des 6 études longitudinales</text>
+
+  <!-- Panel A -->
+  <rect x="34" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="116" class="sec-title">Panneau A · 4 Sondes en Direct à l'An 1500 (command-a · 25,84 s)</text>
+  <text x="52" y="135" class="muted">Record absolu de saut éditorial : 15,44× à 16,64× TTR avec grounding = 1,00</text>
+  <text x="52" y="163" fill="#10b981" font-size="11.8" font-weight="700">Dialogue tricentenaire Gael 276</text><text x="52" y="179" class="muted">2,36 s · Maître Boulanger An 1500</text><rect x="52" y="192" width="292.9" height="18" rx="4" fill="#10b981"/><text x="350.9" y="205" class="mono" font-size="11" font-weight="700" fill="#34d399">0,8431</text><text x="52" y="257" fill="#38bdf8" font-size="11.8" font-weight="700">Chronique Globale 300 a (chronique)</text><text x="52" y="273" class="muted">11 cit. · 97,6→1,4 Ko (-98,5 %)</text><rect x="52" y="281" width="13.0" height="12" rx="3" fill="#64748b"/><text x="71.0" y="291" class="mono" font-size="9.5" fill="#cbd5e1">base 0,0374</text><rect x="52" y="297" width="216.2" height="15" rx="3" fill="#38bdf8"/><text x="274.2" y="308" class="mono" font-size="10.2" font-weight="700" fill="#38bdf8">LLM 0,6223 (16,64×)</text><text x="52" y="351" fill="#a855f7" font-size="11.8" font-weight="700">Synthèse Politique 300 a</text><text x="52" y="367" class="muted">12 cit. · 97,9→1,4 Ko (-98,6 %)</text><rect x="52" y="375" width="13.3" height="12" rx="3" fill="#64748b"/><text x="71.3" y="385" class="mono" font-size="9.5" fill="#cbd5e1">base 0,0384</text><rect x="52" y="391" width="205.9" height="15" rx="3" fill="#a855f7"/><text x="263.9" y="402" class="mono" font-size="10.2" font-weight="700" fill="#a855f7">LLM 0,5928 (15,44×)</text><text x="52" y="445" fill="#f59e0b" font-size="11.8" font-weight="700">Rapport Forensique 300 a</text><text x="52" y="461" class="muted">9 cit. · 98,1→1,3 Ko (-98,7 %)</text><rect x="52" y="469" width="13.5" height="12" rx="3" fill="#64748b"/><text x="71.5" y="479" class="mono" font-size="9.5" fill="#cbd5e1">base 0,0390</text><rect x="52" y="485" width="222.6" height="15" rx="3" fill="#f59e0b"/><text x="280.6" y="496" class="mono" font-size="10.2" font-weight="700" fill="#f59e0b">LLM 0,6408 (16,43×)</text>
+
+  <rect x="52" y="534" width="508" height="68" rx="7" fill="#06281e" stroke="#10b981"/>
+  <text x="66" y="555" fill="#34d399" font-size="11" font-weight="700">Gael 276 (Maître Boulanger · An 1500 · TTR 0,8431)</text>
+  <text x="66" y="573" class="label" font-size="10.2">« Les inventions sont comme le pain : chaque génération ajoute sa touche, mais</text>
+  <text x="66" y="589" class="label" font-size="10.2">l'essence demeure identique. Les monuments, [...], tels le grès marin... »</text>
+
+  <!-- Panel B -->
+  <rect x="600" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="116" class="sec-title">Panneau B · Grande Matrice Maîtresse de la Sous-Série (0 → 300 Ans)</text>
+  <text x="618" y="135" class="muted">0 contradiction biographique et 0 arête rompue sur l'ensemble absolu des horizons</text>
+
+  <text x="622" y="164" class="muted">Cas</text>
+  <text x="742" y="164" text-anchor="end" class="muted">Année</text>
+  <text x="786" y="164" text-anchor="end" class="muted">Pop.</text>
+  <text x="848" y="164" text-anchor="end" class="muted">Évén.</text>
+  <text x="934" y="164" text-anchor="end" class="muted">Arêtes</text>
+  <text x="980" y="164" text-anchor="end" class="muted">Tech</text>
+  <text x="1058" y="164" text-anchor="end" class="muted">Mon.(oub)</text>
+  <text x="1122" y="164" text-anchor="end" class="muted">Gate</text>
+  <rect x="614" y="172" width="516" height="30" rx="4" fill="#0b1526"/><text x="622" y="191" class="mono" font-size="9.6" font-weight="700" fill="#38bdf8">CS-00 (T=0)</text><text x="742" y="191" text-anchor="end" class="mono" font-size="9.5" fill="#cbd5e1">1200</text><text x="786" y="191" text-anchor="end" class="mono" font-size="9.5" fill="#f8fafc">205</text><text x="848" y="191" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">0</text><text x="934" y="191" text-anchor="end" class="mono" font-size="9.3" fill="#fbbf24">0</text><text x="980" y="191" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">0</text><text x="1058" y="191" text-anchor="end" class="mono" font-size="9.3" fill="#c084fc">0</text><text x="1122" y="191" text-anchor="end" class="mono" font-size="9.5" font-weight="700" fill="#34d399">1,00</text><rect x="614" y="208" width="516" height="30" rx="4" fill="#101b2e"/><text x="622" y="227" class="mono" font-size="9.6" font-weight="700" fill="#38bdf8">CS-01 (90 j)</text><text x="742" y="227" text-anchor="end" class="mono" font-size="9.5" fill="#cbd5e1">1200</text><text x="786" y="227" text-anchor="end" class="mono" font-size="9.5" fill="#f8fafc">205</text><text x="848" y="227" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">20</text><text x="934" y="227" text-anchor="end" class="mono" font-size="9.3" fill="#fbbf24">6 (0r)</text><text x="980" y="227" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">2</text><text x="1058" y="227" text-anchor="end" class="mono" font-size="9.3" fill="#c084fc">1 (0o)</text><text x="1122" y="227" text-anchor="end" class="mono" font-size="9.5" font-weight="700" fill="#34d399">1,00</text><rect x="614" y="244" width="516" height="30" rx="4" fill="#0b1526"/><text x="622" y="263" class="mono" font-size="9.6" font-weight="700" fill="#38bdf8">CS-02 (1 a)</text><text x="742" y="263" text-anchor="end" class="mono" font-size="9.5" fill="#cbd5e1">1201</text><text x="786" y="263" text-anchor="end" class="mono" font-size="9.5" fill="#f8fafc">206</text><text x="848" y="263" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">11</text><text x="934" y="263" text-anchor="end" class="mono" font-size="9.3" fill="#fbbf24">0 (0r)</text><text x="980" y="263" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">0</text><text x="1058" y="263" text-anchor="end" class="mono" font-size="9.3" fill="#c084fc">0</text><text x="1122" y="263" text-anchor="end" class="mono" font-size="9.5" font-weight="700" fill="#34d399">1,00</text><rect x="614" y="280" width="516" height="30" rx="4" fill="#101b2e"/><text x="622" y="299" class="mono" font-size="9.6" font-weight="700" fill="#38bdf8">CS-03 (25 a)</text><text x="742" y="299" text-anchor="end" class="mono" font-size="9.5" fill="#cbd5e1">1225</text><text x="786" y="299" text-anchor="end" class="mono" font-size="9.5" fill="#f8fafc">193</text><text x="848" y="299" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">173</text><text x="934" y="299" text-anchor="end" class="mono" font-size="9.3" fill="#fbbf24">60 (0r)</text><text x="980" y="299" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">6</text><text x="1058" y="299" text-anchor="end" class="mono" font-size="9.3" fill="#c084fc">1 (0o)</text><text x="1122" y="299" text-anchor="end" class="mono" font-size="9.5" font-weight="700" fill="#34d399">1,00</text><rect x="614" y="316" width="516" height="30" rx="4" fill="#0b1526"/><text x="622" y="335" class="mono" font-size="9.6" font-weight="700" fill="#38bdf8">CS-04 (125 a)</text><text x="742" y="335" text-anchor="end" class="mono" font-size="9.5" fill="#cbd5e1">1325</text><text x="786" y="335" text-anchor="end" class="mono" font-size="9.5" fill="#f8fafc">218</text><text x="848" y="335" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">1 153</text><text x="934" y="335" text-anchor="end" class="mono" font-size="9.3" fill="#fbbf24">582 (0r)</text><text x="980" y="335" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">38</text><text x="1058" y="335" text-anchor="end" class="mono" font-size="9.3" fill="#c084fc">6 (4o)</text><text x="1122" y="335" text-anchor="end" class="mono" font-size="9.5" font-weight="700" fill="#34d399">1,00</text><rect x="614" y="352" width="516" height="30" rx="4" fill="#06281e"/><text x="622" y="371" class="mono" font-size="9.6" font-weight="700" fill="#34d399">CS-05 A (300 a)</text><text x="742" y="371" text-anchor="end" class="mono" font-size="9.5" fill="#cbd5e1">1500</text><text x="786" y="371" text-anchor="end" class="mono" font-size="9.5" fill="#f8fafc">260</text><text x="848" y="371" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">3 100</text><text x="934" y="371" text-anchor="end" class="mono" font-size="9.3" fill="#fbbf24">1 649 (0r)</text><text x="980" y="371" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">85</text><text x="1058" y="371" text-anchor="end" class="mono" font-size="9.3" fill="#c084fc">12 (10o)</text><text x="1122" y="371" text-anchor="end" class="mono" font-size="9.5" font-weight="700" fill="#34d399">1,00</text><rect x="614" y="388" width="516" height="30" rx="4" fill="#06281e"/><text x="622" y="407" class="mono" font-size="9.6" font-weight="700" fill="#c084fc">CS-05 B (Twin)</text><text x="742" y="407" text-anchor="end" class="mono" font-size="9.5" fill="#cbd5e1">1500</text><text x="786" y="407" text-anchor="end" class="mono" font-size="9.5" fill="#f8fafc">260</text><text x="848" y="407" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">3 204</text><text x="934" y="407" text-anchor="end" class="mono" font-size="9.3" fill="#fbbf24">1 634 (0r)</text><text x="980" y="407" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">92</text><text x="1058" y="407" text-anchor="end" class="mono" font-size="9.3" fill="#c084fc">12 (10o)</text><text x="1122" y="407" text-anchor="end" class="mono" font-size="9.5" font-weight="700" fill="#34d399">1,00</text>
+
+  <rect x="614" y="454" width="516" height="148" rx="8" fill="#0b1526" stroke="#38bdf8"/>
+  <text x="628" y="478" fill="#38bdf8" font-size="11.8" font-weight="700">Verdict Final de la Série Scientifique V2 (12/12 Articles)</text>
+  <text x="628" y="502" class="label">• <tspan fill="#34d399" font-weight="700">14/14 chroniques LLM</tspan> acceptées par le Fact-Checking Gate (100 % · score 1,00).</text>
+  <text x="628" y="523" class="label">• <tspan fill="#38bdf8" font-weight="700">795 legs</tspan> sans cloner SkillLibrary · <tspan fill="#fbbf24" font-weight="700">99 réinterprétations</tspan> · 78 docs.</text>
+  <text x="628" y="544" class="label">• <tspan fill="#c084fc" font-weight="700">96,6 % divergence</tspan> entre Mondes Jumeaux sur 3 siècles (66 A / 5 / 76 B).</text>
+  <text x="628" y="565" class="label">• <tspan fill="#34d399" font-weight="700">182/182 tests pytest</tspan> + <tspan fill="#fbbf24" font-weight="700">all_invariants_ok = true</tspan> en 3 min 05 s.</text>
+  <text x="628" y="588" class="mono" font-size="10" font-weight="700" fill="#6ee7b7">✔ Histoire émergente vérifiable de 0 à 10,51 millions de ticks</text>
+</svg>

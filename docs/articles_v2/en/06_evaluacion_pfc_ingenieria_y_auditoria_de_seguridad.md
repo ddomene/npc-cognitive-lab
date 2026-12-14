@@ -3,7 +3,7 @@
 > **NPC Cognitive Lab V2 Scientific Series — Part I (Architecture and Foundations · Closure `6/6`)**  
 > **Document:** `V2-06` · **Status:** ✅ Published · **Evaluated engine:** `NPC Cognitive Lab v2.0.0` (`v2` branch, `182/182` passing `pytest` tests)  
 > **Empirical dataset:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`all_invariants_ok = true`, `seed=2026`, `twin_seed=7777`) · **CI:** [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · 🇬🇧 **English** *(🇫🇷 Français & 🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) *(🇩🇪 Deutsch coming next)*
 
 [⬅️ V2-05: The World Historian (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 V2 Series Index](README.md) · [▶️ CS-00: Base Protocol (T=0)](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [⏳ Part II: Longitudinal Studies](estudios_longitudinales/README.md) · [📚 Main README](../../../README.en.md)
 

@@ -1,6 +1,6 @@
 # CS-05 · 300-Year Horizon (3 Centuries) and Twin Worlds — Counterfactual Divergence, Cold Archiving, Multi-Society Coevolution, and Scale
 
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · 🇬🇧 **English** *(🇫🇷 Français & 🇩🇪 Deutsch coming next)*  
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) *(🇩🇪 Deutsch coming next)*  
 > **Longitudinal Case Studies Subseries on Aethelgard v2 (`CS-05` of `05` · Closing Article of Series V2 `12/12`)**  
 > **Horizon:** `300 Years` (`3 Centuries` · `12` generations · `10,512,000` ticks · `Year 1200 → 1500 CE`) · **Status:** ✅ Published · **Seeds:** `seed = 2026` vs. `twin_seed = 7777`  
 > **Official dataset:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-05_300_years_and_twins`, World A `13.91 MB` peak RAM, `3,100` events [`1,200` RAM + `1,900` archive], World B `12.18 ms/year` real unprofiled, **`96.6%` technological divergence**, `4/4` `command-a` probes, `0` contradictions)
