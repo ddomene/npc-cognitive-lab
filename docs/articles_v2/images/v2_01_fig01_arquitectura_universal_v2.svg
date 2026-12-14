@@ -45,7 +45,7 @@
   <rect x="44" y="202" width="508" height="72" rx="7" fill="#0f172a" stroke="#1e3a5f"/>
   <text x="56" y="220" fill="#7dd3fc" font-size="11.5" font-weight="700">Perfiles Operativos &amp; Matriz de Compatibilidad (4 Épocas Canónicas)</text>
   <text x="56" y="238" fill="#e2e8f0" font-size="10.5">antiquity_100ce (100 d. C.)  ·  aethelgard_medieval (1200)  ·  contemporary_2026 (2026)  ·  future_2500 (2500)</text>
-  <text x="56" y="255" fill="#94a3b8" font-size="10">get_communication_profile() [0.85×–4.0×, 1–4 saltos, 78–96%] · get_travel_profile() [1.0×–6.0×, resil. 10–90%] · compatible_transitions</text>
+  <text x="56" y="255" fill="#94a3b8" font-size="9.0">comm_profile [0.85×–4.0×, 1–4 saltos, 78–96%] · travel_profile [1.0×–6.0×, resil. 10–90%] · transitions</text>
 
   <!-- TOP RIGHT: World Loader & Declarative Topology -->
   <rect x="608" y="78" width="544" height="208" rx="10" fill="#08241d" stroke="#10b981" stroke-width="1.7"/>
@@ -68,8 +68,8 @@
 
   <rect x="624" y="216" width="512" height="58" rx="7" fill="#0f172a" stroke="#14532d"/>
   <text x="636" y="234" fill="#6ee7b7" font-size="11.5" font-weight="700">7 Paquetes Descubiertos Dinámicamente (4 Épocas + 3 Sociedades Vecinas)</text>
-  <text x="636" y="252" fill="#e2e8f0" font-size="10">aethelgard_oakhaven_1200 (20B/162L) · ostia_nova_100ce (4B/12L) · metropolis_nova_2026 (4B/10L) · estacion_helios_2500 (3B/6L)</text>
-  <text x="636" y="266" fill="#94a3b8" font-size="10">soc_forja_alta (3B/7L) · soc_valle_fluvial (3B/7L) · soc_isla_bruma (2B/5L)  +  Expansión en vivo add_biome/location/plot</text>
+  <text x="636" y="252" fill="#e2e8f0" font-size="9.0">aethelgard (20B/162L) · ostia_nova (4B/12L) · metropolis_2026 (4B/10L) · helios_2500 (3B/6L)</text>
+  <text x="636" y="266" fill="#94a3b8" font-size="9.0">soc_forja_alta (3B/7L) · soc_valle_fluvial (3B/7L) · soc_isla_bruma (2B/5L) + add_biome/loc/plot</text>
 
   <!-- Vertical arrows into Universal Engine -->
   <line x1="298" y1="286" x2="298" y2="330" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrCyan)"/>

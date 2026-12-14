@@ -1,7 +1,7 @@
 # V2-05 · El Historiador del Mundo (§16): Crónicas Forenses, Fact-Checking Gate Anti-Alucinación y Estudio Interactivo
 
 > **Serie Científica NPC Cognitive Lab V2 — Parte I (Arquitectura y Fundamentos)**  
-> **Documento:** `V2-05` · **Estado:** ✅ Publicado · **Motor evaluado:** `NPC Cognitive Lab v2` (rama `v2`, `181/181` tests en verde)  
+> **Documento:** `V2-05` · **Estado:** ✅ Publicado · **Motor evaluado:** `NPC Cognitive Lab v2` (rama `v2`, `182/182` tests en verde)  
 > **Dataset empírico:** [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`14/14` crónicas LLM en vivo verificadas con `command-a` · `grounding_score = 1.0000` · `0` alucinaciones no bloqueadas)
 
 [⬅️ V2-04: Simulación Multiescala, Transiciones y Multi-Sociedad](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Índice Serie V2](README.md) · [▶️ V2-06: Evaluación PFC §18, Ingeniería y Seguridad](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 README Principal](../../README.md)
@@ -9,7 +9,7 @@
 ---
 
 ![Portada V2-05: El Historiador del Mundo y la Puerta Matemática Anti-Alucinación](images/v2_05_portada_historiador_forense.jpg)
-*Ilustración editorial V2-05: Observatorio historiográfico en modo de solo lectura. A la izquierda, tablillas, anales y registros objetivos del simulador proyectan un grafo causal dirigido de acontecimientos verificables; en el centro, la puerta matemática de verificación (`Fact-Checking Gate`) bloquea y deflacta hilos de alucinación y anacronismos mientras deja pasar únicamente haces trazables hacia crónicas multiformato.*
+*Ilustración editorial V2-05: Observatorio historiográfico en modo de solo lectura. A la izquierda, tablillas, anales y registros objetivos del simulador proyectan un grafo causal dirigido de acontecimientos verificables; en el centro, la puerta matemática de verificación (`Fact-Checking Gate`) bloquea y desvía hilos de alucinación y anacronismos mientras deja pasar únicamente haces trazables hacia crónicas multiformato.*
 
 ---
 
@@ -36,10 +36,10 @@ Cuando se intenta construir un "cronista automático" dentro de un entorno multi
 
 | Patología en narradores LLM ingenuos | Síntoma típico en simulación | Garantía arquitectónica en `NPC Cognitive Lab v2` |
 |---|---|---|
-| **1. Contaminación de estado (*lore drift*)** | El narrador altera recuerdos de NPCs o crea entidades inexistentes al redactar un resumen | `WorldHistorian` es estrictamente **observador de solo lectura** (`read_only_observer = True`); nunca escribe en `WorldHistory`, `ContinuityEngine` ni `npcs` |
+| **1. Contaminación de estado (*lore drift*)** | El narrador altera recuerdos de NPCs o crea entidades inexistentes al redactar un resumen | `WorldHistorian` es estrictamente **observador de solo lectura** (`read_only_observer = True`); nunca escribe en `WorldHistoryEngine`, `GenerationalContinuityEngine` ni `npcs` |
 | **2. Alucinación de citas y fechas** | El LLM inventa batallas, años futuros (`2999`) o enlaces causales plausibles pero falsos | **Fact-Checking Gate matemático** (`audit_chronicle_grounding`): exige regex `[evt_...] ∈ Historial`, años ∈ años registrados y `≥1` cita; si falla, descarta y retorna base determinista |
 | **3. Confusión entre presencia y causalidad** | Un NPC que solo estuvo presente como testigo aparece como culpable o promotor del suceso | Separación formal §16.3 (`_classify_participant_roles`): divide `actors`, `affected`, `witnesses` y emite `causal_caution_note` |
-| **4. Fusión de verdad y propaganda** | Un rumor malicioso de una facción sobrescribe lo que ocurrió realmente en el simulador | Cuarentena estructural §10.4: `truth_vs_perceptions` separa el `objective_fact` de las `divergent_versions` (`rumor`, `propaganda`, `myth`) |
+| **4. Fusión de verdad y propaganda** | Un rumor malicioso de una facción sobrescribe lo que ocurrió realmente en el simulador | Cuarentena estructural §10.4: `truth_vs_perceptions` separa el `objective_fact` de las `divergent_versions` (`rumor`, `propaganda`, `legend`) |
 | **5. Congelamiento del servidor bajo inferencia** | Llamar a un LLM (`5–13 s`) mientras se retiene el *lock* global paraliza los *ticks* del mundo | **Pipeline *lock-free* en 2 fases (Bloque 18 H4):** Fase 1 compila snapshot bajo `state_lock` (`<5 ms`); Fase 2 invoca LLM y Gate en `polish_chronicle_unlocked()` sin retener *locks* |
 
 ---
@@ -56,12 +56,12 @@ El módulo [`core/world_historian.py`](../../core/world_historian.py) (`1.205` l
 Para responder tanto a preguntas micro-biográficas ("¿cómo cambió de oficio Aarón?") como a macro-síntesis tricentenarias ("¿cómo evolucionó el Valle de Oakhaven entre 1200 y 1500?"), el Historiador separa ortogonalmente **qué recorte del grafo histórico consulta** (`6` niveles) de **qué registro retórico y estructura adopta** (`6` estilos definidos en `HISTORIAN_STYLES`, [`core/world_historian.py`](../../core/world_historian.py#L36-L43)):
 
 ```mermaid
-graph TD
+flowchart TD
     subgraph Sources["Registros Inmutables (Solo Lectura)"]
-        WH["WorldHistory<br/>(events RAM + archived_events)"]
-        CE["ContinuityEngine<br/>(documentos, monumentos, prácticas)"]
-        KS["Kinship & Demografía<br/>(linajes, árboles, fallecidos)"]
-        SC["Science & MultiSociety<br/>(materiales, techs v1-v3, difusión)"]
+        WH["WorldHistoryEngine<br/>(events RAM + archived_events)"]
+        CE["GenerationalContinuityEngine<br/>(documentos, monumentos, prácticas)"]
+        KS["KinshipEngine & Demografía<br/>(linajes, árboles, fallecidos)"]
+        SC["ScienceAndInventionEngine & MultiSociety<br/>(materiales, techs v1-v3, difusión)"]
     end
 
     subgraph Levels["6 Niveles de Observación (§16.2)"]
@@ -96,10 +96,10 @@ graph TD
 | Nivel (`method`) | Entidad objetivo | Fuentes cruzadas | Detalle clave de verificación |
 |---|---|---|---|
 | **Biografía** (`generate_biography`) | NPC vivo o fallecido ✝ | `WorldHistory` + `Kinship` + `npcs` | Calcula `participation_breakdown` (`protagonist_count`, `affected_count`, `witness_only_count`) para impedir falsas atribuciones causales |
-| **Historia familiar** (`generate_family_history`) | Linaje / Dinastía | `Kinship` + `ContinuityEngine` | Calcula profundidad generacional `_gen_depth`, miembros vivos/fallecidos y disputas de memoria oral (`family_narratives`) |
-| **Historia local** (`generate_local_history`) | Región, bioma o sala | `WorldHistory` + `monuments` + `regional_reputations` | Reconstruye crisis climáticas, obras y reputación territorial acumulada |
-| **Historia institucional** (`generate_institutional_history`) | Gremio, escuela, asamblea | `ContinuityEngine.institutions` + `documents` | Sigue fundación, producción documental, reformas y disoluciones |
-| **Historia tecnológica** (`generate_technological_history`) | Tecnología específica o global | `ScienceEngine` + `WorldHistory` | Traza observación → hipótesis → validación → iteraciones `v1→v3`, pérdida y redescubrimiento |
+| **Historia familiar** (`generate_family_history`) | Linaje / Dinastía | `KinshipEngine` + `GenerationalContinuityEngine` | Calcula profundidad generacional `_gen_depth`, miembros vivos/fallecidos y disputas de memoria oral (`family_narratives`) |
+| **Historia local** (`generate_local_history`) | Región, bioma o sala | `WorldHistoryEngine` + `monuments` + `regional_reputations` | Reconstruye crisis climáticas, obras y reputación territorial acumulada |
+| **Historia institucional** (`generate_institutional_history`) | Gremio, escuela, asamblea | `GenerationalContinuityEngine.institutions` + `documents` | Sigue fundación, producción documental, reformas y disoluciones |
+| **Historia tecnológica** (`generate_technological_history`) | Tecnología específica o global | `ScienceAndInventionEngine` + `WorldHistoryEngine` | Traza observación → hipótesis → validación → iteraciones `v1→v3`, pérdida y redescubrimiento |
 | **Crónica global** (`generate_global_chronicle`) | Mundo completo (rango de *ticks*) | `events ∪ archived_events` | Soporta hasta `500` eventos fuente por crónica determinista con capítulos causales automáticos |
 
 ### 2.2 Capítulos Causales Automáticos mediante *Union-Find* (`_build_causal_chapters`)
@@ -112,7 +112,7 @@ Una crónica que simplemente concatena eventos ordenados por marca de tiempo (*a
    - Raíz de cadena: *"El ciclo se abre en el año..."*
    - Nodo con múltiples causas ($|\text{causes}| > 1$): *"Por confluencia de $k$ factores previos, en el año..."*
    - Efecto directo ($|\text{causes}| = 1$): *"Como consecuencia documentada, en el año..."*
-4. Todo evento cuya certeza registrada sea inferior a `0.80` recibe automáticamente su etiqueta epistémica graduada mediante `_classify_certainty()` (`hecho_confirmado` $\ge 0{,}85$, `evidencia_probable` $\ge 0{,}60$, `indicio_parcial` $\ge 0{,}35$, `rumor_o_version_no_confirmada` $< 0{,}35$).
+4. Todo evento cuya certeza registrada sea inferior a `0,80` recibe automáticamente su etiqueta epistémica graduada mediante `_classify_certainty()` ([`core/world_historian.py#L59-L64`](../../core/world_historian.py#L59-L64)): **`hecho_confirmado`** ($\ge 0{,}80$), **`testimonio`** ($0{,}50\text{–}0{,}79$) y **`rumor_o_indicio`** ($< 0{,}50$).
 
 En el experimento longitudinal de `125` años (`CS-04_125_years`), este algoritmo extrajo automáticamente **`48` capítulos causales conexos** sobre `500` eventos fuente con **`501` citas `[evt_...]` válidas** y **`grounding_score = 1.0000`**.
 
@@ -120,9 +120,9 @@ En el experimento longitudinal de `125` años (`CS-04_125_years`), este algoritm
 
 Uno de los errores más frecuentes en la narrativa histórica automática es la falacia *cum hoc ergo propter hoc*: si un agente estuvo presente en una sala durante un fallecimiento o una revuelta, un LLM tiende a redactar que "participó en" o "provocó" el hecho. `WorldHistorian._classify_participant_roles()` ([`core/world_historian.py`](../../core/world_historian.py#L67-L93)) particiona los participantes de cada `HistoricalEvent` en cuatro conjuntos disjuntos a partir de `participant_roles` y `evidence["witnesses"]`:
 
-- **`actors`**: roles activos (`actor`, `protagonist`, `proposer`, `inventor`, `founder`, `instigator`, `perpetrator`, `buyer`, `seller`, `ruler`, `leader`, `author`, `parent`, `spouse`).
-- **`affected`**: sujetos receptores (`affected`, `victim`, `target`, `heir`, `beneficiary`, `deceased`, `child`).
-- **`witnesses`**: observadores presenciales (`witness`, `observer`, `bystander`, `spectator` o presentes en `evidence["witnesses"]`).
+- **`actors`**: roles activos (`actor`, `proposer`, `buyer`, `seller`, `patron_builder`, `guardian`, `spouse`, `learner`, `inventor`, `creditor`, `founder`).
+- **`affected`**: sujetos receptores (`affected`, `victim`, `patient`, `ward`, `debtor`).
+- **`witnesses`**: observadores presenciales (`witness` o presentes en `evidence["witnesses"]`).
 - **`other`**: participantes con rol genérico (`participant`, votantes en asamblea).
 
 Cuando `witnesses` no está vacío, el expediente genera explícitamente la cláusula `causal_caution_note`: *"No se atribuye causalidad directa a los testigos presenciales"*, y esa misma regla se inyecta como restricción número 3 del prompt de `_try_llm_verified_polish()` ([`core/world_historian.py`](../../core/world_historian.py#L173)).
@@ -197,11 +197,11 @@ La solución implementada en [`core/api_routes.py`](../../core/api_routes.py#L56
 ```mermaid
 sequenceDiagram
     autonumber
-    participant UI as Estudio Web / Cliente HTTP
-    participant API as GET /api/v2/chronicle (UNLOCKED)
-    participant Lock as ws.state_lock
-    participant Hist as WorldHistorian
-    participant LLM as FreeLLMAPI (command-a)
+    participant UI as "Estudio Web / Cliente HTTP"
+    participant API as "GET /api/v2/chronicle (UNLOCKED)"
+    participant Lock as "ws.state_lock"
+    participant Hist as "WorldHistorian"
+    participant LLM as "FreeLLMAPI (command-a)"
 
     UI->>API: GET /api/v2/chronicle?level=global&style=cronica&use_llm=true
     rect rgb(14, 30, 52)
@@ -264,7 +264,7 @@ Todos los valores siguientes provienen directamente de [`data/v2_aethelgard_long
 | 14 | `CS-05` (300a) | `CS05_forensic_300y` | `global` | `informe` | `global` | `0,0390` | `0,6408` | **`16,43×`** | `98.074 → 1.314` | `9` | `7.885,26` | ✅ `llm_verified` (`1.00`) |
 | **Σ / μ** | **4 horizontes** | **`14/14` sondas** | **4 niveles** | **6 estilos** | **Aethelgard** | **`0,2224`** | **`0,5815`** | **`+161,5 %`** | **Compresión hasta `98,7 %`** | **`166` (`μ=11,86`)** | **`μ=7.640,84`** | **`14/14` PASS (`100 %`)** |
 
-El hallazgo cuantitativo más relevante es el **fenómeno de divergencia de escala editorial**: mientras la riqueza léxica de las plantillas deterministas colapsa logarítmicamente al acumular siglos de anales (`0,2674 → 0,1564 → 0,0406 → 0,0374`) por repetición de fórmulas estructurales sobre `98 KB` de texto, la síntesis verificada a través del Gate mantiene una riqueza léxica estable en la banda **`0,525–0,657`**, logrando hasta **`16,64×`** mayor diversidad léxica a `300` años con **`0` citas rotas** y latencia mediana de `7,45 s` (ejecutada fuera del *lock*).
+El hallazgo cuantitativo más relevante es el **fenómeno de divergencia de escala editorial**: mientras la riqueza léxica de las plantillas deterministas colapsa logarítmicamente al acumular siglos de anales (`0,2674 → 0,1564 → 0,0406 → 0,0374`) por repetición de fórmulas estructurales sobre `98 KB` de texto, la síntesis verificada a través del Gate mantiene una riqueza léxica estable en la banda **`0,469–0,657`** (`0,525–0,657` en crónicas globales y biografías; `0,469` en la genealogía Thorne), logrando hasta **`16,64×`** mayor diversidad léxica a `300` años con **`0` citas rotas** y latencia mediana de `7,45 s` (ejecutada fuera del *lock*).
 
 ### 4.2 Extractos Verbatim Verificados a través de Tres Siglos (`1200–1500 d. C.`)
 
@@ -325,7 +325,7 @@ El Historiador se expone simultáneamente en tres interfaces coherentes:
    - **Demos reproducibles de 1 clic (`POST /api/v2/historian/demo`):** `crisis_chain` (tormenta → escasez → ley de emergencia → propaganda especuladora) y `five_generations` (`125` años comprimidos + crónica + expediente destacado), además del comparador visual de Mundos Gemelos (`hsCompareTwinWorlds`).
 2. **Exportador Editorial Multi-Formato ([`core/historian_exporter.py`](../../core/historian_exporter.py), `363` líneas):**
    - Exporta tanto crónicas completas como expedientes forenses individuales en **`.html`** (HTML5 autocontenido imprimible con escape universal `html.escape()` en todos los campos), **`.md`** (tablas Markdown auditables) y **`.json`** (carga íntegra reproducible).
-3. **Interfaz CLI ([`core/cli_commands.py`](../../core/cli_commands.py#L1115-L1235)):**
+3. **Interfaz CLI ([`core/cli_commands.py`](../../core/cli_commands.py#L1074-L1235)):**
    - Comandos `/chronicle [nivel] [sujeto] [--style ...] [--llm] [--export ruta.html|md|json]`, `/event [event_id] [--export ...]`, `/demo <crisis_chain|five_generations> [seed]` y `/pfc_metrics`.
 
 #### Evolución del Tablero Formal PFC §18.1 (`compute_pfc_history_metrics()`) en Aethelgard
@@ -338,7 +338,7 @@ El propio Historiador calcula en vivo los `8` criterios formales de evaluación 
 | **`CS-02` (1 año)** | `1201` | `11` (`11 + 0`) | `0` (`0` rotas) | **`0`** (`score 1.0`) | `0` | `11` | **`100 %` (`1.00`)** | `18,31 ms/año` |
 | **`CS-03` (25 años)** | `1225` | `173` (`173 + 0`) | `60` (`0` rotas) | **`0`** (`score 1.0`) | `47` | `173` | **`100 %` (`1.00`)** | `32,63 ms/año` |
 | **`CS-04` (125 años)** | `1325` | `1.153` (`1.153 + 0`) | `582` (`0` rotas) | **`0`** (`score 1.0`) | `313` | `501` (`48` cap.) | **`100 %` (`1.00`)** | `9,94 ms/año` |
-| **`CS-05` (300 años)** | `1500` | **`3.100`** (`1.200 + 1.900`) | **`1.649`** (`0` rotas) | **`0`** (`score 1.0`) | `796` | `501` | **`100 %` (`1.00`)** | `52,05 ms/año` |
+| **`CS-05` (300 años)** | `1500` | **`3.100`** (`1.200 + 1.900`) | **`1.649`** (`0` rotas) | **`0`** (`score 1.0`) | `795` | `501` | **`100 %` (`1.00`)** | `52,05 ms/año` |
 
 ---
 
@@ -362,12 +362,12 @@ Cada afirmación, ecuación y cifra de este artículo enlaza directamente con su
 | **Exportador Editorial y Forense** | [`core/historian_exporter.py`](../../core/historian_exporter.py) | `363` líneas · `export_chronicle_{markdown,html}`, `export_event_dossier_{markdown,html}`, escape anti-XSS `_esc` |
 | **Rutas HTTP Lock-Free H4 y Demos** | [`core/api_routes.py`](../../core/api_routes.py#L565-L656) | `GET /api/v2/chronicle` (2 fases H4), `/api/v2/historian/catalog`, `/api/v2/historian/event`, `/api/v2/pfc_metrics`, [`POST /api/v2/historian/demo`](../../core/api_routes.py#L1589-L1690) |
 | **Estudio Forense Interactivo Web** | [`web/historian_studio.js`](../../web/historian_studio.js) | `557` líneas · Grafo SVG clicable, árbol genealógico SVG, `data-eid`/`data-npc` anti-DOM-XSS, 8 KPIs PFC §18.1, exportación 1 clic |
-| **Comandos CLI del Historiador** | [`core/cli_commands.py`](../../core/cli_commands.py#L1115-L1235) | `/chronicle`, `/event`, `/demo`, `/pfc_metrics` |
+| **Comandos CLI del Historiador** | [`core/cli_commands.py`](../../core/cli_commands.py#L1074-L1235) | `/chronicle`, `/event`, `/demo`, `/pfc_metrics` |
 | **Benchmark Longitudinal + Sondas LLM** | [`experiments/v2_aethelgard_longitudinal.py`](../../experiments/v2_aethelgard_longitudinal.py) | Ejecución reproducible de `90d → 300y` + `14` sondas `command-a` + prueba adversarial del Gate |
-| **Dataset Empírico Oficial** | [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) | `187.520` bytes · `all_invariants_ok = true` · `14/14` `llm_verified` · `0` fugas de credenciales |
+| **Dataset Empírico Oficial** | [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) | `~193 KB` (`187.896` bytes LF / `193.190` bytes CRLF) · `all_invariants_ok = true` · `14/14` `llm_verified` · `0` fugas de credenciales |
 | **Tests Forenses y de Bloqueo del Gate** | [`tests/test_bloque14_historian_forensics.py`](../../tests/test_bloque14_historian_forensics.py) | Roles §16.3, capítulos causales, Gate anti-alucinación, exportación `.html`/`.md`/`.json` |
 | **Tests Estudio Demo y Cierre PFC** | [`tests/test_bloque15_historian_demo_studio.py`](../../tests/test_bloque15_historian_demo_studio.py) · [`tests/test_bloque16_pfc_100_closure.py`](../../tests/test_bloque16_pfc_100_closure.py) | Demos `crisis_chain`/`five_generations`, expediente en archivo frío, 8 métricas PFC §18.1 |
-| **Tests Seguridad y Lock-Free H4** | [`tests/test_bloque18_security_and_bugfixes.py`](../../tests/test_bloque18_security_and_bugfixes.py) | Verificación de `polish_chronicle_unlocked`, endurecimiento XSS y regresión (`181/181` PASS) |
+| **Tests Seguridad y Lock-Free H4** | [`tests/test_bloque18_security_and_bugfixes.py`](../../tests/test_bloque18_security_and_bugfixes.py) | Verificación de `polish_chronicle_unlocked`, endurecimiento XSS y regresión (`182/182` PASS) |
 
 ---
 

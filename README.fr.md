@@ -8,7 +8,7 @@
 
 [![Visites](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visites)](https://visitor-badge.laobi.icu)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Pytest-180%2F180%20PASS-22c55e)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-182%2F182%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks%20v1-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
 [![Expériences v2](https://img.shields.io/badge/Exp%C3%A9riences%20v2-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
 [![Historien](https://img.shields.io/badge/Historien%20%C2%A716-Grounding%20100%25%20%C2%B7%208%2F8%20M%C3%A9triques-3b82f6)](core/world_historian.py)
@@ -92,7 +92,7 @@ Comparaison reproductible sur 12 requêtes transversales (rappel épisodique lon
 ### Performances et Qualité d'Ingénierie
 * **Simulation 205 PNJ (480 ticks = 5 jours) :** `1,14 ms/tick` en population de base et **`4,7–5,8 ms/tick`** avec agents hydratés + marché territorial + Phases 1–8 actives (~42 Mo RAM).
 * **Concurrence HTTP non bloquante :** les E/S réseau vers le LLM local s'exécutent hors du `state_lock` global, gardant les lectures web fluides pendant les générations longues.
-* **Vérification automatisée :** **180/180 tests `pytest` validés** (`35` modules), **20/20 benchmarks v1 PASS**, **2/2 expériences v2 PASS** (`8/8` métriques PFC, `grounding_score = 1.0`, `3,5 ms/an`) et wheel vérifié hors dépôt.
+* **Vérification automatisée :** **182/182 tests `pytest` validés** (`35` modules), **20/20 benchmarks v1 PASS**, **2/2 expériences v2 PASS** (`8/8` métriques PFC, `grounding_score = 1.0`, `3,5 ms/an`) et wheel vérifié hors dépôt.
 
 ---
 
@@ -124,7 +124,7 @@ Nouvelle série scientifique dédiée aux **évolutions architecturales de la v2
 | **V2-03** | [**Science Autonome, Invention Composable et Sandbox DSL de Règles du Monde**](docs/articles_v2/03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) | Physique déterministe à 3 couches, cycle scientifique en 8 phases (falsification et essais), `OpenInventionGenerator`, adoption dans `CityResourceMarket`, obsolescence/redécouverte et `world_rules_dsl.py` (4 portes en sandbox et conservation cumulée). | ✅ Publié (🇪🇸) |
 | **V2-04** | [**Simulation Multi-Échelles, Transitions Non Déterministes et Écosystème Multi-Sociétés**](docs/articles_v2/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) | Échelles `tick → day → week → month → year → decade → century` avec invariance annuelle (`53×week == 1×year`), délibération sociale autonome d'époque, décalage asynchrone inter-sociétés, commerce/redevances/embargos, hybridation technologique et diaspora. | ✅ Publié (🇪🇸) |
 | **V2-05** | [**L'Historien du Monde (§16) : Chroniques Forensiques, Anti-Hallucination et Studio Interactif**](docs/articles_v2/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) | Observateur strict en lecture seule (6 niveaux, 6 styles), causalité vs. simple présence (`witnesses`), dossiers exportables (`.html`/`.md`/`.json`), Fact-Checking Gate (`grounding = 100 %`), rédaction LLM *lock-free* et Studio Web + CLI. | ✅ Publié (🇪🇸) |
-| **V2-06** | [**Évaluation PFC §18, Ingénierie de Production et Audit Forensique de Sécurité**](docs/articles_v2/06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) | Comparaison de 4 régimes scientifiques, 8 dimensions PFC §18.1, SSE, packaging wheel + CI et post-mortem du durcissement (Blocs 7, 9 et 18 : SVG XSS + CSP, PK composite SQLite, SSRF/CRLF, DOM XSS `data-*`, `181/181` tests). | ✅ Publié (🇪🇸) |
+| **V2-06** | [**Évaluation PFC §18, Ingénierie de Production et Audit Forensique de Sécurité**](docs/articles_v2/06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) | Comparaison de 4 régimes scientifiques, 8 dimensions PFC §18.1, SSE, packaging wheel + CI et post-mortem du durcissement (Blocs 7, 9 et 18 : SVG XSS + CSP, PK composite SQLite, SSRF/CRLF, DOM XSS `data-*`, `182/182` tests). | ✅ Publié (🇪🇸) |
 
 > ⏳ **Sous-série d'Études de Cas Longitudinales sur Aethelgard (`6/6`) · [Comparaison v2 vs. v1 sur Différentes Durées](docs/articles_v2/estudios_longitudinales/README.md) :** [**CS-00** Protocole Base (`T=0`) ✅](docs/articles_v2/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [**CS-01** `90 Jours` (V2 vs. V1) ✅](docs/articles_v2/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [**CS-02** `1 An` (invariance `week`/`month`/`year`) ✅](docs/articles_v2/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [**CS-03** `25 Ans` (1 génération, héritage 7 couches) ✅](docs/articles_v2/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · [**CS-04** `125 Ans` (5 générations, monuments et redécouverte) ✅](docs/articles_v2/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [**CS-05** `300 Ans` (3 siècles, mondes jumeaux `96,6 %`, archive froide et multi-sociétés) ✅](docs/articles_v2/estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) — Statut : **`✅ Complet en 🇪🇸 (12/12 Série V2)`** (traduction `EN/FR/DE` à venir).
 
@@ -160,6 +160,7 @@ NPC/
 ├── experiments/
 │   ├── benchmarks/               # Paquet modulaire regroupant les 20 benchmarks scientifiques v1
 │   ├── v2_experiments.py         # Suite comparative v2 (4 régimes scientifiques + 4 époques + 5 générations)
+│   ├── v2_aethelgard_longitudinal.py  # Étude longitudinale reproductible v2 (`T=0` → `300` ans + Mondes Jumeaux + LLM dual)
 │   ├── ablation_and_external_eval.py  # LongMemEval/LoCoMo (20Q) + ablation multi-graines
 │   └── comparative_llm_eval.py   # Évaluateur comparatif multi-horizons (jusqu'à 91+ jours)
 ├── web/                          # Frontend modulaire (zéro script/style inline)
@@ -173,7 +174,7 @@ NPC/
 │   ├── v2_panel.js               # Panneau Moteur v2 (époques, worlds/, multi-échelle, science, SSE)
 │   ├── historian_studio.js       # Studio de l'Historien §16 (arbre SVG, graphe causal, démos, export)
 │   └── cartography_engine.js     # Moteur d'Atlas Cartographique 2D dynamique
-└── tests/                        # 172 tests unitaires, d'intégration, PFC, sécurité et performance (35 modules)
+└── tests/                        # 182 tests unitaires, d'intégration, PFC, sécurité et performance (35 modules)
 ```
 
 ---
@@ -209,7 +210,7 @@ python inspect_brain.py Valia
 
 ### 4. Exécuter les Tests, Expériences v2 et Benchmarks Scientifiques
 ```bash
-# Exécuter l'ensemble des 172 tests (Phases 1–8, v2 multi-époques, Historien §16, sécurité)
+# Exécuter l'ensemble des 182 tests (Phases 1–8, v2 multi-époques, Historien §16, sécurité)
 python -m pytest
 
 # Suite comparative v2 (4 régimes scientifiques + 4 époques + 8 métriques PFC)

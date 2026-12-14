@@ -1,11 +1,11 @@
 # Artículo V2-02 — Historia Causal, Percepciones Divergentes y Continuidad Generacional en 7 Capas
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie Científica v2](README.md) · ◀️ [Artículo V2-01: Motor Universal Multiépoca](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Artículo V2-03: Ciencia Autónoma y Sandbox DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)  
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie Científica v2](README.md) · ◀️ [Artículo V2-01: Motor Universal Multiépoca](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Artículo V2-03: Ciencia Autónoma y Sandbox DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ⏳ [Casos de Estudio Longitudinales (90d → 300a)](estudios_longitudinales/README.md)  
 > 🌐 **Idioma / Language:** 🇪🇸 **Español** *(validación integral de la Serie v2 primero en español; traducción posterior a 🇬🇧 EN · 🇫🇷 FR · 🇩🇪 DE)*
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Documentación Científica Integral (Artículo **V2-02** de 06)  
 > **Módulos auditados:** [`core/world_history.py`](../../core/world_history.py) · [`core/generational_continuity.py`](../../core/generational_continuity.py) · [`core/kinship_engine.py`](../../core/kinship_engine.py) · [`core/conversational_arbiter.py`](../../core/conversational_arbiter.py) · [`core/multiscale_engine.py`](../../core/multiscale_engine.py)  
-> **Estado de verificación:** `181/181` tests `pytest` en verde · `all_invariants_ok = true` · Dataset empírico reproducible en [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`seed=2026` + evaluación LLM en vivo `command-a` / `command-r7b`)
+> **Estado de verificación:** `182/182` tests `pytest` en verde · `all_invariants_ok = true` · Dataset empírico reproducible en [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`seed=2026` + evaluación LLM en vivo `command-a` / `command-r7b`)
 
 ![Portada editorial de V2-02 — Grafo de historia causal, bifurcación de rumores/propaganda y continuidad generacional en siete capas](images/v2_02_portada_historia_causal_y_generaciones.jpg)
 
@@ -23,13 +23,13 @@ En la batería empírica oficial de **90 días a 300 años** sobre Aethelgard (`
 
 ---
 
-## 1. Motivación Científica: Más Allá del *Log* Plano y del Clón Generacional
+## 1. Motivación Científica: Más Allá del *Log* Plano y del Clon Generacional
 
 Cuando una simulación multi-agente se ejecuta durante unos pocos días simulados —como en *Smallville* [1] o en la Serie v1 de Aethelgard—, un registro cronológico de eventos y una memoria episódica individual bastan para mantener coherencia. Sin embargo, al cruzar la frontera de las generaciones (25, 125 o 300 años), emergen cuatro fallos clásicos documentados en la literatura de simulación social, memoria colectiva e historia computacional [2, 3, 4, 5]:
 
 1. **Registros planos sin estructura causal:** almacenar cadenas de texto como *"Día 15: se aprobó un subsidio"* impide reconstruir *por qué* se votó (una tormenta en la granja que cortó las rutas de harina), *quién* fue protagonista frente a mero testigo presencial, y *qué* efectos diferidos desencadenó (propaganda de una facción mercantil y pérdida de confianza regional). Como formaliza Pearl [6], la causalidad requiere aristas dirigidas explícitas y precondiciones verificables, no simple precedencia temporal.
 2. **Colapso entre Verdad del Mundo y Creencia Social:** si un rumor o campaña de propaganda sobreescribe el registro histórico o carece de consecuencias operativas, se pierde la tensión más fértil de la historia humana: la coexistencia entre lo que **realmente ocurrió** y las **versiones distorsionadas** que circulan en una comunidad e influyen en sus decisiones comerciales y políticas [7, 8].
-3. **El error del "clón biológico" en la herencia generacional:** muchos simuladores de larga duración simplifican el relevo generacional copiando los atributos, habilidades y creencias del progenitor al hijo. En la evolución cultural humana estudiada por Boyd & Richerson [9] y Henrich [10], **la herencia material y social no equivale al aprendizaje procedimental**: un hijo puede heredar una tahona, un saldo y un cuaderno de recetas, pero si no practica ni estudia activamente, esa técnica se degrada o se extingue; y si decide cambiar de oficio, cuestionar una tradición o vender el taller, genera variación histórica genuina.
+3. **El error del "clon biológico" en la herencia generacional:** muchos simuladores de larga duración simplifican el relevo generacional copiando los atributos, habilidades y creencias del progenitor al hijo. En la evolución cultural humana estudiada por Boyd & Richerson [9] y Henrich [10], **la herencia material y social no equivale al aprendizaje procedimental**: un hijo puede heredar una tahona, un saldo y un cuaderno de recetas, pero si no practica ni estudia activamente, esa técnica se degrada o se extingue; y si decide cambiar de oficio, cuestionar una tradición o vender el taller, genera variación histórica genuina.
 4. **Inmortalidad artificial o borrado destructivo del pasado:** o bien los simuladores borran los eventos antiguos de la RAM (rompiendo el árbol causal histórico), o bien cada monumento y tradición permanece inmutable y perfectamente atribuido durante siglos, contradiciendo las dinámicas reales de memoria comunicativa vs. memoria cultural estudiadas por Halbwachs [3], Assmann [4] y Nora [5].
 
 ---
@@ -71,7 +71,7 @@ Cuando `len(self.event_order)` supera `self.max_events`, el motor nunca destruye
 flowchart TD
     IN["Nuevo suceso (clima / economía / ley / legado / invento)"] --> ENR["_enrich_context() + _DEFAULT_EVENT_PROFILES"]
     ENR --> REC["record_event(): crea evt_TTTTTT_NNNN en self.events"]
-    REC --> LINK["Enlace bidireccional causes <-> consequences (via get_event())"]
+    REC --> LINK["Enlace bidireccional causes <-> consequences (vía get_event())"]
     LINK --> CHK{"len(event_order) > max_events ?"}
     CHK -->|"No"| ACT["Permanece en ventana activa self.events"]
     CHK -->|"Sí"| ARCH["_archive_oldest_event()"]
@@ -144,8 +144,8 @@ stateDiagram-v2
 
     state "Monumento (MonumentRecord)" as MON {
         [*] --> AutorRecordado: erect_monument() · author_known=True (certeza 0.99)
-        AutorRecordado --> AutorOlvidado: edad >= 50 años (multiscale_engine.py:1239) -> author_known=False
-        AutorOlvidado --> DialogoVivo: conversational_arbiter.py:1335 ("pocos recuerdan quién lo levantó")
+        AutorRecordado --> AutorOlvidado: edad >= 50 años (multiscale_engine.py L1253) -> author_known=False
+        AutorOlvidado --> DialogoVivo: conversational_arbiter.py L1335 ("pocos recuerdan quién lo levantó")
     }
 
     state "Práctica Cultural (CulturalPractice)" as CULT {
@@ -156,9 +156,9 @@ stateDiagram-v2
 ```
 
 Los cuatro mecanismos verificados directamente en código son:
-1. **Evolución y extinción institucional ([`evolve_institutions_cycle()`](../../core/generational_continuity.py#L452-L504) y [`dissolve_institution()`](../../core/generational_continuity.py#L345-L400)):** un gremio o taller maduro (`≥ 10` años) que acumula `≥ 3` miembros vivos y `≥ 2` documentos custodiados asciende orgánicamente a `kind = "school"` (*Escuela y Gremio*). Inversamente, si una institución fundada durante la simulación pierde todos sus miembros vivos tras `≥ 15` años, se disuelve y **los documentos sin institución sucesora ni propietario privado se pierden definitivamente** (`institutional_archive_loss`).
+1. **Evolución y extinción institucional ([`evolve_institutions_cycle()`](../../core/generational_continuity.py#L452-L504) y [`dissolve_institution()`](../../core/generational_continuity.py#L341-L400)):** un gremio o taller maduro (`≥ 10` años) que acumula `≥ 3` miembros vivos y `≥ 2` documentos custodiados asciende orgánicamente a `kind = "school"` (*Escuela y Gremio*). Inversamente, si una institución fundada durante la simulación pierde todos sus miembros vivos tras `≥ 15` años, se disuelve y **los documentos sin institución sucesora ni propietario privado se pierden definitivamente** (`institutional_archive_loss`).
 2. **Cultura viva en transformación ([`birth_emergent_cultural_practice()`](../../core/generational_continuity.py#L1145-L1180) y [`reinterpret_practice()`](../../core/generational_continuity.py#L419-L450)):** las prácticas no son etiquetas estáticas; nacen de inventos o crisis superadas, se reinterpretan causalmente de generación en generación (`previous_meaning → new_meaning`) y pueden extinguirse si los jóvenes las abandonan (`is_extinct = True`).
-3. **Monumentos físicos y olvido de autoría ([`erect_monument()`](../../core/generational_continuity.py#L1054-L1092) y [`core/multiscale_engine.py#L1237-L1239`](../../core/multiscale_engine.py#L1237-L1239)):** un monumento se registra con certeza `0,99` (`civic_inscription`), pero tras cruzar el umbral de **`50` años** (`tpy_gen * 50`, dos generaciones), el motor conmuta `m_rec.author_known = False`. A partir de ese instante, el módulo de diálogo vivo ([`core/conversational_arbiter.py#L1335`](../../core/conversational_arbiter.py#L1335)) inyecta automáticamente la cláusula *"*(aunque ya pocos recuerdan quién lo levantó)*"* cuando un ciudadano habla del hito.
+3. **Monumentos físicos y olvido de autoría ([`erect_monument()`](../../core/generational_continuity.py#L1054-L1092) y [`core/multiscale_engine.py#L1250-L1253`](../../core/multiscale_engine.py#L1250-L1253)):** un monumento se registra con certeza `0,99` (`civic_inscription`), pero tras cruzar el umbral de **`50` años** (`tpy_gen * 50`, dos generaciones), el motor conmuta `m_rec.author_known = False`. A partir de ese instante, el módulo de diálogo vivo ([`core/conversational_arbiter.py#L1335`](../../core/conversational_arbiter.py#L1335)) inyecta automáticamente la cláusula *"*(aunque ya pocos recuerdan quién lo levantó)*"* cuando un ciudadano habla del hito.
 4. **Relatos familiares en conflicto ([`record_conflicting_family_narrative()`](../../core/generational_continuity.py#L1094-L1143)):** cualquier linaje puede conservar una memoria oral enfrentada al archivo oficial o a otra familia (`stance ∈ {"heroic_memory", "grievance", "disputed_credit", "counter_official"}`), registrándose simultáneamente como `FamilyNarrativeRecord`, como percepción divergente sobre el evento origen y como evento `family_narrative` de certeza `0,45`.
 
 ---
@@ -240,9 +240,9 @@ Tras `25` años (`47` fallecimientos procesados), el contraste entre dos biograf
 1. **Tope de resúmenes de archivo (`archived_digests`):** mientras `self.archived_events` conserva el 100 % de los eventos archivados íntegros en memoria y SQLite (permitiendo `0` aristas rotas incluso tras `1 900` archivados), el índice rápido `self.archived_digests` mantiene una ventana deslizante de los `2 000` digests más recientes (`core/world_history.py#L243-L244`) para contener el peso JSON de las respuestas ligeras de API; en simulaciones milenarias (`> 5 000` años) convendrá paginar `archived_events` directamente bajo consulta SQLite indexada.
 2. **Umbral fijo de olvido de autoría (`50` años):** actualmente el paso de `author_known = True` a `False` utiliza un umbral determinista de dos generaciones (`50` años) uniforme; una extensión natural consistirá en modular ese umbral según la presencia de archivos institucionales activos (imprenta o biblioteca preservando la atribución más tiempo que la tradición exclusivamente oral).
 3. **Puente hacia V2-03, V2-05 y los Casos Longitudinales:**
-   - En **[V2-03](README.md)** veremos cómo la Capa 6 (*documentos heredados y pérdida de saber*) se enlaza directamente con la ciencia autónoma, los inventos composables, el redescubrimiento técnico y el sandbox DSL.
-   - En **[V2-05](README.md)** diseccionaremos cómo el **Historiador del Mundo (§16)** consume este grafo causal en estricto modo solo lectura y aplica su *Fact-Checking Gate* matemático (`14/14` crónicas `llm_verified` aprobadas con `grounding = 1,00`).
-   - En **[CS-03](estudios_longitudinales/README.md)** y **[CS-04](estudios_longitudinales/README.md)** analizaremos en detalle las series quinquenales y generacionales completas sobre Aethelgard.
+   - En **[V2-03](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)** vemos cómo la Capa 6 (*documentos heredados y pérdida de saber*) se enlaza directamente con la ciencia autónoma, los inventos composables, el redescubrimiento técnico y el sandbox DSL.
+   - En **[V2-05](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** diseccionamos cómo el **Historiador del Mundo (§16)** consume este grafo causal en estricto modo solo lectura y aplica su *Fact-Checking Gate* matemático (`14/14` crónicas `llm_verified` aprobadas con `grounding = 1,00`).
+   - En **[CS-03](estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md)** y **[CS-04](estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md)** analizamos en detalle las series quinquenales y generacionales completas sobre Aethelgard.
 
 ---
 
@@ -274,8 +274,12 @@ Tras `25` años (`47` fallecimientos procesados), el contraste entre dos biograf
 
 - **Motor de Historia Causal y Percepciones:** [`core/world_history.py`](../../core/world_history.py) (`HistoricalEvent`, `WorldHistoryEngine`, `_enrich_context`, `_DEFAULT_EVENT_PROFILES`, `record_event`, `_archive_oldest_event`, `link_causal_chain`, `record_perception`, `propagate_social_perception`, `trace_causal_ancestry`, `trace_causal_descendants`, `query_events`).
 - **Motor de Continuidad Generacional en 7 Capas:** [`core/generational_continuity.py`](../../core/generational_continuity.py) (`InheritedDocument`, `InstitutionalRecord`, `CulturalPractice`, `MonumentRecord`, `FamilyNarrativeRecord`, `GenerationalContinuityEngine`, `process_npc_death_legacy`, `study_inherited_document`, `evolve_institutions_cycle`, `dissolve_institution`, `reinterpret_practice`, `birth_emergent_cultural_practice`, `erect_monument`, `record_conflicting_family_narrative`, `change_generational_vocation`, `transfer_or_sell_property`, `abandon_cultural_tradition`, `change_political_faction`).
-- **Envejecimiento de Monumentos y Diálogo Histórico Vivo:** [`core/multiscale_engine.py#L1225-L1255`](../../core/multiscale_engine.py#L1225-L1255) (`author_known = False` a `≥ 50` años), [`core/conversational_arbiter.py#L1325-L1350`](../../core/conversational_arbiter.py#L1325-L1350) (inyección de monumentos y relatos en disputa en `/say` y `/whisper`), [`core/kinship_engine.py`](../../core/kinship_engine.py) y [`memory/bi_temporal.py`](../../memory/bi_temporal.py).
+- **Envejecimiento de Monumentos y Diálogo Histórico Vivo:** [`core/multiscale_engine.py#L1239-L1269`](../../core/multiscale_engine.py#L1239-L1269) (`author_known = False` a `≥ 50` años en `L1253`), [`core/conversational_arbiter.py#L1325-L1350`](../../core/conversational_arbiter.py#L1325-L1350) (inyección de monumentos y relatos en disputa en `/say` y `/whisper`), [`core/kinship_engine.py`](../../core/kinship_engine.py) y [`memory/bi_temporal.py`](../../memory/bi_temporal.py).
 - **Endpoints API REST de Historia y Continuidad:** [`core/api_routes.py`](../../core/api_routes.py) (`GET /api/v2/history`, `GET /api/v2/continuity`, `GET /api/v2/historian/event`, `GET /api/v2/chronicle`).
 - **Batería Experimental y Dataset Empírico Verificado:** [`experiments/v2_aethelgard_longitudinal.py`](../../experiments/v2_aethelgard_longitudinal.py) · [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json).
 - **Suites de Tests Automatizados:** [`tests/test_bloque2_history_continuity.py`](../../tests/test_bloque2_history_continuity.py), [`tests/test_bloque12_emergent_history.py`](../../tests/test_bloque12_emergent_history.py), [`tests/test_bloque13_pfc_complete.py`](../../tests/test_bloque13_pfc_complete.py), [`tests/test_bloque16_pfc_100_closure.py`](../../tests/test_bloque16_pfc_100_closure.py), [`tests/test_bloque17_product_polish.py`](../../tests/test_bloque17_product_polish.py).
 - **Artículos relacionados:** [Artículo V2-01 — Motor Universal Multiépoca y Topología 100 % Declarativa](01_motor_multiepoca_y_topologia_declarativa.md) · [Artículo 05 (Serie v1) — Sociedad Emergente, Parentesco y Secretos ToM](../articles/05_sociedad_emergente_economia_gobernanza_parentesco_secretos_justicia.md).
+
+---
+
+[⬅️ V2-01: Motor Universal Multiépoca](01_motor_multiepoca_y_topologia_declarativa.md) · [🏠 Índice Serie V2](README.md) · [▶️ V2-03: Ciencia Autónoma y Sandbox DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [⏳ Estudios Longitudinales](estudios_longitudinales/README.md) · [📚 README Principal](../../README.md)

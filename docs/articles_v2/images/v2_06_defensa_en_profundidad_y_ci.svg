@@ -82,7 +82,7 @@
   <text x="48" y="153" class="side-t" fill="#f87171">✖ Amenazas XSS &amp; Inyección</text>
   <text x="48" y="172" class="mono" font-size="9.5" fill="#fecaca">GET /api/avatar?npc=&lt;script&gt;</text>
   <text x="48" y="188" class="mono" font-size="9.5" fill="#fecaca">onclick="fn('${esc(O'Brien)}')"</text>
-  <text x="48" y="208" class="side-s">Deflectadas en Anillo 1 (CSP + data-*)</text>
+  <text x="48" y="208" class="side-s">Bloqueadas en Anillo 1 (CSP + data-*)</text>
   <line x1="280" y1="178" x2="365" y2="218" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrRed)"/>
 
   <rect x="34" y="248" width="246" height="96" rx="8" fill="#271a09" stroke="#f59e0b" stroke-width="1.3"/>
@@ -110,7 +110,7 @@
   <rect x="900" y="132" width="246" height="104" rx="8" fill="#06281e" stroke="#10b981" stroke-width="1.4"/>
   <text x="914" y="153" class="side-t" fill="#34d399">✔ CI Multi-Versión (3.11–3.13)</text>
   <text x="914" y="173" class="ring-s">• 25 suites automatizadas + ONNX</text>
-  <text x="914" y="190" class="ring-s">• 181/181 tests pytest en verde</text>
+  <text x="914" y="190" class="ring-s">• 182/182 tests pytest en verde</text>
   <text x="914" y="207" class="ring-s">• 0 errores 500 bajo fuzzing HTTP</text>
   <text x="914" y="224" class="mono" font-size="9.5" fill="#6ee7b7">.github/workflows/ci.yml</text>
   <line x1="816" y1="226" x2="896" y2="188" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrEm)"/>

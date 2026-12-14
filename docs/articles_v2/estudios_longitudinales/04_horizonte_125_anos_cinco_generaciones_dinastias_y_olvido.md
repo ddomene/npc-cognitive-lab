@@ -4,7 +4,7 @@
 > **Horizonte:** `125 Años` (`5 Generaciones` · `4.380.000` ticks · `Año 1200 → 1325 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`CS-04_125_years`, `1.242,47 ms` compresión pura = **`9,94 ms/año`**, `48` capítulos causales, `3/3` sondas `command-a`, `0` contradicciones)
 
-[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md) · [CS-05: Horizonte 300 Años y Mundos Gemelos ➡️](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md)
+[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-05: Horizonte 300 Años y Mundos Gemelos](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
 
 ---
 
@@ -83,7 +83,7 @@ El catálogo histórico en el Año `1325` sitúa a la **`Familia Thorne`** (que 
 
 ```mermaid
 graph TD
-    R["G1 · Ronald &amp; Remedios ✝"] --> BR["G2 · Braulio ✝"]
+    R["G1 · Ronald & Remedios ✝"] --> BR["G2 · Braulio ✝"]
     R --> JA["G2 · Jarek ✝"]
     R --> NA["G2 · Nalia ✝"]
     BR --> PAU1["G3 · Pau"]
@@ -148,7 +148,7 @@ sequenceDiagram
 
 - **Implementación de `CS-04`:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py#L827-L956) (`run_cs04_125_years`).
 - **Dataset empírico oficial (`CS-04_125_years`):** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json).
-- **Motores evaluados:** [`core/generational_continuity.py`](../../../core/generational_continuity.py) (monumentos, olvido de autoría, prácticas y disputas), [`core/science_invention_engine.py`](../../../core/science_invention_engine.py) (`mark_technology_lost`, `rediscover_technology`, obsolescencia), [`core/kinship_engine.py`](../../../core/kinship_engine.py) y [`core/world_historian.py`](../../../core/world_historian.py#L474-L544) (`_build_causal_chapters`, `generate_family_history`).
+- **Motores evaluados:** [`core/generational_continuity.py`](../../../core/generational_continuity.py) (monumentos, olvido de autoría, prácticas y disputas), [`core/science_invention_engine.py`](../../../core/science_invention_engine.py) (`mark_technology_lost`, `rediscover_technology`, obsolescencia), [`core/kinship_engine.py`](../../../core/kinship_engine.py) y [`core/world_historian.py`](../../../core/world_historian.py#L474-L544) (`_build_causal_chapters`) / [`generate_family_history`](../../../core/world_historian.py#L796).
 - **Tests de cinco generaciones y redescubrimiento:** [`tests/test_bloque12_emergent_history.py`](../../../tests/test_bloque12_emergent_history.py) · [`tests/test_bloque15_historian_demo_studio.py`](../../../tests/test_bloque15_historian_demo_studio.py) · [`tests/test_bloque16_pfc_100_closure.py`](../../../tests/test_bloque16_pfc_100_closure.py).
 
 ---
@@ -174,4 +174,4 @@ sequenceDiagram
 
 ---
 
-[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md) · [CS-05: Horizonte 300 Años y Mundos Gemelos ➡️](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md)
+[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-05: Horizonte 300 Años y Mundos Gemelos](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)

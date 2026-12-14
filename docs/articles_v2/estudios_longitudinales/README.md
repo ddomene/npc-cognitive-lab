@@ -22,5 +22,5 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 
 * **Script reproducible oficial:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py) (`python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777`).
 * **Dataset empírico verificado (`all_invariants_ok = true`, `v2.1.0` con 26 sondas LLM dual en vivo, `184,7 s`):** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json).
-* **Cero datos sintéticos:** cada tabla, cifra, gráfica SVG y expediente `[evt_...]` de los 6 artículos provendrá de corridas reproducibles ejecutadas en el simulador real con semilla fija (`--seed`) y volcadas en JSON auditables.
-* **Verificación en Español primero:** cada entrega se publicará y validará primero en 🇪🇸 Español junto a sus figuras SVG y portada PNG; al completar la serie v2 completa se traducirá a 🇬🇧 English, 🇫🇷 Français y 🇩🇪 Deutsch.
+* **Cero datos sintéticos:** cada tabla, cifra, gráfica SVG y expediente `[evt_...]` de los 6 artículos proviene de corridas reproducibles ejecutadas en el simulador real con semilla fija (`--seed`) y volcadas en JSON auditables.
+* **Verificación en Español primero:** cada entrega se ha publicado y validado primero en 🇪🇸 Español junto a sus figuras y portadas SVG; al completar la revisión integral en español se traducirá a 🇬🇧 English, 🇫🇷 Français y 🇩🇪 Deutsch.

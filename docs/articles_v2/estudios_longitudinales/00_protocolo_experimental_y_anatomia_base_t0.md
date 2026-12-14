@@ -1,7 +1,7 @@
 # CS-00 · Protocolo Experimental Longitudinal y Anatomía Base de Aethelgard v2 (`T = 0`)
 
 > **Subserie de Casos de Estudio Longitudinales sobre Aethelgard v2 (`CS-00` de `05`)**  
-> **Horizonte:** `T = 0` (`Año 1200 d. C.`, `tick = 0`) · **Estado:** ✅ Publicado · **Motor:** `NPC Cognitive Lab v2.0.0` (`181/181` tests `pytest` PASS)  
+> **Horizonte:** `T = 0` (`Año 1200 d. C.`, `tick = 0`) · **Estado:** ✅ Publicado · **Motor:** `NPC Cognitive Lab v2.0.0` (`182/182` tests `pytest` PASS)  
 > **Script reproducible:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py) · **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`report_version = 2.1.0`, `seed = 2026`, `twin_seed = 7777`, `all_invariants_ok = true`)
 
 [⬅️ V2-06: Evaluación PFC §18 y Seguridad](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-01: Horizonte 90 Días (V2 vs V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Índice Serie V2](../README.md) · [🌹 Comparar con Serie V1 (90 días)](../../articles/salon_de_las_rosas/README.md) · [🏠 README Principal](../../../README.md)
@@ -40,7 +40,7 @@ Aunque **NPC Cognitive Lab v2** es un motor universal multiépoca capaz de ejecu
 | **Demografía y continuidad** | Prueba aislada de `3` años (`Art. 05`) sin herencia multicapa ni evolución cultural | Herencia en `7` capas sin clonar `SkillLibrary`, variación vocacional, monumentos con olvido de autoría, `5`–`13` generaciones | `CS-03` (`25a`), `CS-04` (`125a`), `CS-05` (`300a`) |
 | **Ciencia y economía** | Mercado territorial clima→pasos→precios con *commodities* estáticos | Motor científico 8 fases + `OpenInventionGenerator` + adopción de inventos emergentes en `CityResourceMarket` + sandbox DSL | `CS-01` → `CS-05` (`85` techs, `74` materiales) |
 | **Narración y verificación** | Resúmenes manuales / pruebas de memoria puntual (`LongMemEval` `19/20`) | `WorldHistorian (§16)`: `6` niveles × `6` estilos, Fact-Checking Gate matemático (`14/14` live `grounding = 1.0`), exportación `.html`/`.md`/`.json` | `CS-01`, `CS-03`, `CS-04`, `CS-05` |
-| **Persistencia y rendimiento** | SQLite `WAL` `30` días (`1,64 MB`), `tracemalloc` (`4,02 MB`) | SQLite `WAL` PK compuesta `300` años (`7,16 MB`, `555 ms` save / `227 ms` load), `13,91 MB` pico RAM, `52,05 ms/año` | `CS-01` → `CS-05` |
+| **Persistencia y rendimiento** | SQLite `WAL` `30` días (`1,64 MB`), `tracemalloc` (`4,02 MB`) | SQLite `WAL` PK compuesta `300` años (`7,16 MB`, `555 ms` save / `227 ms` load), `13,91 MB` pico RAM, `12,18 ms/año` (`52,05 ms/año` con `tracemalloc`) | `CS-01` → `CS-05` |
 
 ---
 
@@ -62,7 +62,7 @@ graph TD
     subgraph CORE["WorldServer en T = 0 (tick = 0 · seed = 2026)"]
         TOP["SpatialTopology<br/>(grafo 20 nodos · 30 aristas)"]
         POP["Población Inicial<br/>(205 NPCs · 205 oficios · 92 linajes)"]
-        KIN["KinshipSystem<br/>(11 matrimonios · 30 parent_links)"]
+        KIN["KinshipSystem<br/>(11 matrimonios · 30 descendientes / 47 vínculos)"]
         CONT["ContinuityEngine<br/>(4 instituciones · 2 prácticas)"]
         SCI["ScienceEngine v1.0.0<br/>(15 materiales · 5 fuentes energía)"]
         MS["MultiSocietyEngine<br/>(3 sociedades vecinas en año 1200)"]
@@ -82,13 +82,13 @@ graph TD
 La geografía de Aethelgard no es uniforme: se articula deliberadamente en **dos anillos estructurales** que condicionan las rutas comerciales, el impacto de tormentas sobre precios y la dispersión demográfica a lo largo de tres siglos (Figura 1):
 
 ![Fig. 1: Anatomía Territorial de Aethelgard en T = 0 (20 Biomas, 162 Salas, 100 Solares y 205 NPCs)](images/cs_00_fig01_anatomia_territorial_20_biomas.svg)
-*Figura 1: Distribución exacta de residentes (`205`), salas (`162`) y solares construibles (`100`) en los 20 biomas de Aethelgard en `T = 0`. Los 12 biomas núcleo (azul) concentran el `89,8 %` de la población y el `100 %` de los solares urbanos/productivos; los 8 biomas de frontera (ámbar) actúan como enclaves remotos y reservas de recursos.*
+*Figura 1: Distribución exacta de residentes (`205`), salas (`162`) y solares construibles (`100`) en los 20 biomas de Aethelgard en `T = 0`. Los 12 biomas núcleo (azul) concentran el `91,2 %` de la población (`187` NPCs) y el `100 %` de los solares urbanos/productivos; los 8 biomas de frontera (ámbar) actúan como enclaves remotos (`18` NPCs, `8,8 %`) y reservas de recursos.*
 
 | Anillo territorial | Biomas incluidos | Salas (`Σ=162`) | Solares (`Σ=100`) | NPCs en `T=0` (`Σ=205`) | Papel sistémico en la simulación |
 |---|---|---:|---:|---:|---|
 | **Hub Central (`1`)** | `valle` (*Poblado del Valle — Oakhaven*) | `14` | `9` | **`27`** (`13,2 %`) | Plaza mayor, asamblea legislativa, mercado central y nodo de convergencia de pasos |
-| **Anillo Núcleo (`11`)** | `costa` (`20`), `bosque` (`19`), `granja` (`18`), `cantera` (`16`), `volcan` (`16`), `lago` (`15`), `desierto` (`15`), `montana` (`14`), `pantano` (`14`), `isla` (`10`), `subterraneo` (`3`) | `119` | `91` | **`157`** (`76,6 %`) | Abastecimiento primario (`trigo`, `harina`, `madera_roble`, minerales) y expansión inmobiliaria (`8–9` solares c/u) |
-| **Anillo Frontera (`8`)** | `fiordos` (`3`), `ceniza` (`3`), `monolitos` (`3`), `tundra` (`3`), `delta` (`2`), `canon` (`2`), `estepa` (`1`), `selva` (`1`) | `29` | `0` | **`21`** (`10,2 %`) | Zonas periféricas de baja densidad (`3–4` salas c/u), rutas largas y difusión retardada de innovaciones y rumores |
+| **Anillo Núcleo (`11`)** | `costa` (`20`), `bosque` (`19`), `granja` (`18`), `cantera` (`16`), `volcan` (`16`), `lago` (`15`), `desierto` (`15`), `montana` (`14`), `pantano` (`14`), `isla` (`10`), `subterraneo` (`3`) | `119` | `91` | **`160`** (`78,0 %`) | Abastecimiento primario (`trigo`, `harina`, `madera_roble`, minerales) y expansión inmobiliaria (`8–9` solares c/u) |
+| **Anillo Frontera (`8`)** | `fiordos` (`3`), `ceniza` (`3`), `monolitos` (`3`), `tundra` (`3`), `delta` (`2`), `canon` (`2`), `estepa` (`1`), `selva` (`1`) | `29` | `0` | **`18`** (`8,8 %`) | Zonas periféricas de baja densidad (`3–4` salas c/u), rutas largas y difusión retardada de innovaciones y rumores |
 | **Total Aethelgard** | **`20` biomas conectados por `30` `SpatialPass`** | **`162`** | **`100`** | **`205`** (`100 %`) | Topología 100 % declarativa sin recuentos fijos |
 
 ### 2.3 Demografía, Facciones, Instituciones y Linajes Fundacionales en `T = 0`
@@ -99,7 +99,7 @@ La geografía de Aethelgard no es uniforme: se articula deliberadamente en **dos
 Los parámetros exactos del censo `T = 0` garantizan diversidad ocupacional y viabilidad demográfica sin requerir intervenciones artificiales en horizontes multicentenarios:
 
 - **Cohorte demográfica inicial (`205` NPCs):** rango de edad `18–68` años (**media `38,04` años**): `18–29` años (`63` · `30,7 %`), `30–44` años (`75` · `36,6 %`), `45–59` años (`57` · `27,8 %`) y `60–68` años (`10` · `4,9 %`); estadios vitales `203` adultos y `2` ancianos; género `120` masculino (`58,5 %`) y `85` femenino (`41,5 %`); ritmos circadianos **`180` diurnos (`87,8 %`) y `25` nocturnos (`12,2 %`)** (incluyendo el ecosistema nocturno del Salón de las Rosas estudiado en la Serie V1).
-- **Ocupación y parentesco fundacional:** **`205` oficios únicos (`100 %` especialización inicial)** agrupados en **`92` familias y comunidades** (encabezadas por `Familia Thorne` con `7` miembros, seguida por `Beaumont`, `Sterling`, `Vane`, `Al-Khatib`, `Frostborn` y `Comunidad El Roble` con `6` miembros cada una), **`11` matrimonios activos (`22` casados / `183` solteros)** y **`30` vínculos parentales** pre-registrados en `KinshipSystem`.
+- **Ocupación y parentesco fundacional:** **`205` oficios únicos (`100 %` especialización inicial)** agrupados en **`92` familias y comunidades** (encabezadas por `Familia Thorne` con `7` miembros, seguida por `Beaumont`, `Sterling`, `Vane`, `Al-Khatib`, `Frostborn` y `Comunidad El Roble` con `6` miembros cada una), **`11` matrimonios activos (`22` casados / `183` solteros)** y **`30` descendientes con filiación (`47` vínculos parentales)** pre-registrados en `KinshipSystem`.
 - **Equilibrio político e institucional (`T = 0`):**
   - *Facciones:* `Gremio de Artesanos y Obradores del Valle` (**`148`**, `72,2 %`), `Cámara Mercantil y Aduanas de Bahiagris` (**`27`**, `13,2 %`), `Guardia Comarcal y Patrulla de Pasos` (**`18`**, `8,8 %`) y `Círculo Erudito y Sacerdotal del Alba` (**`12`**, `5,9 %`).
   - *Instituciones fundacionales (`4` activas):* `Gremio de Obradores de Oakhaven` (`guild`), `Academia de Gramática y Tratados` (`school`), `Archivo del Templo del Alba` (`archive`) y `Cámara Mercantil de Bahiagris` (`chamber`).
@@ -110,7 +110,7 @@ Los parámetros exactos del censo `T = 0` garantizan diversidad ocupacional y vi
 
 ## 3. Protocolo Experimental Longitudinal, Semillas y Contrato de Invariantes
 
-Todo el estudio longitudinal de la Parte II se ejecuta mediante un único guión determinista y auditable ([`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py), `1.493` líneas) siguiendo las directrices del protocolo ODD (*Overview, Design concepts, Details*; Grimm et al., 2020) y los principios FAIR de reproducibilidad computacional (Wilkinson et al., 2016; Sandve et al., 2013).
+Todo el estudio longitudinal de la Parte II se ejecuta mediante un único guion determinista y auditable ([`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py), `1.493` líneas) siguiendo las directrices del protocolo ODD (*Overview, Design concepts, Details*; Grimm et al., 2020) y los principios FAIR de reproducibilidad computacional (Wilkinson et al., 2016; Sandve et al., 2013).
 
 ![Fig. 3: Protocolo Experimental Longitudinal (CS-00 → CS-05) y 7 Mundos Declarativos](images/cs_00_fig03_protocolo_longitudinal_y_ecosistema_7_mundos.svg)
 *Figura 3: Panel A: escalera logarítmica de los 6 hitos experimentales desde `T = 0` hasta `300` años (`10,51` millones de ticks) con bifurcación al Mundo Gemelo (`twin_seed = 7777`). Panel B: inventario comparativo de los 7 paquetes declarativos cargados en `CS-00`, situando a Aethelgard (`205` NPCs) dentro del ecosistema universal multiépoca y multi-sociedad.*
@@ -120,14 +120,14 @@ Todo el estudio longitudinal de la Parte II se ejecuta mediante un único guión
 ```mermaid
 flowchart LR
     CLI["CLI: python -m experiments.v2_aethelgard_longitudinal<br/>--seed 2026 --twin-seed 7777 [--use-live-llm]"] --> C0["CS-00 (T=0)<br/>Anatomía + 4 Épocas<br/>+ 7 Mundos (4,27 s)"]
-    C0 --> C1["CS-01 (90d · 8.640t)<br/>Cadena §18.2 + Diálogo<br/>+ 6 Estilos LLM"]
+    C0 --> C1["CS-01 (90d · 8.832t)<br/>Cadena §18.2 + Diálogo<br/>+ 6 Estilos LLM"]
     C1 --> C2["CS-02 (1a · 365d)<br/>Serie M0..M12 +<br/>Invariancia 53w=13m=1y"]
-    C2 --> C3["CS-03 (25a · 1G)<br/>Herencia 7 capas +<br/>3 Sondas LLM"]
-    C3 --> C4["CS-04 (125a · 5G)<br/>Monumentos + Olvido +<br/>2 Sondas LLM"]
-    C4 --> C5["CS-05 (300a · 3 Siglos)<br/>Archivo 1.900 + SQLite +<br/>3 LLM + Twin seed=7777"]
+    C2 --> C3["CS-03 (25a · 1G)<br/>Herencia 7 capas +<br/>4 Sondas LLM (3 crón. + 1 diál.)"]
+    C3 --> C4["CS-04 (125a · 5G)<br/>Monumentos + Olvido +<br/>3 Sondas LLM (2 crón. + 1 diál.)"]
+    C4 --> C5["CS-05 (300a · 3 Siglos)<br/>Archivo 1.900 + SQLite +<br/>4 LLM + Twin seed=7777"]
     C5 --> CC["Bloques Transversales<br/>4 Regímenes + DSL +<br/>switch_era + Gate"]
     CC --> GATE{"Verificador de<br/>12 Invariantes Duros"}
-    GATE -- "all_invariants_ok = true" --> OUT["data/v2_aethelgard_longitudinal_report.json<br/>(187.520 bytes · 0 secretos)"]
+    GATE -- "all_invariants_ok = true" --> OUT["data/v2_aethelgard_longitudinal_report.json<br/>(~193 KB · 0 secretos)"]
 ```
 
 Cada uno de los horizontes (`CS-01`..`CS-05`) construye un **`WorldServer` completamente nuevo** en `T = 0` con `random.seed(seed)` explícito antes de avanzar el reloj. Cuando se activa `--use-live-llm`, `LiveLLMConfig` (`core/llm_client.py`) conecta el enrutador dual contra el proveedor local OpenAI-compatible (`http://127.0.0.1:31415/v1`):
@@ -239,4 +239,4 @@ python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777 \
 
 ---
 
-[⬅️ V2-06: Evaluación PFC §18 y Seguridad](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-01: Horizonte 90 Días (V2 vs V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ V2-06: Evaluación PFC §18 y Seguridad](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-01: Horizonte 90 Días (V2 vs V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Índice Serie V2](../README.md) · [🌹 Comparar con Serie V1 (90 días)](../../articles/salon_de_las_rosas/README.md) · [🏠 README Principal](../../../README.md)

@@ -156,5 +156,5 @@
 
   <rect x="616" y="534" width="524" height="50" rx="7" fill="#08241d" stroke="#10b981" stroke-opacity="0.7"/>
   <text x="628" y="554" fill="#6ee7b7" font-size="11" font-weight="700">Verificación de invariantes generacionales en todos los horizontes (CS-01 → CS-05):</text>
-  <text x="628" y="572" fill="#d1fae5" font-size="10.5">zero_auto_cloned_skills = True  ·  broken_causal_edges = 0  ·  biographical_contradictions = 0  ·  grounding = 1.00</text>
+  <text x="628" y="572" fill="#d1fae5" font-size="9.3">zero_auto_cloned_skills = True · broken_causal_edges = 0 · contradictions = 0 · grounding = 1.00</text>
 </svg>

@@ -5,7 +5,7 @@
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Documentación Científica Integral (Artículo **V2-01** de 06)  
 > **Versión de arquitectura auditada:** Motor `ENGINE_VERSION = 2.0.0` · `SCHEMA_VERSION = 2` (Bloques `0–18`)  
-> **Estado de verificación:** `181/181` tests `pytest` en verde · `all_invariants_ok = true` · Dataset empírico reproducible en [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`seed=2026`, `twin_seed=7777`)
+> **Estado de verificación:** `182/182` tests `pytest` en verde · `all_invariants_ok = true` · Dataset empírico reproducible en [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`seed=2026`, `twin_seed=7777`)
 
 ![Portada editorial de NPC Cognitive Lab v2.0 — Cuatro civilizaciones históricas operando sobre un mismo sustrato topológico y cognitivo universal](images/v2_01_portada_motor_multiepoca.jpg)
 
@@ -155,7 +155,7 @@ En lugar de sentencias `if/elif` dispersas por el código, [`EraPackage`](../../
 1. **Asignación determinista de facciones ([`assign_faction_for_role()`](../../core/era_engine.py#L125-L148)):** evalúa en cascada (a) coincidencias de palabras clave del oficio (`role_keywords`), (b) biomas preferentes con lista de exclusiones (`biome_defaults` / `biome_exclude_role_keywords`, p. ej. evitando clasificar panaderos costeros como aduaneros), y (c) facción marcada como `is_default`. Así, el mismo algoritmo asigna un alfarero de `100 d. C.` al `colegio_artesanos`, un panadero de `1200` al `gremio_artesanos`, una ingeniera de `2026` al `sindicato_tecnico` y una biotecnóloga de `2500` al `cuerpo_ingenieria_orbital`.
 2. **Proyección de perfiles de comunicación ([`get_communication_profile()`](../../core/era_engine.py#L156-L171)):** deriva automáticamente desde `communication_mobility.channels` si la época posee difusión inter-regional instantánea (`cross_region_enabled`), cuántos saltos topológicos recorre cada pulso de noticias (`max_hops_per_pulse ∈ {1, 2, 4}`) y cuál es la fidelidad de transmisión frente a distorsión por rumor (`fidelity ∈ {0.78, 0.88, 0.96}`).
 3. **Proyección de perfiles de movilidad ([`get_travel_profile()`](../../core/era_engine.py#L173-L186)):** computa multiplicador de velocidad (`speed_multiplier`), factor de coste (`cost_factor`) y **resistencia climática** (`weather_resilience ∈ [0.10, 0.90]`), que atenúa físicamente la probabilidad de bloqueo de rutas en `get_spatial_map()` según la infraestructura de la época.
-4. **Inyección de léxico y divisa ([`era_terms()`](../../core/era_engine.py#L853-L874)):** expone `world_name`, `settlement_name`, `currency_symbol`, `currency_name`, `assembly_label`, `social_hub_label` y `guild_label`, usados tanto por el motor de prompts de [`core/llm_client.py`](../../core/llm_client.py#L843-L847) como por `CityResourceMarket` y los reportes del Historiador.
+4. **Inyección de léxico y divisa ([`era_terms()`](../../core/era_engine.py#L853-L874)):** expone `world_name`, `settlement_name`, `currency_symbol`, `currency_name`, `assembly_label`, `social_hub_label` y `guild_label` para los motores de simulación, economía, parentesco y servicios, complementado por el contexto de época (`era_id`/`era_name`/`currency_name`) inyectado en los prompts de [`core/llm_client.py`](../../core/llm_client.py#L915-L919), `CityResourceMarket` y los reportes del Historiador.
 
 ---
 
@@ -166,7 +166,7 @@ El registro [`EraRegistry`](../../core/era_engine.py#L730-L850) descubre dinámi
 | Dimensión Operativa | Antigüedad Clásica (`antiquity_100ce`) | Plena Edad Media (`aethelgard_medieval`) | Era Contemporánea (`contemporary_2026`) | Era Orbital (`future_2500`) |
 | :--- | :---: | :---: | :---: | :---: |
 | **Escenario por defecto** | `ostia_nova_100ce` | `aethelgard_oakhaven_1200` | `metropolis_nova_2026` | `estacion_helios_2500` |
-| **Año inicial / Sufijo** | `100 d. C.` | `1200 d. C.` | `2026 d. C.` | `2500 d. C.` |
+| **Año inicial / Sufijo** | `100 d. C.` | `1200 d. C.` | `2026` *(sin sufijo)* | `2500 E.O.` *(Era Orbital)* |
 | **Divisa (`CurrencySpec`)** | Denarios (`DN`) | Monedas de Plata (`MP`) | Euros (`EUR`) | Créditos Solares (`CS`) |
 | **Gobernanza (`social_norms`)** | `senado_y_asamblea_civica` | `asamblea_comunal_gremial` | `consejo_municipal_abierto` | `asamblea_participativa_digital` |
 | **Régimen de herencia** | `equal_split` | `primogeniture` | `equal_split` | `communal_trust` |
@@ -281,7 +281,7 @@ Para no romper ninguna de las 36 rutas GET / 36 rutas POST heredadas de la Serie
 Además, la topología **no queda congelada tras el arranque**. Un mundo en ejecución puede crecer dinámicamente en caliente mediante [`add_biome_to_world()`](../../core/services/era_world_service.py#L359-L364), [`add_location_to_world()`](../../core/services/era_world_service.py#L367-L383) y [`add_plot_to_world()`](../../core/services/era_world_service.py#L386-L403), sincronizando automáticamente el motor microclimático (`ws.chronos.sync_biome(node.id)`). Y gracias al endurecimiento **H5 del Bloque 18** en [`memory/persistence.py`](../../memory/persistence.py) (verificado por `test_h5_cross_era_sqlite_syncs_market_calendar_and_expanded_topology` en [`tests/test_bloque18_security_and_bugfixes.py`](../../tests/test_bloque18_security_and_bugfixes.py#L289-L350)), guardar un mundo de `future_2500` con un bioma recién expandido (`orbita_baja`) y recargarlo sobre un servidor iniciado en `aethelgard_medieval` reconstruye íntegramente:
 - La época (`future_2500`), el calendario (`ticks_per_day`, `days_per_year`) y la divisa del mercado (`CS`).
 - Los biomas y pasos expandidos en caliente (`ws.topology`) y las salas/solares creados dinámicamente.
-- La integridad completa de eventos activos y archivados (confirmada en `CS-01` Día 75 con `904,0 KB` e `invariant_ok = true`, y en `CS-05` Año `1500` con `3 100` eventos y `1 900` archivados íntegros tras ida y vuelta SQLite).
+- La integridad completa de eventos activos y archivados (confirmada en `CS-01` Día 75 con `1 676,0 KB` e `invariant_ok = true`, y en `CS-05` Año `1500` con `3 100` eventos y `1 900` archivados íntegros tras ida y vuelta SQLite).
 
 ---
 
@@ -365,7 +365,7 @@ La arquitectura multiépoca y declarativa está expuesta de forma homogénea en 
 Cualquier investigador puede reproducir de extremo a extremo todas las métricas, tablas y trazas de este artículo sin hardware especializado ni dependencias en la nube:
 
 ```bash
-# 1. Validar los 181 tests de regresión (35 módulos; los 2 módulos ONNX se ejecutan aislados en Windows)
+# 1. Validar los 182 tests de regresión (35 módulos; los 2 módulos ONNX se ejecutan aislados en Windows)
 python -m pytest tests --ignore=tests/test_phase2_research.py --ignore=tests/test_phase8_health_justice_and_eval.py -q
 python -m pytest tests/test_phase2_research.py -q
 python -m pytest tests/test_phase8_health_justice_and_eval.py -q
@@ -388,10 +388,10 @@ El paso de un mundo medieval fijo a un motor universal declarativo abre pregunta
 1. **Paridad de densidad poblacional entre escenarios:** mientras `aethelgard_oakhaven_1200` cuenta con `205` NPCs y `162` salas cuidadosamente biografiadas, los tres escenarios alternativos (`ostia_nova_100ce`, `metropolis_nova_2026`, `estacion_helios_2500`) y las tres sociedades vecinas se distribuyen como *paquetes de arranque compacto* (`6–12` NPCs) pensados para pruebas ágiles de mecanismo y crecimiento demográfico; cualquier investigación demográfica de larga duración sobre ellas puede escalar su población inicial editando únicamente sus `npcs.json` sin tocar el motor.
 2. **Coexistencia regional ordenada por lista:** en la versión actual, [`advance_era_coexistence()`](../../core/services/era_world_service.py#L147-L187) promueve regiones tradicionales en orden determinista del catálogo territorial; una extensión natural futura consistirá en ponderar la onda de difusión directamente por distancia geodésica BFS en `ws.topology` y volumen comercial bilateral entre biomas.
 3. **Puente hacia los artículos siguientes de la Serie v2:**
-   - **[V2-02](README.md)** diseccionará cómo sobre este motor universal operan el grafo causal `WorldHistoryEngine`, las percepciones divergentes (propaganda/rumor) y la continuidad generacional en 7 capas (herencia por régimen sin clonar `SkillLibrary`, monumentos con olvido de autoría y evolución institucional).
-   - **[V2-03](README.md)** abordará la ciencia autónoma en 3 capas, la invención composable y el sandbox DSL de reglas físicas.
-   - **[V2-04](README.md)** analizará la simulación multiescala (`tick → century`), la invariancia de ritmo temporal (`53×week == 1×year`) y el ecosistema multi-sociedad sobre `soc_forja_alta`, `soc_valle_fluvial` y `soc_isla_bruma`.
-   - **[V2-05](README.md)** y **[V2-06](README.md)** documentarán respectivamente el **Historiador del Mundo (§16)** (`14/14` crónicas `llm_verified` aceptadas en vivo con `grounding = 1,00`) y el endurecimiento forense de seguridad y evaluación PFC §18.
+   - **[V2-02](02_historia_causal_percepciones_y_continuidad_generacional.md)** disecciona cómo sobre este motor universal operan el grafo causal `WorldHistoryEngine`, las percepciones divergentes (propaganda/rumor) y la continuidad generacional en 7 capas (herencia por régimen sin clonar `SkillLibrary`, monumentos con olvido de autoría y evolución institucional).
+   - **[V2-03](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)** aborda la ciencia autónoma en 3 capas, la invención composable y el sandbox DSL de reglas físicas.
+   - **[V2-04](04_simulacion_multiescala_transiciones_y_multi_sociedad.md)** analiza la simulación multiescala (`tick → century`), la invariancia de ritmo temporal (`53×week == 1×year`) y el ecosistema multi-sociedad sobre `soc_forja_alta`, `soc_valle_fluvial` y `soc_isla_bruma`.
+   - **[V2-05](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** y **[V2-06](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md)** documentan respectivamente el **Historiador del Mundo (§16)** (`14/14` crónicas `llm_verified` aceptadas en vivo con `grounding = 1,00`) y el endurecimiento forense de seguridad y evaluación PFC §18.
    - En paralelo, la **[Subserie Longitudinal sobre Aethelgard (`CS-00`–`CS-05`)](estudios_longitudinales/README.md)** aplicará este motor desde `T=0` y `90 días` (comparativa directa contra la Serie v1) hasta `300 años` y Mundos Gemelos.
 
 ---
@@ -432,3 +432,7 @@ El paso de un mundo medieval fijo a un motor universal declarativo abre pregunta
 - **Script Experimental y Dataset Empírico Oficial:** [`experiments/v2_aethelgard_longitudinal.py`](../../experiments/v2_aethelgard_longitudinal.py) · [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json).
 - **Suites de Tests Automatizados de Verificación:** [`tests/test_bloque10_dynamic_worlds.py`](../../tests/test_bloque10_dynamic_worlds.py), [`tests/test_v2_api_cli.py`](../../tests/test_v2_api_cli.py), [`tests/test_bloque18_security_and_bugfixes.py`](../../tests/test_bloque18_security_and_bugfixes.py).
 - **Contexto previo de la Serie v1:** [Artículo 01 — Arquitectura Cognitiva Desacoplada (Aethelgard v40)](../articles/01_introduccion_arquitectura_cognitiva_desacoplada.md) · [Compendio bibliográfico de memoria NPC (`fuentes_memoria_npc.txt`)](../../fuentes_memoria_npc.txt).
+
+---
+
+[🏠 Índice Serie V2](README.md) · [▶️ V2-02: Historia Causal y Continuidad en 7 Capas](02_historia_causal_percepciones_y_continuidad_generacional.md) · [⏳ Estudios Longitudinales (90d → 300a)](estudios_longitudinales/README.md) · [📚 README Principal](../../README.md)

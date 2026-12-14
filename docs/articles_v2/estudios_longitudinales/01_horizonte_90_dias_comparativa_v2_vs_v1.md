@@ -105,7 +105,7 @@ flowchart LR
 Para validar que la integración histórica v2 mejora la calidad cognitiva real —y no solo las plantillas deterministas—, `CS-01` ejecuta un circuito completo de **`6` sondas cognitivas en vivo** más **`6` crónicas del Historiador** usando el Enrutador Dual (`command-a` primario + `command-r7b` rápido en FreeLLMAPI, `dual_forced`).
 
 ![Fig. 2: Bucle Cognitivo Completo en Vivo (Dual LLM) y Salto Léxico TTR en CS-01](images/cs_01_fig02_bucle_cognitivo_vivo_dual_llm_d45_d90.svg)
-*Figura 2: Panel A: latencia y anclaje histórico de las 6 sondas cognitivas en vivo (`19,70 s` combinados). Panel B: salto de riqueza léxica (TTR) frente al modo heurístico y frente a V1 `Gemma 4`, acompañado de la telemetría real del Enrutador Dual (`command-a` `74,2 tok/s` y `command-r7b` `75,8 tok/s` con `0` fallbacks).*
+*Figura 2: Panel A: latencia y anclaje histórico de las 6 sondas cognitivas en vivo (`19,70 s` combinados). Panel B: salto de riqueza léxica (TTR) frente al modo heurístico y frente a V1 `Gemma 4`, acompañado de la telemetría real del Enrutador Dual (`command-a` `74,2 tok/s` y `command-r7b` `75,8 tok/s` con `0` fallbacks en ambos modelos; `2` fallbacks previos ocurrieron durante el arranque sobre `google/gemma-4-e2b`).*
 
 ```mermaid
 sequenceDiagram
@@ -156,7 +156,7 @@ Siguiendo el mismo estándar crítico inaugurado en *El Salón de las Rosas* (V1
 Al cierre del Día 90, los `20` eventos acumulados conforman un corpus suficientemente heterogéneo —**`8` tipos distintos**, **`11` fuentes** y **`2` bandas de certeza** (`18` `hecho_confirmado` = `90 %` y `2` `rumor_o_indicio` = `10 %`)— para evaluar los `6` estilos del Historiador del Mundo tanto en modo determinista como con `command-a` verificado por el Fact-Checking Gate (Figura 3).
 
 ![Fig. 3: Auditoría de 6 Estilos del Historiador, Diversidad Histórica y Persistencia SQLite D75](images/cs_01_fig03_seis_estilos_historiador_y_persistencia_d75.svg)
-*Figura 3: Panel A: comparación directa entre las 6 plantillas deterministas (`20` citas c/u) y sus 6 homólogas en vivo con `command-a` (`6/6` Gate PASS, `grounding = 1.00`, salto TTR medio del `+88,0 %`). Panel B: distribución de los 8 tipos de evento, bandas de certeza epistémica (`90 %` confirmado / `10 %` rumor) y sonda SQLite del Día 75 (`1.676 KB`).*
+*Figura 3: Panel A: comparación directa entre las 6 plantillas deterministas (`20` citas c/u en auditoría global) y sus 6 homólogas en vivo con `command-a` (`6/6` Gate PASS, `grounding = 1.00`, salto TTR medio del `+88,0 %`). Panel B: distribución de los 8 tipos de evento, bandas de certeza epistémica (`90 %` confirmado / `10 %` rumor) y sonda SQLite del Día 75 (`1.676,0 KB`).*
 
 ```mermaid
 graph TD
@@ -173,11 +173,13 @@ graph TD
 | Estilo editorial (`CS-01` · Año `1200`) | Nivel / Sujeto | Determinista (citas / chars / TTR) | `command-a` Verificado (citas / chars / TTR) | Ganancia TTR | Latencia | Gate |
 |---|---|---:|---:|---:|---:|---|
 | **`cronica`** | `global` | `20` / `5.765` / `0,2674` | `17` / `1.525` / **`0,5741`** | **`+114,7 %`** | `7.476,20 ms` | ✅ `1.00` |
-| **`biografia`** | `biography` / `Bruno` | `20` / `3.757` / `0,3825` | `9` / `1.448` / **`0,6050`** | **`+58,2 %`** | `7.425,80 ms` | ✅ `1.00` |
+| **`biografia`** | `biography` / `Bruno` | `20*` / `3.757` / `0,3825` | `9` / `1.448` / **`0,6050`** | **`+58,2 %`** | `7.425,80 ms` | ✅ `1.00` |
 | **`informe`** | `global` | `20` / `6.174` / `0,2849` | `13` / `1.704` / **`0,5656`** | **`+98,5 %`** | `10.545,65 ms` | ✅ `1.00` |
-| **`genealogia`** | `family` / `Familia Miller` | `20` / `3.762` / `0,3592` | `9` / `1.671` / **`0,5579`** | **`+55,3 %`** | `7.133,49 ms` | ✅ `1.00` |
-| **`historia_regional`** | `local` / `valle` | `20` / `4.346` / `0,2694` | `15` / `1.666` / **`0,5720`** | **`+112,3 %`** | `12.890,26 ms` | ✅ `1.00` |
+| **`genealogia`** | `family` / `Familia Miller` | `20*` / `3.762` / `0,3592` | `9` / `1.671` / **`0,5579`** | **`+55,3 %`** | `7.133,49 ms` | ✅ `1.00` |
+| **`historia_regional`** | `local` / `valle` | `20*` / `4.346` / `0,2694` | `15` / `1.666` / **`0,5720`** | **`+112,3 %`** | `12.890,26 ms` | ✅ `1.00` |
 | **`resumen_politico`** | `global` | `20` / `5.990` / `0,2773` | `18` / `1.501` / **`0,5865`** | **`+111,5 %`** | `7.396,38 ms` | ✅ `1.00` |
+
+*\*Nota:* `20*` corresponde a la auditoría determinista global de los 6 estilos (`historian_six_styles_audit`, longitudes `5.945` / `5.992` / `5.962` caracteres); las columnas `chars` y `TTR` deterministas reflejan la plantilla específica filtrada por sujeto/región contrastada directamente con `command-a` (`historian_six_styles_live_llm`).
 
 Por último, la sonda **`sqlite_day75_probe`** confirma la paridad absoluta de persistencia frente a V1: con `1.676,0 KB` (`1,64 MB` en disco), `save_world` se completa en `195,14 ms` y `load_world` en `125,34 ms`, restaurando intactos los `20/20` eventos, los `205` NPCs y la divisa `MP` (`invariant_ok = true`).
 
@@ -213,4 +215,4 @@ Por último, la sonda **`sqlite_day75_probe`** confirma la paridad absoluta de p
 
 ---
 
-[⬅️ CS-00: Protocolo Base (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-00: Protocolo Base (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Índice Serie V2](../README.md) · [🌹 Serie V1 (90 días)](../../articles/salon_de_las_rosas/README.md) · [🏠 README Principal](../../../README.md)

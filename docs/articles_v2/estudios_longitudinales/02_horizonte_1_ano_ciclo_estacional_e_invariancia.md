@@ -20,7 +20,7 @@ Mientras `CS-01` (`90 días`) validó la equivalencia y superioridad directa de 
 El caso de estudio **`CS-02` (`1 Año` = `365 días` = `35.040` ticks)** cierra ese eslabón mediante dos experimentos complementarios completamente orgánicos (sin intervenciones ni crisis forzadas) ejecutados en **`160,85 ms`** totales (`seed = 2026`):
 
 1. **Ciclo estacional mensual completo (`M0 → M12`):** `12` pasos `month` (`30` días c/u) más `5` pasos `day` completan los `365` días solares exactos (`Año 1200 → 1201`) en **`18,27 ms` de compresión pura (`18,31 ms/año`, `0` agentes hidratados en RAM)**, proyectando apenas `457,75 ms` para una generación completa de `25` años. El año exhibe una estacionalidad climática orgánica clara (`8` shocks de rutas en invierno/primavera/otoño frente a **`0` crisis durante la calma estival `M7–M9`**) y culmina en `M12` (`T-35040`) con el primer matrimonio orgánico (`11 → 12`) y el primer nacimiento (`205 → 206`).
-2. **Prueba controlada de invariancia de ritmo temporal (PFC §15.4):** tres mundos frescos idénticos avanzados mediante **`53×week`** (`35.616` ticks, `32,30 ms`), **`13×month`** (`37.440` ticks, `34,28 ms`) y **`1×year`** (`35.040` ticks, `34,34 ms`) convergen a un resultado **bit-idéntico** (`calendar_year_end = 1201`, `annual_pulse_counter = 1`, `population_end = 206`, `births = 1`, `deaths = 0`, `marriages = 0`, varianza de latencia `< 6,3 %`), verificando `invariance_ok = true`.
+2. **Prueba controlada de invariancia de ritmo temporal (PFC §15.4):** tres mundos frescos idénticos avanzados mediante **`53×week`** (`35.616` ticks, `32,30 ms`), **`13×month`** (`37.440` ticks, `34,28 ms`) y **`1×year`** (`35.040` ticks, `34,34 ms`) convergen a un resultado **bit-idéntico** (`calendar_year_end = 1201`, `annual_pulse_counter = 1`, `population_end = 206`, `births = 1`, `deaths = 0`, `marriages = 0`, dispersión relativa de latencia `6,32 %` (`< 6,4 %`)), verificando `invariance_ok = true`.
 3. **Honestidad estructural sin guionización:** los `11` eventos registrados en `M0..M12` (`4` tipos, `7` fuentes heterogéneas, `100 %` `hecho_confirmado`) carecen deliberadamente de aristas causales artificiales (`causal_edges = 0`), monumentos forzados (`0`) o saltos tecnológicos prematuros (`0`), manteniendo `0` contradicciones biográficas y `grounding_score = 1.0000` (`11/11` citas verificadas).
 
 ---
@@ -91,7 +91,7 @@ Tres propiedades clave destacan en esta serie mensual:
 La contribución metodológica más exigente de `CS-02` es `rhythm_invariance_test`: demostrar experimentalmente que el destino demográfico de una civilización **no depende de si el investigador elige avanzar con granularidad semanal, mensual o anual**.
 
 ![Fig. 2: Prueba Controlada de Invariancia de Ritmo Temporal (53xweek vs 13xmonth vs 1xyear)](images/cs_02_fig02_prueba_invariancia_ritmo_temporal.svg)
-*Figura 2: Panel A: tiempos de ejecución prácticamente idénticos (`32,30–34,34 ms`, dispersión `< 6,3 %`) en las tres ramas de prueba, junto a la explicación de los dos errores clásicos que elimina `_pending_annual_ticks`. Panel B: matriz de convergencia bit-idéntica en las siete variables de estado.*
+*Figura 2: Panel A: tiempos de ejecución prácticamente idénticos (`32,30–34,34 ms`, dispersión relativa `6,32 %` / `< 6,4 %`) en las tres ramas de prueba, junto a la explicación de los dos errores clásicos que elimina `_pending_annual_ticks`. Panel B: matriz de convergencia bit-idéntica en las siete variables de estado.*
 
 ```mermaid
 sequenceDiagram
@@ -120,7 +120,7 @@ sequenceDiagram
 | **Fallecimientos (`deaths_count`)** | **`0`** | **`0`** | **`0`** | ✅ **Idéntico (`100 %`)** |
 | **Matrimonios en el pulso (`marriages_count`)** | **`0`** | **`0`** | **`0`** | ✅ **Idéntico (`100 %`)** |
 | **Tecnologías emergentes (`technologies_count`)** | **`0`** | **`0`** | **`0`** | ✅ **Idéntico (`100 %`)** |
-| **Tiempo de reloj (`elapsed_ms`)** | **`32,30 ms`** | **`34,28 ms`** | **`34,34 ms`** | ✅ **$\Delta < 6{,}3\,\%$ ($O(1)$/año)** |
+| **Tiempo de reloj (`elapsed_ms`)** | **`32,30 ms`** | **`34,28 ms`** | **`34,34 ms`** | ✅ **$\Delta = 6{,}32\,\%$ ($O(1)$/año)** |
 
 **Nota de determinismo fino sobre matrimonios (`1` en `M12` vs. `0` en la prueba de invariancia):** la comparación revela un detalle elegante de trazabilidad de semillas. En la serie mensual `M0..M12`, el paso de cierre `5×day` recibió `seed = 2026 + 365 = 2391` (generando la boda `Leoncio–Tressa`), mientras que las tres ramas de `rhythm_invariance_test` recibieron exactamente la misma semilla `seed = 2026` —y las tres reprodujeron bit a bit el mismo resultado (`0` bodas, `1` nacimiento, `206` NPCs). Esto demuestra que la variabilidad depende exclusivamente de la semilla explícita y nunca del tamaño del paso temporal.
 
@@ -129,7 +129,7 @@ sequenceDiagram
 ## 4. Perfil PFC §18.1 al Año 1 y Lectura Honesta de los Ceros Orgánicos
 
 ![Fig. 3: Perfil PFC §18.1 en Año 1 y Contraste Honesto CS-01 vs. CS-02 vs. CS-03](images/cs_02_fig03_perfil_pfc_1_ano_y_puente_multiescala.svg)
-*Figura 3: Panel A: distribución de los 4 tipos de evento orgánicos, `100 %` de certeza confirmada (`11/11`) y hitos verificados en `M12`. Panel B: contraste honesto entre el diseño con pruebas dirigidas de `CS-01`, el año puramente orgánico de `CS-02` y el despegue generacional de `CS-03` (`25` años).*
+*Figura 3: Panel A: distribución de los 4 tipos de evento orgánicos, `100 %` de certeza confirmada (`11/11`) e hitos verificados en `M12`. Panel B: contraste honesto entre el diseño con pruebas dirigidas de `CS-01`, el año puramente orgánico de `CS-02` y el despegue generacional de `CS-03` (`25` años).*
 
 ```mermaid
 graph LR

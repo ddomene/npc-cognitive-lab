@@ -55,7 +55,7 @@
   <!-- BOTTOM LEFT: 20 Biomes Regional Coexistence Grid -->
   <rect x="28" y="204" width="664" height="372" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
   <text x="46" y="230" fill="#f8fafc" font-size="13.5" font-weight="700">Estado Territorial de Coexistencia en T2 (20 Biomas · 162 Salas de Aethelgard)</text>
-  <text x="46" y="248" fill="#94a3b8" font-size="10.5">Difusión asimétrica verificada tras 5 años: 2 regiones adoptan contemporary_2026 (25 salas) mientras 18 conservan prácticas previas (137 salas)</text>
+  <text x="46" y="248" fill="#94a3b8" font-size="9.6">Difusión tras 5 años: 2 regiones adoptan contemporary_2026 (25 salas) y 18 siguen tradicionales (137 salas)</text>
 
   <rect x="46" y="260" width="12" height="10" rx="2" fill="#0ea5e9"/><text x="64" y="269" fill="#7dd3fc" font-size="10">Región adoptada (contemporary_2026 · 2/20)</text>
   <rect x="316" y="260" width="12" height="10" rx="2" fill="#d97706"/><text x="334" y="269" fill="#fde68a" font-size="10">Región tradicional persistente (aethelgard_medieval · 18/20)</text>

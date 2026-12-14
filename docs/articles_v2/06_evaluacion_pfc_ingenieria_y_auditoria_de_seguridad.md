@@ -1,10 +1,10 @@
 # V2-06 · Evaluación PFC §18, Ingeniería de Producción y Auditoría Forense de Seguridad
 
 > **Serie Científica NPC Cognitive Lab V2 — Parte I (Arquitectura y Fundamentos · Cierre `6/6`)**  
-> **Documento:** `V2-06` · **Estado:** ✅ Publicado · **Motor evaluado:** `NPC Cognitive Lab v2.0.0` (rama `v2`, `181/181` tests `pytest` en verde)  
+> **Documento:** `V2-06` · **Estado:** ✅ Publicado · **Motor evaluado:** `NPC Cognitive Lab v2.0.0` (rama `v2`, `182/182` tests `pytest` en verde)  
 > **Dataset empírico:** [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`all_invariants_ok = true`, `seed=2026`, `twin_seed=7777`) · **CI:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
 
-[⬅️ V2-05: El Historiador del Mundo (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Índice Serie V2](README.md) · [⏳ Parte II: Estudios Longitudinales (90d → 300a)](estudios_longitudinales/README.md) · [📚 README Principal](../../README.md)
+[⬅️ V2-05: El Historiador del Mundo (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Índice Serie V2](README.md) · [▶️ CS-00: Protocolo Base (T=0)](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [⏳ Parte II: Estudios Longitudinales](estudios_longitudinales/README.md) · [📚 README Principal](../../README.md)
 
 ---
 
@@ -22,7 +22,7 @@ Este sexto y último artículo de la Parte I de la Serie Científica V2 document
 1. **Evaluación experimental controlada de 4 regímenes científicos (PFC §18):** en una corrida controlada de `5` días simulados (`pdf1_four_regime_science_comparison`), el régimen `expressive_only` genera `12` ideas narrativas decorativas pero **`0` tecnologías válidas, `0` materiales y `0` productos en mercado (`0,0 %` validez)**; en contraste, `scientific_autonomous` y `mixed_society` falsan `10–11` hipótesis mediante `20–22` ensayos físicos, validan **`8–10` tecnologías (`100 %` validez funcional)**, alcanzan `20` adoptantes y evolucionan el modelo físico de `v1.0.0` a `v1.2.0`.
 2. **Validación longitudinal de las 8 dimensiones PFC §18.1 (`90 días` → `300 años`):** en Aethelgard (`CS-05`, año `1500`), el motor alcanza **`3.100` eventos trazables** (`1.200` RAM + `1.900` archivados), **`1.649` aristas causales con `0` enlaces rotos**, **`0` contradicciones biográficas** en los `5` horizontes, `795` legados con `0` clonación automática de `SkillLibrary`, `100 %` de *grounding* del Historiador (`14/14` crónicas en vivo con `command-a`) y un pico de memoria de **`13,91 MB`**.
 3. **Ingeniería de producción verificada en CI:** respeto estricto de los `4` presupuestos de líneas (`world_server.py 569/600`, `server.py 259/260`, `main.py 175/180`, `web/index.html 1.948/2.000`), streaming **Server-Sent Events** acotado (`MAX_CONCURRENT_SSE = 16`, HTTP `429`), persistencia SQLite `WAL` a `300` años en **`7.328 KB`** (`555,13 ms` guardado / `226,65 ms` carga), matriz CI **Python `3.11–3.13`** y verificación automática de **empaquetado *wheel* no editable** en entorno aislado `/tmp`.
-4. **Post-mortem forense de seguridad (Bloques 7, 9 y 18):** reproducción empírica y remediación definitiva de **14 vulnerabilidades y bugs latentes en el Bloque 18** (`2` Críticos, `6` Altos, `4` Medios, `2` Bajos) —incluidos Reflected XSS en endpoints SVG + CSP *sandbox*, crash `sqlite3.IntegrityError` por `31` colisiones de prefijo en nombres reales, `19` vectores DOM XSS en `onclick`, bypasses SSRF (`::ffff:169.254.169.254`, octal, CRLF), Path Traversal en `world_loader.py` y fuga de conservación de energía acumulada en el DSL— sellados con **`181/181` tests automatizados en verde**.
+4. **Post-mortem forense de seguridad (Bloques 7, 9 y 18):** reproducción empírica y remediación definitiva de **14 vulnerabilidades y bugs latentes en el Bloque 18** (`2` Críticos, `6` Altos, `4` Medios, `2` Bajos) —incluidos Reflected XSS en endpoints SVG + CSP *sandbox*, crash `sqlite3.IntegrityError` por `31` colisiones de prefijo en nombres reales, `19` vectores DOM XSS en `onclick`, bypasses SSRF (`::ffff:169.254.169.254`, octal, CRLF), Path Traversal en `world_loader.py` y fuga de conservación de energía acumulada en el DSL— sellados con **`182/182` tests automatizados en verde**.
 
 ---
 
@@ -66,11 +66,11 @@ Más allá del experimento científico de corto plazo, `WorldHistorian.compute_p
 | **3. Continuidad generacional** (legados / 0 clon) | `0` / ✔ | `0` / ✔ | `47` / ✔ | `313` / ✔ | **`795`** / ✔ | ✅ `0` clonación |
 | **4. Cultura e instituciones** (monum. / relatos) | `1` / `1` | `0` / `0` | `1` / `1` | `6` / `5` | **`12`** / **`12`** | ✅ Divergencia viva |
 | **5. Pérdida y redescubrimiento** (aut. olv. / redesc.) | `0` / `0` | `0` / `0` | `0` / `0` | `4` / **`1`** | **`10`** / `0` | ✅ Olvido realista |
-| **6. Diversidad histórica** (tipos / fuentes) | `7` / `8` | `4` / `7` | `15` / `18` | **`17`** / **`18`** | `15` / `15` | ✅ Multifonte |
+| **6. Diversidad histórica** (tipos / fuentes) | `8` / `11` | `4` / `7` | `15` / `18` | **`17`** / **`18`** | `15` / `15` | ✅ Multifonte |
 | **7. Fidelidad del Historiador** (grounding) | `1,00` (`6/6` live) | `1,00` | `1,00` (`3/3` live) | `1,00` (`2/2` live) | `1,00` (`3/3` live) | ✅ `14/14` PASS |
-| **8. Rendimiento y escala** (wall time / pico RAM) | `1,27 s` | `0,16 s` | `19,99 s` | `18,96 s` | `17,57 s` / **`13,91 MB`** | ✅ `< 14 MB` RAM |
+| **8. Rendimiento y escala** (wall time / pico RAM) | `79,72 s` | `0,16 s` | `19,99 s` | `18,96 s` | `17,57 s` / **`13,91 MB`** | ✅ `< 14 MB` RAM |
 
-*(Nota: el tiempo total de `CS-03`, `CS-04` y `CS-05` incluye las rondas en vivo contra FreeLLMAPI; la simulación pura de compresión de `300` años en `CS-05` requirió `15,61 s` —`52,05 ms/año`— con población sostenida en `260` NPCs activos.)*
+*(Nota: los tiempos totales de `CS-01`, `CS-03`, `CS-04` y `CS-05` incluyen las rondas en vivo contra FreeLLMAPI —en `CS-01` son `6` crónicas + diálogos duales, con `9,48 ms` de compresión pura—; la simulación pura de compresión de `300` años en `CS-05` requirió `15,61 s` bajo `tracemalloc` —`52,05 ms/año`— y `3,65 s` sin perfilador en el mundo gemelo —`12,18 ms/año`— con población sostenida en `260` NPCs activos.)*
 
 ---
 
@@ -146,7 +146,7 @@ Antes de la auditoría integral del Bloque 18, dos oleadas de endurecimiento sen
 
 ### 3.2 Post-Mortem Técnico del Bloque 18: 14 Hallazgos Reproducidos y Remediados
 
-Tras completar todas las funcionalidades del PFC (Bloques 10–17), una auditoría adversaria profunda reveló **14 hallazgos reales (`2` Críticos, `6` Altos, `4` Medios y `2` Bajos)** reproducidos en vivo y remediados íntegramente en el Bloque 18 con su suite dedicada [`tests/test_bloque18_security_and_bugfixes.py`](../../tests/test_bloque18_security_and_bugfixes.py) (`492` líneas, `9` baterías forenses).
+Tras completar todas las funcionalidades del PFC (Bloques 10–17), una auditoría adversaria profunda reveló **14 hallazgos reales (`2` Críticos, `6` Altos, `4` Medios y `2` Bajos)** reproducidos en vivo y remediados íntegramente en el Bloque 18 con su suite dedicada [`tests/test_bloque18_security_and_bugfixes.py`](../../tests/test_bloque18_security_and_bugfixes.py) (`546` líneas, `10` pruebas forenses —incluyendo la regresión del modo `continuous` en deliberación autónoma de época descubierta en `CS-05`).
 
 ![Fig. 3: Post-Mortem Forense del Hardening de Seguridad (Bloques 7, 9 y 18)](images/v2_06_fig03_postmortem_hardening_bloques_7_9_18.svg)
 *Figura 3: Taxonomía de severidad de los 14 hallazgos del Bloque 18 (`14/14` remediados) y matriz forense de los vectores reproducidos frente a sus mitigaciones permanentes en código y tests.*
@@ -155,7 +155,7 @@ Tras completar todas las funcionalidades del PFC (Bloques 10–17), una auditor�
 
 ```mermaid
 flowchart TD
-    REQ["Petición HTTP entrante<br/>(GET / POST)"] --> B1{"POST: tamaño <= 2 MB<br/>y JSON válido?"}
+    REQ["Petición HTTP entrante<br/>(GET / POST)"] --> B1{"¿POST: tamaño <= 2 MB<br/>y JSON válido?"}
     B1 -- "No" --> E413["HTTP 400 / 413<br/>Rechazo inmediato"]
     B1 -- "Sí / GET" --> B2{"¿Endpoint SVG<br/>(/avatar, /location/image)?"}
     B2 -- "Sí" --> SVG["C1: _safe_svg_token(hash)<br/>+ CSP default-src 'none'; sandbox<br/>+ X-Content-Type-Options: nosniff"]
@@ -179,9 +179,9 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    participant DB as SQLite legacy (id TEXT PRIMARY KEY)
-    participant Mig as persistence.py (_init_db)
-    participant Cortex as CognitiveCortex / BiTemporal
+    participant DB as "SQLite legacy (id TEXT PRIMARY KEY)"
+    participant Mig as "persistence.py (_init_db)"
+    participant Cortex as "CognitiveCortex / BiTemporal"
 
     Mig->>DB: PRAGMA table_info(cortex_memories) + bitemporal_facts
     alt Esquema antiguo (PK simple en id)
@@ -212,11 +212,11 @@ sequenceDiagram
 
 ---
 
-## 4. Suite de Regresión (`181/181` PASS) y Puente a la Parte II
+## 4. Suite de Regresión (`182/182` PASS) y Puente a la Parte II
 
-El conjunto completo de verificación automatizada comprende **`35` archivos de pruebas en `tests/`**, con **`181` casos `pytest` en verde**:
+El conjunto completo de verificación automatizada comprende **`35` archivos de pruebas en `tests/`**, con **`182` casos `pytest` en verde**:
 
-- **`171` tests en bloque principal** (Bloques `0–18`, arquitectura backend, modularización, API/CLI v2, router dual LLM, seguridad y regresión).
+- **`172` tests en bloque principal** (Bloques `0–18`, arquitectura backend, modularización, API/CLI v2, router dual LLM, seguridad y regresión).
 - **`7` tests ONNX / embeddings semánticos** ejecutados en proceso dedicado ([`tests/test_phase2_research.py`](../../tests/test_phase2_research.py)).
 - **`3` tests ONNX de salud, justicia y evaluación** ejecutados en proceso dedicado ([`tests/test_phase8_health_justice_and_eval.py`](../../tests/test_phase8_health_justice_and_eval.py)).
 
@@ -233,7 +233,7 @@ Con este artículo queda cerrada y auditada la **Parte I — Arquitectura y Fund
 | **Servidor HTTP, CSP SVG y Confinamiento `data/`** | [`server.py`](../../server.py) (`259/260` líneas) · [`core/visual_assets.py`](../../core/visual_assets.py#L30-L31) |
 | **SSE Acotado, SSRF/CRLF y Rutas Lock-Free** | [`core/api_routes.py`](../../core/api_routes.py#L32-L179) · [`core/api_routes.py`](../../core/api_routes.py#L765-L806) · [`core/world_loader.py`](../../core/world_loader.py#L179) |
 | **Persistencia SQLite WAL y PK Compuesta** | [`memory/persistence.py`](../../memory/persistence.py#L93-L266) · [`memory/cognitive_cortex.py`](../../memory/cognitive_cortex.py) · [`memory/bi_temporal.py`](../../memory/bi_temporal.py) |
-| **Cliente LLM Dual, `RLock` y Redacción Bearer** | [`core/llm_client.py`](../../core/llm_client.py#L96-L325) · [`core/llm_client.py`](../../core/llm_client.py#L504-L570) |
+| **Cliente LLM Dual, `RLock` y Redacción Bearer** | [`core/llm_client.py`](../../core/llm_client.py#L90-L325) · [`core/llm_client.py`](../../core/llm_client.py#L504-L570) |
 | **Conservación Acumulada DSL** | [`core/world_rules_dsl.py`](../../core/world_rules_dsl.py#L205-L275) |
 | **Empaquetado Wheel y CI Multi-Versión** | [`pyproject.toml`](../../pyproject.toml) · [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
 | **Suites de Hardening y Cierre (`B7`, `B9`, `B17`, `B18`)** | [`tests/test_bloque7_hardening_and_parity.py`](../../tests/test_bloque7_hardening_and_parity.py) · [`tests/test_bloque9_prerelease_v2.py`](../../tests/test_bloque9_prerelease_v2.py) · [`tests/test_bloque17_product_polish.py`](../../tests/test_bloque17_product_polish.py) · [`tests/test_bloque18_security_and_bugfixes.py`](../../tests/test_bloque18_security_and_bugfixes.py) |
@@ -265,4 +265,4 @@ Con este artículo queda cerrada y auditada la **Parte I — Arquitectura y Fund
 
 ---
 
-[⬅️ V2-05: El Historiador del Mundo (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Índice Serie V2](README.md) · [⏳ Parte II: Estudios Longitudinales (90d → 300a)](estudios_longitudinales/README.md) · [📚 README Principal](../../README.md)
+[⬅️ V2-05: El Historiador del Mundo (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Índice Serie V2](README.md) · [▶️ CS-00: Protocolo Base (T=0)](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [⏳ Parte II: Estudios Longitudinales](estudios_longitudinales/README.md) · [📚 README Principal](../../README.md)

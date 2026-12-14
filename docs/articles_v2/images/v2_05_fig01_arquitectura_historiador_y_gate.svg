@@ -58,7 +58,7 @@
   <rect x="14" y="14" width="1152" height="632" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
 
   <!-- Header -->
-  <text x="36" y="48" class="title">Fig. 1 · Arquitectura de Solo Lectura del Historiador del Mundo (§16) y Gate Anti-Alucinación</text>
+  <text x="36" y="48" class="title" font-size="16.5">Fig. 1 · Arquitectura de Solo Lectura del Historiador (§16) y Gate Anti-Alucinación</text>
   <text x="36" y="70" class="subtitle">Pipeline lock-free en 2 fases (core/world_historian.py · core/api_routes.py) · 6 niveles × 6 estilos · Cero escritura en el simulador</text>
   <rect x="920" y="28" width="224" height="32" rx="16" fill="#064e3b" stroke="#10b981" stroke-width="1.2"/>
   <text x="1032" y="48" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">OBSERVADOR 100% SOLO LECTURA</text>
