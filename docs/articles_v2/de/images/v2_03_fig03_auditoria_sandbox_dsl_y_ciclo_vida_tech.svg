@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 610" width="1180" height="610" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1180" height="610" rx="14" fill="url(#bg3)"/>
+  <rect x="1" y="1" width="1178" height="608" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="700">Sandbox-DSL-Audit (Kumulative Erhaltung) &amp; Reale Emergente Technologien (CS-03 / CS-04)</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.3">Exakte Blockade gestapelter Perpetuum-Mobile-Regeln (dsl_sandbox_audit) + reale Erfindungsprofile &amp; Wiederentdeckung</text>
+
+  <!-- LEFT PANEL: DSL Cumulative Energy Conservation Audit -->
+  <rect x="24" y="74" width="540" height="512" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="42" y="100" fill="#f8fafc" font-size="13.5" font-weight="700">A. Kumulatives Thermodynamik-Audit der Sandbox-DSL</text>
+  <text x="42" y="118" fill="#94a3b8" font-size="10.3">Geprüfte Quelle: „red_electrica“ · Basis-Wirkungsgrad = 0,88 · physik. Limit = 1,000</text>
+
+  <!-- Visual bar meter up to 1.15 -->
+  <rect x="42" y="138" width="504" height="170" rx="8" fill="#0b1322" stroke="#334155"/>
+  <text x="56" y="158" fill="#cbd5e1" font-size="10.2" font-weight="700">Kumulativer Netto-Wirkungsgrad (src.efficiency × Π mult_i) vs. Limit 1,000</text>
+
+  <!-- 1.00 threshold dashed line -->
+  <line x1="421" y1="168" x2="421" y2="292" stroke="#f87171" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="421" y="304" text-anchor="middle" fill="#fca5a5" font-size="9.4" font-weight="700">PHYSIK-LIMIT 1,000</text>
+
+  <!-- Bar 1: Base 0.88 -->
+  <text x="56" y="186" fill="#94a3b8" font-size="10">Basis v1.0.0</text>
+  <rect x="164" y="175" width="320" height="18" rx="4" fill="#1e293b"/>
+  <rect x="164" y="175" width="226" height="18" rx="4" fill="#38bdf8"/>
+  <text x="492" y="188" fill="#7dd3fc" font-size="10.5" font-weight="700">0,880</text>
+
+  <!-- Bar 2: Patch 1 (0.88 * 1.08 = 0.950) -->
+  <text x="56" y="224" fill="#34d399" font-size="10" font-weight="600">Patch 1 (×1,08)</text>
+  <rect x="164" y="213" width="320" height="18" rx="4" fill="#1e293b"/>
+  <rect x="164" y="213" width="244" height="18" rx="4" fill="#10b981"/>
+  <text x="492" y="226" fill="#6ee7b7" font-size="10.5" font-weight="700">0,950 ✓</text>
+
+  <!-- Bar 3: Stacked Patch 2 (0.88 * 1.166 = 1.026 > 1.0) -->
+  <text x="56" y="262" fill="#f87171" font-size="10" font-weight="600">Stapel (×1,166)</text>
+  <rect x="164" y="251" width="320" height="18" rx="4" fill="#1e293b"/>
+  <rect x="164" y="251" width="263" height="18" rx="4" fill="#ef4444"/>
+  <text x="492" y="264" fill="#fca5a5" font-size="10.5" font-weight="700">1,026 ✗</text>
+
+  <!-- Rule 1 Accepted Card -->
+  <rect x="42" y="324" width="504" height="106" rx="8" fill="#08241d" stroke="#10b981" stroke-width="1.4"/>
+  <text x="56" y="346" fill="#34d399" font-size="11.2" font-weight="700">✓ Regel 1 · „Begrenzte Hydraulik-Optimierung“ → AKTIV (v1.0.0 → v1.1.0)</text>
+  <text x="56" y="366" fill="#e2e8f0" font-size="9.9">• Domäne: energy_conversion | Effekt: efficiency_multiplier = 1,08</text>
+  <text x="56" y="383" fill="#cbd5e1" font-size="9.9">• Besteht alle 4 Gates: Anomalie + 2 Hypothesen + Versuch + Sandbox + Regression</text>
+  <text x="56" y="400" fill="#a7f3d0" font-size="9.9">• Netto-Wirkungsgrad: 0,88 × 1,08 = 0,950 ≤ 1,000 · rule_extension protokolliert</text>
+  <text x="56" y="417" fill="#6ee7b7" font-size="9.5">valid_rule_activated = True</text>
+
+  <!-- Rule 2 Rejected Card -->
+  <rect x="42" y="444" width="504" height="126" rx="8" fill="#2a1114" stroke="#f87171" stroke-width="1.4"/>
+  <text x="56" y="466" fill="#fca5a5" font-size="11.2" font-weight="700">✗ Regel 2 · „Perpetuum-Mobile-Stapel“ → ABGELEHNT (0 Weltmutation)</text>
+  <text x="56" y="486" fill="#fecaca" font-size="9.9">• Versucht, zweiten Multiplikator ×1,08 zu stapeln (kumuliert ×1,166)</text>
+  <text x="56" y="505" fill="#e2e8f0" font-size="9.7" font-weight="600">Exakte Fehlermeldung aus Gate 3 (core/world_rules_dsl.py:260, übersetzt):</text>
+  <rect x="56" y="514" width="476" height="44" rx="5" fill="#0b1322" stroke="#ef4444" stroke-opacity="0.7"/>
+  <text x="66" y="532" fill="#fca5a5" font-size="9.4">„Verletzung der kumulativen Energieerhaltung: ‚red_electrica‘ (0,88)</text>
+  <text x="66" y="548" fill="#fca5a5" font-size="9.4"> * 1,166 = 1,026 &gt; 1,0.“  →  stacked_violation_rejected = True</text>
+
+  <!-- RIGHT PANEL: Real Emergent Technologies (CS-03) + Loss/Rediscovery (CS-04) -->
+  <rect x="584" y="74" width="572" height="512" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="602" y="100" fill="#f8fafc" font-size="13.5" font-weight="700">B. Reale Emergente Erfindungen (CS-03) &amp; Wiederentdeckung (CS-04)</text>
+  <text x="602" y="118" fill="#94a3b8" font-size="10.3">Aus offener Komposition von Materialien &amp; Mechanismen entstandene Techs (seed=2026)</text>
+
+  <rect x="600" y="134" width="540" height="24" rx="5" fill="#1e293b"/>
+  <text x="612" y="150" fill="#e2e8f0" font-size="9.7" font-weight="700">EMERGENTE TECHNOLOGIE (CS-03 · JAHR 1225)</text>
+  <text x="988" y="150" text-anchor="end" fill="#7dd3fc" font-size="9.7" font-weight="700">ERFINDER</text>
+  <text x="1054" y="150" text-anchor="end" fill="#fbbf24" font-size="9.7" font-weight="700">VER.</text>
+  <text x="1130" y="150" text-anchor="end" fill="#34d399" font-size="9.7" font-weight="700">STATUS</text>
+
+  <rect x="600" y="164" width="540" height="36" rx="6" fill="#0b1322" stroke="#1e293b"/>
+  <text x="612" y="179" fill="#f8fafc" font-size="9.9" font-weight="600">Hebelpresse aus Holz-Eisen-Verbundwerkstoff</text>
+  <text x="612" y="193" fill="#64748b" font-size="8.8">tech_105120_0001 · Nutzer: 2</text>
+  <text x="988" y="186" text-anchor="end" fill="#7dd3fc" font-size="10">Elena</text>
+  <text x="1054" y="186" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="186" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="206" width="540" height="36" rx="6" fill="#0f192b" stroke="#1e293b"/>
+  <text x="612" y="221" fill="#f8fafc" font-size="9.9" font-weight="600">Mechanisches Spinn- und Webverfahren</text>
+  <text x="612" y="235" fill="#64748b" font-size="8.8">tech_210240_0002 · Nutzer: 2</text>
+  <text x="988" y="228" text-anchor="end" fill="#7dd3fc" font-size="10">Tariq</text>
+  <text x="1054" y="228" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="228" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="248" width="540" height="36" rx="6" fill="#0b1322" stroke="#1e293b"/>
+  <text x="612" y="263" fill="#f8fafc" font-size="9.9" font-weight="600">Lehmofenkammer aus Technischem Graphit</text>
+  <text x="612" y="277" fill="#64748b" font-size="8.8">tech_315360_0003 · Nutzer: 2</text>
+  <text x="988" y="270" text-anchor="end" fill="#7dd3fc" font-size="10">Herminio</text>
+  <text x="1054" y="270" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="270" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="290" width="540" height="36" rx="6" fill="#0f192b" stroke="#1e293b"/>
+  <text x="612" y="305" fill="#f8fafc" font-size="9.9" font-weight="600">Lehmofen aus Wasser-Eisen-Legierung v2</text>
+  <text x="612" y="319" fill="#64748b" font-size="8.8">tech_525600_0004 · Nutzer: 2</text>
+  <text x="988" y="312" text-anchor="end" fill="#7dd3fc" font-size="10">Teodosio</text>
+  <text x="1054" y="312" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v2</text>
+  <text x="1130" y="312" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="332" width="540" height="36" rx="6" fill="#0b1322" stroke="#1e293b"/>
+  <text x="612" y="347" fill="#f8fafc" font-size="9.9" font-weight="600">Mechanisches Spinn- und Webverfahren v2</text>
+  <text x="612" y="361" fill="#64748b" font-size="8.8">tech_630720_0005 · Nutzer: 2</text>
+  <text x="988" y="354" text-anchor="end" fill="#7dd3fc" font-size="10">Guillermo</text>
+  <text x="1054" y="354" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v2</text>
+  <text x="1130" y="354" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="374" width="540" height="36" rx="6" fill="#0f192b" stroke="#1e293b"/>
+  <text x="612" y="389" fill="#f8fafc" font-size="9.9" font-weight="600">Schaufel-Wasserrad aus Technischem Graphit</text>
+  <text x="612" y="403" fill="#64748b" font-size="8.8">tech_735840_0006 · Nutzer: 2</text>
+  <text x="988" y="396" text-anchor="end" fill="#7dd3fc" font-size="10">Einar</text>
+  <text x="1054" y="396" text-anchor="end" fill="#fbbf24" font-size="10" font-weight="700">v1</text>
+  <text x="1130" y="396" text-anchor="end" fill="#34d399" font-size="9.5" font-weight="700">DIFFUSED</text>
+
+  <rect x="600" y="428" width="540" height="142" rx="8" fill="#18122b" stroke="#a855f7" stroke-width="1.4"/>
+  <text x="616" y="450" fill="#e9d5ff" font-size="11.8" font-weight="700">Realer Verlust- &amp; Wiederentdeckungszyklus (CS-04 · 125 Jahre)</text>
+  <text x="616" y="467" fill="#94a3b8" font-size="9.9">Verifizierter Fall: „Hydraulikpresse von Oakhaven“ (rueda_hidraulica + prensa_palanca)</text>
+
+  <rect x="616" y="480" width="154" height="58" rx="6" fill="#08241d" stroke="#10b981"/>
+  <text x="693" y="498" text-anchor="middle" fill="#34d399" font-size="9.8" font-weight="700">1. Erfindung (1200)</text>
+  <text x="693" y="514" text-anchor="middle" fill="#cbd5e1" font-size="9.1">Bruno validiert Bauplan</text>
+  <text x="693" y="528" text-anchor="middle" fill="#6ee7b7" font-size="8.9">Bogen der Flusspresse</text>
+
+  <line x1="770" y1="509" x2="796" y2="509" stroke="#f87171" stroke-width="2" marker-end="url(#arrR)"/>
+
+  <rect x="800" y="480" width="154" height="58" rx="6" fill="#2a1114" stroke="#f87171"/>
+  <text x="877" y="498" text-anchor="middle" fill="#fca5a5" font-size="9.8" font-weight="700">2. Verlust (Gen 2)</text>
+  <text x="877" y="514" text-anchor="middle" fill="#fecaca" font-size="9.1">Werkstattbrand</text>
+  <text x="877" y="528" text-anchor="middle" fill="#f87171" font-size="8.9">maturity = 'lost'</text>
+
+  <line x1="954" y1="509" x2="980" y2="509" stroke="#10b981" stroke-width="2" marker-end="url(#arrG)"/>
+
+  <rect x="984" y="480" width="142" height="58" rx="6" fill="#0c2d4d" stroke="#38bdf8"/>
+  <text x="1055" y="498" text-anchor="middle" fill="#7dd3fc" font-size="9.6" font-weight="700">3. Wiederentd. (G4)</text>
+  <text x="1055" y="514" text-anchor="middle" fill="#e0f2fe" font-size="9.1">Rekonstruiert n. 50 J.</text>
+  <text x="1055" y="528" text-anchor="middle" fill="#38bdf8" font-size="8.9">evt rediscovery (0,94)</text>
+
+  <text x="616" y="558" fill="#cbd5e1" font-size="8.8">CS-04: 38 Technologien, 31 emergente Materialien (Wasser-Eisen-Kupfer-Laminat Gen 3) &amp; 7 Veralterungen.</text>
+</svg>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="680" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1178" height="678" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="18.2" font-weight="700">Architektur der 3-Schichten-Wissenschaft, Komponierbaren Erfindung &amp; Sandbox-DSL</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.3">Deterministische Physiktrennung (core/science_invention_engine.py) + 4 Gates ohne eval/exec (core/world_rules_dsl.py) + CityResourceMarket</text>
+
+  <!-- TOP: 3 EPISTEMIC/PHYSICAL LAYERS -->
+  <rect x="26" y="74" width="364" height="176" rx="10" fill="#0f1b2d" stroke="#38bdf8" stroke-width="1.7"/>
+  <rect x="26" y="74" width="364" height="30" rx="10" fill="#0c2d4d"/>
+  <text x="40" y="94" fill="#7dd3fc" font-size="12.3" font-weight="700">Schicht 1 · Physikalische Realität (PhysicalWorldModel)</text>
+  <text x="40" y="122" fill="#e2e8f0" font-size="10.2">• 15 Basismaterialien (Härte, T_max, Leitf., Kosten)</text>
+  <text x="40" y="139" fill="#cbd5e1" font-size="10.2">• 5 Energiequellen (eff ≤ 1,0, Leistung, T_max)</text>
+  <text x="40" y="156" fill="#cbd5e1" font-size="10.2">• 9 Mechanismen mit typisierten Ports (in → out)</text>
+  <text x="40" y="173" fill="#7dd3fc" font-size="10.2">• 3 klass. Synergien + 4 offene Gesetze (A–D):</text>
+  <text x="50" y="189" fill="#94a3b8" font-size="9.4">Sinterung · Mischkristall · Kohlenstoff · Laminat</text>
+  <text x="40" y="207" fill="#f87171" font-size="9.8">• Reales thermisches Versagen (Organik &gt; 350 °C)</text>
+  <text x="40" y="225" fill="#34d399" font-size="9.8">• 100 % LLM-unabhängig (deterministisches CRC32)</text>
+
+  <line x1="390" y1="162" x2="416" y2="162" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <rect x="420" y="74" width="356" height="176" rx="10" fill="#08241d" stroke="#10b981" stroke-width="1.7"/>
+  <rect x="420" y="74" width="356" height="30" rx="10" fill="#064e3b"/>
+  <text x="434" y="94" fill="#6ee7b7" font-size="12.3" font-weight="700">Schicht 2 · Einzelwissen &amp; 8-Phasen-Zyklus</text>
+  <text x="434" y="122" fill="#e2e8f0" font-size="10.2">1. Beobachtung → 2. Frage → 3. Hypothesen (≥2)</text>
+  <text x="434" y="139" fill="#cbd5e1" font-size="10.2">4. Design → 5. Determ. Versuch + Falsifikation</text>
+  <text x="434" y="156" fill="#cbd5e1" font-size="10.2">6. Replikation → 7. Revision → 8. Kommunikation</text>
+  <text x="434" y="175" fill="#34d399" font-size="10.1">• 4 epistemische Stufen: heard_of → claims_to_know</text>
+  <text x="444" y="191" fill="#94a3b8" font-size="9.6">→ performed_once → reproducible_mastery</text>
+  <text x="434" y="210" fill="#fde68a" font-size="9.8">• Echte Falsifikation: Irrtümer leben bis Widerlegung</text>
+  <text x="434" y="227" fill="#cbd5e1" font-size="9.8">• Direkte Anbindung an SkillLibrary (ExecutableSkill)</text>
+
+  <line x1="776" y1="162" x2="802" y2="162" stroke="#10b981" stroke-width="2" marker-end="url(#arrEmerald)"/>
+
+  <rect x="806" y="74" width="348" height="176" rx="10" fill="#18122b" stroke="#a855f7" stroke-width="1.7"/>
+  <rect x="806" y="74" width="348" height="30" rx="10" fill="#2e1065"/>
+  <text x="820" y="94" fill="#e9d5ff" font-size="12.3" font-weight="700">Schicht 3 · Institutionswissen &amp; Markt</text>
+  <text x="820" y="122" fill="#e2e8f0" font-size="10.2">• OpenInventionGenerator (rekursive Komposition)</text>
+  <text x="820" y="139" fill="#cbd5e1" font-size="10.2">• 7 Reifegrade (concept → diffused → obsolete)</text>
+  <text x="820" y="156" fill="#cbd5e1" font-size="10.2">• Produktregistrierung in CityResourceMarket</text>
+  <text x="820" y="173" fill="#c084fc" font-size="10.2">• Dokumentenverwahrung in Schulen &amp; Archiven</text>
+  <text x="820" y="190" fill="#fbbf24" font-size="10.2">• Hürden: Zunftgeheimnis · Veralterung</text>
+  <text x="820" y="207" fill="#f87171" font-size="10.2">• Echter Verlust (mark_technology_lost) und</text>
+  <text x="830" y="223" fill="#34d399" font-size="10.2">Wiederentdeckung (rediscover_technology)</text>
+
+  <!-- MIDDLE: COMPOSABLE GRAPH VALIDATOR -->
+  <rect x="26" y="274" width="1128" height="118" rx="10" fill="#10192b" stroke="#38bdf8" stroke-opacity="0.7" stroke-width="1.5"/>
+  <text x="44" y="298" fill="#7dd3fc" font-size="12.8" font-weight="700">Deterministischer Mechanismus-Graph-Validator — validate_machine_graph() (Typisierte Ports + Thermische Grenzen)</text>
+
+  <rect x="44" y="312" width="186" height="64" rx="7" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="137" y="332" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="700">Energiequelle</text>
+  <text x="137" y="348" text-anchor="middle" fill="#cbd5e1" font-size="9.6">corriente_fluvial (0,72)</text>
+  <text x="137" y="363" text-anchor="middle" fill="#94a3b8" font-size="9.2">out: [hydraulic]</text>
+
+  <line x1="230" y1="344" x2="262" y2="344" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <rect x="266" y="312" width="212" height="64" rx="7" fill="#0b1322" stroke="#10b981"/>
+  <text x="372" y="332" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">Komponente 1 · Wasserrad</text>
+  <text x="372" y="348" text-anchor="middle" fill="#cbd5e1" font-size="9.6">rueda_hidraulica + madera_roble</text>
+  <text x="372" y="363" text-anchor="middle" fill="#6ee7b7" font-size="9.2">[hydraulic] → [mechanical]</text>
+
+  <line x1="478" y1="344" x2="510" y2="344" stroke="#10b981" stroke-width="2" marker-end="url(#arrEmerald)"/>
+
+  <rect x="514" y="312" width="218" height="64" rx="7" fill="#0b1322" stroke="#a855f7"/>
+  <text x="623" y="332" text-anchor="middle" fill="#d8b4fe" font-size="10.5" font-weight="700">Komponente 2 · Hebelpresse</text>
+  <text x="623" y="348" text-anchor="middle" fill="#cbd5e1" font-size="9.6">prensa_palanca + hierro/emergent</text>
+  <text x="623" y="363" text-anchor="middle" fill="#c084fc" font-size="9.2">[mechanical, mat] → [shaped]</text>
+
+  <line x1="732" y1="344" x2="764" y2="344" stroke="#a855f7" stroke-width="2" marker-end="url(#arrViolet)"/>
+
+  <rect x="768" y="312" width="368" height="64" rx="7" fill="#08241d" stroke="#10b981"/>
+  <text x="782" y="331" fill="#6ee7b7" font-size="10.5" font-weight="700">LLM-unabhängige Physikprüfung:</text>
+  <text x="782" y="348" fill="#e2e8f0" font-size="9.7">✓ Kompatible Ports · ✓ T_op ≤ min(T_mat, T_mech)</text>
+  <text x="782" y="364" fill="#d1fae5" font-size="9.7">✓ Netto-Wirkungsgrad ≤ 1,0 (blockt Perpetuum Mobile)</text>
+
+  <!-- BOTTOM: 4-GATE DSL SANDBOX -->
+  <rect x="26" y="416" width="1128" height="240" rx="10" fill="#231807" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="26" y="416" width="1128" height="32" rx="10" fill="#451a03"/>
+  <text x="42" y="437" fill="#fde68a" font-size="13.2" font-weight="700">Sandbox für Kontrollierte Weltregel-Erweiterungen — WorldRuleExtensionEngine (core/world_rules_dsl.py · Null eval/exec)</text>
+
+  <!-- 4 Gates horizontally -->
+  <rect x="42" y="460" width="256" height="134" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="54" y="480" fill="#fbbf24" font-size="11.3" font-weight="700">Gate 1 · Wiss. Begründung</text>
+  <text x="54" y="500" fill="#cbd5e1" font-size="9.8">• ≥ 1 registrierte WorldAnomaly</text>
+  <text x="54" y="517" fill="#cbd5e1" font-size="9.8">• ≥ 2 konkurrierende Hypothesen</text>
+  <text x="54" y="534" fill="#cbd5e1" font-size="9.8">• ≥ 1 stützender ExperimentTrial</text>
+  <text x="54" y="555" fill="#94a3b8" font-size="9.3">Blockt willkürliche Änderungen</text>
+  <text x="54" y="569" fill="#94a3b8" font-size="9.3">ohne vorherige Empirie.</text>
+
+  <line x1="298" y1="527" x2="318" y2="527" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)"/>
+
+  <rect x="322" y="460" width="256" height="134" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="334" y="480" fill="#fbbf24" font-size="11.3" font-weight="700">Gate 2 · DSL-Whitelist</text>
+  <text x="334" y="500" fill="#cbd5e1" font-size="9.8">• 3 erlaubte Domänen:</text>
+  <text x="342" y="516" fill="#fde68a" font-size="9.4">material_blend / energy / process</text>
+  <text x="334" y="534" fill="#cbd5e1" font-size="9.8">• Strikte endliche Zahlenbereiche</text>
+  <text x="334" y="551" fill="#cbd5e1" font-size="9.8">• Lehnt bool, NaN, Inf &amp; Code ab</text>
+  <text x="334" y="571" fill="#34d399" font-size="9.4" font-weight="600">0 Aufrufe von eval() / exec()</text>
+
+  <line x1="578" y1="527" x2="598" y2="527" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)"/>
+
+  <rect x="602" y="460" width="256" height="134" rx="8" fill="#0b1322" stroke="#f87171"/>
+  <text x="614" y="480" fill="#fca5a5" font-size="11.3" font-weight="700">Gate 3 · Sandbox-Invarianten</text>
+  <text x="614" y="500" fill="#cbd5e1" font-size="9.8">• Läuft auf copy.deepcopy()</text>
+  <text x="614" y="517" fill="#fca5a5" font-size="9.8" font-weight="600">• KUMULATIVE Energieerhaltung:</text>
+  <text x="622" y="533" fill="#fecaca" font-size="9.7">src.eff × Π(mult_i) ≤ 1,0</text>
+  <text x="614" y="552" fill="#cbd5e1" font-size="9.8">• Grenzen: T∈[50,4500], H∈[0,5,10]</text>
+  <text x="614" y="571" fill="#94a3b8" font-size="9.3">Verhindert gestapeltes Perpet. Mob.</text>
+
+  <line x1="858" y1="527" x2="878" y2="527" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)"/>
+
+  <rect x="882" y="460" width="256" height="134" rx="8" fill="#0b1322" stroke="#10b981"/>
+  <text x="894" y="480" fill="#6ee7b7" font-size="11.3" font-weight="700">Gate 4 · Regression &amp; Version</text>
+  <text x="894" y="500" fill="#cbd5e1" font-size="9.8">• Re-validiert ALLE bisher</text>
+  <text x="902" y="516" fill="#cbd5e1" font-size="9.8">bestätigten/verbreiteten Techs</text>
+  <text x="894" y="534" fill="#34d399" font-size="9.8">• Erfolg: Version 1.0.0 → 1.1.0</text>
+  <text x="894" y="551" fill="#cbd5e1" font-size="9.8">• Ereignis rule_extension erzeugt</text>
+  <text x="894" y="571" fill="#f87171" font-size="9.4">• Fehler: status=rejected (0 Mut.)</text>
+
+  <!-- Bottom summary line -->
+  <rect x="42" y="606" width="1096" height="36" rx="7" fill="#0b1322" stroke="#fbbf24" stroke-opacity="0.5"/>
+  <text x="590" y="628" text-anchor="middle" fill="#fef3c7" font-size="10.8" font-weight="600">Empirisches Ergebnis: Begrenzte Hydraulik-Optimierung (0,88 × 1,08 = 0,950) AKZEPTIERT → v1.1.0 | Gestapeltes Perpetuum Mobile (1,026 &gt; 1,0) ABGELEHNT</text>
+</svg>

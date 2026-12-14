@@ -1,7 +1,7 @@
 # 🚀 Série d'Articles Scientifiques v2 — Moteur Multi-Époques, Science Autonome et Histoire Émergente
 
 > ⬅️ [Retour au README principal](../../../README.fr.md) · 📚 [Voir la Série v1 (Aethelgard v40, 12/12 publiés)](../../articles/fr/README.md)  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../README.md) · [🇬🇧 English](../en/README.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../de/README.md) *(en cours : V2-01–V2-02)*
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../README.md) · [🇬🇧 English](../en/README.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../de/README.md) *(en cours : V2-01–V2-03)*
 
 Cette série documente de manière rigoureuse, reproductible et fondée sur des données empiriques réelles du simulateur le saut architectural de **NPC Cognitive Lab v2.0** (Blocs `0–18`) : du moteur universel multi-époques et de la topologie 100 % déclarative jusqu'à la science autonome composable, la simulation multi-échelles sur plusieurs siècles, l'**Historien du Monde (§16)** doté d'une vérification mathématique anti-hallucination, ainsi que le durcissement intégral de la sécurité et de la persistance.
 
