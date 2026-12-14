@@ -1,7 +1,7 @@
 # V2-06 · Évaluation PFC §18, Ingénierie de Production et Audit Forensique de Sécurité
 
 > **Série Scientifique NPC Cognitive Lab V2 — Partie I (Architecture et Fondements · Clôture `6/6`)**  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🇬🇧 English](../en/06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*  
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🇬🇧 English](../en/06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../de/06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md)  
 > **Document :** `V2-06` · **Statut :** ✅ Publié · **Moteur évalué :** `NPC Cognitive Lab v2.0.0` (branche `v2`, `182/182` tests `pytest` au vert)  
 > **Jeu de données empirique :** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`all_invariants_ok = true`, `seed=2026`, `twin_seed=7777`) · **CI :** [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
 

@@ -205,7 +205,7 @@ Das Resultat bestätigt empirisch eine Kernhypothese der vergleichenden Wirtscha
 2. **Deterministische Aufstiegsschwelle der Nachbargesellschaften:** In `MultiSocietyEngine` nutzt der Epochenaufstieg der Nachbarn ein kompaktes Kriterium (`innovation_index ≥ 1,6`, `wealth ≥ 800`, `openness ≥ 0,55`, `≥ 2` Techs), das den Aufstieg von `Forja Alta` und `Valle Fluvial` bis `future_2500` innerhalb der ersten `50` komprimierten Jahre beschleunigte; eine Kalibrierung der Steigung von `innovation_index` im Dekadenmaßstab ermöglicht feiner abgestufte Übergänge (`medieval → 2026 → 2500`) über mehrere Jahrhunderte.
 3. **Brücke zu `V2-05` und `V2-06`:**
    - In **[V2-05](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** seziert die Studie den **Welthistoriker (§16)**, der dieses gesamte säkulare Geflecht (`3.100` Ereignisse, `1.900` archiviert, `3` Gesellschaften, `8` Generationen) in prüfbare forensische Chroniken mit `100 %` Live-*Grounding* (`14/14` mit `command-a`) verdichtet.
-   - In **[V2-06 (🇪🇸)](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md)** schließen wir die Hauptreihe mit den 8 PFC §18.1-Dimensionen, Produktions-Engineering und dem Sicherheitshardening-Post-Mortem aus Block 18 ab.
+   - In **[V2-06](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md)** schließen wir die Hauptreihe mit den 8 PFC §18.1-Dimensionen, Produktions-Engineering und dem Sicherheitshardening-Post-Mortem aus Block 18 ab.
 
 ---
 

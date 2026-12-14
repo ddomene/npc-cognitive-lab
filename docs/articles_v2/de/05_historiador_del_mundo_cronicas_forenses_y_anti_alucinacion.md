@@ -5,7 +5,7 @@
 > **Dokument:** `V2-05` · **Status:** ✅ Veröffentlicht · **Evaluierte Engine:** `NPC Cognitive Lab v2` (Branch `v2`, `182/182` bestandene Tests)  
 > **Empirischer Datensatz:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`14/14` mit `command-a` verifizierte Live-LLM-Chroniken · `grounding_score = 1,0000` · `0` unblockierte Halluzinationen)
 
-[⬅️ V2-04: Multiskalen-Simulation, Übergänge & Multi-Gesellschaften](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-06: PFC §18-Evaluation, Engineering & Sicherheit (🇪🇸)](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-04: Multiskalen-Simulation, Übergänge & Multi-Gesellschaften](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-06: PFC §18-Evaluation, Engineering & Sicherheit](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 Haupt-README](../../../README.de.md)
 
 ---
 
@@ -397,4 +397,4 @@ Jede Aussage, Gleichung und Kennzahl dieses Artikels verweist direkt auf ihre Im
 
 ---
 
-[⬅️ V2-04: Multiskalen-Simulation, Übergänge & Multi-Gesellschaften](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-06: PFC §18-Evaluation, Engineering & Sicherheit (🇪🇸)](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-04: Multiskalen-Simulation, Übergänge & Multi-Gesellschaften](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-06: PFC §18-Evaluation, Engineering & Sicherheit](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 Haupt-README](../../../README.de.md)
