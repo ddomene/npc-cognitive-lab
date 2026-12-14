@@ -13,6 +13,7 @@ from typing import Dict, Any, Optional, Callable, List, Tuple
 import http.client
 import json
 import logging
+import os
 import re
 import threading
 import urllib.request
@@ -91,13 +92,19 @@ class LMBionicClient:
                  fast_model_name: Optional[str] = None,
                  routing_mode: str = "auto_dual",
                  timeout_sec: float = 105.0,
-                 enable_local_llm: bool = True):
+                 enable_local_llm: bool = True,
+                 api_key: Optional[str] = None):
         self.endpoint_url = endpoint_url.rstrip("/")
         self.model_name = model_name                 # Modelo Primario (diálogo principal, whisper, S2, Dreaming)
         self.fast_model_name: Optional[str] = fast_model_name  # Modelo Rápido (ej. LFM3 1.7B para secundario/JSON/NPC-NPC)
         self.routing_mode: str = routing_mode if routing_mode in ("auto_dual", "dual_forced", "single") else "auto_dual"
         self.timeout_sec = timeout_sec
         self.enable_local_llm = enable_local_llm
+        raw_key = api_key if api_key is not None else os.environ.get("NPC_LLM_API_KEY", "")
+        self.api_key: Optional[str] = str(raw_key).strip() or None
+        self.min_request_interval_sec: float = 0.0
+        self.max_429_retries: int = 0
+        self._last_http_req_ts: float = 0.0
         self._lock = threading.RLock()
         self._server_online: Optional[bool] = None
         self._last_ping_time: float = 0.0
@@ -137,27 +144,64 @@ class LMBionicClient:
             path = f"{path}?{parsed.query}"
 
         conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
-        conn = conn_cls(host, port, timeout=timeout_sec)
-        try:
-            headers = {"User-Agent": "NPCCognitiveLab/40"}
-            body = None
-            if payload is not None:
-                body = json.dumps(payload).encode("utf-8")
-                headers["Content-Type"] = "application/json"
-            conn.request(method.upper(), path, body=body, headers=headers)
-            resp = conn.getresponse()
-            raw = resp.read().decode("utf-8", errors="replace")
-            return resp.status, raw
-        finally:
+        attempts = max(1, 1 + int(self.max_429_retries))
+        last_status, last_raw = 0, ""
+        for attempt in range(attempts):
+            if self.min_request_interval_sec > 0.0:
+                elapsed_since = time.monotonic() - self._last_http_req_ts
+                if elapsed_since < self.min_request_interval_sec:
+                    time.sleep(self.min_request_interval_sec - elapsed_since)
+            self._last_http_req_ts = time.monotonic()
+
+            conn = conn_cls(host, port, timeout=timeout_sec)
             try:
-                conn.close()
+                headers = {"User-Agent": "NPCCognitiveLab/40"}
+                if self.api_key:
+                    headers["Authorization"] = f"Bearer {self.api_key}"
+                body = None
+                if payload is not None:
+                    body = json.dumps(payload).encode("utf-8")
+                    headers["Content-Type"] = "application/json"
+                conn.request(method.upper(), path, body=body, headers=headers)
+                resp = conn.getresponse()
+                raw = resp.read().decode("utf-8", errors="replace")
+                last_status, last_raw = resp.status, raw
+            finally:
+                try:
+                    conn.close()
+                except Exception as exc:
+                    logger.debug("Error cerrando conexión HTTP con LLM local: %s", exc)
+
+            if last_status != 429 or attempt >= attempts - 1:
+                return last_status, last_raw
+
+            # Backoff cortés si el proveedor devuelve HTTP 429 (honra `retryAtMs` acotado a 65 s)
+            wait_sec = min(15.0 * (attempt + 1), 65.0)
+            try:
+                err_obj = json.loads(last_raw).get("error") or {}
+                retry_at_ms = err_obj.get("retryAtMs")
+                if retry_at_ms:
+                    delta = (float(retry_at_ms) / 1000.0) - time.time() + 1.0
+                    if 0.5 <= delta <= 68.0:
+                        wait_sec = delta
             except Exception as exc:
-                logger.debug("Error cerrando conexión HTTP con LLM local: %s", exc)
+                logger.debug("No se pudo leer retryAtMs de respuesta 429: %s", exc)
+            logger.info("HTTP 429 en %s; esperando %.1fs antes de reintento %d/%d", subpath, wait_sec, attempt + 1, attempts - 1)
+            time.sleep(wait_sec)
+        return last_status, last_raw
+
+    @staticmethod
+    def _strip_reasoning_tags(text: str) -> str:
+        """Elimina bloques `<think>...</think>` si un endpoint OpenAI-compatible los incluye en `content`."""
+        if not text:
+            return ""
+        cleaned = re.sub(r"<think>[\s\S]*?</think>", "", text, flags=re.IGNORECASE).strip()
+        return cleaned
 
     @staticmethod
     def _classify_model_tier(model_id: str) -> str:
         low = (model_id or "").lower()
-        if any(k in low for k in ("lfm", "liquid", "1.7b", "1.5b", "1.2b", "1b", "0.5b", "nano", "mini", "tiny")):
+        if any(k in low for k in ("lfm", "liquid", "1.7b", "1.5b", "1.2b", "1b", "0.5b", "nano", "mini", "tiny", "flash-lite", "-lite", "r7b")):
             return "fast"
         return "primary"
 
@@ -272,6 +316,7 @@ class LMBionicClient:
         with self._lock:
             return {
                 "endpoint_url": self.endpoint_url,
+                "has_api_key": bool(self.api_key),
                 "server_online": bool(self._server_online),
                 "routing_mode": self.routing_mode,
                 "dual_active": self.is_dual_routing_active(),
@@ -469,16 +514,18 @@ class LMBionicClient:
         with self._lock:
             endpoint_snap = self.endpoint_url
         chosen_model, _ = self.resolve_model_for_task(task_type=task_type)
-        payload = {
-            "model": chosen_model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            "temperature": float(temperature),
-            "max_tokens": int(max_tokens),
-            "stream": False,
-        }
+        stats = self.model_metrics[chosen_model]
+        payload = self._prepare_payload(
+            model_id=chosen_model,
+            sys_prompt=system_prompt,
+            user_message=user_prompt,
+            conversation_history=None,
+            max_tokens=int(max_tokens),
+            reasoning_effort="none",
+        )
+        payload["temperature"] = float(temperature)
+        payload["stream"] = False
+        t_start = time.perf_counter()
         try:
             status, raw = self._http_json_request(
                 "POST",
@@ -487,16 +534,41 @@ class LMBionicClient:
                 timeout_sec=min(float(timeout_sec), float(self.timeout_sec)),
                 base_url_override=endpoint_snap,
             )
+            t_elapsed = time.perf_counter() - t_start
             if status != 200:
+                stats["queries_total"] += 1
+                stats["queries_fallback"] += 1
                 return None
             data = json.loads(raw)
             choices = data.get("choices") or []
             if not choices:
+                stats["queries_total"] += 1
+                stats["queries_fallback"] += 1
                 return None
-            content = (choices[0].get("message") or {}).get("content")
-            return str(content).strip() if content else None
+            content = self._strip_reasoning_tags(str((choices[0].get("message") or {}).get("content") or ""))
+            if not content:
+                stats["queries_total"] += 1
+                stats["queries_fallback"] += 1
+                return None
+            usage = data.get("usage") or {}
+            tokens_est = int(usage.get("completion_tokens") or max(1, len(content) // 4))
+            latency_ms = round(t_elapsed * 1000.0, 2)
+            stats["queries_total"] += 1
+            stats["queries_success"] += 1
+            stats["last_latency_ms"] = latency_ms
+            stats["total_latency_ms"] += latency_ms
+            stats["avg_latency_ms"] = round(stats["total_latency_ms"] / stats["queries_total"], 2)
+            stats["min_latency_ms"] = min(stats["min_latency_ms"], latency_ms)
+            stats["max_latency_ms"] = max(stats["max_latency_ms"], latency_ms)
+            stats["total_tokens_generated"] += tokens_est
+            stats["last_tokens"] = tokens_est
+            stats["avg_tokens_per_sec"] = round(tokens_est / max(0.001, t_elapsed), 1)
+            stats["last_updated"] = time.time()
+            return content
         except Exception as exc:
             logger.debug("Error en LMBionicClient.generate_response: %s", exc)
+            stats["queries_total"] += 1
+            stats["queries_fallback"] += 1
             return None
 
     def run_dual_model_benchmark(self, test_prompt: str = "Un vecino te saluda cordialmente y te pide consejo sobre el día.") -> Dict[str, Any]:
@@ -736,7 +808,7 @@ class LMBionicClient:
                 self._server_online = True
                 self._last_ping_time = time.time()
                 data = json.loads(raw_body)
-                content = (data["choices"][0]["message"].get("content") or "").strip()
+                content = self._strip_reasoning_tags((data["choices"][0]["message"].get("content") or "").strip())
                 usage = data.get("usage") or {}
                 tokens_est = int(usage.get("completion_tokens") or max(1, len(content) // 4))
                 latency_ms = round(t_elapsed * 1000.0, 2)
@@ -1053,7 +1125,7 @@ DIRECTRICES DE INTERPRETACIÓN:
                 latency_ms = round(t_elapsed * 1000, 2)
                 data = json.loads(raw_body)
                 msg_obj = data["choices"][0]["message"]
-                raw_content = (msg_obj.get("content") or "").strip()
+                raw_content = self._strip_reasoning_tags((msg_obj.get("content") or "").strip())
 
                 if not raw_content:
                     if fallback_handler:

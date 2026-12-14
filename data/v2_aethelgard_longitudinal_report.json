@@ -1,11 +1,38 @@
 {
-  "report_version": "2.0.0",
+  "report_version": "2.1.0",
   "experiment_suite": "v2_aethelgard_longitudinal_series",
   "scenario_id": "aethelgard_oakhaven_1200",
   "seed": 2026,
   "twin_seed": 7777,
-  "total_elapsed_ms": 28008.5,
+  "total_elapsed_ms": 184676.67,
   "all_invariants_ok": true,
+  "live_llm_evaluation": {
+    "enabled": true,
+    "endpoint_url": "http://127.0.0.1:31415/v1",
+    "primary_model": "command-a",
+    "fast_model": "command-r7b",
+    "routing_mode": "dual_forced",
+    "total_llm_calls": 26,
+    "successful_llm_calls": 24,
+    "fallback_llm_calls": 2,
+    "success_rate": 0.9231,
+    "primary_routed_calls": 21,
+    "fast_routed_calls": 3,
+    "probe_latency_avg_ms": 6700.65,
+    "probe_latency_p50_ms": 7425.8,
+    "probe_latency_p95_ms": 12890.26,
+    "avg_tokens_per_sec": 73.6,
+    "dialogue_avg_ttr_heuristic": 0.5484,
+    "dialogue_avg_ttr_llm": 0.773,
+    "dialogue_facs_rate_llm": 0.6,
+    "historian_live_chronicles_total": 14,
+    "historian_llm_verified_accepted": 14,
+    "historian_llm_gate_fallback_count": 0,
+    "historian_llm_gate_acceptance_rate": 1.0,
+    "historian_hallucinations_blocked_live": 0,
+    "historian_post_gate_grounding_min": 1.0,
+    "historian_post_gate_all_passed": true
+  },
   "horizons_summary": [
     {
       "case_id": "CS-01",
@@ -14,23 +41,23 @@
       "era_end": "aethelgard_medieval",
       "population_end": 205,
       "deceased_total": 0,
-      "events_total": 27,
+      "events_total": 20,
       "events_archived": 0,
-      "causal_edges": 11,
+      "causal_edges": 6,
       "broken_causal_edges": 0,
       "biographical_contradictions": 0,
       "legacies_processed": 0,
-      "technologies_count": 3,
-      "emergent_materials_count": 2,
+      "technologies_count": 2,
+      "emergent_materials_count": 1,
       "monuments_count": 1,
       "forgotten_monument_authors": 0,
       "conflicting_narratives_count": 1,
       "rediscovered_technologies_count": 0,
-      "distinct_sources": 14,
-      "distinct_event_types": 10,
+      "distinct_sources": 11,
+      "distinct_event_types": 8,
       "grounding_score": 1.0,
       "zero_auto_cloned_skills": true,
-      "elapsed_ms": 2879.44
+      "elapsed_ms": 79715.31
     },
     {
       "case_id": "CS-02",
@@ -39,7 +66,7 @@
       "era_end": "aethelgard_medieval",
       "population_end": 206,
       "deceased_total": 0,
-      "events_total": 12,
+      "events_total": 11,
       "events_archived": 0,
       "causal_edges": 0,
       "broken_causal_edges": 0,
@@ -55,7 +82,7 @@
       "distinct_event_types": 4,
       "grounding_score": 1.0,
       "zero_auto_cloned_skills": true,
-      "elapsed_ms": 79.25
+      "elapsed_ms": 160.85
     },
     {
       "case_id": "CS-03",
@@ -80,7 +107,7 @@
       "distinct_event_types": 15,
       "grounding_score": 1.0,
       "zero_auto_cloned_skills": true,
-      "elapsed_ms": 567.95
+      "elapsed_ms": 19986.45
     },
     {
       "case_id": "CS-04",
@@ -105,7 +132,7 @@
       "distinct_event_types": 17,
       "grounding_score": 1.0,
       "zero_auto_cloned_skills": true,
-      "elapsed_ms": 945.7
+      "elapsed_ms": 18956.97
     },
     {
       "case_id": "CS-05",
@@ -130,14 +157,14 @@
       "distinct_event_types": 15,
       "grounding_score": 1.0,
       "zero_auto_cloned_skills": true,
-      "elapsed_ms": 9561.79
+      "elapsed_ms": 17567.57
     }
   ],
   "CS-00_baseline": {
     "case_id": "CS-00",
     "title": "Protocolo Experimental Longitudinal y Anatomía Base de Aethelgard v2 (T=0)",
     "seed": 2026,
-    "elapsed_ms": 4308.95,
+    "elapsed_ms": 4269.35,
     "aethelgard_baseline": {
       "scenario_id": "aethelgard_oakhaven_1200",
       "era_id": "aethelgard_medieval",
@@ -506,7 +533,7 @@
     "title": "Horizonte 90 Días — Comparativa Directa Aethelgard v2 vs. Aethelgard v1",
     "seed": 2026,
     "duration_days": 90,
-    "elapsed_ms": 2879.44,
+    "elapsed_ms": 79715.31,
     "timeline": [
       {
         "label": "D0",
@@ -608,7 +635,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 26.34
+        "avg_ms_per_year": 67.56
       },
       {
         "label": "D30",
@@ -661,7 +688,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 22.8
+        "avg_ms_per_year": 51.1
       },
       {
         "label": "D45",
@@ -672,10 +699,10 @@
         "deceased_total": 0,
         "dynamic_born_total": 0,
         "active_marriages": 11,
-        "events_active": 8,
+        "events_active": 7,
         "events_archived": 0,
-        "events_total": 8,
-        "causal_linked_ratio": 0.75,
+        "events_total": 7,
+        "causal_linked_ratio": 0.8571,
         "causal_edges": 5,
         "broken_causal_edges": 0,
         "biographical_contradictions": 0,
@@ -702,7 +729,7 @@
         "distinct_sources": 8,
         "divergent_perceptions": 1,
         "certainty_bands": {
-          "hecho_confirmado": 6,
+          "hecho_confirmado": 5,
           "testimonio": 0,
           "rumor_o_indicio": 2
         },
@@ -714,7 +741,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 20.89
+        "avg_ms_per_year": 43.17
       },
       {
         "label": "D60",
@@ -725,19 +752,19 @@
         "deceased_total": 0,
         "dynamic_born_total": 0,
         "active_marriages": 11,
-        "events_active": 27,
+        "events_active": 20,
         "events_archived": 0,
-        "events_total": 27,
-        "causal_linked_ratio": 0.5185,
-        "causal_edges": 11,
+        "events_total": 20,
+        "causal_linked_ratio": 0.4,
+        "causal_edges": 6,
         "broken_causal_edges": 0,
         "biographical_contradictions": 0,
         "legacies_processed": 0,
         "vocational_variations": 0,
         "documents_count": 0,
-        "technologies_count": 3,
-        "emergent_materials_count": 2,
-        "market_emergent_products": 3,
+        "technologies_count": 2,
+        "emergent_materials_count": 1,
+        "market_emergent_products": 2,
         "institutions_active": 4,
         "institutions_dissolved": 0,
         "evolved_schools": 1,
@@ -751,12 +778,12 @@
         "lost_technologies_count": 0,
         "rediscovered_technologies_count": 0,
         "obsolete_technologies_count": 0,
-        "distinct_event_types": 10,
-        "distinct_sources": 14,
-        "divergent_perceptions": 5,
+        "distinct_event_types": 8,
+        "distinct_sources": 11,
+        "divergent_perceptions": 3,
         "certainty_bands": {
-          "hecho_confirmado": 24,
-          "testimonio": 1,
+          "hecho_confirmado": 18,
+          "testimonio": 0,
           "rumor_o_indicio": 2
         },
         "grounding_score": 1.0,
@@ -767,7 +794,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 19.88
+        "avg_ms_per_year": 39.82
       },
       {
         "label": "D75",
@@ -778,19 +805,19 @@
         "deceased_total": 0,
         "dynamic_born_total": 0,
         "active_marriages": 11,
-        "events_active": 27,
+        "events_active": 20,
         "events_archived": 0,
-        "events_total": 27,
-        "causal_linked_ratio": 0.5185,
-        "causal_edges": 11,
+        "events_total": 20,
+        "causal_linked_ratio": 0.4,
+        "causal_edges": 6,
         "broken_causal_edges": 0,
         "biographical_contradictions": 0,
         "legacies_processed": 0,
         "vocational_variations": 0,
         "documents_count": 0,
-        "technologies_count": 3,
-        "emergent_materials_count": 2,
-        "market_emergent_products": 3,
+        "technologies_count": 2,
+        "emergent_materials_count": 1,
+        "market_emergent_products": 2,
         "institutions_active": 4,
         "institutions_dissolved": 0,
         "evolved_schools": 1,
@@ -804,12 +831,12 @@
         "lost_technologies_count": 0,
         "rediscovered_technologies_count": 0,
         "obsolete_technologies_count": 0,
-        "distinct_event_types": 10,
-        "distinct_sources": 14,
-        "divergent_perceptions": 5,
+        "distinct_event_types": 8,
+        "distinct_sources": 11,
+        "divergent_perceptions": 3,
         "certainty_bands": {
-          "hecho_confirmado": 24,
-          "testimonio": 1,
+          "hecho_confirmado": 18,
+          "testimonio": 0,
           "rumor_o_indicio": 2
         },
         "grounding_score": 1.0,
@@ -820,7 +847,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 21.95
+        "avg_ms_per_year": 39.51
       },
       {
         "label": "D90",
@@ -831,19 +858,19 @@
         "deceased_total": 0,
         "dynamic_born_total": 0,
         "active_marriages": 11,
-        "events_active": 27,
+        "events_active": 20,
         "events_archived": 0,
-        "events_total": 27,
-        "causal_linked_ratio": 0.5185,
-        "causal_edges": 11,
+        "events_total": 20,
+        "causal_linked_ratio": 0.4,
+        "causal_edges": 6,
         "broken_causal_edges": 0,
         "biographical_contradictions": 0,
         "legacies_processed": 0,
         "vocational_variations": 0,
         "documents_count": 0,
-        "technologies_count": 3,
-        "emergent_materials_count": 2,
-        "market_emergent_products": 3,
+        "technologies_count": 2,
+        "emergent_materials_count": 1,
+        "market_emergent_products": 2,
         "institutions_active": 4,
         "institutions_dissolved": 0,
         "evolved_schools": 1,
@@ -857,12 +884,12 @@
         "lost_technologies_count": 0,
         "rediscovered_technologies_count": 0,
         "obsolete_technologies_count": 0,
-        "distinct_event_types": 10,
-        "distinct_sources": 14,
-        "divergent_perceptions": 5,
+        "distinct_event_types": 8,
+        "distinct_sources": 11,
+        "divergent_perceptions": 3,
         "certainty_bands": {
-          "hecho_confirmado": 24,
-          "testimonio": 1,
+          "hecho_confirmado": 18,
+          "testimonio": 0,
           "rumor_o_indicio": 2
         },
         "grounding_score": 1.0,
@@ -873,7 +900,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 20.65
+        "avg_ms_per_year": 38.54
       }
     ],
     "causal_proof_dossier": {
@@ -1027,6 +1054,8 @@
       "say_quotes_monument": true,
       "say_quotes_dispute": true,
       "whisper_quotes_monument": true,
+      "say_ttr": 0.5484,
+      "whisper_ttr": 0.5484,
       "say_excerpt": "Si preguntas por nuestra memoria, Cronista: En la memoria oral de Linaje Miller aún persiste la disputa frente a official_archive: «Fueron los horneros de la tahona, y no los mercaderes de la plaza, quienes sostuvieron a Oakhaven sin especular.» Sigue en pie '",
       "whisper_excerpt": "Si preguntas por nuestra memoria, Cronista: En la memoria oral de Linaje Miller aún persiste la disputa frente a official_archive: «Fueron los horneros de la tahona, y no los mercaderes de la plaza, quienes sostuvieron a Oakhaven sin especular.» Sigue en pie '"
     },
@@ -1034,46 +1063,313 @@
       "cronica": {
         "passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 27,
-        "narrative_chars": 7608
+        "cited_event_ids_count": 20,
+        "narrative_chars": 5765
       },
       "biografia": {
         "passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 27,
-        "narrative_chars": 7788
+        "cited_event_ids_count": 20,
+        "narrative_chars": 5945
       },
       "informe": {
         "passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 27,
-        "narrative_chars": 8018
+        "cited_event_ids_count": 20,
+        "narrative_chars": 6174
       },
       "genealogia": {
         "passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 27,
-        "narrative_chars": 7835
+        "cited_event_ids_count": 20,
+        "narrative_chars": 5992
       },
       "historia_regional": {
         "passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 27,
-        "narrative_chars": 7805
+        "cited_event_ids_count": 20,
+        "narrative_chars": 5962
       },
       "resumen_politico": {
         "passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 27,
-        "narrative_chars": 7833
+        "cited_event_ids_count": 20,
+        "narrative_chars": 5990
+      }
+    },
+    "live_llm_probes": {
+      "elapsed_ms": 72589.14,
+      "room_say_paired": {
+        "latency_ms": 9481.04,
+        "primary_npc": "Bruno",
+        "primary_engine": "lm_bionic (command-a | primary)",
+        "primary_stage": "Bruno se recuesta en su silla, mirando al viajero con una expresión que mezcla orgullo y melancolía",
+        "primary_speech": "La Piedra del Granero de Oakhaven no es solo un monumento, es un recordatorio de la resistencia de nuestro oficio. En tiempos de escasez, cuando los mercaderes acaparaban el grano para especular, los horneros de la tahona, entre ellos mis antepasados, abrieron sus reservas para alimentar al pueblo. La 'tormenta de harina' fue un acto de rebeldía: en lugar de",
+        "primary_ttr": 0.6583,
+        "primary_mentions_monument": true,
+        "primary_mentions_dispute": true,
+        "secondary_npc": "Hal",
+        "secondary_engine": "lm_bionic (command-r7b | fast)",
+        "secondary_stage": "con una mirada atenta al viajero",
+        "secondary_speech": "La Piedra del Granero de Oakhaven es un hito que recuerda a Bruno, el padre de Hal. La tormenta de harina es una leyenda que cuenta cómo los horneros de la tahona, entre ellos Hal, han sostenido a Oakhaven sin especular. La disputa del Linaje Miller con offici"
+      },
+      "whisper_paired": {
+        "latency_ms": 2987.5,
+        "npc": "Bruno",
+        "engine_used": "lm_bionic (command-a | primary)",
+        "stage_direction": "...",
+        "speech": "Bruno, con las manos enharinadas y la mirada fija en el viajero, responde con voz grave y pausada.\n\n\"La Piedra del Granero no es solo un trozo de roca, es el testimonio de un compromiso. Mi linaje siempre ha creído que el pan es un pacto con la tierra y la comunidad. Cuando los mercaderes quisieron convertir el grano en oro, mis antepasados eligieron aliment",
+        "ttr": 0.6957,
+        "mentions_monument": true
+      },
+      "npc_to_npc": {
+        "latency_ms": 1968.43,
+        "engine_used": "local_llm_multi_turn",
+        "turns_count": 3,
+        "turns_sample": [
+          {
+            "speaker": "Bruno",
+            "text": "Con este viento, es crucial asegurar el refugio, Valia. Debemos proteger la levadura madre."
+          },
+          {
+            "speaker": "Valia",
+            "text": "Lo sé, Bruno. He estado practicando con la T-5796, pero el temporal nos ha jugado malas pasadas."
+          },
+          {
+            "speaker": "Bruno",
+            "text": "No te preocupes, Valia. Juntos podemos hacer de El Roble un refugio seguro. Y así, protegeremos nuestra levadura madre."
+          }
+        ]
+      },
+      "expel": {
+        "latency_ms": 562.43,
+        "engine_used": null,
+        "lesson_extracted": "Almacenar suficientes suministros de emergencia y comunicarse claramente con los clientes y proveedores para evitar la especulación y la falta de ingredientes en situaciones de emergencia."
+      },
+      "dreaming": {
+        "latency_ms": 1891.06,
+        "synthesis_engine": "llm_dreaming_synthesis",
+        "reflection_excerpt": "La crisis de abastecimiento tras la tormenta reforzó la importancia del legado del Linaje Miller en la defensa de la comunidad frente a la especulación, consolidando la Piedra del Granero como símbolo de resistencia y honestidad en el oficio panadero."
+      },
+      "system2": {
+        "latency_ms": 2813.58,
+        "engine_used": "llm_system2_deliberation",
+        "reflection": "La Piedra del Granero y el legado de mi linaje nos recuerdan que proteger Oakhaven implica defender la transparencia y la equidad en tiempos de crisis, asegurando que el pan siga siendo un bien común, no un instrumento de especulación.",
+        "new_objective": "Establecer un protocolo de distribución equitativa de recursos en caso de futuras crisis, reforzando la Piedra del Granero como símbolo de transparencia y resistencia comunitaria."
+      },
+      "historian_six_styles_live_llm": {
+        "cronica": {
+          "label": "CS01_cronica",
+          "level": "global",
+          "subject": "global",
+          "style": "cronica",
+          "latency_ms": 7476.2,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 17,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 5765,
+          "llm_chars": 1525,
+          "template_ttr": 0.2674,
+          "llm_ttr": 0.5741,
+          "excerpt": "En el año 1200 d. C., el Valle de Oakhaven en Aethelgard enfrentó una serie de crisis económicas debido a cortes climáticos en las rutas de suministro. La escasez de madera de roble [evt_001440_0001] y trigo [evt_001440_0002] llevó a la aprobación del \"Subsidio Comunal de Harina y Grano\" propuesto por Bruno [evt_001440_0003], quien más tarde fue honrado con la erección de la \"Piedra del Granero de Oakhaven\" [evt_004320_0006]. Sin embargo, rumores no confirmados sugirieron que Bruno retuvo sacos de harina para encarecer el pan [evt_001442_0004], lo que contrastó con la memoria familiar del Linaje Miller, que atribuyó el sostenimiento de Oakhaven a los horneros [evt_004321_0007].\n\nPosteriormen"
+        },
+        "biografia": {
+          "label": "CS01_biografia",
+          "level": "biography",
+          "subject": "Bruno",
+          "style": "biografia",
+          "latency_ms": 7425.8,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 9,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 3757,
+          "llm_chars": 1448,
+          "template_ttr": 0.3825,
+          "llm_ttr": 0.605,
+          "excerpt": "**Biografía de Bruno**  \n\nBruno fue una figura destacada en el año 1200, conocido por su contribución al bienestar comunal y la innovación tecnológica. Propuesta por él, la votación legislativa del *Subsidio Comunal de Harina y Grano* fue aprobada unánimemente [evt_001440_0003], lo que permitió la activación de un subsidio que fortaleció los suministros locales. En reconocimiento a su labor, se erigió el monumento *Piedra del Granero de Oakhaven* en su honor [evt_004320_0006], conmemorando su papel en la preservación de reservas durante una crisis.  \n\nA pesar de enfrentar un embargo comercial oficial promulgado en su contra [evt_005761_0009], Bruno continuó registrando observaciones experime"
+        },
+        "informe": {
+          "label": "CS01_informe",
+          "level": "global",
+          "subject": "global",
+          "style": "informe",
+          "latency_ms": 10545.65,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 13,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 6174,
+          "llm_chars": 1704,
+          "template_ttr": 0.2849,
+          "llm_ttr": 0.5656,
+          "excerpt": "**Informe: Aethelgard — Valle de Oakhaven (1200 d. C.)**\n\nEn el año 1200, el Valle de Oakhaven enfrentó múltiples crisis económicas debido a cortes climáticos en las rutas de suministro. Se registraron escasez de madera de roble [evt_001440_0001], trigo, harina [evt_001440_0002], y cebada malta [evt_002880_0005, evt_005760_0008], afectando la economía local. En respuesta, se aprobó el \"Subsidio Comunal de Harina y Grano\" propuesto por Bruno [evt_001440_0003], lo que permitió la distribución de 8 unidades de suministro a costa de 20.0 MP de la tesorería. Este evento fue conmemorado con la erección de la \"Piedra del Granero de Oakhaven\" en honor a Bruno [evt_004320_0006].\n\nSin embargo, surgier"
+        },
+        "genealogia": {
+          "label": "CS01_genealogia",
+          "level": "family",
+          "subject": "Familia Miller",
+          "style": "genealogia",
+          "latency_ms": 7133.49,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 9,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 3762,
+          "llm_chars": 1671,
+          "template_ttr": 0.3592,
+          "llm_ttr": 0.5579,
+          "excerpt": "**Historia de la Familia Miller: Contribuciones y Logros en el Año 1200**  \n\nEn el año 1200, Bruno Miller desempeñó un papel clave en la gestión comunal y el desarrollo tecnológico de Aethelgard. Propuesta por él, la votación legislativa para el **Subsidio Comunal de Harina y Grano** fue aprobada unánimemente [evt_001440_0003], lo que permitió la activación del subsidio y la distribución de suministros esenciales. Sin embargo, ese mismo año, un **embargo comercial oficial** fue promulgado contra Bruno por iniciativa de Valia [evt_005761_0009], aunque las causas no están documentadas.  \n\nBruno también destacó por sus contribuciones técnicas y científicas. Registró observaciones sobre la **esc"
+        },
+        "historia_regional": {
+          "label": "CS01_historia_regional",
+          "level": "local",
+          "subject": "valle",
+          "style": "historia_regional",
+          "latency_ms": 12890.26,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 15,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 4346,
+          "llm_chars": 1666,
+          "template_ttr": 0.2694,
+          "llm_ttr": 0.572,
+          "excerpt": "En el año 1200, el valle enfrentó una serie de crisis económicas debido a cortes climáticos en las rutas de suministro [evt_001440_0001, evt_001440_0002, evt_002880_0005, evt_005760_0008]. La escasez de productos como madera de roble, trigo, harina y cebada malta afectó gravemente la economía local. En respuesta a estas dificultades, Bruno erigió el monumento conmemorativo \"Piedra del Granero de Oakhaven\" en honor a la asamblea que salvó las reservas durante el temporal en la granja [evt_004320_0006].\n\nBruno, figura clave en este período, registró observaciones experimentales sobre la escasez de leña seca de roble de Sombraverde [evt_005761_0010] y módulos de energía fluvial [evt_005857_0014"
+        },
+        "resumen_politico": {
+          "label": "CS01_resumen_politico",
+          "level": "global",
+          "subject": "global",
+          "style": "resumen_politico",
+          "latency_ms": 7396.38,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 18,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 5990,
+          "llm_chars": 1501,
+          "template_ttr": 0.2773,
+          "llm_ttr": 0.5865,
+          "excerpt": "En el año 1200 d. C., el Valle de Oakhaven en Aethelgard enfrentó múltiples crisis económicas debido a cortes climáticos en las rutas de suministro. Se registraron escasez de madera de roble [evt_001440_0001, evt_001440_0002, evt_005760_0008], trigo, harina [evt_001440_0002] y cebada malta [evt_002880_0005, evt_005760_0008]. En respuesta, la asamblea aprobó el \"Subsidio Comunal de Harina y Grano\" propuesto por Bruno [evt_001440_0003], lo que llevó a la erección de la \"Piedra del Granero de Oakhaven\" en su honor [evt_004320_0006]. Sin embargo, surgieron rumores no confirmados de que Bruno retuvo sacos de harina para especular con el precio del pan [evt_001442_0004]. Posteriormente, se impuso "
+        }
+      },
+      "router_telemetry": {
+        "endpoint_url": "http://127.0.0.1:31415/v1",
+        "has_api_key": true,
+        "server_online": true,
+        "routing_mode": "dual_forced",
+        "dual_active": true,
+        "primary_model": "command-a",
+        "fast_model": "command-r7b",
+        "detected_chat_models": [],
+        "loaded_chat_models": [],
+        "routing_stats": {
+          "primary_routed": 10,
+          "fast_routed": 3,
+          "single_fallback": 2
+        },
+        "fast_task_types": [
+          "background_summary",
+          "book_ingestion",
+          "expel_reflection",
+          "general_room_secondary",
+          "npc_dialogue",
+          "science_classify",
+          "science_variation",
+          "secondary_speaker",
+          "structured_json",
+          "tom_nli"
+        ],
+        "primary_task_types": [
+          "benchmark_test",
+          "direct",
+          "direct_whisper",
+          "dreaming",
+          "general_room_primary",
+          "primary_speaker",
+          "science_contradiction",
+          "science_hypothesis",
+          "science_invention_design",
+          "system2_deep"
+        ],
+        "model_metrics": {
+          "google/gemma-4-e2b": {
+            "model_id": "google/gemma-4-e2b",
+            "queries_total": 2,
+            "queries_success": 0,
+            "queries_fallback": 2,
+            "last_latency_ms": 0.0,
+            "total_latency_ms": 0.0,
+            "avg_latency_ms": 0.0,
+            "min_latency_ms": 99999.0,
+            "max_latency_ms": 0.0,
+            "total_tokens_generated": 0,
+            "last_tokens": 0,
+            "avg_tokens_per_sec": 0.0,
+            "last_response_sample": "",
+            "last_updated": 1797236244.262401
+          },
+          "command-a": {
+            "model_id": "command-a",
+            "queries_total": 10,
+            "queries_success": 10,
+            "queries_fallback": 0,
+            "last_latency_ms": 7394.57,
+            "total_latency_ms": 64246.770000000004,
+            "avg_latency_ms": 6424.68,
+            "min_latency_ms": 1864.33,
+            "max_latency_ms": 12889.25,
+            "total_tokens_generated": 3669,
+            "last_tokens": 549,
+            "avg_tokens_per_sec": 74.2,
+            "last_response_sample": "(...) \"Bruno, con las manos enharinadas y la mirada fija en el viajero, responde con voz grave y pausada.\n\n\"La Piedra del Granero no es solo un trozo de roca, es el testimonio de un compromiso. Mi linaje siempre ha creído que el pan es un pacto con la tierra y la comunidad. Cuando los mercaderes quisieron convertir el grano en oro, mis antepasados eligieron alimentar bocas, no bolsillos. El relato oficial puede torcer las palabras, pero la levadura no miente: el pan honesto se prueba en la miga, no en los archivos.\"",
+            "last_updated": 1797236323.9637687
+          },
+          "command-r7b": {
+            "model_id": "command-r7b",
+            "queries_total": 3,
+            "queries_success": 3,
+            "queries_fallback": 0,
+            "last_latency_ms": 501.09,
+            "total_latency_ms": 4015.52,
+            "avg_latency_ms": 1338.51,
+            "min_latency_ms": 501.09,
+            "max_latency_ms": 1858.36,
+            "total_tokens_generated": 298,
+            "last_tokens": 38,
+            "avg_tokens_per_sec": 75.8,
+            "last_response_sample": "(con una mirada atenta al viajero) \"La Piedra del Granero de Oakhaven es un hito que recuerda a Bruno, el padre de Hal. La tormenta de harina es una leyenda que cuenta cómo los horneros de la tahona, entre ellos Hal, han sostenido a Oakhaven sin especular. La disputa del Linaje Miller con official_archive es un record\"",
+            "last_updated": 1797236266.349684
+          }
+        }
       }
     },
     "sqlite_day75_probe": {
       "invariant_ok": true,
-      "db_size_kb": 1808.0,
-      "save_ms": 160.39,
-      "load_ms": 63.62,
-      "events_preserved": 27,
+      "db_size_kb": 1676.0,
+      "save_ms": 195.14,
+      "load_ms": 125.34,
+      "events_preserved": 20,
       "archived_preserved": 0,
       "population_preserved": 205,
       "currency_synced": "MP"
@@ -1083,10 +1379,10 @@
       "scenario_id": "aethelgard_oakhaven_1200",
       "calendar_year": 1200,
       "causal_traceability": {
-        "total_events_active": 27,
+        "total_events_active": 20,
         "archived_events_count": 0,
-        "causal_linked_ratio": 0.5185,
-        "total_causal_edges": 11,
+        "causal_linked_ratio": 0.4,
+        "total_causal_edges": 6,
         "broken_causal_edges": 0,
         "integrity_ok": true
       },
@@ -1102,7 +1398,7 @@
         "vocational_variations_count": 0,
         "biographical_milestones_count": 0,
         "zero_auto_cloned_skills": true,
-        "regional_reputation_regions": 2
+        "regional_reputation_regions": 1
       },
       "cultural_and_institutional_evolution": {
         "active_practices": 2,
@@ -1126,34 +1422,32 @@
         "forgotten_monument_authors_count": 0
       },
       "historical_diversity": {
-        "distinct_event_types_count": 10,
+        "distinct_event_types_count": 8,
         "distinct_event_types": [
-          "crime",
           "discovery",
           "economic_crisis",
           "family_narrative",
           "invention",
           "knowledge_transmission",
-          "legal_enforcement",
           "monument",
           "political_law",
           "rumor_indication"
         ],
-        "events_with_divergent_perceptions": 5,
+        "events_with_divergent_perceptions": 3,
         "certainty_bands": {
-          "hecho_confirmado": 24,
-          "testimonio": 1,
+          "hecho_confirmado": 18,
+          "testimonio": 0,
           "rumor_o_indicio": 2
         },
-        "distinct_sources_count": 14,
-        "multi_tick_events_count": 26,
+        "distinct_sources_count": 11,
+        "multi_tick_events_count": 19,
         "multi_society_era_lag": false,
         "multi_society_hybrid_techs": 0
       },
       "historian_fidelity": {
         "grounding_passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 27,
+        "cited_event_ids_count": 20,
         "invalid_citations_count": 0,
         "hallucinations_blocked": 0,
         "read_only_observer": true
@@ -1161,21 +1455,21 @@
       "performance": {
         "compressed_years_total": 0.246,
         "compression_intervals_count": 6,
-        "total_compression_wall_ms": 5.08,
-        "avg_ms_per_year": 20.65,
-        "estimated_ms_per_generation_25y": 516.25,
-        "active_events_in_ram": 27,
+        "total_compression_wall_ms": 9.48,
+        "avg_ms_per_year": 38.54,
+        "estimated_ms_per_generation_25y": 963.5,
+        "active_events_in_ram": 20,
         "archived_events_indexed": 0,
         "active_population": 205,
-        "hydrated_agents_count": 8
+        "hydrated_agents_count": 7
       }
     },
     "v1_vs_v2_90d_delta": {
       "v1_reference_events_causal_graph": 0,
-      "v2_events_total": 27,
-      "v2_causal_edges": 11,
-      "v2_divergent_perceptions": 5,
-      "v2_emergent_technologies": 3,
+      "v2_events_total": 20,
+      "v2_causal_edges": 6,
+      "v2_divergent_perceptions": 3,
+      "v2_emergent_technologies": 2,
       "v2_monuments": 1,
       "v2_grounding_score": 1.0,
       "v2_contradictions": 0
@@ -1186,7 +1480,7 @@
     "title": "Horizonte 1 Año — Ciclo Estacional Completo e Invariancia Multiescala",
     "seed": 2026,
     "duration_years": 1,
-    "elapsed_ms": 79.25,
+    "elapsed_ms": 160.85,
     "timeline": [
       {
         "label": "M0",
@@ -1288,7 +1582,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 9.27
+        "avg_ms_per_year": 16.22
       },
       {
         "label": "M2",
@@ -1341,11 +1635,64 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.8
+        "avg_ms_per_year": 16.71
       },
       {
         "label": "M3",
         "tick": 8640,
+        "calendar_year": 1200,
+        "era_id": "aethelgard_medieval",
+        "population_alive": 205,
+        "deceased_total": 0,
+        "dynamic_born_total": 0,
+        "active_marriages": 11,
+        "events_active": 2,
+        "events_archived": 0,
+        "events_total": 2,
+        "causal_linked_ratio": 0.0,
+        "causal_edges": 0,
+        "broken_causal_edges": 0,
+        "biographical_contradictions": 0,
+        "legacies_processed": 0,
+        "vocational_variations": 0,
+        "documents_count": 0,
+        "technologies_count": 0,
+        "emergent_materials_count": 0,
+        "market_emergent_products": 0,
+        "institutions_active": 4,
+        "institutions_dissolved": 0,
+        "evolved_schools": 1,
+        "cultural_practices_active": 2,
+        "emergent_practices": 0,
+        "reinterpretations_total": 0,
+        "monuments_count": 0,
+        "forgotten_monument_authors": 0,
+        "conflicting_narratives_count": 0,
+        "lost_skills_count": 0,
+        "lost_technologies_count": 0,
+        "rediscovered_technologies_count": 0,
+        "obsolete_technologies_count": 0,
+        "distinct_event_types": 1,
+        "distinct_sources": 2,
+        "divergent_perceptions": 0,
+        "certainty_bands": {
+          "hecho_confirmado": 2,
+          "testimonio": 0,
+          "rumor_o_indicio": 0
+        },
+        "grounding_score": 1.0,
+        "multi_society_era_spread": {
+          "soc_forja_alta": "aethelgard_medieval",
+          "soc_valle_fluvial": "aethelgard_medieval",
+          "soc_isla_bruma": "aethelgard_medieval"
+        },
+        "multi_society_asynchronous_lag": false,
+        "multi_society_hybrid_techs": 0,
+        "avg_ms_per_year": 23.17
+      },
+      {
+        "label": "M4",
+        "tick": 11520,
         "calendar_year": 1200,
         "era_id": "aethelgard_medieval",
         "population_alive": 205,
@@ -1394,11 +1741,11 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.4
+        "avg_ms_per_year": 22.93
       },
       {
-        "label": "M4",
-        "tick": 11520,
+        "label": "M5",
+        "tick": 14400,
         "calendar_year": 1200,
         "era_id": "aethelgard_medieval",
         "population_alive": 205,
@@ -1447,60 +1794,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.04
-      },
-      {
-        "label": "M5",
-        "tick": 14400,
-        "calendar_year": 1200,
-        "era_id": "aethelgard_medieval",
-        "population_alive": 205,
-        "deceased_total": 0,
-        "dynamic_born_total": 0,
-        "active_marriages": 11,
-        "events_active": 5,
-        "events_archived": 0,
-        "events_total": 5,
-        "causal_linked_ratio": 0.0,
-        "causal_edges": 0,
-        "broken_causal_edges": 0,
-        "biographical_contradictions": 0,
-        "legacies_processed": 0,
-        "vocational_variations": 0,
-        "documents_count": 0,
-        "technologies_count": 0,
-        "emergent_materials_count": 0,
-        "market_emergent_products": 0,
-        "institutions_active": 4,
-        "institutions_dissolved": 0,
-        "evolved_schools": 1,
-        "cultural_practices_active": 2,
-        "emergent_practices": 0,
-        "reinterpretations_total": 0,
-        "monuments_count": 0,
-        "forgotten_monument_authors": 0,
-        "conflicting_narratives_count": 0,
-        "lost_skills_count": 0,
-        "lost_technologies_count": 0,
-        "rediscovered_technologies_count": 0,
-        "obsolete_technologies_count": 0,
-        "distinct_event_types": 1,
-        "distinct_sources": 2,
-        "divergent_perceptions": 0,
-        "certainty_bands": {
-          "hecho_confirmado": 5,
-          "testimonio": 0,
-          "rumor_o_indicio": 0
-        },
-        "grounding_score": 1.0,
-        "multi_society_era_spread": {
-          "soc_forja_alta": "aethelgard_medieval",
-          "soc_valle_fluvial": "aethelgard_medieval",
-          "soc_isla_bruma": "aethelgard_medieval"
-        },
-        "multi_society_asynchronous_lag": false,
-        "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.29
+        "avg_ms_per_year": 21.51
       },
       {
         "label": "M6",
@@ -1553,7 +1847,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.13
+        "avg_ms_per_year": 20.41
       },
       {
         "label": "M7",
@@ -1606,11 +1900,117 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 6.99
+        "avg_ms_per_year": 19.29
       },
       {
         "label": "M8",
         "tick": 23040,
+        "calendar_year": 1200,
+        "era_id": "aethelgard_medieval",
+        "population_alive": 205,
+        "deceased_total": 0,
+        "dynamic_born_total": 0,
+        "active_marriages": 11,
+        "events_active": 5,
+        "events_archived": 0,
+        "events_total": 5,
+        "causal_linked_ratio": 0.0,
+        "causal_edges": 0,
+        "broken_causal_edges": 0,
+        "biographical_contradictions": 0,
+        "legacies_processed": 0,
+        "vocational_variations": 0,
+        "documents_count": 0,
+        "technologies_count": 0,
+        "emergent_materials_count": 0,
+        "market_emergent_products": 0,
+        "institutions_active": 4,
+        "institutions_dissolved": 0,
+        "evolved_schools": 1,
+        "cultural_practices_active": 2,
+        "emergent_practices": 0,
+        "reinterpretations_total": 0,
+        "monuments_count": 0,
+        "forgotten_monument_authors": 0,
+        "conflicting_narratives_count": 0,
+        "lost_skills_count": 0,
+        "lost_technologies_count": 0,
+        "rediscovered_technologies_count": 0,
+        "obsolete_technologies_count": 0,
+        "distinct_event_types": 1,
+        "distinct_sources": 2,
+        "divergent_perceptions": 0,
+        "certainty_bands": {
+          "hecho_confirmado": 5,
+          "testimonio": 0,
+          "rumor_o_indicio": 0
+        },
+        "grounding_score": 1.0,
+        "multi_society_era_spread": {
+          "soc_forja_alta": "aethelgard_medieval",
+          "soc_valle_fluvial": "aethelgard_medieval",
+          "soc_isla_bruma": "aethelgard_medieval"
+        },
+        "multi_society_asynchronous_lag": false,
+        "multi_society_hybrid_techs": 0,
+        "avg_ms_per_year": 18.35
+      },
+      {
+        "label": "M9",
+        "tick": 25920,
+        "calendar_year": 1200,
+        "era_id": "aethelgard_medieval",
+        "population_alive": 205,
+        "deceased_total": 0,
+        "dynamic_born_total": 0,
+        "active_marriages": 11,
+        "events_active": 5,
+        "events_archived": 0,
+        "events_total": 5,
+        "causal_linked_ratio": 0.0,
+        "causal_edges": 0,
+        "broken_causal_edges": 0,
+        "biographical_contradictions": 0,
+        "legacies_processed": 0,
+        "vocational_variations": 0,
+        "documents_count": 0,
+        "technologies_count": 0,
+        "emergent_materials_count": 0,
+        "market_emergent_products": 0,
+        "institutions_active": 4,
+        "institutions_dissolved": 0,
+        "evolved_schools": 1,
+        "cultural_practices_active": 2,
+        "emergent_practices": 0,
+        "reinterpretations_total": 0,
+        "monuments_count": 0,
+        "forgotten_monument_authors": 0,
+        "conflicting_narratives_count": 0,
+        "lost_skills_count": 0,
+        "lost_technologies_count": 0,
+        "rediscovered_technologies_count": 0,
+        "obsolete_technologies_count": 0,
+        "distinct_event_types": 1,
+        "distinct_sources": 2,
+        "divergent_perceptions": 0,
+        "certainty_bands": {
+          "hecho_confirmado": 5,
+          "testimonio": 0,
+          "rumor_o_indicio": 0
+        },
+        "grounding_score": 1.0,
+        "multi_society_era_spread": {
+          "soc_forja_alta": "aethelgard_medieval",
+          "soc_valle_fluvial": "aethelgard_medieval",
+          "soc_isla_bruma": "aethelgard_medieval"
+        },
+        "multi_society_asynchronous_lag": false,
+        "multi_society_hybrid_techs": 0,
+        "avg_ms_per_year": 17.68
+      },
+      {
+        "label": "M10",
+        "tick": 28800,
         "calendar_year": 1200,
         "era_id": "aethelgard_medieval",
         "population_alive": 205,
@@ -1659,11 +2059,11 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 6.83
+        "avg_ms_per_year": 17.23
       },
       {
-        "label": "M9",
-        "tick": 25920,
+        "label": "M11",
+        "tick": 31680,
         "calendar_year": 1200,
         "era_id": "aethelgard_medieval",
         "population_alive": 205,
@@ -1712,113 +2112,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 6.71
-      },
-      {
-        "label": "M10",
-        "tick": 28800,
-        "calendar_year": 1200,
-        "era_id": "aethelgard_medieval",
-        "population_alive": 205,
-        "deceased_total": 0,
-        "dynamic_born_total": 0,
-        "active_marriages": 11,
-        "events_active": 8,
-        "events_archived": 0,
-        "events_total": 8,
-        "causal_linked_ratio": 0.0,
-        "causal_edges": 0,
-        "broken_causal_edges": 0,
-        "biographical_contradictions": 0,
-        "legacies_processed": 0,
-        "vocational_variations": 0,
-        "documents_count": 0,
-        "technologies_count": 0,
-        "emergent_materials_count": 0,
-        "market_emergent_products": 0,
-        "institutions_active": 4,
-        "institutions_dissolved": 0,
-        "evolved_schools": 1,
-        "cultural_practices_active": 2,
-        "emergent_practices": 0,
-        "reinterpretations_total": 0,
-        "monuments_count": 0,
-        "forgotten_monument_authors": 0,
-        "conflicting_narratives_count": 0,
-        "lost_skills_count": 0,
-        "lost_technologies_count": 0,
-        "rediscovered_technologies_count": 0,
-        "obsolete_technologies_count": 0,
-        "distinct_event_types": 1,
-        "distinct_sources": 2,
-        "divergent_perceptions": 0,
-        "certainty_bands": {
-          "hecho_confirmado": 8,
-          "testimonio": 0,
-          "rumor_o_indicio": 0
-        },
-        "grounding_score": 1.0,
-        "multi_society_era_spread": {
-          "soc_forja_alta": "aethelgard_medieval",
-          "soc_valle_fluvial": "aethelgard_medieval",
-          "soc_isla_bruma": "aethelgard_medieval"
-        },
-        "multi_society_asynchronous_lag": false,
-        "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.01
-      },
-      {
-        "label": "M11",
-        "tick": 31680,
-        "calendar_year": 1200,
-        "era_id": "aethelgard_medieval",
-        "population_alive": 205,
-        "deceased_total": 0,
-        "dynamic_born_total": 0,
-        "active_marriages": 11,
-        "events_active": 9,
-        "events_archived": 0,
-        "events_total": 9,
-        "causal_linked_ratio": 0.0,
-        "causal_edges": 0,
-        "broken_causal_edges": 0,
-        "biographical_contradictions": 0,
-        "legacies_processed": 0,
-        "vocational_variations": 0,
-        "documents_count": 0,
-        "technologies_count": 0,
-        "emergent_materials_count": 0,
-        "market_emergent_products": 0,
-        "institutions_active": 4,
-        "institutions_dissolved": 0,
-        "evolved_schools": 1,
-        "cultural_practices_active": 2,
-        "emergent_practices": 0,
-        "reinterpretations_total": 0,
-        "monuments_count": 0,
-        "forgotten_monument_authors": 0,
-        "conflicting_narratives_count": 0,
-        "lost_skills_count": 0,
-        "lost_technologies_count": 0,
-        "rediscovered_technologies_count": 0,
-        "obsolete_technologies_count": 0,
-        "distinct_event_types": 1,
-        "distinct_sources": 2,
-        "divergent_perceptions": 0,
-        "certainty_bands": {
-          "hecho_confirmado": 9,
-          "testimonio": 0,
-          "rumor_o_indicio": 0
-        },
-        "grounding_score": 1.0,
-        "multi_society_era_spread": {
-          "soc_forja_alta": "aethelgard_medieval",
-          "soc_valle_fluvial": "aethelgard_medieval",
-          "soc_isla_bruma": "aethelgard_medieval"
-        },
-        "multi_society_asynchronous_lag": false,
-        "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.07
+        "avg_ms_per_year": 16.94
       },
       {
         "label": "M12",
@@ -1829,9 +2123,9 @@
         "deceased_total": 0,
         "dynamic_born_total": 1,
         "active_marriages": 12,
-        "events_active": 12,
+        "events_active": 11,
         "events_archived": 0,
-        "events_total": 12,
+        "events_total": 11,
         "causal_linked_ratio": 0.0,
         "causal_edges": 0,
         "broken_causal_edges": 0,
@@ -1859,7 +2153,7 @@
         "distinct_sources": 7,
         "divergent_perceptions": 0,
         "certainty_bands": {
-          "hecho_confirmado": 12,
+          "hecho_confirmado": 11,
           "testimonio": 0,
           "rumor_o_indicio": 0
         },
@@ -1871,7 +2165,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 0,
-        "avg_ms_per_year": 7.7
+        "avg_ms_per_year": 18.31
       }
     ],
     "rhythm_invariance_test": {
@@ -1887,7 +2181,7 @@
           "deaths_count": 0,
           "marriages_count": 0,
           "technologies_count": 0,
-          "elapsed_ms": 18.08
+          "elapsed_ms": 32.3
         },
         "13x_month": {
           "scale": "month",
@@ -1899,7 +2193,7 @@
           "deaths_count": 0,
           "marriages_count": 0,
           "technologies_count": 0,
-          "elapsed_ms": 17.31
+          "elapsed_ms": 34.28
         },
         "1x_year": {
           "scale": "year",
@@ -1911,7 +2205,7 @@
           "deaths_count": 0,
           "marriages_count": 0,
           "technologies_count": 0,
-          "elapsed_ms": 16.57
+          "elapsed_ms": 34.34
         }
       }
     },
@@ -1920,7 +2214,7 @@
       "scenario_id": "aethelgard_oakhaven_1200",
       "calendar_year": 1201,
       "causal_traceability": {
-        "total_events_active": 12,
+        "total_events_active": 11,
         "archived_events_count": 0,
         "causal_linked_ratio": 0.0,
         "total_causal_edges": 0,
@@ -1972,19 +2266,19 @@
         ],
         "events_with_divergent_perceptions": 0,
         "certainty_bands": {
-          "hecho_confirmado": 12,
+          "hecho_confirmado": 11,
           "testimonio": 0,
           "rumor_o_indicio": 0
         },
         "distinct_sources_count": 7,
-        "multi_tick_events_count": 11,
+        "multi_tick_events_count": 10,
         "multi_society_era_lag": false,
         "multi_society_hybrid_techs": 0
       },
       "historian_fidelity": {
         "grounding_passed": true,
         "grounding_score": 1.0,
-        "cited_event_ids_count": 12,
+        "cited_event_ids_count": 11,
         "invalid_citations_count": 0,
         "hallucinations_blocked": 0,
         "read_only_observer": true
@@ -1992,10 +2286,10 @@
       "performance": {
         "compressed_years_total": 0.998,
         "compression_intervals_count": 13,
-        "total_compression_wall_ms": 7.68,
-        "avg_ms_per_year": 7.7,
-        "estimated_ms_per_generation_25y": 192.5,
-        "active_events_in_ram": 12,
+        "total_compression_wall_ms": 18.27,
+        "avg_ms_per_year": 18.31,
+        "estimated_ms_per_generation_25y": 457.75,
+        "active_events_in_ram": 11,
         "archived_events_indexed": 0,
         "active_population": 206,
         "hydrated_agents_count": 0
@@ -2007,7 +2301,7 @@
     "title": "Horizonte 25 Años (1 Generación) — Herencia en 7 Capas, Instituciones y Mercado",
     "seed": 2026,
     "duration_years": 25,
-    "elapsed_ms": 567.95,
+    "elapsed_ms": 19986.45,
     "timeline": [
       {
         "label": "Y0_1200",
@@ -2109,7 +2403,7 @@
         },
         "multi_society_asynchronous_lag": false,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 15.86
+        "avg_ms_per_year": 27.52
       },
       {
         "label": "Y10_1210",
@@ -2162,7 +2456,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 16.43
+        "avg_ms_per_year": 30.18
       },
       {
         "label": "Y15_1215",
@@ -2215,7 +2509,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 19.78
+        "avg_ms_per_year": 32.02
       },
       {
         "label": "Y20_1220",
@@ -2268,7 +2562,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 20.26
+        "avg_ms_per_year": 32.85
       },
       {
         "label": "Y25_1225",
@@ -2321,7 +2615,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 20.24
+        "avg_ms_per_year": 32.63
       }
     ],
     "sample_deceased_biography": {
@@ -2387,6 +2681,152 @@
         "adopters_count": 2
       }
     ],
+    "live_llm_probes": {
+      "elapsed_ms": 19086.77,
+      "generational_dialogue": {
+        "npc": "Aarón",
+        "role": "Tasador y Gerente de Aduanas",
+        "calendar_year": 1225,
+        "latency_ms": 3296.86,
+        "engine_used": "lm_bionic (command-a | primary)",
+        "stage_direction": "Aarón se recuesta en su silla, entrelazando los dedos con calma",
+        "speech": "De mi familia heredé el temple para coser lonas que resistan cualquier temporal, y en mi oficio, ahora valoramos más las aleaciones nuevas como el Agua-Hierro para reforzar las costuras. Los tiempos cambian, pero la puntada firme sigue siendo clave.",
+        "ttr": 0.9024
+      },
+      "historian_live_llm": {
+        "biography_deceased": {
+          "label": "CS03_bio_deceased",
+          "level": "biography",
+          "subject": "Bruno",
+          "style": "biografia",
+          "latency_ms": 5180.37,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 6,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 4041,
+          "llm_chars": 1274,
+          "template_ttr": 0.2809,
+          "llm_ttr": 0.5615,
+          "excerpt": "Bruno, cuya vida está marcada por su dedicación a la transmisión y adopción de conocimientos técnicos, nació en un contexto de intercambio cultural y tecnológico. En el año 1203, Bruno replicó y adoptó la \"Prensa de Palanca y Husillo de Compuesto de Madera-Hierro\" a través de mentorship, contribuyendo a su difusión [evt_105120_0011]. Dos años después, en 1205, surgió el \"Encuentro de Saberes Confederación-Liga\", un intercambio cultural entre la Confederación Minera de Cumbres Altas y la Liga Agraria del Valle Fluvial, aunque no se especifica su participación directa [evt_175200_0021].\n\nEn 1206, Bruno continuó su labor adoptando el \"Proceso de Tejido Hilado Mecánico\" mediante mentorship [evt_"
+        },
+        "biography_descendant": {
+          "label": "CS03_bio_descendant",
+          "level": "biography",
+          "subject": "Aarón",
+          "style": "biografia",
+          "latency_ms": 3307.28,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 4,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 1101,
+          "llm_chars": 702,
+          "template_ttr": 0.5891,
+          "llm_ttr": 0.6569,
+          "excerpt": "Aarón, nacido en el año 1201 [evt_035040_0003], fue descendiente de Clotilde y Kaelen, miembros del Gremio Costurero. Durante su juventud, se dedicó a la herrería, específicamente como Herrero Forjador de Herramientas. Sin embargo, en el año 1219, Aarón cambió su vocación a Tasador y Gerente de Aduanas [evt_665760_0112], un cambio influenciado por la demanda laboral generacional. \n\nDurante su vida, presenció la muerte de Serafín en 1211 [evt_385440_0050] y de Casiano en 1217 [evt_595680_0095], ambos por vejez y sin herederos principales. Estos eventos no tuvieron un impacto directo en la trayectoria de Aarón, quien continuó su carrera en la gestión de aduanas hasta su último registro conocid"
+        },
+        "chronicle_25y": {
+          "label": "CS03_chronicle_25y",
+          "level": "global",
+          "subject": "global",
+          "style": "cronica",
+          "latency_ms": 7275.43,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 18,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 32645,
+          "llm_chars": 1606,
+          "template_ttr": 0.1564,
+          "llm_ttr": 0.6114,
+          "excerpt": "En el año 1224, el Valle de Oakhaven presenció una serie de eventos significativos. Kari alcanzó el estadio vital de 'maestro' en su oficio de Clasificadora de Minerales Glaciares [evt_840960_0149], un logro notable en su carrera. Ese mismo año, varios residentes de avanzada edad fallecieron, incluyendo a Torin [evt_840960_0150], Clara [evt_840960_0151], Baldomero [evt_840960_0152], Calixto [evt_840960_0153], Guzmán [evt_840960_0154], y Hassan [evt_840960_0155]. Sus legados se distribuyeron según las costumbres de la época, aunque ninguno dejó documentos o conocimientos específicos que requirieran transmisión.\n\nEl año 1225 marcó un período de logros personales y cambios culturales. Cornelio "
+        }
+      },
+      "router_telemetry": {
+        "endpoint_url": "http://127.0.0.1:31415/v1",
+        "has_api_key": true,
+        "server_online": true,
+        "routing_mode": "dual_forced",
+        "dual_active": true,
+        "primary_model": "command-a",
+        "fast_model": "command-r7b",
+        "detected_chat_models": [],
+        "loaded_chat_models": [],
+        "routing_stats": {
+          "primary_routed": 4,
+          "fast_routed": 0,
+          "single_fallback": 0
+        },
+        "fast_task_types": [
+          "background_summary",
+          "book_ingestion",
+          "expel_reflection",
+          "general_room_secondary",
+          "npc_dialogue",
+          "science_classify",
+          "science_variation",
+          "secondary_speaker",
+          "structured_json",
+          "tom_nli"
+        ],
+        "primary_task_types": [
+          "benchmark_test",
+          "direct",
+          "direct_whisper",
+          "dreaming",
+          "general_room_primary",
+          "primary_speaker",
+          "science_contradiction",
+          "science_hypothesis",
+          "science_invention_design",
+          "system2_deep"
+        ],
+        "model_metrics": {
+          "command-a": {
+            "model_id": "command-a",
+            "queries_total": 4,
+            "queries_success": 4,
+            "queries_fallback": 0,
+            "last_latency_ms": 7271.6,
+            "total_latency_ms": 18868.03,
+            "avg_latency_ms": 4717.01,
+            "min_latency_ms": 3111.37,
+            "max_latency_ms": 7271.6,
+            "total_tokens_generated": 1302,
+            "last_tokens": 549,
+            "avg_tokens_per_sec": 75.5,
+            "last_response_sample": "(Aarón se recuesta en su silla, entrelazando los dedos con calma) \"De mi familia heredé el temple para coser lonas que resistan cualquier temporal, y en mi oficio, ahora valoramos más las aleaciones nuevas como el Agua-Hierro para reforzar las costuras. Los tiempos cambian, pero la puntada firme sigue siendo clave.\"",
+            "last_updated": 1797236344.1103003
+          },
+          "command-r7b": {
+            "model_id": "command-r7b",
+            "queries_total": 0,
+            "queries_success": 0,
+            "queries_fallback": 0,
+            "last_latency_ms": 0.0,
+            "total_latency_ms": 0.0,
+            "avg_latency_ms": 0.0,
+            "min_latency_ms": 99999.0,
+            "max_latency_ms": 0.0,
+            "total_tokens_generated": 0,
+            "last_tokens": 0,
+            "avg_tokens_per_sec": 0.0,
+            "last_response_sample": "",
+            "last_updated": 1797236325.0284708
+          }
+        }
+      }
+    },
     "pfc_metrics": {
       "era_id": "aethelgard_medieval",
       "scenario_id": "aethelgard_oakhaven_1200",
@@ -2475,13 +2915,13 @@
       "performance": {
         "compressed_years_total": 25.0,
         "compression_intervals_count": 5,
-        "total_compression_wall_ms": 506.07,
-        "avg_ms_per_year": 20.24,
-        "estimated_ms_per_generation_25y": 506.0,
+        "total_compression_wall_ms": 815.67,
+        "avg_ms_per_year": 32.63,
+        "estimated_ms_per_generation_25y": 815.75,
         "active_events_in_ram": 173,
         "archived_events_indexed": 0,
         "active_population": 193,
-        "hydrated_agents_count": 10
+        "hydrated_agents_count": 11
       }
     }
   },
@@ -2490,7 +2930,7 @@
     "title": "Horizonte 125 Años (5 Generaciones) — Dinastías, Monumentos y Redescubrimiento",
     "seed": 2026,
     "duration_years": 125,
-    "elapsed_ms": 945.7,
+    "elapsed_ms": 18956.97,
     "timeline": [
       {
         "label": "G0_1200",
@@ -2596,7 +3036,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 3.46
+        "avg_ms_per_year": 5.75
       },
       {
         "label": "G2_1250",
@@ -2649,7 +3089,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 5.06
+        "avg_ms_per_year": 7.08
       },
       {
         "label": "G3_1275",
@@ -2702,7 +3142,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 5.11
+        "avg_ms_per_year": 7.93
       },
       {
         "label": "G4_1300",
@@ -2755,7 +3195,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 5.44
+        "avg_ms_per_year": 9.05
       },
       {
         "label": "G5_1325",
@@ -2808,7 +3248,7 @@
         },
         "multi_society_asynchronous_lag": true,
         "multi_society_hybrid_techs": 1,
-        "avg_ms_per_year": 5.46
+        "avg_ms_per_year": 9.94
       }
     ],
     "featured_dynasty": {
@@ -3114,6 +3554,134 @@
       "engine_mode": "deterministic",
       "notes": []
     },
+    "live_llm_probes": {
+      "elapsed_ms": 17235.81,
+      "dynasty_dialogue": {
+        "npc": "Ernesto 28",
+        "role": "Maestro Cantero de Sillería",
+        "family": "Familia Thorne",
+        "calendar_year": 1325,
+        "latency_ms": 2210.28,
+        "engine_used": "lm_bionic (command-a | primary)",
+        "stage_direction": "...",
+        "speech": "Ernesto 28, con las manos entrelazadas y una expresión pensativa, responde al Cronista.\n\nLos antiguos monumentos, como el Hito Memorial de la Generación 5, nos recuerdan el crecimiento y la resiliencia de nuestro valle. En cuanto a la Familia Thorne, se dice que fueron pioneros en el arte de la cantería, aunque su linaje se ha diluido con el tiempo, como el ",
+        "ttr": 0.7656
+      },
+      "historian_live_llm": {
+        "dynasty_genealogy": {
+          "label": "CS04_dynasty",
+          "level": "family",
+          "subject": "Familia Thorne",
+          "style": "genealogia",
+          "latency_ms": 7430.96,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 14,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 32874,
+          "llm_chars": 1361,
+          "template_ttr": 0.0915,
+          "llm_ttr": 0.4688,
+          "excerpt": "En el año 1318, Pau [evt_4134720_1061] y Hugo [evt_4134720_1065] de la Familia Thorne alcanzaron el estadio vital de 'maestro' en sus oficios de herrero forjador, mientras que Celia [evt_4134720_1063] lo hizo como posadera y tabernera mayor. Ese mismo año, Brais [evt_4134720_1067] cambió su vocación de ebanista y maestro carpintero a tasador y gerente de aduanas [evt_4134720_1067], y también se cambió de facción política, dejando el gremio de artesanos para unirse a la cámara mercantil [evt_4134720_1068]. \n\nEn 1318, se registró el fallecimiento de Saúl [evt_4134720_1071] por vejez, sin dejar herederos principales. También se celebró la alianza matrimonial entre Eloi [evt_4134720_1072] de los"
+        },
+        "chronicle_125y": {
+          "label": "CS04_chronicle_125y",
+          "level": "global",
+          "subject": "global",
+          "style": "cronica",
+          "latency_ms": 7548.18,
+          "engine_mode": "llm_verified",
+          "llm_accepted_by_gate": true,
+          "passed": true,
+          "grounding_score": 1.0,
+          "cited_event_ids_count": 11,
+          "hallucinations_blocked": 0,
+          "blocked_reasons": [],
+          "template_chars": 91746,
+          "llm_chars": 1332,
+          "template_ttr": 0.0406,
+          "llm_ttr": 0.5254,
+          "excerpt": "En el año 1323, Xavi 52 descubrió y validó un nuevo material, el 'Laminado Compuesto de Agua-Hierro-Cobre (Gen 3) #31', con una resistencia térmica de 800.5 °C y una rotura de 0.02 [evt_4309920_1129]. Ese mismo año, Xavi 52 también validó funcionalmente la tecnología 'Horno de Inducción Eléctrica de Cerámica Ultrarrefractaria de Hierro-Cobre-Grafito (Gen 4) v3', con una eficiencia de 0.72 y un tope térmico de 1650 °C [evt_4309920_1130]. Blas 26 replicó y adoptó esta tecnología a través de mentorship [evt_4309920_1131].\n\nEn 1324, varios individuos alcanzaron el estadio vital de 'maestro': Lope 71 como 'Vigía del Vado y Guía de Niebla' [evt_4344960_1132], Marc 72 como 'Cazador de Aludes y Resc"
+        }
+      },
+      "router_telemetry": {
+        "endpoint_url": "http://127.0.0.1:31415/v1",
+        "has_api_key": true,
+        "server_online": true,
+        "routing_mode": "dual_forced",
+        "dual_active": true,
+        "primary_model": "command-a",
+        "fast_model": "command-r7b",
+        "detected_chat_models": [],
+        "loaded_chat_models": [],
+        "routing_stats": {
+          "primary_routed": 3,
+          "fast_routed": 0,
+          "single_fallback": 0
+        },
+        "fast_task_types": [
+          "background_summary",
+          "book_ingestion",
+          "expel_reflection",
+          "general_room_secondary",
+          "npc_dialogue",
+          "science_classify",
+          "science_variation",
+          "secondary_speaker",
+          "structured_json",
+          "tom_nli"
+        ],
+        "primary_task_types": [
+          "benchmark_test",
+          "direct",
+          "direct_whisper",
+          "dreaming",
+          "general_room_primary",
+          "primary_speaker",
+          "science_contradiction",
+          "science_hypothesis",
+          "science_invention_design",
+          "system2_deep"
+        ],
+        "model_metrics": {
+          "command-a": {
+            "model_id": "command-a",
+            "queries_total": 3,
+            "queries_success": 3,
+            "queries_fallback": 0,
+            "last_latency_ms": 7532.59,
+            "total_latency_ms": 17056.93,
+            "avg_latency_ms": 5685.64,
+            "min_latency_ms": 2103.21,
+            "max_latency_ms": 7532.59,
+            "total_tokens_generated": 1193,
+            "last_tokens": 549,
+            "avg_tokens_per_sec": 72.9,
+            "last_response_sample": "(...) \"Ernesto 28, con las manos entrelazadas y una expresión pensativa, responde al Cronista.\n\nLos antiguos monumentos, como el Hito Memorial de la Generación 5, nos recuerdan el crecimiento y la resiliencia de nuestro valle. En cuanto a la Familia Thorne, se dice que fueron pioneros en el arte de la cantería, aunque su linaje se ha diluido con el tiempo, como el agua sobre la piedra.\"",
+            "last_updated": 1797236363.0759683
+          },
+          "command-r7b": {
+            "model_id": "command-r7b",
+            "queries_total": 0,
+            "queries_success": 0,
+            "queries_fallback": 0,
+            "last_latency_ms": 0.0,
+            "total_latency_ms": 0.0,
+            "avg_latency_ms": 0.0,
+            "min_latency_ms": 99999.0,
+            "max_latency_ms": 0.0,
+            "total_tokens_generated": 0,
+            "last_tokens": 0,
+            "avg_tokens_per_sec": 0.0,
+            "last_response_sample": "",
+            "last_updated": 1797236345.8476841
+          }
+        }
+      }
+    },
     "pfc_metrics": {
       "era_id": "aethelgard_medieval",
       "scenario_id": "aethelgard_oakhaven_1200",
@@ -3204,13 +3772,13 @@
       "performance": {
         "compressed_years_total": 125.0,
         "compression_intervals_count": 5,
-        "total_compression_wall_ms": 682.88,
-        "avg_ms_per_year": 5.46,
-        "estimated_ms_per_generation_25y": 136.5,
+        "total_compression_wall_ms": 1242.47,
+        "avg_ms_per_year": 9.94,
+        "estimated_ms_per_generation_25y": 248.5,
         "active_events_in_ram": 1153,
         "archived_events_indexed": 0,
         "active_population": 218,
-        "hydrated_agents_count": 4
+        "hydrated_agents_count": 5
       }
     }
   },
@@ -3221,8 +3789,8 @@
     "seed_twin": 7777,
     "duration_years": 300,
     "primary_world": {
-      "elapsed_ms": 9561.79,
-      "peak_ram_mb": 13.94,
+      "elapsed_ms": 17567.57,
+      "peak_ram_mb": 13.91,
       "timeline": [
         {
           "label": "Y0_1200",
@@ -3324,7 +3892,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 19.28
+          "avg_ms_per_year": 44.32
         },
         {
           "label": "Y100_1300",
@@ -3377,7 +3945,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 16.93
+          "avg_ms_per_year": 38.09
         },
         {
           "label": "Y150_1350",
@@ -3430,7 +3998,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 19.74
+          "avg_ms_per_year": 41.24
         },
         {
           "label": "Y200_1400",
@@ -3483,7 +4051,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 21.9
+          "avg_ms_per_year": 45.47
         },
         {
           "label": "Y250_1450",
@@ -3536,7 +4104,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 24.5
+          "avg_ms_per_year": 49.89
         },
         {
           "label": "Y300_1500",
@@ -3589,7 +4157,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 28.46
+          "avg_ms_per_year": 52.05
         }
       ],
       "era_deliberations": [],
@@ -3600,12 +4168,158 @@
       "sqlite_300y_probe": {
         "invariant_ok": true,
         "db_size_kb": 7328.0,
-        "save_ms": 532.11,
-        "load_ms": 204.12,
+        "save_ms": 555.13,
+        "load_ms": 226.65,
         "events_preserved": 3100,
         "archived_preserved": 1900,
         "population_preserved": 260,
         "currency_synced": "MP"
+      },
+      "live_llm_probes": {
+        "elapsed_ms": 25844.35,
+        "tricentennial_dialogue": {
+          "npc": "Gael 276",
+          "role": "Maestro Panadero",
+          "calendar_year": 1500,
+          "latency_ms": 2364.98,
+          "engine_used": "lm_bionic (command-a | primary)",
+          "stage_direction": "Gael 276, con las manos enharinadas, se apoya en el mostrador de madera de su taller",
+          "speech": "Los inventos son como el pan: cada generación añade su toque, pero la esencia sigue siendo la misma. Los monumentos, en cambio, son como el gres marino: resistentes al tiempo, pero si no los cuidamos, se erosionan. Me pregunto cuántos de los viejos hitos aún guardan historias que merecen ser recordadas.",
+          "ttr": 0.8431
+        },
+        "historian_live_llm": {
+          "chronicle_300y": {
+            "label": "CS05_chronicle_300y",
+            "level": "global",
+            "subject": "global",
+            "style": "cronica",
+            "latency_ms": 7948.06,
+            "engine_mode": "llm_verified",
+            "llm_accepted_by_gate": true,
+            "passed": true,
+            "grounding_score": 1.0,
+            "cited_event_ids_count": 11,
+            "hallucinations_blocked": 0,
+            "blocked_reasons": [],
+            "template_chars": 97645,
+            "llm_chars": 1430,
+            "template_ttr": 0.0374,
+            "llm_ttr": 0.6223,
+            "excerpt": "**Crónica del Valle de Oakhaven (Año 1500 d. C.)**  \n\nEn el año 1500, el Valle de Oakhaven presenció una serie de eventos significativos que marcaron el paso de la generación 12 a la 13. Entre los hechos más notables, se registraron los fallecimientos por vejez de Joel 279 y Lope 281, cuyos legados fueron heredados por Amara 323 y Zeno 354, respectivamente, sin pérdida de conocimientos [evt_10512000_3076, evt_10512000_3077].  \n\nLas alianzas matrimoniales fortalecieron los lazos entre familias: Brais 331 (Familia Thorne) y Amara 353 (Carboneros de Marisma) [evt_10512000_3078], así como Marc 372 (Tramperos de la Taiga) y Zoe 352 (Ermitaños de Santa Bruma) [evt_10512000_3079] unieron sus linaje"
+          },
+          "political_summary_300y": {
+            "label": "CS05_political_300y",
+            "level": "global",
+            "subject": "global",
+            "style": "resumen_politico",
+            "latency_ms": 7528.43,
+            "engine_mode": "llm_verified",
+            "llm_accepted_by_gate": true,
+            "passed": true,
+            "grounding_score": 1.0,
+            "cited_event_ids_count": 12,
+            "hallucinations_blocked": 0,
+            "blocked_reasons": [],
+            "template_chars": 97872,
+            "llm_chars": 1355,
+            "template_ttr": 0.0384,
+            "llm_ttr": 0.5928,
+            "excerpt": "En el año 1500, el Valle de Oakhaven experimentó una serie de eventos significativos que marcaron su desarrollo político, cultural y tecnológico [evt_10512000_3076, evt_10512000_3077, evt_10512000_3078, evt_10512000_3079]. La muerte de Joel 279 y Lope 281 por vejez llevó a la transmisión de herencias a Amara 323 y Zeno 354, respectivamente, sin pérdida de conocimientos [evt_10512000_3076, evt_10512000_3077]. \n\nSe consolidaron alianzas matrimoniales estratégicas, como la unión entre Brais 331 (Familia Thorne) y Amara 353 (Carboneros de Marisma), y entre Marc 372 (Tramperos de la Taiga) y Zoe 352 (Ermitaños de Santa Bruma) [evt_10512000_3078, evt_10512000_3079]. Además, nacieron Brisa 391 y Ce"
+          },
+          "forensic_report_300y": {
+            "label": "CS05_forensic_300y",
+            "level": "global",
+            "subject": "global",
+            "style": "informe",
+            "latency_ms": 7885.26,
+            "engine_mode": "llm_verified",
+            "llm_accepted_by_gate": true,
+            "passed": true,
+            "grounding_score": 1.0,
+            "cited_event_ids_count": 9,
+            "hallucinations_blocked": 0,
+            "blocked_reasons": [],
+            "template_chars": 98074,
+            "llm_chars": 1314,
+            "template_ttr": 0.039,
+            "llm_ttr": 0.6408,
+            "excerpt": "**Informe: Aethelgard — Valle de Oakhaven (1200 d. C.)**  \n**Año 1500**  \n\n**Fallecidos y Herencias:**  \n- Fallece Joel 279 por vejez [evt_10512000_3076]. Heredera principal: Amara 323 (25.0 en bienes, 0 documentos).  \n- Fallece Lope 281 por vejez [evt_10512000_3077]. Heredero principal: Zeno 354 (25.0 en bienes, 0 documentos).  \n\n**Alianzas Matrimoniales:**  \n- Alianza entre Brais 331 (Familia Thorne) y Amara 353 (Carboneros de Marisma) [evt_10512000_3078].  \n- Alianza entre Marc 372 (Tramperos de la Taiga) y Zoe 352 (Ermitaños de Santa Bruma) [evt_10512000_3079].  \n\n**Nacimientos:**  \n- Nace Brisa 391, descendiente de Diana 326 y Quim 346 (Carboneros de Marisma) [evt_10512000_3080].  \n- Na"
+          }
+        },
+        "router_telemetry": {
+          "endpoint_url": "http://127.0.0.1:31415/v1",
+          "has_api_key": true,
+          "server_online": true,
+          "routing_mode": "dual_forced",
+          "dual_active": true,
+          "primary_model": "command-a",
+          "fast_model": "command-r7b",
+          "detected_chat_models": [],
+          "loaded_chat_models": [],
+          "routing_stats": {
+            "primary_routed": 4,
+            "fast_routed": 0,
+            "single_fallback": 0
+          },
+          "fast_task_types": [
+            "background_summary",
+            "book_ingestion",
+            "expel_reflection",
+            "general_room_secondary",
+            "npc_dialogue",
+            "science_classify",
+            "science_variation",
+            "secondary_speaker",
+            "structured_json",
+            "tom_nli"
+          ],
+          "primary_task_types": [
+            "benchmark_test",
+            "direct",
+            "direct_whisper",
+            "dreaming",
+            "general_room_primary",
+            "primary_speaker",
+            "science_contradiction",
+            "science_hypothesis",
+            "science_invention_design",
+            "system2_deep"
+          ],
+          "model_metrics": {
+            "command-a": {
+              "model_id": "command-a",
+              "queries_total": 4,
+              "queries_success": 4,
+              "queries_fallback": 0,
+              "last_latency_ms": 7861.82,
+              "total_latency_ms": 25544.42,
+              "avg_latency_ms": 6386.1,
+              "min_latency_ms": 2239.05,
+              "max_latency_ms": 7929.53,
+              "total_tokens_generated": 1749,
+              "last_tokens": 548,
+              "avg_tokens_per_sec": 69.7,
+              "last_response_sample": "(Gael 276, con las manos enharinadas, se apoya en el mostrador de madera de su taller) \"Los inventos son como el pan: cada generación añade su toque, pero la esencia sigue siendo la misma. Los monumentos, en cambio, son como el gres marino: resistentes al tiempo, pero si no los cuidamos, se erosionan. Me pregunto cuántos de los viejos hitos aún guardan historias que merecen ser recordadas.\"",
+              "last_updated": 1797236407.3700979
+            },
+            "command-r7b": {
+              "model_id": "command-r7b",
+              "queries_total": 0,
+              "queries_success": 0,
+              "queries_fallback": 0,
+              "last_latency_ms": 0.0,
+              "total_latency_ms": 0.0,
+              "avg_latency_ms": 0.0,
+              "min_latency_ms": 99999.0,
+              "max_latency_ms": 0.0,
+              "total_tokens_generated": 0,
+              "last_tokens": 0,
+              "avg_tokens_per_sec": 0.0,
+              "last_response_sample": "",
+              "last_updated": 1797236381.5348432
+            }
+          }
+        }
       },
       "multi_society_overview": {
         "societies": [
@@ -3925,18 +4639,18 @@
         "performance": {
           "compressed_years_total": 300.0,
           "compression_intervals_count": 6,
-          "total_compression_wall_ms": 8538.43,
-          "avg_ms_per_year": 28.46,
-          "estimated_ms_per_generation_25y": 711.5,
+          "total_compression_wall_ms": 15613.66,
+          "avg_ms_per_year": 52.05,
+          "estimated_ms_per_generation_25y": 1301.25,
           "active_events_in_ram": 1200,
           "archived_events_indexed": 1900,
           "active_population": 260,
-          "hydrated_agents_count": 2
+          "hydrated_agents_count": 3
         }
       }
     },
     "twin_world": {
-      "elapsed_ms": 2125.54,
+      "elapsed_ms": 4576.86,
       "timeline": [
         {
           "label": "Y0_1200",
@@ -4038,7 +4752,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 4.68
+          "avg_ms_per_year": 10.78
         },
         {
           "label": "Y100_1300",
@@ -4091,7 +4805,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 4.83
+          "avg_ms_per_year": 10.83
         },
         {
           "label": "Y150_1350",
@@ -4144,7 +4858,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 5.24
+          "avg_ms_per_year": 11.21
         },
         {
           "label": "Y200_1400",
@@ -4197,7 +4911,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 5.29
+          "avg_ms_per_year": 11.05
         },
         {
           "label": "Y250_1450",
@@ -4250,7 +4964,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 5.37
+          "avg_ms_per_year": 11.4
         },
         {
           "label": "Y300_1500",
@@ -4303,7 +5017,7 @@
           },
           "multi_society_asynchronous_lag": true,
           "multi_society_hybrid_techs": 1,
-          "avg_ms_per_year": 5.73
+          "avg_ms_per_year": 12.18
         }
       ],
       "final_era_id": "aethelgard_medieval",
@@ -4397,9 +5111,9 @@
         "performance": {
           "compressed_years_total": 300.0,
           "compression_intervals_count": 6,
-          "total_compression_wall_ms": 1719.86,
-          "avg_ms_per_year": 5.73,
-          "estimated_ms_per_generation_25y": 143.25,
+          "total_compression_wall_ms": 3652.92,
+          "avg_ms_per_year": 12.18,
+          "estimated_ms_per_generation_25y": 304.5,
           "active_events_in_ram": 1200,
           "archived_events_indexed": 2004,
           "active_population": 260,
@@ -4428,7 +5142,7 @@
       "regimes": {
         "control": {
           "regime": "control",
-          "elapsed_ms": 1584.54,
+          "elapsed_ms": 3058.23,
           "expressive_ideas_count": 0,
           "market_emergent_products": 0,
           "active_rule_modifiers": 0,
@@ -4450,7 +5164,7 @@
         },
         "expressive_only": {
           "regime": "expressive_only",
-          "elapsed_ms": 1324.99,
+          "elapsed_ms": 1871.83,
           "expressive_ideas_count": 12,
           "market_emergent_products": 0,
           "active_rule_modifiers": 0,
@@ -4472,45 +5186,45 @@
         },
         "scientific_autonomous": {
           "regime": "scientific_autonomous",
-          "elapsed_ms": 1355.84,
-          "expressive_ideas_count": 0,
-          "market_emergent_products": 8,
-          "active_rule_modifiers": 2,
-          "metrics": {
-            "novelty_emergent_technologies": 9,
-            "novelty_emergent_materials": 6,
-            "functional_validity_rate": 0.8889,
-            "reproducibility_count": 1,
-            "adoption_diffused_count": 5,
-            "total_adopters_across_techs": 20,
-            "solution_diversity_problems_solved": 5,
-            "scientific_calibration_ratio": 1.0,
-            "investigations_count": 9,
-            "hypotheses_count": 18,
-            "hypotheses_falsified": 12,
-            "trials_count": 24,
-            "model_version": "1.2.0"
-          }
-        },
-        "mixed_society": {
-          "regime": "mixed_society",
-          "elapsed_ms": 1217.56,
+          "elapsed_ms": 2776.65,
           "expressive_ideas_count": 0,
           "market_emergent_products": 8,
           "active_rule_modifiers": 2,
           "metrics": {
             "novelty_emergent_technologies": 8,
-            "novelty_emergent_materials": 7,
+            "novelty_emergent_materials": 6,
             "functional_validity_rate": 1.0,
-            "reproducibility_count": 0,
-            "adoption_diffused_count": 3,
-            "total_adopters_across_techs": 15,
-            "solution_diversity_problems_solved": 7,
+            "reproducibility_count": 1,
+            "adoption_diffused_count": 6,
+            "total_adopters_across_techs": 20,
+            "solution_diversity_problems_solved": 5,
             "scientific_calibration_ratio": 1.0,
             "investigations_count": 8,
             "hypotheses_count": 16,
-            "hypotheses_falsified": 9,
-            "trials_count": 16,
+            "hypotheses_falsified": 10,
+            "trials_count": 22,
+            "model_version": "1.2.0"
+          }
+        },
+        "mixed_society": {
+          "regime": "mixed_society",
+          "elapsed_ms": 2307.55,
+          "expressive_ideas_count": 0,
+          "market_emergent_products": 10,
+          "active_rule_modifiers": 2,
+          "metrics": {
+            "novelty_emergent_technologies": 10,
+            "novelty_emergent_materials": 9,
+            "functional_validity_rate": 1.0,
+            "reproducibility_count": 0,
+            "adoption_diffused_count": 6,
+            "total_adopters_across_techs": 20,
+            "solution_diversity_problems_solved": 7,
+            "scientific_calibration_ratio": 1.0,
+            "investigations_count": 10,
+            "hypotheses_count": 20,
+            "hypotheses_falsified": 11,
+            "trials_count": 20,
             "model_version": "1.2.0"
           }
         }

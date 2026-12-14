@@ -436,3 +436,57 @@ def test_h6_m2_m3_m4_sse_cors_limit_dsl_bounds_demography_grounding_and_cli(monk
     assert cli.execute_command("/societies step 999999") is True
     assert cli.execute_command("/compare_seeds future_2500 1 2 999") is True
     assert cli.execute_command("/demo crisis_chain --5") is True
+
+
+def test_llm_client_bearer_auth_redaction_and_reasoning_strip():
+    """Verifica soporte Bearer API Key sin fuga en get_router_status(), strip de <think> y clasificación tier."""
+    from http.server import BaseHTTPRequestHandler
+    from core.llm_client import LMBionicClient
+
+    captured_headers = {}
+
+    class _StubHandler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            captured_headers["auth"] = self.headers.get("Authorization")
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            body = json.dumps({
+                "choices": [{"message": {"content": "<think>razonamiento oculto</think>Texto limpio [evt_1]."}}],
+                "usage": {"completion_tokens": 12},
+            }).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format, *args):
+            return
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), _StubHandler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    try:
+        secret = "test-bearer-secret-xyz-999"
+        client = LMBionicClient(
+            endpoint_url=f"http://127.0.0.1:{port}/v1",
+            model_name="command-a",
+            fast_model_name="command-r7b",
+            routing_mode="dual_forced",
+            enable_local_llm=True,
+            api_key=secret,
+        )
+        status = client.get_router_status()
+        assert status["has_api_key"] is True
+        assert secret not in json.dumps(status)
+        assert client._classify_model_tier("command-r7b") == "fast"
+        assert client._classify_model_tier("gemini-flash-lite") == "fast"
+        assert client._classify_model_tier("command-a") == "primary"
+
+        out = client.generate_response("Sys", "User", max_tokens=64)
+        assert out == "Texto limpio [evt_1]."
+        assert captured_headers.get("auth") == f"Bearer {secret}"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

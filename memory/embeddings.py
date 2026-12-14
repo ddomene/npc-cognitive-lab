@@ -187,12 +187,15 @@ class HybridEmbeddingEngine:
                  embedding_model: str = "text-embedding-nomic-embed-text-v1.5",
                  enable_remote_embeddings: bool = True,
                  enable_local_cpu_model: bool = True,
-                 dim: int = 256):
+                 dim: int = 256,
+                 api_key: Optional[str] = None):
         self.endpoint_url = endpoint_url.rstrip("/")
         self.embedding_model = embedding_model
         self.enable_remote_embeddings = enable_remote_embeddings
         self.enable_local_cpu_model = enable_local_cpu_model
         self.dim = dim
+        raw_key = api_key if api_key is not None else os.environ.get("NPC_LLM_API_KEY", "")
+        self.api_key: Optional[str] = str(raw_key).strip() or None
 
         self._remote_available: Optional[bool] = None
         self._last_probe_ts: float = 0.0
@@ -264,7 +267,10 @@ class HybridEmbeddingEngine:
             conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
             conn = conn_cls(host, port, timeout=0.6)
             payload = json.dumps({"model": self.embedding_model, "input": text}).encode("utf-8")
-            conn.request("POST", path, body=payload, headers={"Content-Type": "application/json"})
+            req_headers = {"Content-Type": "application/json"}
+            if self.api_key:
+                req_headers["Authorization"] = f"Bearer {self.api_key}"
+            conn.request("POST", path, body=payload, headers=req_headers)
             resp = conn.getresponse()
             raw = resp.read().decode("utf-8", errors="replace")
             conn.close()

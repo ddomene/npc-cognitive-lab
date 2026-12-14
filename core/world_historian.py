@@ -194,6 +194,7 @@ class WorldHistorian:
             "text": deterministic_text,
             "engine_mode": "llm_fallback_deterministic",
             "hallucinations_blocked": max(1, len(check["invalid_citations"]) + len(check["unsupported_years"])),
+            "blocked_reasons": list(check.get("notes") or []),
         }
 
     def polish_chronicle_unlocked(self, chronicle: Dict[str, Any], events_snapshot: List[Any]) -> Dict[str, Any]:
@@ -216,6 +217,8 @@ class WorldHistorian:
             engine_mode=polish["engine_mode"],
             hallucinations_blocked=polish["hallucinations_blocked"],
         )
+        if polish.get("blocked_reasons"):
+            audit["blocked_reasons"] = list(polish["blocked_reasons"])
         return {
             **chronicle,
             "narrative": new_text,

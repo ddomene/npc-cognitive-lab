@@ -66,7 +66,8 @@ class WorldServer:
                  era_package: Optional[EraPackage] = None,
                  scenario: Optional[Scenario] = None,
                  demography_mode: Optional[str] = None,
-                 world_seed: Optional[int] = None):
+                 world_seed: Optional[int] = None,
+                 llm_api_key: Optional[str] = None):
         self.state_lock = threading.RLock()
         self.engine_version: str = ENGINE_VERSION
         self.schema_version: int = SCHEMA_VERSION
@@ -90,10 +91,12 @@ class WorldServer:
         self.active_agents: Dict[str, Any] = {}
         self._active_agents_cache = self.active_agents
         self.city_market: Optional[Any] = None
-        self.llm_client = LMBionicClient(endpoint_url=llm_endpoint, enable_local_llm=enable_local_llm)
+        self.llm_client = LMBionicClient(endpoint_url=llm_endpoint, enable_local_llm=enable_local_llm, api_key=llm_api_key)
         emb = get_shared_embedding_engine(enable_remote=enable_local_llm)
         emb.endpoint_url = llm_endpoint.rstrip("/")
         emb.enable_remote_embeddings = enable_local_llm
+        if llm_api_key:
+            emb.api_key = llm_api_key
         self.location_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
         self.whisper_dialogue_history: Dict[str, List[Dict[str, Any]]] = {}
 
