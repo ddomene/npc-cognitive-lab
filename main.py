@@ -43,7 +43,7 @@ class AethelgardCLI:
         self.world_server = WorldServer(
             enable_local_llm=enable_local_llm, era_id=era_id, scenario_id=scenario_id, world_seed=world_seed
         )
-        if mode in ("closed_era", "continuous_evolution"):
+        if mode in ("closed_era", "independent", "continuous", "continuous_evolution"):
             self.world_server.scenario.mode = mode
         self.city_market = CityResourceMarket(era_package=self.world_server.era_package)
         self.world_server.city_market = self.city_market

@@ -490,3 +490,57 @@ def test_llm_client_bearer_auth_redaction_and_reasoning_strip():
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_continuous_mode_triggers_autonomous_era_deliberation_and_returns_audit():
+    """Regresión CS-05: 'mode: continuous' (manifiestos worlds/) y 'continuous_evolution' activan
+    deliberación autónoma de época en advance_compressed() y devuelven 'era_deliberation(s)';
+    'closed_era' e 'independent' la bloquean estrictamente."""
+    from core.services.era_world_service import parse_server_cli_options
+
+    # 1. El parser CLI/servidor acepta los 4 modos documentados
+    for m in ("closed_era", "independent", "continuous", "continuous_evolution"):
+        assert parse_server_cli_options(["--mode", m])["mode"] == m
+
+    # 2. Aethelgard por defecto tiene mode == "continuous": debe deliberar y devolver el acta
+    ws_cont = WorldServer(enable_local_llm=False, era_id="aethelgard_medieval", world_seed=2026)
+    ws_cont.city_market = CityResourceMarket(era_package=ws_cont.era_package)
+    assert ws_cont.scenario.mode == "continuous"
+    res_cont = ws_cont.multiscale.advance_compressed(
+        ws_cont,
+        steps=5,
+        scale="decade",
+        enable_mortality=True,
+        seed=2076,
+        enable_autonomous_science=True,
+        auto_deliberate_era=True,
+    )
+    assert res_cont["success"] is True
+    assert res_cont["era_deliberation"] is not None
+    assert len(res_cont["era_deliberations"]) >= 1
+    first_delib = res_cont["era_deliberations"][0]
+    assert first_delib["autonomous_deliberation"] is True
+    assert first_delib["target_era_id"] == "contemporary_2026"
+    assert first_delib["societal_choice"] in ("adopt", "debate", "resist")
+    assert sum(first_delib["vote_tally"].values()) > 0
+    assert any(p.startswith("deliberacion_epoca:contemporary_2026:") for p in res_cont["interval"]["resolved_processes"])
+
+    # 3. En 'closed_era' e 'independent', auto_deliberate_era=True NO debe deliberar
+    for blocked_mode in ("closed_era", "independent"):
+        ws_blk = WorldServer(enable_local_llm=False, era_id="aethelgard_medieval", world_seed=2026)
+        ws_blk.city_market = CityResourceMarket(era_package=ws_blk.era_package)
+        ws_blk.scenario.mode = blocked_mode
+        res_blk = ws_blk.multiscale.advance_compressed(
+            ws_blk,
+            steps=5,
+            scale="decade",
+            enable_mortality=True,
+            seed=2076,
+            enable_autonomous_science=True,
+            auto_deliberate_era=True,
+        )
+        assert res_blk["success"] is True
+        assert res_blk["era_deliberation"] is None
+        assert res_blk["era_deliberations"] == []
+        assert ws_blk.era_package.era_id == "aethelgard_medieval"
+

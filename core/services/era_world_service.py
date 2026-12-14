@@ -443,7 +443,7 @@ def reset_world_to_era(ws: Any, era_id: Optional[str] = None, scenario_id: Optio
     with ws.state_lock:
         ws.era_package = target_era
         ws.scenario = target_scenario
-        if mode_override in ("closed_era", "continuous_evolution"):
+        if mode_override in ("closed_era", "independent", "continuous", "continuous_evolution"):
             ws.scenario.mode = mode_override
         ws.world_seed = int(world_seed) if world_seed is not None else getattr(ws, "world_seed", None)
         ws.era_coexistence = None
@@ -547,7 +547,7 @@ def parse_server_cli_options(argv: Optional[List[str]] = None) -> Dict[str, Any]
             i += 2
         elif tok == "--mode" and i + 1 < len(args):
             cand = args[i + 1].strip()
-            if cand in ("closed_era", "continuous_evolution"):
+            if cand in ("closed_era", "independent", "continuous", "continuous_evolution"):
                 mode = cand
             i += 2
         elif tok.isdigit() and i == 0:

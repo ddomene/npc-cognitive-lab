@@ -193,7 +193,7 @@ class Scenario:
     era_id: str
     name: str
     description: str
-    mode: str = "independent"            # "independent" | "continuous"
+    mode: str = "independent"            # "independent" | "closed_era" | "continuous" | "continuous_evolution"
     start_year: Optional[int] = None
     seed: int = 42
     demography_mode: str = "lab"         # "lab" | "realistic"

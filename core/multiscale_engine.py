@@ -644,6 +644,7 @@ class MultiscaleSimulationEngine:
         resolved_processes: List[str] = []
         uncertainties: List[str] = []
         promoted_npcs: List[str] = []
+        era_deliberations_log: List[Dict[str, Any]] = []
         executed_ticks = 0
 
         # Determinar siguiente época candidata para comprobar elegibilidad orgánica sin calendario
@@ -699,9 +700,20 @@ class MultiscaleSimulationEngine:
                         yr_stats["critical_triggers"].append(
                             f"transicion_epoca_habilitada:{next_era_target}_año_{cur_year}"
                         )
-                        if auto_deliberate_era and getattr(world_server.scenario, "mode", "continuous_evolution") == "continuous_evolution":
+                        scen_mode = getattr(world_server.scenario, "mode", "continuous_evolution")
+                        if auto_deliberate_era and scen_mode in ("continuous", "continuous_evolution"):
+                            delib_target = next_era_target
                             delib = EraTransitionEvaluator.deliberate_era_transition_autonomously(
-                                world_server, next_era_target, reason="deliberacion_automatica_evolucion_continua"
+                                world_server, delib_target, reason="deliberacion_automatica_evolucion_continua"
+                            )
+                            era_deliberations_log.append({
+                                "year": cur_year,
+                                "tick": cur_tick,
+                                "target_era_id": delib_target,
+                                **delib,
+                            })
+                            resolved_processes.append(
+                                f"deliberacion_epoca:{delib_target}:{delib.get('societal_choice', 'unknown')}"
                             )
                             if delib.get("transitioned"):
                                 next_era_target = next_era_map.get(world_server.era_package.era_id)
@@ -897,6 +909,8 @@ class MultiscaleSimulationEngine:
             "interval": log.to_dict(),
             "current_calendar_year": end_cal_year,
             "population": pop_end,
+            "era_deliberation": era_deliberations_log[-1] if era_deliberations_log else None,
+            "era_deliberations": era_deliberations_log,
         }
 
     def _run_annual_macro_pulse(self, world_server: Any, tick: int, calendar_year: int,
