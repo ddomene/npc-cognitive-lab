@@ -4,7 +4,7 @@
 > **Horizonte:** `90 Días` (`8.832` ticks · `Año 1200 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Datasets contrastados:** V2 [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) vs. V1 [`data/seasonal_llm_vs_heuristic_report.json`](../../../data/seasonal_llm_vs_heuristic_report.json) · [`data/salon_de_las_rosas_90d_report.json`](../../../data/salon_de_las_rosas_90d_report.json) · [`data/comparative_eval_report.json`](../../../data/comparative_eval_report.json)
 
-[⬅️ CS-00: Protocolo Base (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🌹 Serie V1 (El Salón de las Rosas, 90d)](../../articles/salon_de_las_rosas/README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-00: Protocolo Base (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Índice Serie V2](../README.md) · [🌹 Serie V1 (El Salón de las Rosas, 90d)](../../articles/salon_de_las_rosas/README.md) · [🏠 README Principal](../../../README.md)
 
 ---
 
@@ -213,4 +213,4 @@ Por último, la sonda **`sqlite_day75_probe`** confirma la paridad absoluta de p
 
 ---
 
-[⬅️ CS-00: Protocolo Base (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-00: Protocolo Base (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)

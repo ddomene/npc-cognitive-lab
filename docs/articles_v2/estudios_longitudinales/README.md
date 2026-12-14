@@ -7,13 +7,13 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 1. **Comparación directa contra la Serie v1** en el horizonte común de **90 días** (misma topología, misma población inicial, midiendo qué aportan el grafo causal, las percepciones divergentes, la ciencia autónoma y el Historiador §16 sobre el córtex cognitivo v1).
 2. **Validación longitudinal multiescala** en horizontes inalcanzables para la v1 (`1 año` → `1 generación` → `5 generaciones` → `3 siglos`), midiendo las **8 dimensiones formales PFC §18.1**, coherencia biográfica (`0` contradicciones), integridad causal (`0` aristas rotas), fidelidad del Historiador (`grounding_score = 1.0`) y divergencia entre mundos gemelos.
 
-## Tabla de Entregas (`2/6`)
+## Tabla de Entregas (`3/6`)
 
 | # | Horizonte | Escala Principal | Enfoque y Verificación Empírica | Estado |
 |---:|---|---|---|---|
 | **CS-00** | **`T = 0`** | Referencia base | [**Protocolo reproducible, semillas fijas, catálogo inicial de Aethelgard v2 (`205` NPCs, `20` biomas) y correspondencia V1 vs. V2**](00_protocolo_experimental_y_anatomia_base_t0.md) | ✅ Publicado |
 | **CS-01** | **`90 Días`** | `tick` / `day` | [**Comparativa directa con V1 (`90d` / `8.832` ticks): cadena causal §18.2 (*clima → mercado → ley → rumor*), bucle cognitivo Dual LLM, 6 estilos y SQLite D75**](01_horizonte_90_dias_comparativa_v2_vs_v1.md) | ✅ Publicado |
-| **CS-02** | **`1 Año`** | `week` / `month` / `year` | Ciclo anual completo: invariancia temporal (`53×week` vs. `12×month` vs. `1×year`), economía estacional y primeros materiales/inventos validados en mercado. | 📝 Planificado |
+| **CS-02** | **`1 Año`** | `week` / `month` / `year` | [**Ciclo anual completo (`M0..M12` en `18,27 ms`): invariancia temporal exacta (`53×week == 13×month == 1×year`), estacionalidad climática y primeros hitos demográficos**](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) | ✅ Publicado |
 | **CS-03** | **`25 Años`** | `month` / `year` | 1 generación completa: matrimonios, nacimientos, primeras herencias en 7 capas sin clonar habilidades procedimentales y evolución institucional (`guild → school`). | 📝 Planificado |
 | **CS-04** | **`125 Años`** | `year` / `decade` | 5 generaciones completas: árboles genealógicos verificados, variación vocacional, monumentos con olvido de autoría, relatos familiares en disputa, pérdida/redescubrimiento y `0` contradicciones. | 📝 Planificado |
 | **CS-05** | **`300 Años`** | `decade` / `century` | 3 siglos + comparativa de Mundos Gemelos (Semilla A vs. Semilla B): sostenibilidad demográfica, desfase multi-sociedad, transición autónoma de época, archivado no destructivo y rendimiento (`ms/año`). | 📝 Planificado |
