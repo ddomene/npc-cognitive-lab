@@ -1,6 +1,6 @@
 # Artículo V2-02 — Historia Causal, Percepciones Divergentes y Continuidad Generacional en 7 Capas
 
-> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie Científica v2](README.md) · ◀️ [Artículo V2-01: Motor Universal Multiépoca](01_motor_multiepoca_y_topologia_declarativa.md) · ⏳ [Casos de Estudio Longitudinales (90d → 300a)](estudios_longitudinales/README.md)  
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Índice de la Serie Científica v2](README.md) · ◀️ [Artículo V2-01: Motor Universal Multiépoca](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Artículo V2-03: Ciencia Autónoma y Sandbox DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)  
 > 🌐 **Idioma / Language:** 🇪🇸 **Español** *(validación integral de la Serie v2 primero en español; traducción posterior a 🇬🇧 EN · 🇫🇷 FR · 🇩🇪 DE)*
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Documentación Científica Integral (Artículo **V2-02** de 06)  
