@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16.5px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="620" rx="14" fill="url(#bgGrad)"/>
+  <rect width="1180" height="620" rx="14" fill="url(#draftGrid)"/>
+  <rect x="14" y="14" width="1152" height="592" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">CS-03 · Horizonte 25 Años (1 Generación): Herencia en 7 Capas, Ciencia y Relevo</text>
+  <text x="36" y="69" class="subtitle">1200 → 1225 d. C. (876.000 ticks en 815,7 ms de compresión) · 47 legados sin clonar SkillLibrary · 6 tecnologías v1→v2 · 4/4 sondas LLM</text>
+
+  <!-- Left Card: Generation 1 (Founders & Legacy) -->
+  <rect x="36" y="92" width="340" height="340" rx="12" fill="#171422" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="36" y="92" width="340" height="42" rx="12" fill="#3b2208"/>
+  <text x="54" y="118" fill="#fde68a" font-size="13.5" font-weight="700">COHORTE G1 · Fundadores (1200)</text>
+  <text x="54" y="160" class="label" font-weight="700" fill="#fbbf24">Retrato real: Bruno ✝ (Familia Miller)</text>
+  <text x="54" y="180" class="muted">Fallecido por vejez a los 73 años · has_legacy = true</text>
+  <text x="54" y="200" class="label">• Descendencia: Gervasio, Hal, Lia</text>
+  <text x="54" y="220" class="label">• Adoptó Prensa Madera-Hierro (1203)</text>
+  <text x="54" y="240" class="label">• Adoptó Tejido Hilado Mecánico (1206)</text>
+  <rect x="54" y="262" width="304" height="148" rx="8" fill="#0d111a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="68" y="284" fill="#fbbf24" font-size="11.2" font-weight="700">Balance de Relevo en 25 Años</text>
+  <text x="68" y="308" class="mono" font-size="10.5" fill="#e2e8f0">Fallecimientos / Legados:  47</text>
+  <text x="68" y="328" class="mono" font-size="10.5" fill="#34d399">zero_auto_cloned_skills:   true ✔</text>
+  <text x="68" y="348" class="mono" font-size="10.5" fill="#38bdf8">Documentos escritos:       6</text>
+  <text x="68" y="368" class="mono" font-size="10.5" fill="#c084fc">Hitos biográficos:         28</text>
+  <text x="68" y="388" class="mono" font-size="10.5" fill="#34d399">Contradicciones biog.:     0 ✔</text>
+
+  <!-- Center Card: 7-Layer Transmission & Science Bridge -->
+  <rect x="404" y="92" width="372" height="340" rx="12" fill="#0c182c" stroke="#38bdf8" stroke-width="1.6"/>
+  <rect x="404" y="92" width="372" height="42" rx="12" fill="#0c2d48"/>
+  <text x="422" y="118" fill="#bae6fd" font-size="13.5" font-weight="700">PUENTE DE 25 AÑOS · Ciencia y Cultura</text>
+
+  <text x="422" y="160" class="label">• <tspan fill="#38bdf8" font-weight="700">173 eventos</tspan> · <tspan fill="#34d399" font-weight="700">60 aristas causales</tspan> (0 rotas)</text>
+  <text x="422" y="182" class="label">• <tspan fill="#fbbf24" font-weight="700">15 tipos</tspan> de evento · <tspan fill="#c084fc" font-weight="700">18 fuentes</tspan> distintas</text>
+  <text x="422" y="204" class="label">• <tspan fill="#34d399" font-weight="700">6 tecnologías difundidas</tspan> (2 en v2!) + 5 mats</text>
+  <text x="422" y="226" class="label">• <tspan fill="#38bdf8" font-weight="700">6/6 productos</tspan> adoptados en CityResourceMarket</text>
+  <text x="422" y="248" class="label">• <tspan fill="#fbbf24" font-weight="700">4 prácticas culturales</tspan> (+2 nuevas · 3 reinterp.)</text>
+  <text x="422" y="270" class="label">• <tspan fill="#c084fc" font-weight="700">1 monumento</tspan> + <tspan fill="#f87171" font-weight="700">1 relato en disputa</tspan></text>
+  <text x="422" y="292" class="label">• <tspan fill="#34d399" font-weight="700">Desfase multi-sociedad activo</tspan> + 1 tech híbrida</text>
+
+  <rect x="422" y="312" width="336" height="98" rx="8" fill="#06281e" stroke="#10b981"/>
+  <text x="436" y="334" fill="#6ee7b7" font-size="11.2" font-weight="700">Eficiencia y Fidelidad en 1 Generación</text>
+  <text x="436" y="356" class="mono" font-size="10.5" fill="#ecfdf5">Compresión pura 25a:  815,67 ms (32,6 ms/año)</text>
+  <text x="436" y="376" class="mono" font-size="10.5" fill="#a7f3d0">Crónica 25a (LLM):    18 citas · TTR +290,9%</text>
+  <text x="436" y="396" class="mono" font-size="10.5" font-weight="700" fill="#34d399">grounding_score = 1.0000 (4/4 command-a ✔)</text>
+
+  <!-- Right Card: Generation 2 (Descendants) -->
+  <rect x="804" y="92" width="340" height="340" rx="12" fill="#0a1f1b" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="804" y="92" width="340" height="42" rx="12" fill="#064e3b"/>
+  <text x="822" y="118" fill="#a7f3d0" font-size="13.5" font-weight="700">COHORTE G2 · Descendientes (1225)</text>
+  <text x="822" y="160" class="label" font-weight="700" fill="#34d399">Retrato real: Aarón (Gremio Costurero)</text>
+  <text x="822" y="180" class="muted">Nacido en 1201 · edad 24 · estadio especialista</text>
+  <text x="822" y="200" class="label">• Progenitores: Clotilde y Kaelen</text>
+  <text x="822" y="220" class="label">• Variación vocacional 1219 [evt_665760_0112]:</text>
+  <text x="822" y="238" class="muted">  Herrero Forjador → Tasador y Gerente Aduanas</text>
+
+  <rect x="822" y="258" width="304" height="152" rx="8" fill="#061915" stroke="#10b981"/>
+  <text x="836" y="279" fill="#6ee7b7" font-size="11" font-weight="700">Diálogo Vivo (command-a · TTR 0,9024)</text>
+  <text x="836" y="301" class="label" font-size="10.2">«De mi familia heredé el temple para</text>
+  <text x="836" y="317" class="label" font-size="10.2">coser lonas que resistan cualquier</text>
+  <text x="836" y="333" class="label" font-size="10.2">temporal, y en mi oficio valoramos</text>
+  <text x="836" y="349" class="label" font-size="10.2">aleaciones nuevas como el Agua-Hierro</text>
+  <text x="836" y="365" class="label" font-size="10.2">para reforzar las costuras...»</text>
+  <text x="836" y="392" class="mono" font-size="9.8" fill="#34d399">+35 nacidos · 4 var. voc. · §16.3 OK</text>
+
+  <!-- Connecting arrows between G1 -> Bridge -> G2 -->
+  <line x1="376" y1="262" x2="400" y2="262" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#arrCyan)"/>
+  <line x1="776" y1="262" x2="800" y2="262" stroke="#10b981" stroke-width="2.4" marker-end="url(#arrEm)"/>
+
+  <!-- Bottom Timeline Ribbon -->
+  <rect x="36" y="452" width="1108" height="136" rx="10" fill="#091120" stroke="#1e293b"/>
+  <line x1="94" y1="504" x2="1086" y2="504" stroke="#334155" stroke-width="3"/><circle cx="94" cy="504" r="12" fill="#0b1526" stroke="#64748b" stroke-width="2.6"/><circle cx="94" cy="504" r="4.5" fill="#64748b"/><text x="94" y="481" text-anchor="middle" fill="#64748b" font-size="11.5" font-weight="700">Y0_1200 (Año 1200)</text><text x="94" y="530" text-anchor="middle" class="label" font-size="10.5" font-weight="700">205 NPCs</text><text x="94" y="546" text-anchor="middle" class="muted" font-size="9.5">0 ev · 0 leg.</text><circle cx="292" cy="504" r="12" fill="#0b1526" stroke="#38bdf8" stroke-width="2.6"/><circle cx="292" cy="504" r="4.5" fill="#38bdf8"/><text x="292" y="481" text-anchor="middle" fill="#38bdf8" font-size="11.5" font-weight="700">Y5_1205 (Año 1205)</text><text x="292" y="530" text-anchor="middle" class="label" font-size="10.5" font-weight="700">212 NPCs</text><text x="292" y="546" text-anchor="middle" class="muted" font-size="9.5">23 ev · 1 tech</text><circle cx="490" cy="504" r="12" fill="#0b1526" stroke="#22d3ee" stroke-width="2.6"/><circle cx="490" cy="504" r="4.5" fill="#22d3ee"/><text x="490" y="481" text-anchor="middle" fill="#22d3ee" font-size="11.5" font-weight="700">Y10_1210 (Año 1210)</text><text x="490" y="530" text-anchor="middle" class="label" font-size="10.5" font-weight="700">215 NPCs</text><text x="490" y="546" text-anchor="middle" class="muted" font-size="9.5">47 ev · 3 techs</text><circle cx="688" cy="504" r="12" fill="#0b1526" stroke="#10b981" stroke-width="2.6"/><circle cx="688" cy="504" r="4.5" fill="#10b981"/><text x="688" y="481" text-anchor="middle" fill="#10b981" font-size="11.5" font-weight="700">Y15_1215 (Año 1215)</text><text x="688" y="530" text-anchor="middle" class="label" font-size="10.5" font-weight="700">221 (pico)</text><text x="688" y="546" text-anchor="middle" class="muted" font-size="9.5">77 ev · v2!</text><circle cx="886" cy="504" r="12" fill="#0b1526" stroke="#f59e0b" stroke-width="2.6"/><circle cx="886" cy="504" r="4.5" fill="#f59e0b"/><text x="886" y="481" text-anchor="middle" fill="#f59e0b" font-size="11.5" font-weight="700">Y20_1220 (Año 1220)</text><text x="886" y="530" text-anchor="middle" class="label" font-size="10.5" font-weight="700">213 NPCs</text><text x="886" y="546" text-anchor="middle" class="muted" font-size="9.5">123 ev · 26 leg.</text><circle cx="1084" cy="504" r="12" fill="#0b1526" stroke="#a855f7" stroke-width="2.6"/><circle cx="1084" cy="504" r="4.5" fill="#a855f7"/><text x="1084" y="481" text-anchor="middle" fill="#a855f7" font-size="11.5" font-weight="700">Y25_1225 (Año 1225)</text><text x="1084" y="530" text-anchor="middle" class="label" font-size="10.5" font-weight="700">193 NPCs</text><text x="1084" y="546" text-anchor="middle" class="muted" font-size="9.5">173 ev · 47 leg.</text>
+</svg>

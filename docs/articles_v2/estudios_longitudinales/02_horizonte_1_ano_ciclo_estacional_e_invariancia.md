@@ -4,7 +4,7 @@
 > **Horizonte:** `1 Año Solar` (`365 días` · `35.040` ticks · `Año 1200 → 1201 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`CS-02_1_year`, `rhythm_invariance_test.invariance_ok = true`, `160,85 ms` totales)
 
-[⬅️ CS-01: Horizonte 90 Días (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-01: Horizonte 90 Días (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
 
 ---
 
@@ -176,4 +176,4 @@ Un punto crucial de honestidad científica en `CS-02` consiste en explicar **cua
 
 ---
 
-[⬅️ CS-01: Horizonte 90 Días (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-01: Horizonte 90 Días (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
