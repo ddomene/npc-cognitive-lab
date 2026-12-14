@@ -134,6 +134,7 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
     def _send_svg_response(self, svg_str: str, status: int = 200):
         self.send_response(status)
         self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
         self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
         self.end_headers()
@@ -173,8 +174,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             stream_v2_sse(self, world_server, state_lock, params)
             return
 
-        # 1. Rutas I/O-bound o independientes del estado vivo (sin retener state_lock)
-        unlocked_handler = GET_UNLOCKED_ROUTES.get(path) or GET_V2_UNLOCKED_ROUTES.get(path)
+        # 1. Rutas I/O-bound o con locking fino interno (/api/v2/chronicle usa state_lock solo en el snapshot)
+        unlocked_handler = GET_UNLOCKED_ROUTES.get(path) or GET_V2_UNLOCKED_ROUTES.get(path) or (GET_V2_LOCKED_ROUTES.get(path) if path == "/api/v2/chronicle" else None)
         if unlocked_handler is not None:
             try:
                 self._emit_route_result(unlocked_handler(_build_api_context(), params))

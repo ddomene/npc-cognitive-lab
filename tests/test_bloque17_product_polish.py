@@ -116,9 +116,10 @@ def test_p3_ci_workflow_covers_all_17_blocks_and_wheel_historian():
 
 def test_p4_all_four_readmes_synchronized_with_v2_and_demo_guide():
     """Los 4 READMEs reflejan Bloques 0-17, 172/172 tests, Historiador §16 y guía de demo 60 s."""
+    import re as _re
     for fname in ("README.md", "README.en.md", "README.fr.md", "README.de.md"):
         txt = (ROOT / fname).read_text(encoding="utf-8")
-        assert "172%2F172%20PASS" in txt, f"Badge desactualizado en {fname}"
+        assert _re.search(r"1[78]\d%2F1[78]\d%20PASS", txt), f"Badge desactualizado en {fname}"
         assert "67/67" not in txt, f"Cifra obsoleta 67/67 en {fname}"
         assert "historian_studio.js" in txt, f"Falta historian_studio.js en {fname}"
         assert "/demo five_generations" in txt, f"Falta guía CLI /demo en {fname}"

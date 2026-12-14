@@ -198,7 +198,7 @@ async function refreshV2Dashboard() {
       const ov = socR.data;
       const rows = (ov.societies || []).map((s) => {
         const visitBtn = s.scenario_id
-          ? ` <button class="btn btn-secondary btn-sm" style="padding:0.1rem 0.45rem; font-size:0.68rem;" onclick="v2LoadWorldById('${_v2Esc(s.scenario_id)}')">🧭 Visitar</button>`
+          ? ` <button class="btn btn-secondary btn-sm" style="padding:0.1rem 0.45rem; font-size:0.68rem;" data-scen="${_v2Esc(s.scenario_id)}" onclick="v2LoadWorldById(this.getAttribute('data-scen'))">🧭 Visitar</button>`
           : "";
         return `<li><strong>${_v2Esc(s.name)}</strong> [<code>${_v2Esc(s.era_id)}</code>] · Pob: ${Number(s.population || 0)} · Apertura: ${Number(s.openness || 0)} · Espec: ${_v2Esc((s.specializations || []).join(", ") || "en desarrollo")}${visitBtn}</li>`;
       }).join("");
@@ -482,8 +482,6 @@ function v2ToggleLiveStream() {
           `Stream SSE activo · ${d.formatted_year} (${d.era_id}) · Pob=${d.population} · Mat=${d.emergent_materials_count} · Tech=${d.technologies_count}` +
           (d.latest_tech ? ` · Última: ${d.latest_tech.name} v${d.latest_tech.version}` : "");
       }
-      const hTick = document.getElementById("header-tick");
-      if (hTick && d.tick != null) hTick.textContent = d.tick;
       const hNpc = document.getElementById("header-npcs");
       if (hNpc && d.population != null) hNpc.textContent = d.population;
       const sig = `${d.era_id}:${d.calendar_year}:${d.technologies_count}:${d.emergent_materials_count}`;

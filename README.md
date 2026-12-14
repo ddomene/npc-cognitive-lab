@@ -8,7 +8,7 @@
 
 [![Visitas](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visitas)](https://visitor-badge.laobi.icu)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Pytest-172%2F172%20PASS-22c55e)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-180%2F180%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks%20v1-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
 [![Experimentos v2](https://img.shields.io/badge/Experimentos%20v2-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
 [![PFC](https://img.shields.io/badge/Historiador%20%C2%A716-Grounding%20100%25%20%C2%B7%208%2F8%20M%C3%A9tricas-3b82f6)](core/world_historian.py)
@@ -19,7 +19,7 @@
 
 ---
 
-## 🚀 Novedades Motor v2.0 (Bloques 0–17 · Cierre 100 % Multiépoca e Historia Emergente)
+## 🚀 Novedades Motor v2.0 (Bloques 0–18 · Cierre 100 % Multiépoca e Historia Emergente)
 
 * **Motor Multiépoca y 7 Mundos Declarativos (`eras/`, `worlds/`, `core/era_engine.py`, `core/world_loader.py`):** 4 paquetes de época (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) y 7 mundos/sociedades cargados desde JSON con topología 100 % dinámica (`1..N` biomas, `0..E` pasos, `1..M` salas, `0..K` solares), calendario configurable, `world_seed` reproducible, Modalidad A (época cerrada) y Modalidad B (evolución continua).
 * **El Historiador del Mundo — Crónicas Forenses Basadas en Hechos (`core/world_historian.py`, `core/historian_exporter.py`, `web/historian_studio.js`):** observador de solo lectura sobre hechos activos y archivados con **6 niveles** (global, biografía de vivos y fallecidos `✝`, historia familiar con **árbol genealógico SVG**, local, institucional y tecnológica), **6 estilos editoriales**, separación causalidad vs. testigos, contraste *Hecho Objetivo vs. Percepciones/Rumores*, **verificador matemático anti-alucinación** (`grounding_score = 1.0`) + Fact-Checking Gate para LLM opcional, **exportación `.html`/`.md`/`.json`** de crónicas y expedientes individuales, y **8 dimensiones de métricas PFC** (`/api/v2/pfc_metrics`).
@@ -93,7 +93,7 @@ Comparación reproducible sobre 12 consultas transversales (memoria a largo plaz
 ### Rendimiento y Calidad del Código
 * **Simulación 205 NPCs (480 ticks = 5 días):** `1,14 ms/tick` en población base y **`4,7–5,8 ms/tick`** con agentes hidratados + mercado territorial + Fases 1–8 activas (~42 MB RAM).
 * **Concurrencia HTTP:** la E/S de red hacia el LLM local se ejecuta fuera del `state_lock` global para no bloquear las lecturas concurrentes del panel web.
-* **Verificación automatizada:** **172/172 tests `pytest` en verde** (`34` módulos), **20/20 benchmarks v1 PASS**, **2/2 experimentos v2 PASS** (`8/8` métricas PFC, `grounding_score = 1.0`, `3,5 ms/año` en compresión) y wheel verificado fuera del repositorio.
+* **Verificación automatizada:** **180/180 tests `pytest` en verde** (`34` módulos), **20/20 benchmarks v1 PASS**, **2/2 experimentos v2 PASS** (`8/8` métricas PFC, `grounding_score = 1.0`, `3,5 ms/año` en compresión) y wheel verificado fuera del repositorio.
 
 ---
 
@@ -156,7 +156,7 @@ NPC/
 │   ├── v2_panel.js               # Panel Motor v2 (épocas, worlds/, multiescala, ciencia, SSE)
 │   ├── historian_studio.js       # Estudio Forense del Historiador §16 (árbol SVG, grafo causal, demos, export)
 │   └── cartography_engine.js     # Atlas Cartográfico 2D panorámico dinámico
-└── tests/                        # 172 pruebas unitarias, integración, PFC, seguridad y rendimiento (34 módulos)
+└── tests/                        # 172 pruebas unitarias, integración, PFC, seguridad y rendimiento (35 módulos)
 ```
 
 ---

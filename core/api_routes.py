@@ -15,6 +15,9 @@ import ipaddress
 import json
 import math
 import os
+import re
+import socket
+import threading
 import time
 from typing import Any, Callable, Dict, Optional, Tuple
 from urllib.parse import urlparse
@@ -27,6 +30,8 @@ from experiments.benchmarks import ScientificBenchmarkSuite
 from memory.cognitive_seeding import CognitiveSeedingEngine
 
 MAX_HTTP_BODY_BYTES = 2 * 1024 * 1024  # 2 MB anti-DoS cap
+MAX_CONCURRENT_SSE = 16
+_SSE_SEMAPHORE = threading.BoundedSemaphore(MAX_CONCURRENT_SSE)
 
 
 def parse_json_request_body(headers: Any, rfile: Any, max_bytes: int = MAX_HTTP_BODY_BYTES) -> Tuple[Optional[Dict[str, Any]], Optional[Tuple[Dict[str, Any], int]]]:
@@ -94,24 +99,78 @@ def _parse_float(raw: Any, default: float, min_v: float, max_v: float, field: st
     return val, None
 
 
+def _is_blocked_metadata_or_unsafe_ip(ip_obj: Any) -> bool:
+    """Comprueba si una dirección IP (incluyendo IPv4-mapped IPv6) es de metadatos, link-local o no especificada."""
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped is not None:
+        ip_obj = ip_obj.ipv4_mapped
+    if ip_obj.is_unspecified or ip_obj.is_link_local or ip_obj.is_multicast:
+        return True
+    if str(ip_obj) in ("169.254.169.254", "100.100.100.200", "fd00:ec2::254"):
+        return True
+    return False
+
+
 def _validate_llm_endpoint_url(raw_url: str) -> Tuple[Optional[str], Optional[str]]:
-    """Valida URL de servidor LLM para prevenir SSRF hacia metadata cloud o esquemas inseguros."""
-    cleaned = str(raw_url or "").strip().rstrip("/")
+    """Valida URL de servidor LLM contra SSRF, CRLF injection, IPv4-mapped IPv6, 0.0.0.0 y metadata cloud."""
+    raw = str(raw_url or "").strip()
+    if not raw or any(ch in raw for ch in ("\r", "\n", "\x00", "\t", " ")):
+        return None, "URL de endpoint LLM inválida: contiene caracteres de control o espacios prohibidos."
+    cleaned = raw.rstrip("/")
     parsed = urlparse(cleaned)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         return None, "URL de endpoint LLM inválida: solo se permiten esquemas http/https con host válido."
-    host = parsed.hostname.lower()
-    if host in ("169.254.169.254", "metadata.google.internal", "metadata.goog", "100.100.100.200"):
-        return None, "URL bloqueada por política anti-SSRF (endpoint de metadatos restringido)."
-    if os.environ.get("NPC_ALLOW_REMOTE_LLM_URL") == "1":
-        return cleaned, None
-    if host in ("localhost", "127.0.0.1", "::1", "host.docker.internal"):
-        return cleaned, None
+    if parsed.username or parsed.password:
+        return None, "URL de endpoint LLM inválida: no se permiten credenciales embebidas en la URL."
+    if parsed.fragment:
+        return None, "URL de endpoint LLM inválida: no se permiten fragmentos '#'."
+    try:
+        _ = parsed.port
+    except ValueError:
+        return None, "URL de endpoint LLM inválida: puerto fuera de rango."
+
+    host = parsed.hostname.lower().rstrip(".")
+    if not host:
+        return None, "URL de endpoint LLM inválida: host vacío."
+    if host in ("169.254.169.254", "metadata.google.internal", "metadata.goog", "100.100.100.200", "0.0.0.0", "::"):
+        return None, "URL bloqueada por política anti-SSRF (endpoint de metadatos o dirección no especificada)."
+    # Bloquear notaciones numéricas ambiguas de IPv4 (decimal pura, octal con 0 inicial, hexadecimal 0x...)
+    if re.fullmatch(r"(?:0x[0-9a-f]+|\d+)", host):
+        return None, "URL bloqueada por política anti-SSRF (notación numérica de IP no canónica)."
+    if re.fullmatch(r"(?:0[0-7]+|\d+)(?:\.(?:0[0-7]+|\d+)){1,3}", host):
+        octets = host.split(".")
+        if len(octets) != 4 or any(len(o) > 1 and o.startswith("0") for o in octets):
+            return None, "URL bloqueada por política anti-SSRF (notación IPv4 octal/abreviada prohibida)."
+
     try:
         ip = ipaddress.ip_address(host)
     except ValueError:
         ip = None
-    if ip is not None and (ip.is_loopback or (ip.is_private and not ip.is_link_local)):
+
+    if ip is not None:
+        if _is_blocked_metadata_or_unsafe_ip(ip):
+            return None, "URL bloqueada por política anti-SSRF (IP de metadatos, link-local o no especificada)."
+        eff_ip = ip.ipv4_mapped if (isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None) else ip
+        if os.environ.get("NPC_ALLOW_REMOTE_LLM_URL") == "1":
+            return cleaned, None
+        if eff_ip.is_loopback or eff_ip.is_private:
+            return cleaned, None
+        return None, (
+            "Por seguridad anti-SSRF, endpoint_url debe ser local/LAN privada "
+            "(define NPC_ALLOW_REMOTE_LLM_URL=1 para habilitar hosts remotos)."
+        )
+
+    if host in ("localhost", "host.docker.internal"):
+        return cleaned, None
+    if os.environ.get("NPC_ALLOW_REMOTE_LLM_URL") == "1":
+        # Si resuelve DNS localmente, bloquear cualquier destino hacia metadatos o link-local
+        try:
+            infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+        except OSError:
+            infos = []
+        for info in infos:
+            cand_ip = ipaddress.ip_address(info[4][0])
+            if _is_blocked_metadata_or_unsafe_ip(cand_ip):
+                return None, "URL bloqueada por política anti-SSRF (el host resuelve a IP de metadatos/link-local)."
         return cleaned, None
     return None, (
         "Por seguridad anti-SSRF, endpoint_url debe ser local/LAN privada "
@@ -511,21 +570,12 @@ def _get_v2_chronicle(ctx: APIContext, params: Dict[str, Any]):
     use_llm = params.get("use_llm", ["false"])[0].strip().lower() in ("1", "true", "yes")
     export_fmt = params.get("export", [""])[0].strip().lower() or None
     format_mode = "narrative" if fmt == "narrative" else "structured"
-    hist = ctx.world_server.historian
+    ws = ctx.world_server
+    hist = ws.historian
 
-    if level == "biography" and subject:
-        chron = hist.generate_biography(subject, format_mode=format_mode, style=style, use_llm=use_llm)
-    elif level == "family" and subject:
-        chron = hist.generate_family_history(subject, format_mode=format_mode, style=style, use_llm=use_llm)
-    elif level == "local" and subject:
-        chron = hist.generate_local_history(subject, format_mode=format_mode, style=style, use_llm=use_llm)
-    elif level == "institutional" and subject:
-        chron = hist.generate_institutional_history(subject, format_mode=format_mode, style=style, use_llm=use_llm)
-    elif level == "technological":
-        chron = hist.generate_technological_history(tech_id=subject or None, format_mode=format_mode, style=style, use_llm=use_llm)
-    else:
-        tick_from = 0
-        tick_to = None
+    tick_from = 0
+    tick_to = None
+    if level not in ("biography", "family", "local", "institutional", "technological") or not subject:
         if params.get("tick_from", [""])[0] != "":
             tick_from, err_f = _parse_int(params.get("tick_from", ["0"])[0], 0, 0, 100_000_000, "tick_from")
             if err_f:
@@ -534,9 +584,34 @@ def _get_v2_chronicle(ctx: APIContext, params: Dict[str, Any]):
             tick_to, err_t = _parse_int(params.get("tick_to", ["0"])[0], 0, 0, 100_000_000, "tick_to")
             if err_t:
                 return err_t
-        chron = hist.generate_global_chronicle(
-            tick_from=tick_from, tick_to=tick_to, format_mode=format_mode, style=style, use_llm=use_llm
-        )
+
+    # FASE 1 (con lock fino): compilar crónica determinista y snapshot inmutable de eventos fuente
+    with ws.state_lock:
+        if level == "biography" and subject:
+            chron = hist.generate_biography(subject, format_mode=format_mode, style=style, use_llm=False)
+        elif level == "family" and subject:
+            chron = hist.generate_family_history(subject, format_mode=format_mode, style=style, use_llm=False)
+        elif level == "local" and subject:
+            chron = hist.generate_local_history(subject, format_mode=format_mode, style=style, use_llm=False)
+        elif level == "institutional" and subject:
+            chron = hist.generate_institutional_history(subject, format_mode=format_mode, style=style, use_llm=False)
+        elif level == "technological":
+            chron = hist.generate_technological_history(tech_id=subject or None, format_mode=format_mode, style=style, use_llm=False)
+        else:
+            chron = hist.generate_global_chronicle(
+                tick_from=tick_from, tick_to=tick_to, format_mode=format_mode, style=style, use_llm=False
+            )
+        events_snap = []
+        if use_llm:
+            wh = ws.world_history
+            for ent in (chron.get("entries") or []):
+                ev_obj = wh.get_event(ent.get("event_id", ""))
+                if ev_obj is not None:
+                    events_snap.append(ev_obj)
+
+    # FASE 2 (sin retener state_lock durante E/S de red hacia LM Studio — H4)
+    if use_llm and events_snap:
+        chron = hist.polish_chronicle_unlocked(chron, events_snap)
 
     if export_fmt in ("markdown", "md", "html", "htm", "json"):
         exp = hist.export_chronicle(chron, export_format=export_fmt)
@@ -688,7 +763,7 @@ def build_v2_stream_event(ws: Any) -> Dict[str, Any]:
 
 
 def stream_v2_sse(handler: Any, world_server: Any, state_lock: Any, params: Dict[str, Any]):
-    """Emite eventos Server-Sent Events (SSE) en tiempo real sin retener `state_lock` entre pulsos."""
+    """Emite eventos Server-Sent Events (SSE) en tiempo real con cupo concurrente acotado y CORS configurable."""
     max_events, err_m = _parse_int(params.get("max_events", ["0"])[0], 0, 0, 1000, "max_events")
     if err_m:
         handler._emit_route_result(err_m)
@@ -697,30 +772,37 @@ def stream_v2_sse(handler: Any, world_server: Any, state_lock: Any, params: Dict
     if err_i:
         handler._emit_route_result(err_i)
         return
+    if not _SSE_SEMAPHORE.acquire(blocking=False):
+        handler._emit_route_result(({"error": f"Límite de conexiones SSE simultáneas alcanzado ({MAX_CONCURRENT_SSE})."}, 429))
+        return
 
-    handler.send_response(200)
-    handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
-    handler.send_header("Cache-Control", "no-cache")
-    handler.send_header("Connection", "close" if max_events > 0 else "keep-alive")
-    handler.send_header("Access-Control-Allow-Origin", "*")
-    handler.end_headers()
-    if max_events > 0:
-        handler.close_connection = True
+    cors_origin = os.environ.get("NPC_CORS_ORIGIN", "*")
+    try:
+        handler.send_response(200)
+        handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        handler.send_header("Cache-Control", "no-cache")
+        handler.send_header("Connection", "close" if max_events > 0 else "keep-alive")
+        handler.send_header("Access-Control-Allow-Origin", cors_origin)
+        handler.end_headers()
+        if max_events > 0:
+            handler.close_connection = True
 
-    sent = 0
-    while True:
-        with state_lock:
-            payload = build_v2_stream_event(world_server)
-        chunk = f"event: v2_state\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n".encode("utf-8")
-        try:
-            handler.wfile.write(chunk)
-            handler.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError, OSError):
-            break
-        sent += 1
-        if max_events > 0 and sent >= max_events:
-            break
-        time.sleep(interval_ms / 1000.0)
+        sent = 0
+        while True:
+            with state_lock:
+                payload = build_v2_stream_event(world_server)
+            chunk = f"event: v2_state\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n".encode("utf-8")
+            try:
+                handler.wfile.write(chunk)
+                handler.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                break
+            sent += 1
+            if max_events > 0 and sent >= max_events:
+                break
+            time.sleep(interval_ms / 1000.0)
+    finally:
+        _SSE_SEMAPHORE.release()
 
 
 GET_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] = {
@@ -782,18 +864,24 @@ GET_V2_LOCKED_ROUTES: Dict[str, Callable[[APIContext, Dict[str, Any]], Tuple]] =
 # =============================================================================
 
 def _post_chat_say(ctx: APIContext, data: Dict[str, Any]):
-    default_loc = _default_loc(ctx.world_server)
+    loc_id = _parse_str(data.get("location_id"), "")
+    if not loc_id:
+        with ctx.world_server.state_lock:
+            loc_id = _default_loc(ctx.world_server)
     return ctx.world_server.broadcast_general_room_chat(
-        _parse_str(data.get("location_id"), default_loc) or default_loc,
+        loc_id,
         _parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
         _parse_str(data.get("message"), "Hola") or "Hola",
     ), 200
 
 
 def _post_chat_whisper(ctx: APIContext, data: Dict[str, Any]):
-    default_npc = _default_npc(ctx.world_server)
+    npc_name = _parse_str(data.get("npc_name"), "")
+    if not npc_name:
+        with ctx.world_server.state_lock:
+            npc_name = _default_npc(ctx.world_server)
     return ctx.world_server.whisper_direct_npc_chat(
-        _parse_str(data.get("npc_name"), default_npc) or default_npc,
+        npc_name,
         _parse_str(data.get("player_name"), "Aventurero") or "Aventurero",
         _parse_str(data.get("message"), "Hola...") or "Hola...",
     ), 200
@@ -809,7 +897,8 @@ def _post_llm_config(ctx: APIContext, data: Dict[str, Any]):
         valid_ep, ep_err = _validate_llm_endpoint_url(endpoint)
         if ep_err:
             return {"success": False, "error": ep_err}, 400
-        llm.endpoint_url = valid_ep
+        with getattr(llm, "_lock", ctx.world_server.state_lock):
+            llm.endpoint_url = valid_ep
     if model or fast_model is not None or r_mode:
         llm.configure_router(primary_model=model, fast_model=fast_model, routing_mode=r_mode)
     llm.enable_local_llm = True
@@ -1367,23 +1456,16 @@ def _post_v2_multiscale_advance(ctx: APIContext, data: Dict[str, Any]):
     }
     if scale not in max_steps_by_scale:
         return {"success": False, "error": f"Escala temporal desconocida: '{scale}'. Válidas: {list(max_steps_by_scale.keys())}"}, 400
-    try:
-        steps = int(data.get("steps", 1))
-    except (TypeError, ValueError):
-        return {"success": False, "error": "Parámetro 'steps' debe ser un número entero positivo."}, 400
     max_allowed = max_steps_by_scale[scale]
-    if steps < 1 or steps > max_allowed:
-        return {
-            "success": False,
-            "error": f"Parámetro 'steps' fuera de rango para escala '{scale}' (permitido: 1..{max_allowed}).",
-        }, 400
+    steps, err_steps = _parse_int(data.get("steps", 1), 1, 1, max_allowed, "steps")
+    if err_steps:
+        return err_steps
     seed_raw = data.get("seed")
     seed_val = None
     if seed_raw is not None and seed_raw != "":
-        try:
-            seed_val = int(seed_raw)
-        except (TypeError, ValueError):
-            return {"success": False, "error": "Parámetro 'seed' debe ser un número entero."}, 400
+        seed_val, err_seed = _parse_int(seed_raw, 42, -10_000_000, 10_000_000, "seed")
+        if err_seed:
+            return err_seed
     res = ws.multiscale.advance_compressed(
         world_server=ws,
         steps=steps,

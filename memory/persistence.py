@@ -32,8 +32,14 @@ from core.era_engine import (
     MigrationRecord,
     build_locations_and_plots_from_scenario,
 )
-from core.world_catalog import get_all_locations, get_all_plots, get_all_npcs
+from core.world_catalog import LocationSpace, BuildablePlot, get_all_locations, get_all_plots, get_all_npcs
 from core.spatial_topology import SpatialTopologyNetwork
+
+
+def _extract_trailing_int(identifier: str) -> int:
+    """Extrae el sufijo numérico final de un ID (`mem_..._0012` -> 12) para restaurar contadores sin colisiones."""
+    tail = str(identifier or "").rsplit("_", 1)[-1]
+    return int(tail) if tail.isdigit() else 0
 
 
 def apply_schema_migrations(ws_rows: Dict[str, Any]) -> List[str]:
@@ -131,7 +137,7 @@ class SQLiteStateStore:
                 );
 
                 CREATE TABLE IF NOT EXISTS cortex_memories (
-                    id TEXT PRIMARY KEY,
+                    id TEXT NOT NULL,
                     agent_name TEXT NOT NULL,
                     modality TEXT NOT NULL,
                     content TEXT NOT NULL,
@@ -147,11 +153,12 @@ class SQLiteStateStore:
                     metadata_json TEXT NOT NULL,
                     is_active INTEGER NOT NULL,
                     embedding_json TEXT,
+                    PRIMARY KEY (agent_name, id),
                     FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
                 );
 
                 CREATE TABLE IF NOT EXISTS bitemporal_facts (
-                    id TEXT PRIMARY KEY,
+                    id TEXT NOT NULL,
                     agent_name TEXT NOT NULL,
                     subject TEXT NOT NULL,
                     predicate TEXT NOT NULL,
@@ -165,6 +172,7 @@ class SQLiteStateStore:
                     source_type TEXT NOT NULL,
                     source_agent TEXT NOT NULL,
                     tags_json TEXT NOT NULL,
+                    PRIMARY KEY (agent_name, id),
                     FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
                 );
 
@@ -198,10 +206,63 @@ class SQLiteStateStore:
                 );
                 """
             )
-            # Migración automática no destructiva si una BD previa no tiene embedding_json o tom_models_json
-            cols = {row["name"] for row in conn.execute("PRAGMA table_info(cortex_memories);")}
+            # Migración automática no destructiva si una BD previa no tiene embedding_json, tom_models_json o PK compuesta (C2)
+            cm_info = list(conn.execute("PRAGMA table_info(cortex_memories);"))
+            cols = {row["name"] for row in cm_info}
             if "embedding_json" not in cols:
                 conn.execute("ALTER TABLE cortex_memories ADD COLUMN embedding_json TEXT;")
+            if sum(1 for row in cm_info if row["pk"] > 0) < 2:
+                conn.executescript(
+                    """
+                    ALTER TABLE cortex_memories RENAME TO cortex_memories_legacy_pk;
+                    CREATE TABLE cortex_memories (
+                        id TEXT NOT NULL, agent_name TEXT NOT NULL, modality TEXT NOT NULL,
+                        content TEXT NOT NULL, tick INTEGER NOT NULL, timestamp REAL NOT NULL,
+                        importance REAL NOT NULL, emotional_valence REAL NOT NULL, confidence REAL NOT NULL,
+                        provenance_type TEXT NOT NULL, source_agent TEXT NOT NULL, entities_json TEXT NOT NULL,
+                        keywords_json TEXT NOT NULL, metadata_json TEXT NOT NULL, is_active INTEGER NOT NULL,
+                        embedding_json TEXT,
+                        PRIMARY KEY (agent_name, id),
+                        FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                    );
+                    INSERT OR IGNORE INTO cortex_memories (
+                        id, agent_name, modality, content, tick, timestamp, importance,
+                        emotional_valence, confidence, provenance_type, source_agent,
+                        entities_json, keywords_json, metadata_json, is_active, embedding_json
+                    ) SELECT
+                        id, agent_name, modality, content, tick, timestamp, importance,
+                        emotional_valence, confidence, provenance_type, source_agent,
+                        entities_json, keywords_json, metadata_json, is_active, embedding_json
+                    FROM cortex_memories_legacy_pk;
+                    DROP TABLE cortex_memories_legacy_pk;
+                    """
+                )
+            bf_info = list(conn.execute("PRAGMA table_info(bitemporal_facts);"))
+            if sum(1 for row in bf_info if row["pk"] > 0) < 2:
+                conn.executescript(
+                    """
+                    ALTER TABLE bitemporal_facts RENAME TO bitemporal_facts_legacy_pk;
+                    CREATE TABLE bitemporal_facts (
+                        id TEXT NOT NULL, agent_name TEXT NOT NULL, subject TEXT NOT NULL,
+                        predicate TEXT NOT NULL, object_value TEXT NOT NULL, confidence REAL NOT NULL,
+                        event_tick INTEGER NOT NULL, asserted_tick INTEGER NOT NULL, valid_until_tick INTEGER,
+                        superseded_by_id TEXT, is_current INTEGER NOT NULL, source_type TEXT NOT NULL,
+                        source_agent TEXT NOT NULL, tags_json TEXT NOT NULL,
+                        PRIMARY KEY (agent_name, id),
+                        FOREIGN KEY (agent_name) REFERENCES agents(name) ON DELETE CASCADE
+                    );
+                    INSERT OR IGNORE INTO bitemporal_facts (
+                        id, agent_name, subject, predicate, object_value, confidence,
+                        event_tick, asserted_tick, valid_until_tick, superseded_by_id,
+                        is_current, source_type, source_agent, tags_json
+                    ) SELECT
+                        id, agent_name, subject, predicate, object_value, confidence,
+                        event_tick, asserted_tick, valid_until_tick, superseded_by_id,
+                        is_current, source_type, source_agent, tags_json
+                    FROM bitemporal_facts_legacy_pk;
+                    DROP TABLE bitemporal_facts_legacy_pk;
+                    """
+                )
             acols = {row["name"] for row in conn.execute("PRAGMA table_info(agents);")}
             if "tom_models_json" not in acols:
                 conn.execute("ALTER TABLE agents ADD COLUMN tom_models_json TEXT;")
@@ -242,8 +303,23 @@ class SQLiteStateStore:
                     "tick": world_server.chronos.tick,
                     "start_year": getattr(world_server.chronos, "start_year", 1200),
                     "year_suffix": getattr(world_server.chronos, "year_suffix", "d. C."),
+                    "ticks_per_day": getattr(world_server.chronos, "ticks_per_day", 96),
+                    "days_per_year": getattr(world_server.chronos, "days_per_year", 365),
                     "biome_weathers": world_server.chronos.biome_weathers,
                     "biome_durations": world_server.chronos.biome_durations,
+                },
+                "topology_state": {
+                    "hub_biome_id": getattr(getattr(world_server, "topology", None), "hub_biome_id", None),
+                    "biomes": {
+                        bid: asdict(bnode)
+                        for bid, bnode in getattr(getattr(world_server, "topology", None), "biomes", {}).items()
+                    },
+                    "passes": [
+                        asdict(p) for p in getattr(getattr(world_server, "topology", None), "passes", [])
+                    ],
+                },
+                "locations_catalog": {
+                    lid: asdict(loc) for lid, loc in world_server.locations.items()
                 },
                 "buildable_plots": {
                     pid: asdict(plot) for pid, plot in world_server.buildable_plots.items()
@@ -529,8 +605,16 @@ class SQLiteStateStore:
                 )
                 if restored_scenario is not None:
                     world_server.scenario = restored_scenario
-                    # Reconstruir siempre la topología espacial y sincronizar Chronos (Fix B3)
-                    restored_topo = SpatialTopologyNetwork.from_scenario(restored_scenario)
+                    # Reconstruir siempre la topología espacial (priorizando topology_state si hubo expansión en runtime — H5)
+                    topo_saved = ws_rows.get("topology_state")
+                    if isinstance(topo_saved, dict) and topo_saved.get("biomes"):
+                        restored_topo = SpatialTopologyNetwork.from_biomes_dict(
+                            topo_saved["biomes"],
+                            passes_raw=topo_saved.get("passes") or None,
+                            hub_biome_id=topo_saved.get("hub_biome_id") or restored_scenario.hub_biome_id,
+                        )
+                    else:
+                        restored_topo = SpatialTopologyNetwork.from_scenario(restored_scenario)
                     world_server.topology = restored_topo
                     if hasattr(world_server, "chronos"):
                         world_server.chronos.topology = restored_topo
@@ -589,19 +673,47 @@ class SQLiteStateStore:
                     compatibility_mode="schema_upgrade",
                 ))
 
-            # 1. Restaurar Chronos
+            # 1. Restaurar Chronos (incluyendo calendario personalizado ticks_per_day/days_per_year — H5)
             if "chronos" in ws_rows:
                 ch = ws_rows["chronos"]
+                if (ch.get("ticks_per_day") is not None or ch.get("days_per_year") is not None) and hasattr(world_server.chronos, "configure_calendar"):
+                    world_server.chronos.configure_calendar(
+                        ticks_per_day=int(ch.get("ticks_per_day", world_server.chronos.ticks_per_day)),
+                        days_per_year=int(ch.get("days_per_year", world_server.chronos.days_per_year)),
+                    )
                 world_server.chronos.tick = int(ch.get("tick", 0))
                 if ch.get("biome_weathers"):
                     world_server.chronos.biome_weathers = dict(ch["biome_weathers"])
                 if ch.get("biome_durations"):
                     world_server.chronos.biome_durations = dict(ch["biome_durations"])
 
-            # 2. Restaurar parcelas edificables
+            # 1b. Restaurar ubicaciones añadidas dinámicamente en tiempo de ejecución (H5)
+            if "locations_catalog" in ws_rows and isinstance(ws_rows["locations_catalog"], dict):
+                from dataclasses import fields as _dc_fields
+                valid_loc_fields = {f.name for f in _dc_fields(LocationSpace)}
+                for lid, ldata in ws_rows["locations_catalog"].items():
+                    if lid not in world_server.locations and isinstance(ldata, dict):
+                        clean_loc = {k: v for k, v in ldata.items() if k in valid_loc_fields}
+                        clean_loc.setdefault("id", lid)
+                        clean_loc.setdefault("name", lid)
+                        clean_loc.setdefault("region", "valle")
+                        clean_loc.setdefault("space_type", "public")
+                        world_server.locations[lid] = LocationSpace(**clean_loc)
+
+            # 2. Restaurar parcelas edificables (incluyendo solares expandidos dinámicamente)
             if "buildable_plots" in ws_rows:
                 for pid, pdata in ws_rows["buildable_plots"].items():
                     plot = world_server.buildable_plots.get(pid)
+                    if plot is None and isinstance(pdata, dict):
+                        plot = BuildablePlot(
+                            id=str(pdata.get("id", pid)),
+                            name=str(pdata.get("name", pid)),
+                            region=str(pdata.get("region", "valle")),
+                            area_m2=int(pdata.get("area_m2", 120)),
+                            required_wood=int(pdata.get("required_wood", 30)),
+                            required_stone=int(pdata.get("required_stone", 20)),
+                        )
+                        world_server.buildable_plots[pid] = plot
                     if plot:
                         plot.current_wood = int(pdata.get("current_wood", 0))
                         plot.current_stone = int(pdata.get("current_stone", 0))
@@ -667,7 +779,9 @@ class SQLiteStateStore:
             world_server.whisper_dialogue_history = ws_rows.get("whisper_dialogue_history", {})
             world_server.simulation.autonomous_events_log = ws_rows.get("autonomous_events_log", [])
 
-            # 5. Restaurar mercado de recursos de forma autoritativa (incluyendo productos emergentes)
+            # 5. Restaurar mercado de recursos de forma autoritativa y sincronizar contexto de época (H5)
+            if city_market is not None and hasattr(world_server, "era_package") and hasattr(city_market, "set_era_context"):
+                city_market.set_era_context(world_server.era_package)
             if city_market is not None and "city_market" in ws_rows:
                 saved_mkt = ws_rows["city_market"]
                 for stale_cid in list(city_market.commodities.keys()):
@@ -837,7 +951,7 @@ class SQLiteStateStore:
                     cortex.items[item.id] = item
                     for ent in item.associated_entities:
                         cortex.entities.add(ent)
-                    max_item_num += 1
+                    max_item_num = max(max_item_num + 1, _extract_trailing_int(item.id))
                     loaded_memories += 1
                 cortex._item_counter = max(cortex._item_counter, max_item_num)
 
@@ -861,7 +975,7 @@ class SQLiteStateStore:
                         tags=json.loads(frow["tags_json"]),
                     )
                     cortex.bi_temporal.facts[fact.id] = fact
-                    fact_cnt += 1
+                    fact_cnt = max(fact_cnt + 1, _extract_trailing_int(fact.id))
                     loaded_facts += 1
                 cortex.bi_temporal._counter = max(cortex.bi_temporal._counter, fact_cnt)
 

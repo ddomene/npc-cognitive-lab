@@ -1194,8 +1194,12 @@ def _cmd_demo(cli: Any, args: str) -> bool:
         print("Uso: /demo <crisis_chain|five_generations> [seed]")
         return True
     payload = {"demo": demo_id}
-    if len(parts) >= 2 and parts[1].lstrip("-").isdigit():
-        payload["seed"] = int(parts[1])
+    if len(parts) >= 2:
+        try:
+            payload["seed"] = int(parts[1])
+        except ValueError:
+            print(f"✖ Semilla inválida '{parts[1]}': debe ser un número entero.")
+            return True
     ctx = APIContext(
         world_server=cli.world_server,
         city_market=cli.city_market,
@@ -1246,8 +1250,15 @@ def _cmd_science(cli: Any, args: str) -> bool:
 
 def _cmd_timeskip(cli: Any, args: str) -> bool:
     parts = args.split()
+    max_by_scale = {"tick": 500, "day": 365, "week": 520, "month": 240, "year": 250, "decade": 50, "century": 10}
     steps = int(parts[0]) if (len(parts) >= 1 and parts[0].isdigit()) else 1
     scale = parts[1].lower() if len(parts) >= 2 else "year"
+    if scale not in max_by_scale:
+        print(f"✖ Escala desconocida '{scale}'. Válidas: {list(max_by_scale.keys())}")
+        return True
+    if steps < 1 or steps > max_by_scale[scale]:
+        print(f"✖ Pasos fuera de rango para '{scale}' (permitido: 1..{max_by_scale[scale]}).")
+        return True
     res = cli.world_server.multiscale.advance_compressed(cli.world_server, steps=steps, scale=scale)
     if not res.get("success"):
         print(f"✖ {res.get('error')}")
@@ -1276,6 +1287,9 @@ def _cmd_societies(cli: Any, args: str) -> bool:
     parts = args.split()
     if parts and parts[0].lower() == "step":
         yrs = int(parts[1]) if (len(parts) > 1 and parts[1].isdigit()) else 5
+        if yrs < 1 or yrs > 200:
+            print("✖ Años fuera de rango para /societies step (permitido: 1..200).")
+            return True
         res = ws.multi_society.step_inter_society_cycle(world_server=ws, years=yrs, tick=ws.chronos.tick)
         print(f"🌍 Evolución multi-sociedad ({yrs} años): épocas={res['era_spread']} | desfase={res['has_asynchronous_era_lag']} | eventos={len(res['events'])}")
         return True
@@ -1306,6 +1320,9 @@ def _cmd_compare_seeds(cli: Any, args: str) -> bool:
     seed_a = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 101
     seed_b = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else 202
     decades = int(parts[3]) if len(parts) >= 4 and parts[3].isdigit() else 5
+    if decades < 1 or decades > 20:
+        print("✖ Décadas fuera de rango para /compare_seeds (permitido: 1..20).")
+        return True
     rep = compare_civilization_seeds(era_id=era_id, seed_a=seed_a, seed_b=seed_b, decades=decades)
     print(f"\n=== Comparativa de Divergencia Civilizatoria ({era_id}) ===")
     print(f"  {rep['diff']['summary']}")

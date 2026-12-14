@@ -25,7 +25,7 @@ async function _hsFetchJson(url, options) {
 function _hsLinkifyEventIds(plainText) {
   const escaped = _hsEsc(plainText || "");
   return escaped.replace(/\b(evt_\d+_\d+)\b/g, (m) => {
-    return `<button type="button" class="btn btn-secondary btn-sm" style="display:inline; padding:0.04rem 0.32rem; font-size:0.7rem; color:#60a5fa; border-color:rgba(96,165,250,0.45); vertical-align:baseline;" onclick="hsInspectEvent('${m}')">${m}</button>`;
+    return `<button type="button" class="btn btn-secondary btn-sm" style="display:inline; padding:0.04rem 0.32rem; font-size:0.7rem; color:#60a5fa; border-color:rgba(96,165,250,0.45); vertical-align:baseline;" data-eid="${m}" onclick="hsInspectEvent(this.getAttribute('data-eid'))">${m}</button>`;
   });
 }
 
@@ -163,7 +163,7 @@ function _hsRenderCausalGraphSvg(entries) {
     const eye = Number(e.perceptions_count || 0) > 0 ? " 👁" : "";
     const shortType = _hsEsc(String(e.event_type || "").slice(0, 18));
     nodesSvg +=
-      `<g style="cursor:pointer;" onclick="hsInspectEvent('${_hsEsc(e.event_id)}')">` +
+      `<g style="cursor:pointer;" data-eid="${_hsEsc(e.event_id)}" onclick="hsInspectEvent(this.getAttribute('data-eid'))">` +
       `<rect x="${p.x - 90}" y="${p.y - 20}" width="180" height="42" rx="6" fill="#0f172a" stroke="${col}" stroke-width="1.6" />` +
       `<text x="${p.x - 82}" y="${p.y - 4}" fill="${col}" font-size="10" font-family="monospace" font-weight="700">Año ${Number(e.calendar_year || 0)} · ${shortType}${eye}</text>` +
       `<text x="${p.x - 82}" y="${p.y + 12}" fill="#cbd5e1" font-size="9.5" font-family="monospace">${_hsEsc(e.event_id)}</text>` +
@@ -229,11 +229,12 @@ function _hsRenderFamilyTreeSvg(members, familyName) {
     const fill = m.alive ? "#062c22" : "#271a0c";
     const icon = m.alive ? "●" : "✝";
     const safeName = _hsEsc(m.name);
+    const shortName = _hsEsc(String(m.name || "").slice(0, 14));
     const shortRole = _hsEsc(String(m.role || "Habitante").slice(0, 19));
     nodes +=
-      `<g style="cursor:pointer;" onclick="hsOpenBiography('${safeName}')">` +
+      `<g style="cursor:pointer;" data-npc="${safeName}" onclick="hsOpenBiography(this.getAttribute('data-npc'))">` +
       `<rect x="${p.x - nodeW / 2}" y="${p.y - nodeH / 2}" width="${nodeW}" height="${nodeH}" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />` +
-      `<text x="${p.x - nodeW / 2 + 7}" y="${p.y - 3}" fill="${stroke}" font-size="10" font-family="monospace" font-weight="700">${icon} G${Number(m.generation || 1)} · ${safeName.slice(0, 14)}</text>` +
+      `<text x="${p.x - nodeW / 2 + 7}" y="${p.y - 3}" fill="${stroke}" font-size="10" font-family="monospace" font-weight="700">${icon} G${Number(m.generation || 1)} · ${shortName}</text>` +
       `<text x="${p.x - nodeW / 2 + 7}" y="${p.y + 12}" fill="#cbd5e1" font-size="9" font-family="sans-serif">${shortRole}</text>` +
       `</g>`;
   });
@@ -261,7 +262,7 @@ function _hsRenderContextCard(chron) {
   if (chron.level === "family_history") {
     const mems = ex.members || [];
     const pills = mems.slice(0, 12).map((m) =>
-      `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.12rem 0.4rem; font-size:0.7rem;" onclick="hsOpenBiography('${_hsEsc(m.name)}')">${m.alive ? "●" : "✝"} Gen ${Number(m.generation || 1)} · ${_hsEsc(m.name)}</button>`
+      `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.12rem 0.4rem; font-size:0.7rem;" data-npc="${_hsEsc(m.name)}" onclick="hsOpenBiography(this.getAttribute('data-npc'))">${m.alive ? "●" : "✝"} Gen ${Number(m.generation || 1)} · ${_hsEsc(m.name)}</button>`
     ).join(" ");
     ctxEl.innerHTML =
       `<div><strong>Linaje ${_hsEsc(chron.subject)}</strong> · Vivos: <strong>${Number(ex.living_count || 0)}</strong> · Fallecidos ✝: <strong>${Number(ex.deceased_count || 0)}</strong> · Generaciones: <strong>${Number(ex.generations_count || 0)}</strong></div>` +
@@ -338,11 +339,11 @@ function _hsRenderEventDossier(dos) {
   const percs = tvp.divergent_versions || [];
 
   const ancHtml = anc.length
-    ? anc.map((a) => `<div>← <button type="button" class="btn btn-secondary btn-sm" style="padding:0.05rem 0.3rem; font-size:0.68rem;" onclick="hsInspectEvent('${_hsEsc(a.event_id)}')">${_hsEsc(a.event_id)}</button> [Año ${Number(a.calendar_year || 0)}] ${_hsEsc(a.action_summary)}</div>`).join("")
+    ? anc.map((a) => `<div>← <button type="button" class="btn btn-secondary btn-sm" style="padding:0.05rem 0.3rem; font-size:0.68rem;" data-eid="${_hsEsc(a.event_id)}" onclick="hsInspectEvent(this.getAttribute('data-eid'))">${_hsEsc(a.event_id)}</button> [Año ${Number(a.calendar_year || 0)}] ${_hsEsc(a.action_summary)}</div>`).join("")
     : `<div style="color:#64748b;">Evento raíz (sin causas previas registradas).</div>`;
 
   const descHtml = desc.length
-    ? desc.map((d) => `<div>→ <button type="button" class="btn btn-secondary btn-sm" style="padding:0.05rem 0.3rem; font-size:0.68rem;" onclick="hsInspectEvent('${_hsEsc(d.event_id)}')">${_hsEsc(d.event_id)}</button> [Año ${Number(d.calendar_year || 0)}] ${_hsEsc(d.action_summary)}</div>`).join("")
+    ? desc.map((d) => `<div>→ <button type="button" class="btn btn-secondary btn-sm" style="padding:0.05rem 0.3rem; font-size:0.68rem;" data-eid="${_hsEsc(d.event_id)}" onclick="hsInspectEvent(this.getAttribute('data-eid'))">${_hsEsc(d.event_id)}</button> [Año ${Number(d.calendar_year || 0)}] ${_hsEsc(d.action_summary)}</div>`).join("")
     : `<div style="color:#64748b;">Sin consecuencias posteriores registradas todavía.</div>`;
 
   const percHtml = percs.length
@@ -367,8 +368,8 @@ function _hsRenderEventDossier(dos) {
       ` · <span style="color:#94a3b8; font-size:0.7rem;">dur=${Number(ev.duration_ticks || 1)}t · fuentes=[${_hsEsc(srcsTxt)}]</span>` +
       `${dos.archived ? " · <span style='color:#fbbf24;'>[Archivado]</span>" : ""}</div>` +
       `<div style="display:flex; gap:0.28rem;">` +
-        `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.1rem 0.4rem; font-size:0.68rem;" onclick="hsExportDossier('${safeEid}','html')">⬇ HTML</button>` +
-        `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.1rem 0.4rem; font-size:0.68rem;" onclick="hsExportDossier('${safeEid}','markdown')">⬇ MD</button>` +
+        `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.1rem 0.4rem; font-size:0.68rem;" data-eid="${safeEid}" onclick="hsExportDossier(this.getAttribute('data-eid'),'html')">⬇ HTML</button>` +
+        `<button type="button" class="btn btn-secondary btn-sm" style="padding:0.1rem 0.4rem; font-size:0.68rem;" data-eid="${safeEid}" onclick="hsExportDossier(this.getAttribute('data-eid'),'markdown')">⬇ MD</button>` +
       `</div>` +
     `</div>` +
     `<div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem; margin-bottom:0.65rem;">` +

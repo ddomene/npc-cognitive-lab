@@ -8,7 +8,7 @@
 
 [![Besucher](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Besucher)](https://visitor-badge.laobi.icu)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Pytest-172%2F172%20PASS-22c55e)](tests/)
+[![Tests](https://img.shields.io/badge/Pytest-180%2F180%20PASS-22c55e)](tests/)
 [![Benchmarks](https://img.shields.io/badge/v1%20Benchmarks-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
 [![v2 Experimente](https://img.shields.io/badge/v2%20Experimente-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
 [![Historiker](https://img.shields.io/badge/Welthistoriker%20%C2%A716-Grounding%20100%25%20%C2%B7%208%2F8%20Metriken-3b82f6)](core/world_historian.py)
@@ -19,7 +19,7 @@
 
 ---
 
-## 🚀 Neuerungen in Engine v2.0 (Blöcke 0–17 · 100 % Multi-Epochen & Emergente Geschichte)
+## 🚀 Neuerungen in Engine v2.0 (Blöcke 0–18 · 100 % Multi-Epochen & Emergente Geschichte)
 
 * **Multi-Epochen-Engine & 7 Deklarative Welten (`eras/`, `worlds/`, `core/era_engine.py`, `core/world_loader.py`):** 4 JSON-Epochenpakete (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) und 7 dynamisch geladene Welten/Gesellschaften (`1..N` Biome, `0..E` Pässe, `1..M` Orte, `0..K` Parzellen), konfigurierbarer Kalender, durchgängiger `world_seed` sowie Modus `closed_era` / `continuous_evolution`.
 * **Der Welthistoriker — Faktenbasierte Forensische Chroniken (`core/world_historian.py`, `core/historian_exporter.py`, `web/historian_studio.js`):** schreibgeschützter Beobachter über aktive und archivierte Ereignisse auf **6 Ebenen** (Global, Biografien Lebender & Verstorbener `✝`, Familiengeschichte mit **SVG-Stammbaum**, Lokal, Institutionell, Technologisch), **6 redaktionelle Stile**, strikte Trennung Kausalität vs. Zeugen, Kontrast *Objektive Fakten vs. Gerüchte/Propaganda*, **Anti-Halluzinations-Prüfer** (`grounding_score = 1.0`) + optionales LLM-Fact-Checking-Gate, **HTML5/Markdown/JSON-Export** für Chroniken & Einzeldossiers sowie **8 PFC-Metrikdimensionen** (`/api/v2/pfc_metrics`).
@@ -92,7 +92,7 @@ Reproduzierbarer Benchmark über 12 bereichsübergreifende Abfragen (Langzeit-Ep
 ### Performance & Codequalität
 * **205-NPC-Simulation (480 Ticks = 5 Tage):** `1,14 ms/Tick` für die Basispopulation und **`4,7–5,8 ms/Tick`** mit hydrierten Agenten + territorialem Markt + aktiven Phasen 1–8 (~42 MB RAM).
 * **Nicht-blockierende HTTP-Nebenläufigkeit:** Netzwerk-I/O zum lokalen LLM läuft außerhalb des globalen `state_lock`, sodass parallele Web-UI-Leseanfragen während langer Generierungen reaktionsschnell bleiben.
-* **Automatisierte Verifikation:** **172/172 `pytest`-Tests bestanden** (`34` Module), **20/20 v1-Benchmarks PASS**, **2/2 v2-Experimente PASS** (`8/8` PFC-Metriken, `grounding_score = 1.0`, `3,5 ms/Jahr`) und Wheel außerhalb des Repos verifiziert.
+* **Automatisierte Verifikation:** **180/180 `pytest`-Tests bestanden** (`34` Module), **20/20 v1-Benchmarks PASS**, **2/2 v2-Experimente PASS** (`8/8` PFC-Metriken, `grounding_score = 1.0`, `3,5 ms/Jahr`) und Wheel außerhalb des Repos verifiziert.
 
 ---
 
@@ -155,7 +155,7 @@ NPC/
 │   ├── v2_panel.js               # Engine-v2-Panel (Epochen, worlds/, Multiskala, Wissenschaft, SSE)
 │   ├── historian_studio.js       # Welthistoriker-Studio §16 (SVG-Stammbaum, Kausalgraph, Demos, Export)
 │   └── cartography_engine.js     # Dynamischer 2D-Panorama-Atlas
-└── tests/                        # 172 Unit-, Integrations-, PFC-, Sicherheits- und Performance-Tests (34 Module)
+└── tests/                        # 172 Unit-, Integrations-, PFC-, Sicherheits- und Performance-Tests (35 Module)
 ```
 
 ---

@@ -14,6 +14,7 @@ import http.client
 import json
 import logging
 import re
+import threading
 import urllib.request
 import urllib.error
 from urllib.parse import urlparse
@@ -97,6 +98,7 @@ class LMBionicClient:
         self.routing_mode: str = routing_mode if routing_mode in ("auto_dual", "dual_forced", "single") else "auto_dual"
         self.timeout_sec = timeout_sec
         self.enable_local_llm = enable_local_llm
+        self._lock = threading.RLock()
         self._server_online: Optional[bool] = None
         self._last_ping_time: float = 0.0
         self._detected_models: List[Dict[str, Any]] = []
@@ -225,82 +227,86 @@ class LMBionicClient:
         - Tareas rápidas (secundario en sala, NPC↔NPC, ExpeL, JSON, ToM NLI, libros) -> `fast_model_name`
         - Tareas primarias (jugador principal, susurro, Sistema 2, Dreaming) -> `model_name`
         """
-        if explicit_model and explicit_model.strip():
-            m = explicit_model.strip()
-            self._init_model_metrics(m)
-            return m, "explicit"
+        with self._lock:
+            if explicit_model and explicit_model.strip():
+                m = explicit_model.strip()
+                self._init_model_metrics(m)
+                return m, "explicit"
 
-        t_key = (task_type or "direct").strip().lower()
-        dual_on = self.is_dual_routing_active()
+            t_key = (task_type or "direct").strip().lower()
+            dual_on = self.is_dual_routing_active()
 
-        if dual_on and t_key in self.FAST_TASK_TYPES and self.fast_model_name:
-            self.routing_stats["fast_routed"] += 1
-            self._init_model_metrics(self.fast_model_name)
-            return self.fast_model_name, "fast"
+            if dual_on and t_key in self.FAST_TASK_TYPES and self.fast_model_name:
+                self.routing_stats["fast_routed"] += 1
+                self._init_model_metrics(self.fast_model_name)
+                return self.fast_model_name, "fast"
 
-        if dual_on:
-            self.routing_stats["primary_routed"] += 1
-        else:
-            self.routing_stats["single_fallback"] += 1
-        self._init_model_metrics(self.model_name)
-        return self.model_name, "primary"
+            if dual_on:
+                self.routing_stats["primary_routed"] += 1
+            else:
+                self.routing_stats["single_fallback"] += 1
+            self._init_model_metrics(self.model_name)
+            return self.model_name, "primary"
 
     def configure_router(self, primary_model: Optional[str] = None,
                          fast_model: Optional[str] = None,
                          routing_mode: Optional[str] = None) -> Dict[str, Any]:
         """Configura manualmente el enrutador dual de modelos en caliente."""
-        if primary_model is not None and primary_model.strip():
-            self.model_name = primary_model.strip()
-            self._manual_primary_pinned = True
-            self._init_model_metrics(self.model_name)
-        if fast_model is not None:
-            clean_fast = fast_model.strip()
-            self.fast_model_name = clean_fast if clean_fast else None
-            self._manual_fast_pinned = bool(clean_fast)
-            if clean_fast:
-                self._init_model_metrics(clean_fast)
-        if routing_mode in ("auto_dual", "dual_forced", "single"):
-            self.routing_mode = routing_mode
-        return {"success": True, **self.get_router_status()}
+        with self._lock:
+            if primary_model is not None and primary_model.strip():
+                self.model_name = primary_model.strip()
+                self._manual_primary_pinned = True
+                self._init_model_metrics(self.model_name)
+            if fast_model is not None:
+                clean_fast = fast_model.strip()
+                self.fast_model_name = clean_fast if clean_fast else None
+                self._manual_fast_pinned = bool(clean_fast)
+                if clean_fast:
+                    self._init_model_metrics(clean_fast)
+            if routing_mode in ("auto_dual", "dual_forced", "single"):
+                self.routing_mode = routing_mode
+            return {"success": True, **self.get_router_status()}
 
     def get_router_status(self) -> Dict[str, Any]:
         """Devuelve el estado auditable del enrutador dual y las métricas independientes de cada modelo."""
-        return {
-            "endpoint_url": self.endpoint_url,
-            "server_online": bool(self._server_online),
-            "routing_mode": self.routing_mode,
-            "dual_active": self.is_dual_routing_active(),
-            "primary_model": self.model_name,
-            "fast_model": self.fast_model_name,
-            "detected_chat_models": list(self._detected_model_ids),
-            "loaded_chat_models": list(self._loaded_model_ids),
-            "routing_stats": dict(self.routing_stats),
-            "fast_task_types": sorted(self.FAST_TASK_TYPES),
-            "primary_task_types": sorted(self.PRIMARY_TASK_TYPES),
-            "model_metrics": {
-                k: v for k, v in self.model_metrics.items()
-                if k in {self.model_name, self.fast_model_name} or v.get("queries_total", 0) > 0
-            },
-        }
+        with self._lock:
+            return {
+                "endpoint_url": self.endpoint_url,
+                "server_online": bool(self._server_online),
+                "routing_mode": self.routing_mode,
+                "dual_active": self.is_dual_routing_active(),
+                "primary_model": self.model_name,
+                "fast_model": self.fast_model_name,
+                "detected_chat_models": list(self._detected_model_ids),
+                "loaded_chat_models": list(self._loaded_model_ids),
+                "routing_stats": dict(self.routing_stats),
+                "fast_task_types": sorted(self.FAST_TASK_TYPES),
+                "primary_task_types": sorted(self.PRIMARY_TASK_TYPES),
+                "model_metrics": {
+                    k: dict(v) for k, v in self.model_metrics.items()
+                    if k in {self.model_name, self.fast_model_name} or v.get("queries_total", 0) > 0
+                },
+            }
 
     def _init_model_metrics(self, model_id: str):
-        if model_id not in self.model_metrics:
-            self.model_metrics[model_id] = {
-                "model_id": model_id,
-                "queries_total": 0,
-                "queries_success": 0,
-                "queries_fallback": 0,
-                "last_latency_ms": 0.0,
-                "total_latency_ms": 0.0,
-                "avg_latency_ms": 0.0,
-                "min_latency_ms": 99999.0,
-                "max_latency_ms": 0.0,
-                "total_tokens_generated": 0,
-                "last_tokens": 0,
-                "avg_tokens_per_sec": 0.0,
-                "last_response_sample": "",
-                "last_updated": time.time()
-            }
+        with self._lock:
+            if model_id not in self.model_metrics:
+                self.model_metrics[model_id] = {
+                    "model_id": model_id,
+                    "queries_total": 0,
+                    "queries_success": 0,
+                    "queries_fallback": 0,
+                    "last_latency_ms": 0.0,
+                    "total_latency_ms": 0.0,
+                    "avg_latency_ms": 0.0,
+                    "min_latency_ms": 99999.0,
+                    "max_latency_ms": 0.0,
+                    "total_tokens_generated": 0,
+                    "last_tokens": 0,
+                    "avg_tokens_per_sec": 0.0,
+                    "last_response_sample": "",
+                    "last_updated": time.time()
+                }
 
     def check_server_status(self, force_refresh: bool = False) -> Dict[str, Any]:
         """Comprueba si el servidor local de LM Bionic está activo y respondiendo."""
@@ -434,21 +440,64 @@ class LMBionicClient:
         if not clean_id:
             return {"success": False, "reason": "ID de modelo no proporcionado."}
 
-        old_model = self.model_name
-        self.model_name = clean_id
-        self._manual_primary_pinned = True
-        self._init_model_metrics(clean_id)
+        with self._lock:
+            old_model = self.model_name
+            self.model_name = clean_id
+            self._manual_primary_pinned = True
+            self._init_model_metrics(clean_id)
+            return {
+                "success": True,
+                "previous_model": old_model,
+                "active_model": self.model_name,
+                "fast_model": self.fast_model_name,
+                "routing_mode": self.routing_mode,
+                "dual_active": self.is_dual_routing_active(),
+                "endpoint_url": self.endpoint_url,
+                "message": f"Modelo primario conmutado con éxito a '{self.model_name}'."
+            }
 
-        return {
-            "success": True,
-            "previous_model": old_model,
-            "active_model": self.model_name,
-            "fast_model": self.fast_model_name,
-            "routing_mode": self.routing_mode,
-            "dual_active": self.is_dual_routing_active(),
-            "endpoint_url": self.endpoint_url,
-            "message": f"Modelo primario conmutado con éxito a '{self.model_name}'."
+    def generate_response(self, system_prompt: str, user_prompt: str,
+                          temperature: float = 0.2, max_tokens: int = 550,
+                          task_type: str = "system2_deep",
+                          timeout_sec: float = 45.0) -> Optional[str]:
+        """
+        Generación de texto directo (usado por WorldHistorian en modo `--llm` / `use_llm=true`, H4).
+        Thread-safe: captura endpoint y modelo bajo `_lock` y ejecuta la E/S HTTP fuera del lock.
+        """
+        if not self.enable_local_llm:
+            return None
+        with self._lock:
+            endpoint_snap = self.endpoint_url
+        chosen_model, _ = self.resolve_model_for_task(task_type=task_type)
+        payload = {
+            "model": chosen_model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": float(temperature),
+            "max_tokens": int(max_tokens),
+            "stream": False,
         }
+        try:
+            status, raw = self._http_json_request(
+                "POST",
+                "/chat/completions",
+                payload=payload,
+                timeout_sec=min(float(timeout_sec), float(self.timeout_sec)),
+                base_url_override=endpoint_snap,
+            )
+            if status != 200:
+                return None
+            data = json.loads(raw)
+            choices = data.get("choices") or []
+            if not choices:
+                return None
+            content = (choices[0].get("message") or {}).get("content")
+            return str(content).strip() if content else None
+        except Exception as exc:
+            logger.debug("Error en LMBionicClient.generate_response: %s", exc)
+            return None
 
     def run_dual_model_benchmark(self, test_prompt: str = "Un vecino te saluda cordialmente y te pide consejo sobre el día.") -> Dict[str, Any]:
         """Compara empíricamente el modelo primario (p. ej. Gemma 4 E2B) vs. el modelo rápido (p. ej. LFM3 1.7B)."""

@@ -164,6 +164,26 @@ def _normalize_biomes_and_passes(raw_biomes: List[Dict[str, Any]],
     return biomes, passes
 
 
+def _validate_safe_world_id(world_id: str, worlds_dir: str) -> Tuple[str, str]:
+    """Confina `world_id` dentro de `worlds_dir` para impedir path traversal (H3)."""
+    cleaned = str(world_id or "").strip()
+    if not cleaned or "/" in cleaned or "\\" in cleaned or ".." in cleaned or "\x00" in cleaned:
+        raise ValueError(f"Identificador de mundo inválido o inseguro: '{world_id}'.")
+    if os.path.isabs(cleaned) or ":" in cleaned:
+        raise ValueError(f"Identificador de mundo no puede ser una ruta absoluta: '{world_id}'.")
+    base_real = os.path.realpath(worlds_dir)
+    dir_real = os.path.realpath(os.path.join(base_real, cleaned))
+    file_real = os.path.realpath(os.path.join(base_real, f"{cleaned}.json"))
+    for cand in (dir_real, file_real):
+        try:
+            inside = os.path.commonpath([cand, base_real]) == base_real
+        except ValueError:
+            inside = False
+        if not inside or cand == base_real:
+            raise ValueError(f"Ruta de mundo fuera del directorio autorizado: '{world_id}'.")
+    return dir_real, file_real
+
+
 def load_world_package(world_id: str, worlds_dir: str = WORLDS_DIR, validate: bool = True) -> Dict[str, Any]:
     """
     Carga un paquete territorial completo desde:
@@ -171,8 +191,7 @@ def load_world_package(world_id: str, worlds_dir: str = WORLDS_DIR, validate: bo
       - Fichero único `worlds/<world_id>.json`.
     Devuelve copias frescas e independientes listas para construir `Scenario` / `SpatialTopologyNetwork`.
     """
-    dir_path = os.path.join(worlds_dir, world_id)
-    single_file = os.path.join(worlds_dir, f"{world_id}.json")
+    dir_path, single_file = _validate_safe_world_id(world_id, worlds_dir)
 
     if os.path.isdir(dir_path) and os.path.isfile(os.path.join(dir_path, "manifest.json")):
         manifest = _read_json_cached(os.path.join(dir_path, "manifest.json"))

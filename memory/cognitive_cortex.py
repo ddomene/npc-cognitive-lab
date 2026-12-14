@@ -18,6 +18,7 @@ Sintetiza la literatura científica más avanzada (MemoryLake, Letta/MemGPT, Zep
 """
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional, Tuple, Set
+import hashlib
 import math
 import time
 import numpy as np
@@ -116,7 +117,8 @@ class VanguardCognitiveCortex:
                       lazy_embed: bool = False) -> CognitiveMemoryItem:
         """Registra una nueva memoria tipificada en la modalidad correspondiente."""
         self._item_counter += 1
-        item_id = f"mem_{self.agent_name.lower()[:3]}_{modality.lower()[:3]}_{self._item_counter:04d}"
+        owner_hash = hashlib.md5(self.agent_name.lower().encode("utf-8")).hexdigest()[:6]
+        item_id = f"mem_{owner_hash}_{modality.lower()[:3]}_{self._item_counter:04d}"
 
         clean_entities = [e.strip().lower() for e in (entities or [])]
         for e in clean_entities:

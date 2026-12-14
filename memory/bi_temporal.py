@@ -8,6 +8,7 @@ Inspirado en Graphiti (Zep), SuperLocalMemory 4.0 y la taxonomía de memoria per
 """
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional, Tuple
+import hashlib
 import time
 
 @dataclass
@@ -51,7 +52,8 @@ class BiTemporalMemoryStore:
         sujeto y predicado pero diferente valor, aplica supersesión temporal no destructiva.
         """
         self._counter += 1
-        fact_id = f"fact_{self.owner_name.lower()[:4]}_{self._counter:04d}"
+        owner_hash = hashlib.md5(self.owner_name.lower().encode("utf-8")).hexdigest()[:6]
+        fact_id = f"fact_{owner_hash}_{self._counter:04d}"
         clean_subj = subject.strip()
         clean_pred = predicate.strip().lower()
         clean_obj = object_value.strip()

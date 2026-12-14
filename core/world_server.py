@@ -482,7 +482,8 @@ class WorldServer:
         if mortality_enabled is not None:
             self.kinship.config.mortality_enabled = bool(mortality_enabled)
         if max_population is not None:
-            self.kinship.config.max_population = max(210, int(max_population))
+            floor_pop = max(10, len(self.npcs))
+            self.kinship.config.max_population = max(floor_pop, int(max_population))
         return {"success": True, "config": asdict(self.kinship.config)}
 
     def trigger_marriage(self, name_a: str, name_b: str) -> Dict[str, Any]:

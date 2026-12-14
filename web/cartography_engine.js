@@ -1153,7 +1153,7 @@
         const b1 = biomes[pass.from_biome];
         const b2 = biomes[pass.to_biome];
         html += `
-          <div onclick="focusCartographyPass('${esc(pass.id)}')" style="cursor:pointer; padding:0.48rem 0.6rem; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.38); border-left:3px solid #ef4444; border-radius:5px; transition:background 0.15s;" title="Clic para centrar en el mapa">
+          <div data-pass="${esc(pass.id)}" onclick="focusCartographyPass(this.getAttribute('data-pass'))" style="cursor:pointer; padding:0.48rem 0.6rem; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.38); border-left:3px solid #ef4444; border-radius:5px; transition:background 0.15s;" title="Clic para centrar en el mapa">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
               <strong style="color:#fca5a5;">⛔ ${esc(pass.name)}</strong>
               <span style="color:#94a3b8; font-size:0.68rem;">${Number(pass.distance_km || 0).toFixed(1)} km</span>
@@ -1172,7 +1172,7 @@
       const b1 = biomes[pass.from_biome];
       const b2 = biomes[pass.to_biome];
       html += `
-        <div onclick="focusCartographyPass('${esc(pass.id)}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:0.32rem 0.55rem; background:var(--bg-surface); border:1px solid var(--border-color); border-left:2px solid ${pass.pass_type === 'maritime_channel' ? '#38bdf8' : '#10b981'}; border-radius:4px;" title="Clic para enfocar esta ruta">
+        <div data-pass="${esc(pass.id)}" onclick="focusCartographyPass(this.getAttribute('data-pass'))" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:0.32rem 0.55rem; background:var(--bg-surface); border:1px solid var(--border-color); border-left:2px solid ${pass.pass_type === 'maritime_channel' ? '#38bdf8' : '#10b981'}; border-radius:4px;" title="Clic para enfocar esta ruta">
           <span style="color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:225px;">${pass.pass_type === 'maritime_channel' ? '⚓' : '🟢'} ${esc(pass.name)}</span>
           <span style="color:#94a3b8; font-size:0.67rem; flex-shrink:0;">${esc(b1 ? b1.id : pass.from_biome)}↔${esc(b2 ? b2.id : pass.to_biome)}</span>
         </div>`;
@@ -2295,9 +2295,9 @@
       occList.innerHTML = names.map(name => {
         const nObj = (getWD().npcs || []).find(n => n.name === name) || { name, role: 'Habitante' };
         return `<span style="display:inline-flex; align-items:center; gap:0.3rem; background:var(--bg-card); border:1px solid var(--border-color); padding:2px 7px; border-radius:4px; font-size:0.73rem; color:#fff;">
-          <a href="javascript:void(0)" onclick="openNPCBrainModal('${esc(name)}')" style="color:#38bdf8; text-decoration:none; font-weight:700;" title="Abrir Inspector Cerebral de ${esc(name)}">🧠 ${esc(name)}</a>
+          <a href="javascript:void(0)" data-npc="${esc(name)}" onclick="openNPCBrainModal(this.getAttribute('data-npc'))" style="color:#38bdf8; text-decoration:none; font-weight:700;" title="Abrir Inspector Cerebral de ${esc(name)}">🧠 ${esc(name)}</a>
           <span style="color:#94a3b8;">(${esc(nObj.role)})</span>
-          <a href="javascript:void(0)" onclick="selectWhisperTarget('${esc(name)}'); switchTab('chat-tab');" style="color:#fbbf24; text-decoration:none;" title="Hablar con ${esc(name)}">💬</a>
+          <a href="javascript:void(0)" data-npc="${esc(name)}" onclick="selectWhisperTarget(this.getAttribute('data-npc')); switchTab('chat-tab');" style="color:#fbbf24; text-decoration:none;" title="Hablar con ${esc(name)}">💬</a>
         </span>`;
       }).join('');
     };

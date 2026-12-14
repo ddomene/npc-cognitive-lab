@@ -41,9 +41,6 @@ function updateEnvironmentalHUD(chronos) {
   const headLine = document.getElementById('sim-headline-text');
   if (headLine) headLine.textContent = chronos.environment_headline || "";
 
-  const hTick = document.getElementById('header-tick');
-  if (hTick) hTick.textContent = chronos.tick || 0;
-
   // Actualizar widgets del Observatorio Circadiano si existen
   const obsSecName = document.getElementById('obs-season-name-bar');
   if (obsSecName && chronos.season) {
@@ -1320,8 +1317,8 @@ let currentModalNPC = 'Bruno';
       <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${_escHtml(n.current_location)}</span></td>
       <td style="font-size:0.75rem; color:var(--text-muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${_escHtml(n.hobby || 'Artesanía')}</td>
       <td style="display:flex; gap:0.4rem;">
-        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openNPCBrainModal('${safeNameAttr}')">🧠 Ver Cerebro & Grafos</button>
-        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); selectWhisperTarget('${safeNameAttr}'); switchTab('chat-tab');">💬 Hablar</button>
+        <button class="btn btn-primary btn-sm" data-npc="${safeNameAttr}" onclick="event.stopPropagation(); openNPCBrainModal(this.getAttribute('data-npc'))">🧠 Ver Cerebro & Grafos</button>
+        <button class="btn btn-secondary btn-sm" data-npc="${safeNameAttr}" onclick="event.stopPropagation(); selectWhisperTarget(this.getAttribute('data-npc')); switchTab('chat-tab');">💬 Hablar</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -1359,7 +1356,7 @@ function renderPlots() {
         </div>
       </div>
       <div>
-        ${p.is_constructed ? '<span class="badge-sat badge-optimal">Edificado</span>' : `<button class="btn btn-secondary btn-sm" onclick="buildPlotPrompt('${_escHtml(p.id)}')">🔨 Aportar +</button>`}
+        ${p.is_constructed ? '<span class="badge-sat badge-optimal">Edificado</span>' : `<button class="btn btn-secondary btn-sm" data-plot="${_escHtml(p.id)}" onclick="buildPlotPrompt(this.getAttribute('data-plot'))">🔨 Aportar +</button>`}
       </div>
     `;
     pList.appendChild(item);
@@ -1845,7 +1842,7 @@ function drawSector(ctx, cx, cy, r, startH, endH, color) {
 }
 
 function renderObservatoryRadarGrid() {
-  const grid = document.getElementById('obs-weather-radar-grid');
+  const grid = document.getElementById('obs-radar-biomes-grid');
   if (!grid) return;
   grid.innerHTML = '';
 
@@ -1934,7 +1931,7 @@ function updateObservatoryPopulationGauges() {
 }
 
 function syncSpeedFromObservatory() {
-  const obsSel = document.getElementById('obs-speed-select');
+  const obsSel = document.getElementById('obs-sim-speed-select');
   const simSel = document.getElementById('sim-speed-select');
   if (obsSel && simSel) {
     simSel.value = obsSel.value;
@@ -1947,7 +1944,7 @@ function filterObservatoryEvents(filterType) {
   const activeBtn = document.getElementById(`btn-obs-filter-${filterType}`);
   if (activeBtn) activeBtn.classList.add('active');
 
-  const feed = document.getElementById('obs-events-feed');
+  const feed = document.getElementById('obs-telemetry-feed');
   if (!feed) return;
   const items = feed.querySelectorAll('.obs-feed-item');
   items.forEach(it => {
@@ -1964,7 +1961,7 @@ function filterObservatoryEvents(filterType) {
 }
 
 function refreshObservatoryTelemetryFeed() {
-  const feed = document.getElementById('obs-events-feed');
+  const feed = document.getElementById('obs-telemetry-feed');
   if (!feed) return;
   if (WORLD_DATA.simulation_events && WORLD_DATA.simulation_events.length > 0) {
     feed.innerHTML = '';

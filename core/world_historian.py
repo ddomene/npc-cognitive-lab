@@ -43,7 +43,10 @@ HISTORIAN_STYLES = (
 )
 
 _EVENT_ID_RE = re.compile(r"\bevt_\d+_\d+\b")
-_YEAR_RE = re.compile(r"\b(?:año|años)\s+(-?\d{1,5})\b", re.IGNORECASE)
+_YEAR_RE = re.compile(
+    r"\b(?:año|años)\s+(-?\d{1,5})\b|\b(?:en|hacia|desde|hasta|durante)\s+(?:el\s+)?(\d{3,4})\b",
+    re.IGNORECASE,
+)
 
 
 class WorldHistorian:
@@ -113,7 +116,7 @@ class WorldHistorian:
             cid for cid in cited_ids
             if (cid not in source_ids) and (wh is None or wh.get_event(cid) is None)
         ]
-        cited_years = [int(y) for y in _YEAR_RE.findall(narrative_text or "")]
+        cited_years = [int(m[0] or m[1]) for m in _YEAR_RE.findall(narrative_text or "") if (m[0] or m[1])]
         unsupported_years = [y for y in cited_years if valid_years and y not in valid_years]
 
         notes: List[str] = []
@@ -191,6 +194,32 @@ class WorldHistorian:
             "text": deterministic_text,
             "engine_mode": "llm_fallback_deterministic",
             "hallucinations_blocked": max(1, len(check["invalid_citations"]) + len(check["unsupported_years"])),
+        }
+
+    def polish_chronicle_unlocked(self, chronicle: Dict[str, Any], events_snapshot: List[Any]) -> Dict[str, Any]:
+        """
+        Ejecuta la redacción opcional asistida por LLM y su Fact-Checking Gate fuera de `state_lock` (H4).
+        """
+        if not events_snapshot:
+            return chronicle
+        polish = self._try_llm_verified_polish(
+            style=str(chronicle.get("style", "cronica")),
+            level=str(chronicle.get("level", "global_history")),
+            subject=str(chronicle.get("subject", "Mundo")),
+            events=events_snapshot,
+            deterministic_text=str(chronicle.get("narrative", "")),
+        )
+        new_text = polish["text"]
+        audit = self.audit_chronicle_grounding(
+            new_text,
+            events_snapshot,
+            engine_mode=polish["engine_mode"],
+            hallucinations_blocked=polish["hallucinations_blocked"],
+        )
+        return {
+            **chronicle,
+            "narrative": new_text,
+            "grounding_audit": audit,
         }
 
     def _render_style_prose(self, style: str, level: str, subject: str,
@@ -693,6 +722,12 @@ class WorldHistorian:
     # =========================================================================
     def generate_biography(self, npc_name: str, format_mode: str = "structured",
                            style: Optional[str] = None, use_llm: bool = False) -> Dict[str, Any]:
+        npc_name = (npc_name or "").strip()
+        if not npc_name:
+            return self._compile_chronicle(
+                "biography", "Desconocido", [], extra_facts={"alive": False, "family_name": "—"},
+                format_mode=format_mode, style=style, use_llm=False,
+            )
         wh = self.world_server.world_history
         events = wh.query_events(participant=npc_name, limit=250, include_archived=True)
         kin = getattr(self.world_server, "kinship", None)
@@ -705,11 +740,12 @@ class WorldHistorian:
         is_alive = bool(npc) and npc.get("alive", True) and (dec_info is None)
         role = npc.get("role") or (dyn_info.get("role") if dyn_info else None)
         age = npc.get("age") if "age" in npc else (dec_info.get("age") if dec_info else None)
+        name_parts = npc_name.split()
         fam_name = (
             npc.get("family_name") or npc.get("family")
             or (legacy_rec.get("family_name") if legacy_rec else None)
             or (dyn_info.get("family_name") or dyn_info.get("family") if dyn_info else None)
-            or npc_name.split()[-1]
+            or (name_parts[-1] if name_parts else "—")
         )
 
         # Desglose causal por rol (PFC §16.3)

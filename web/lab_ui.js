@@ -214,7 +214,7 @@ async function refreshAutonomyPanel() {
       tbl.innerHTML = sample.map(d => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.35rem 0.55rem; background:var(--bg-surface); border-radius:4px; border-left:3px solid ${goalColors[d.selected_goal] || '#38bdf8'};">
           <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-            <a href="javascript:void(0)" onclick="openNPCBrainModal('${escapeHtmlUI(d.npc)}')" style="color:#38bdf8; font-weight:700; text-decoration:none;">${escapeHtmlUI(d.npc)}</a>
+            <a href="javascript:void(0)" data-npc="${escapeHtmlUI(d.npc)}" onclick="openNPCBrainModal(this.getAttribute('data-npc'))" style="color:#38bdf8; font-weight:700; text-decoration:none;">${escapeHtmlUI(d.npc)}</a>
             <span style="color:${goalColors[d.selected_goal] || '#fff'};">[${escapeHtmlUI(d.selected_goal)}]</span>
             <span style="color:#94a3b8;">➔ ${escapeHtmlUI(d.target_location_id)}</span>
             <span style="color:var(--text-muted);">(${escapeHtmlUI(d.rationale || '')})</span>
@@ -571,8 +571,8 @@ async function refreshLivingWorldRepPanel() {
       } else {
         cBox.innerHTML = prods.map(p => `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; padding:0.25rem 0; border-bottom:1px solid rgba(255,255,255,0.06);">
-            <span><strong>${escapeHtmlUI(p.name)}</strong> (${p.current_price} MP • Stock ${p.total_stock})</span>
-            <button class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:0.68rem;" onclick="triggerLabBuyProduct('${escapeHtmlUI(p.id)}')">🛒 Comprar</button>
+            <span><strong>${escapeHtmlUI(p.name)}</strong> (${Number(p.current_price || 0)} ${escapeHtmlUI(_labCurrencySymbol())} • Stock ${Number(p.total_stock || 0)})</span>
+            <button class="btn btn-secondary btn-sm" style="padding:2px 7px; font-size:0.68rem;" data-prod="${escapeHtmlUI(p.id)}" onclick="triggerLabBuyProduct(this.getAttribute('data-prod'))">🛒 Comprar</button>
           </div>`).join('');
       }
     }

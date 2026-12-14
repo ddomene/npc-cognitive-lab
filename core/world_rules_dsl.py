@@ -202,47 +202,65 @@ class WorldRuleExtensionEngine:
         sandbox_physics.active_rule_modifiers.append(candidate_mod)
 
         if rule.domain == "material_blend" and not errors:
-            req_mats = list(rule.condition.get("required_materials", []))
-            if not req_mats:
+            raw_req = rule.condition.get("required_materials", [])
+            if not isinstance(raw_req, list) or not all(isinstance(m, str) and m.strip() for m in raw_req):
+                errors.append("Regla `material_blend` requiere `required_materials` como lista de nombres de materiales.")
+            elif not raw_req:
                 errors.append("Regla `material_blend` debe declarar `required_materials` no vacío.")
             else:
-                unknown_m = [m for m in req_mats if m not in sandbox_physics.materials]
-                if unknown_m:
-                    errors.append(f"Materiales desconocidos en condición DSL: {unknown_m}.")
+                req_mats = list(raw_req)
+                raw_min_t = rule.condition.get("min_temp_c", 750.0)
+                if isinstance(raw_min_t, bool) or not isinstance(raw_min_t, (int, float)) or not math.isfinite(float(raw_min_t)):
+                    errors.append(f"Condición `min_temp_c` inválida en DSL: {raw_min_t!r}.")
                 else:
-                    ratios = {m: 1.0 / len(req_mats) for m in req_mats}
-                    test_temp = max(750.0, float(rule.condition.get("min_temp_c", 750.0)) + 20.0)
-                    probe = sandbox_physics.evaluate_material_blend(
-                        ratios=ratios, firing_temp_c=test_temp, duration_ticks=8, seed_tag=f"sbx_{rule.rule_id}"
-                    )
-                    if not probe.get("valid"):
-                        errors.append("La prueba física en sandbox para la mezcla propuesta resultó inválida/dañada.")
+                    unknown_m = [m for m in req_mats if m not in sandbox_physics.materials]
+                    if unknown_m:
+                        errors.append(f"Materiales desconocidos en condición DSL: {unknown_m}.")
                     else:
-                        props = probe["properties"]
-                        if not (50.0 <= props["thermal_resistance_c"] <= 4500.0):
-                            errors.append(f"Resistencia térmica fuera de rango físico: {props['thermal_resistance_c']} °C.")
-                        if not (0.5 <= props["hardness"] <= 10.0):
-                            errors.append(f"Dureza fuera de escala física [0.5, 10.0]: {props['hardness']}.")
-                        if not (0.01 <= props["defect_rate"] <= 0.98):
-                            errors.append(f"Tasa de defectos fuera de rango [0.01, 0.98]: {props['defect_rate']}.")
+                        ratios = {m: 1.0 / len(req_mats) for m in req_mats}
+                        test_temp = max(750.0, min(4000.0, float(raw_min_t) + 20.0))
+                        probe = sandbox_physics.evaluate_material_blend(
+                            ratios=ratios, firing_temp_c=test_temp, duration_ticks=8, seed_tag=f"sbx_{rule.rule_id}"
+                        )
+                        if not probe.get("valid"):
+                            errors.append("La prueba física en sandbox para la mezcla propuesta resultó inválida/dañada.")
+                        else:
+                            props = probe["properties"]
+                            if not (50.0 <= props["thermal_resistance_c"] <= 4500.0):
+                                errors.append(f"Resistencia térmica fuera de rango físico: {props['thermal_resistance_c']} °C.")
+                            if not (0.5 <= props["hardness"] <= 10.0):
+                                errors.append(f"Dureza fuera de escala física [0.5, 10.0]: {props['hardness']}.")
+                            if not (0.01 <= props["defect_rate"] <= 0.98):
+                                errors.append(f"Tasa de defectos fuera de rango [0.01, 0.98]: {props['defect_rate']}.")
             invariants_checked.append("material_blend_physical_invariants")
 
         if rule.domain in ("energy_conversion", "process_efficiency") and not errors:
             eff_mult = float(rule.effect.get("efficiency_multiplier", 1.0))
-            # Comprobar conservación de energía SIN recorte artificial: ninguna fuente + mecanismo puede exceder 1.0
+            # Comprobar conservación de energía ACUMULADA (incluyendo modificadores ya activos — M2)
             req_energy = rule.condition.get("energy_source_id")
-            sources = (
-                [sandbox_physics.energy_sources[req_energy]]
-                if (req_energy and req_energy in sandbox_physics.energy_sources)
-                else list(sandbox_physics.energy_sources.values())
-            )
-            if req_energy and req_energy not in sandbox_physics.energy_sources:
+            if req_energy is not None and not isinstance(req_energy, str):
+                errors.append(f"Condición `energy_source_id` inválida: {req_energy!r}.")
+            elif req_energy and req_energy not in sandbox_physics.energy_sources:
                 errors.append(f"Fuente energética desconocida en condición DSL: '{req_energy}'.")
             else:
+                sources = (
+                    [sandbox_physics.energy_sources[req_energy]]
+                    if (req_energy and req_energy in sandbox_physics.energy_sources)
+                    else list(sandbox_physics.energy_sources.values())
+                )
                 for src in sources:
-                    if src.efficiency * eff_mult > 1.0:
+                    cumulative_mult = 1.0
+                    for active_mod in sandbox_physics.active_rule_modifiers:
+                        if active_mod.get("domain") not in ("energy_conversion", "process_efficiency"):
+                            continue
+                        mod_e = (active_mod.get("condition") or {}).get("energy_source_id")
+                        if mod_e and mod_e != src.source_id:
+                            continue
+                        cumulative_mult *= float((active_mod.get("effect") or {}).get("efficiency_multiplier", 1.0))
+                    if src.efficiency * cumulative_mult > 1.0:
                         errors.append(
-                            f"Violación de conservación de energía: '{src.source_id}' ({src.efficiency:.2f}) * {eff_mult:.2f} = {src.efficiency * eff_mult:.3f} > 1.0."
+                            f"Violación de conservación de energía acumulada: '{src.source_id}' "
+                            f"({src.efficiency:.2f}) * {cumulative_mult:.3f} = {src.efficiency * cumulative_mult:.3f} > 1.0."
                         )
                         break
             invariants_checked.append("energy_conservation_invariant")

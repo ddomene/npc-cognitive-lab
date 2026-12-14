@@ -47,6 +47,7 @@ jobs:
                  tests/test_bloque15_historian_demo_studio.py \
                  tests/test_bloque16_pfc_100_closure.py \
                  tests/test_bloque17_product_polish.py \
+                 tests/test_bloque18_security_and_bugfixes.py \
                  tests/test_v2_api_cli.py \
                  tests/test_v2_gaps_closure.py \
                  tests/test_block1_perf_security.py \

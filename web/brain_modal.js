@@ -565,7 +565,7 @@ function renderCoreMemoryBlocks(coreBlocks) {
       </div>
       <textarea id="cm-editor-${_bmEsc(b.label)}" style="background:#080c14; border:1px solid var(--border-color); color:#f1f5f9; padding:0.6rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem; width:100%; height:130px; resize:vertical;">${_bmEsc(b.value || '')}</textarea>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-        <button class="btn btn-primary btn-sm" onclick="saveCoreMemoryBlock('${_bmEsc(b.label)}')" style="font-size:0.72rem;">💾 Guardar &lt;${_bmEsc(b.label)}&gt;</button>
+        <button class="btn btn-primary btn-sm" data-label="${_bmEsc(b.label)}" onclick="saveCoreMemoryBlock(this.getAttribute('data-label'))" style="font-size:0.72rem;">💾 Guardar &lt;${_bmEsc(b.label)}&gt;</button>
       </div>
     `;
     grid.appendChild(card);
@@ -699,17 +699,17 @@ function renderArchitectureLayers(arch) {
   if (fBadge) fBadge.textContent = arch.architecture_framework || "GARP Dual-Tier Architecture";
 
   grid.innerHTML = arch.layers.map(l => `
-    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-left:4px solid ${l.color}; border-radius:var(--radius-sm); padding:0.85rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.5rem; transition:transform 0.15s ease;" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform='none'">
+    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-left:4px solid ${_bmEsc(l.color || '#38bdf8')}; border-radius:var(--radius-sm); padding:0.85rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.5rem; transition:transform 0.15s ease;" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform='none'">
       <div>
         <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:0.35rem;">
-          <strong style="color:#fff; font-size:0.85rem;">${l.name}</strong>
-          <span style="font-size:0.65rem; background:rgba(255,255,255,0.08); color:${l.color}; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${l.status}</span>
+          <strong style="color:#fff; font-size:0.85rem;">${_bmEsc(l.name)}</strong>
+          <span style="font-size:0.65rem; background:rgba(255,255,255,0.08); color:${_bmEsc(l.color || '#38bdf8')}; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${_bmEsc(l.status)}</span>
         </div>
-        <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">${l.function}</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">${_bmEsc(l.function)}</div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface); padding:0.4rem 0.6rem; border-radius:4px; font-family:var(--font-mono); font-size:0.75rem; margin-top:0.35rem;">
-        <span>RAM: <strong style="color:var(--accent-gold);">${l.bytes} B</strong></span>
-        <span>Tokens: <strong style="color:var(--accent-blue);">~${l.tokens}</strong></span>
+        <span>RAM: <strong style="color:var(--accent-gold);">${Number(l.bytes || 0)} B</strong></span>
+        <span>Tokens: <strong style="color:var(--accent-blue);">~${Number(l.tokens || 0)}</strong></span>
       </div>
     </div>
   `).join('');

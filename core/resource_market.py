@@ -49,6 +49,7 @@ class CityResourceMarket:
 
     def set_era_context(self, era_package: Optional[Any] = None):
         """Sincroniza nombre de época, divisa y bienes básicos del mercado sin perder stock ni precios."""
+        self.era_package = era_package
         if era_package is None:
             self.era_name = "Aethelgard"
             self.currency_name = "Monedas de Plata"
