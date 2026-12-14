@@ -4,7 +4,7 @@
 > **Horizonte:** `T = 0` (`Año 1200 d. C.`, `tick = 0`) · **Estado:** ✅ Publicado · **Motor:** `NPC Cognitive Lab v2.0.0` (`181/181` tests `pytest` PASS)  
 > **Script reproducible:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py) · **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`report_version = 2.1.0`, `seed = 2026`, `twin_seed = 7777`, `all_invariants_ok = true`)
 
-[⬅️ V2-06: Evaluación PFC §18 y Seguridad](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🌹 Comparar con Serie V1 (90 días)](../../articles/salon_de_las_rosas/README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ V2-06: Evaluación PFC §18 y Seguridad](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-01: Horizonte 90 Días (V2 vs V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Índice Serie V2](../README.md) · [🌹 Comparar con Serie V1 (90 días)](../../articles/salon_de_las_rosas/README.md) · [🏠 README Principal](../../../README.md)
 
 ---
 
@@ -239,4 +239,4 @@ python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777 \
 
 ---
 
-[⬅️ V2-06: Evaluación PFC §18 y Seguridad](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ V2-06: Evaluación PFC §18 y Seguridad](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-01: Horizonte 90 Días (V2 vs V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)

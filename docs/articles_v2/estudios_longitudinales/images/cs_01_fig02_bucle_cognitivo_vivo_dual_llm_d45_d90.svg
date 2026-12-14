@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16.5px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 2 · Bucle Cognitivo Completo en Vivo (Dual LLM) y Salto Léxico TTR en CS-01</text>
+  <text x="36" y="70" class="subtitle">6 sondas cognitivas reales en Día 45–90 (room_say, whisper, NPC-to-NPC, ExpeL, Dreaming, System 2) + telemetría del Router Dual</text>
+
+  <!-- Panel A -->
+  <rect x="34" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="116" class="sec-title">Panel A · Latencia y Anclaje Histórico de las 6 Sondas Cognitivas</text>
+  <text x="52" y="134" class="muted">Todas ejecutadas en vivo vía FreeLLMAPI (100% mención de monumento y linaje)</text>
+  <text x="52" y="163" class="label" font-weight="700" fill="#38bdf8">room_say (Bruno+Hal)</text><text x="52" y="179" class="muted" font-size="9.5">command-a + r7b · Cita Piedra Granero + Linaje Miller</text><rect x="52" y="186" width="490" height="14" rx="4" fill="#1e293b"/><rect x="52" y="186" width="407.7" height="14" rx="4" fill="#38bdf8"/><text x="467.7" y="197" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">9.48 s</text><text x="52" y="231" class="label" font-weight="700" fill="#10b981">whisper (Bruno)</text><text x="52" y="247" class="muted" font-size="9.5">command-a · TTR 0,6957 · &#x27;el pan es un pacto&#x27;</text><rect x="52" y="254" width="490" height="14" rx="4" fill="#1e293b"/><rect x="52" y="254" width="128.5" height="14" rx="4" fill="#10b981"/><text x="188.5" y="265" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">2.99 s</text><text x="52" y="299" class="label" font-weight="700" fill="#a855f7">System 2 deliberación</text><text x="52" y="315" class="muted" font-size="9.5">command-a · Crea protocolo equitativo de crisis</text><rect x="52" y="322" width="490" height="14" rx="4" fill="#1e293b"/><rect x="52" y="322" width="121.0" height="14" rx="4" fill="#a855f7"/><text x="181.0" y="333" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">2.81 s</text><text x="52" y="367" class="label" font-weight="700" fill="#f59e0b">NPC-to-NPC (3 turnos)</text><text x="52" y="383" class="muted" font-size="9.5">command-a/r7b · Bruno ↔ Valia: refugio y levadura</text><rect x="52" y="390" width="490" height="14" rx="4" fill="#1e293b"/><rect x="52" y="390" width="84.6" height="14" rx="4" fill="#f59e0b"/><text x="144.6" y="401" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">1.97 s</text><text x="52" y="435" class="label" font-weight="700" fill="#22d3ee">Dreaming (consolid.)</text><text x="52" y="451" class="muted" font-size="9.5">command-a · Integra crisis + monumento + linaje</text><rect x="52" y="458" width="490" height="14" rx="4" fill="#1e293b"/><rect x="52" y="458" width="81.3" height="14" rx="4" fill="#22d3ee"/><text x="141.3" y="469" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">1.89 s</text><text x="52" y="503" class="label" font-weight="700" fill="#34d399">ExpeL (regla operat.)</text><text x="52" y="519" class="muted" font-size="9.5">command-r7b · Extrae regla anti-especulación</text><rect x="52" y="526" width="490" height="14" rx="4" fill="#1e293b"/><rect x="52" y="526" width="24.2" height="14" rx="4" fill="#34d399"/><text x="84.2" y="537" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">0.56 s</text>
+  <text x="52" y="598" class="muted">Latencia total de las 6 sondas cognitivas: 19,70 s (el resto de los 72,59 s corresponde a los 6 estilos del Historiador).</text>
+
+  <!-- Panel B -->
+  <rect x="600" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="116" class="sec-title">Panel B · Riqueza Léxica (TTR) en Diálogo Vivo vs. V1 y Heurístico</text>
+  <text x="618" y="134" class="muted">Salto del +20,0% (say) al +26,9% (whisper) sobre heurístico y superando V1 Gemma 4</text>
+  <text x="618" y="166" class="label" font-weight="600">V2 Heurístico (Bruno say/wh)</text><rect x="618" y="173" width="380" height="15" rx="4" fill="#1e293b"/><rect x="618" y="173" width="260.5" height="15" rx="4" fill="#64748b"/><text x="886.5" y="185" class="mono" font-size="11" font-weight="700" fill="#64748b">0.5484</text><text x="618" y="214" class="label" font-weight="600">V1 Dual LLM (Gemma 4 E2B)</text><rect x="618" y="221" width="380" height="15" rx="4" fill="#1e293b"/><rect x="618" y="221" width="280.4" height="15" rx="4" fill="#f59e0b"/><text x="906.4" y="233" class="mono" font-size="11" font-weight="700" fill="#f59e0b">0.5903</text><text x="618" y="262" class="label" font-weight="600">V2 Dual LLM room_say (Bruno)</text><rect x="618" y="269" width="380" height="15" rx="4" fill="#1e293b"/><rect x="618" y="269" width="312.7" height="15" rx="4" fill="#38bdf8"/><text x="938.7" y="281" class="mono" font-size="11" font-weight="700" fill="#38bdf8">0.6583</text><text x="618" y="310" class="label" font-weight="600">V2 Dual LLM whisper (Bruno)</text><rect x="618" y="317" width="380" height="15" rx="4" fill="#1e293b"/><rect x="618" y="317" width="330.5" height="15" rx="4" fill="#10b981"/><text x="956.5" y="329" class="mono" font-size="11" font-weight="700" fill="#10b981">0.6957</text>
+
+  <!-- Router Dual Telemetry Box -->
+  <rect x="618" y="366" width="510" height="232" rx="8" fill="#0b1526" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="634" y="390" fill="#38bdf8" font-size="12" font-weight="700">Telemetría Real del Enrutador Dual en CS-01 (router_telemetry)</text>
+
+  <rect x="634" y="406" width="232" height="174" rx="7" fill="#0f1c31" stroke="#38bdf8" stroke-width="1"/>
+  <text x="646" y="427" class="mono" font-size="11.5" font-weight="700" fill="#38bdf8">command-a (primary)</text>
+  <text x="646" y="449" class="label">• Llamadas: <tspan class="mono" font-weight="700" fill="#f8fafc">10/10</tspan> (fallback=0)</text>
+  <text x="646" y="470" class="label">• Velocidad: <tspan class="mono" font-weight="700" fill="#34d399">74.2 tok/s</tspan></text>
+  <text x="646" y="491" class="label">• Tokens gen.: <tspan class="mono" fill="#cbd5e1">3,669</tspan></text>
+  <text x="646" y="512" class="label">• Latencia min/max:</text>
+  <text x="646" y="529" class="mono" font-size="10" fill="#94a3b8">  1.86s — 12.89s</text>
+  <text x="646" y="558" class="muted">Rol: diálogos principales, S2,</text>
+  <text x="646" y="571" class="muted">Dreaming y 6 crónicas §16</text>
+
+  <rect x="880" y="406" width="232" height="174" rx="7" fill="#06281e" stroke="#10b981" stroke-width="1"/>
+  <text x="892" y="427" class="mono" font-size="11.5" font-weight="700" fill="#34d399">command-r7b (fast)</text>
+  <text x="892" y="449" class="label">• Llamadas: <tspan class="mono" font-weight="700" fill="#f8fafc">3/3</tspan> (0 fallbacks)</text>
+  <text x="892" y="470" class="label">• Velocidad: <tspan class="mono" font-weight="700" fill="#34d399">75.8 tok/s</tspan></text>
+  <text x="892" y="491" class="label">• Tokens gen.: <tspan class="mono" fill="#cbd5e1">298</tspan></text>
+  <text x="892" y="512" class="label">• Latencia media:</text>
+  <text x="892" y="529" class="mono" font-size="10" fill="#6ee7b7">  1.34s (min 0.50s)</text>
+  <text x="892" y="558" class="muted">Rol: réplicas secundarias (Hal)</text>
+  <text x="892" y="571" class="muted">y extracción rápida ExpeL</text>
+</svg>
