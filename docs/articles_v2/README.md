@@ -22,14 +22,14 @@ Cada entrega incluirá figuras vectoriales SVG generadas a partir de corridas re
 
 ---
 
-## Parte II · Subserie de Casos de Estudio Longitudinales sobre Aethelgard (`0/6`)
+## Parte II · Subserie de Casos de Estudio Longitudinales sobre Aethelgard (`1/6`)
 
 > ⏳ [**Abrir índice y protocolo completo de los Estudios Longitudinales sobre Aethelgard**](estudios_longitudinales/README.md)  
 > Escenario protagonista: **Aethelgard (`aethelgard_oakhaven_1200`, 20 biomas, 162 salas, 205 NPCs)** para habilitar una **comparativa empírica directa contra la Serie v1** a 90 días y extender el análisis hasta **1 año, 25 años, 125 años y 300 años** bajo semillas reproducibles.
 
 | # | Horizonte | Artículo de Caso de Estudio (Aethelgard v2 vs. v1) | Eje Experimental Principal | Estado |
 |---:|---|---|---|---:|
-| **CS-00** | **`T = 0`** | **Protocolo Experimental Longitudinal y Anatomía Base de Aethelgard v2** | Diseño reproducible con semillas fijas, línea base `T=0`, correspondencia exacta de métricas V1 vs. V2 y matriz de las 8 dimensiones PFC §18.1. | 📝 Planificado |
+| **CS-00** | **`T = 0`** | [**Protocolo Experimental Longitudinal y Anatomía Base de Aethelgard v2**](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) | Diseño reproducible con semillas fijas, línea base `T=0`, correspondencia exacta de métricas V1 vs. V2 y matriz de las 8 dimensiones PFC §18.1. | ✅ Publicado |
 | **CS-01** | **`90 Días`** | **Horizonte 90 Días — Comparativa Directa Aethelgard v2 vs. Aethelgard v1** | Referencia exacta de la Serie v1: memoria viva + grafo causal §18.2 (*tormenta → escasez → asamblea/ley → propaganda*), ciencia autónoma temprana y diálogo histórico vivo. | 📝 Planificado |
 | **CS-02** | **`1 Año`** | **Horizonte 1 Año — Ciclo Estacional Completo e Invariancia Multiescala** | `365 días` completos: contraste `53×week` vs. `12×month` vs. `1×year`, primeros inventos validados en `CityResourceMarket` y trazabilidad de fuentes heterogéneas. | 📝 Planificado |
 | **CS-03** | **`25 Años`** | **Horizonte 25 Años (1 Generación) — Herencia en 7 Capas e Instituciones** | Primera cohorte generacional: matrimonios, nacimientos, herencias sin clonación de `SkillLibrary`, evolución de gremios a escuelas y adopción económica acumulada. | 📝 Planificado |

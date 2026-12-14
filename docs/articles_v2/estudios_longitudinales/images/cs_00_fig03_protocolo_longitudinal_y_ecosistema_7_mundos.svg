@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="hubGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#10b981" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#070d1a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 3 · Protocolo Experimental Longitudinal (CS-00 → CS-05) y 7 Mundos Declarativos</text>
+  <text x="36" y="69" class="subtitle">Escala logarítmica de 0 a 10,51 millones de ticks · Inferencia dual opcional (command-a + command-r7b) · Inventario universal worlds/</text>
+
+  <!-- Panel A: Longitudinal Protocol -->
+  <rect x="34" y="88" width="1112" height="196" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="114" class="sec-title">Panel A · Diseño Experimental Longitudinal Reproducible (total = 184,7 s con 26 sondas LLM en vivo)</text>
+  <line x1="120" y1="184" x2="1030" y2="184" stroke="#334155" stroke-width="3.5"/><circle cx="120" cy="184" r="14" fill="#0b1526" stroke="#38bdf8" stroke-width="3"/><circle cx="120" cy="184" r="5" fill="#38bdf8"/><text x="120" y="156" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">CS-00 · T = 0</text><text x="120" y="139" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">0 ticks (Base)</text><text x="120" y="216" text-anchor="middle" class="label" font-size="10">Anatomía + 7 mundos</text><circle cx="290" cy="184" r="14" fill="#0b1526" stroke="#10b981" stroke-width="3"/><circle cx="290" cy="184" r="5" fill="#10b981"/><text x="290" y="156" text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">CS-01 · 90 días</text><text x="290" y="139" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">8.640 t (tick/day)</text><text x="290" y="216" text-anchor="middle" class="label" font-size="10">V2 vs V1 + 6 estilos LLM</text><circle cx="460" cy="184" r="14" fill="#0b1526" stroke="#22d3ee" stroke-width="3"/><circle cx="460" cy="184" r="5" fill="#22d3ee"/><text x="460" y="156" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700">CS-02 · 1 año</text><text x="460" y="139" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">35.040 t (week/mo)</text><text x="460" y="216" text-anchor="middle" class="label" font-size="10">Invariancia 53w=13m=1y</text><circle cx="640" cy="184" r="14" fill="#0b1526" stroke="#f59e0b" stroke-width="3"/><circle cx="640" cy="184" r="5" fill="#f59e0b"/><text x="640" y="156" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="700">CS-03 · 25 años</text><text x="640" y="139" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">876k t (year)</text><text x="640" y="216" text-anchor="middle" class="label" font-size="10">1 Gen + 3 sondas LLM</text><circle cx="830" cy="184" r="14" fill="#0b1526" stroke="#fb923c" stroke-width="3"/><circle cx="830" cy="184" r="5" fill="#fb923c"/><text x="830" y="156" text-anchor="middle" fill="#fb923c" font-size="12" font-weight="700">CS-04 · 125 años</text><text x="830" y="139" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">4,38M t (decade)</text><text x="830" y="216" text-anchor="middle" class="label" font-size="10">5 Gen + 2 sondas LLM</text><circle cx="1030" cy="184" r="14" fill="#0b1526" stroke="#a855f7" stroke-width="3"/><circle cx="1030" cy="184" r="5" fill="#a855f7"/><text x="1030" y="156" text-anchor="middle" fill="#a855f7" font-size="12" font-weight="700">CS-05 · 300 años</text><text x="1030" y="139" text-anchor="middle" class="mono" font-size="9.5" fill="#94a3b8">10,51M t (century)</text><text x="1030" y="216" text-anchor="middle" class="label" font-size="10">Archivo + 3 LLM + Twins</text><path d="M 830 184 C 895 184, 920 250, 990 250" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrViolet)"/><rect x="996" y="233" width="136" height="34" rx="6" fill="#1e1233" stroke="#a855f7" stroke-width="1.2"/><text x="1064" y="248" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#d8b4fe">Twin World</text><text x="1064" y="261" text-anchor="middle" class="mono" font-size="8.8" fill="#c4b5fd">seed=7777 (300a)</text>
+  <text x="52" y="266" class="muted">Protocolo LLM dual: primary=command-a · fast=command-r7b · pace=1,2 s · embeddings locales CPU · 0 credenciales persistidas en JSON</text>
+
+  <!-- Panel B: 7 Declarative Worlds -->
+  <rect x="34" y="300" width="1112" height="318" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="324" class="sec-title">Panel B · Inventario de los 7 Paquetes Declarativos Cargados en CS-00 (worlds/)</text>
+  <text x="60" y="340" class="muted">world_id</text>
+  <text x="275" y="340" class="muted">era_id</text>
+  <text x="442" y="340" text-anchor="end" class="muted">Año</text>
+  <text x="530" y="340" text-anchor="end" class="muted">Biomas</text>
+  <text x="612" y="340" text-anchor="end" class="muted">Salas</text>
+  <text x="692" y="340" text-anchor="end" class="muted">Solares</text>
+  <text x="772" y="340" text-anchor="end" class="muted">NPCs</text>
+  <text x="792" y="340" class="muted">Escala poblacional relativa</text>
+  <text x="1118" y="340" text-anchor="end" class="muted">Modo</text>
+  <rect x="48" y="344" width="1084" height="27" rx="4" fill="#0b1526"/><text x="60" y="361" class="mono" font-size="10.2" font-weight="700" fill="#38bdf8">aethelgard_oakhaven_1200</text><text x="275" y="361" class="label" font-size="10.2">aethelgard_medieval</text><text x="442" y="361" text-anchor="end" class="mono" font-size="10" fill="#cbd5e1">1200</text><text x="530" y="361" text-anchor="end" class="mono" font-size="10" fill="#38bdf8">20</text><text x="612" y="361" text-anchor="end" class="mono" font-size="10" fill="#34d399">162</text><text x="692" y="361" text-anchor="end" class="mono" font-size="10" fill="#fbbf24">100</text><text x="772" y="361" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">205</text><rect x="792" y="352" width="170.0" height="12" rx="3" fill="#38bdf8"/><text x="1118" y="361" text-anchor="end" class="muted" font-size="9.5">continuous</text><rect x="48" y="377" width="1084" height="27" rx="4" fill="#101b2e"/><text x="60" y="394" class="mono" font-size="10.2" font-weight="700" fill="#10b981">estacion_helios_2500</text><text x="275" y="394" class="label" font-size="10.2">future_2500</text><text x="442" y="394" text-anchor="end" class="mono" font-size="10" fill="#cbd5e1">2500</text><text x="530" y="394" text-anchor="end" class="mono" font-size="10" fill="#38bdf8">3</text><text x="612" y="394" text-anchor="end" class="mono" font-size="10" fill="#34d399">6</text><text x="692" y="394" text-anchor="end" class="mono" font-size="10" fill="#fbbf24">1</text><text x="772" y="394" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">8</text><rect x="792" y="385" width="6.6" height="12" rx="3" fill="#10b981"/><text x="1118" y="394" text-anchor="end" class="muted" font-size="9.5">independent</text><rect x="48" y="410" width="1084" height="27" rx="4" fill="#0b1526"/><text x="60" y="427" class="mono" font-size="10.2" font-weight="700" fill="#10b981">metropolis_nova_2026</text><text x="275" y="427" class="label" font-size="10.2">contemporary_2026</text><text x="442" y="427" text-anchor="end" class="mono" font-size="10" fill="#cbd5e1">2026</text><text x="530" y="427" text-anchor="end" class="mono" font-size="10" fill="#38bdf8">4</text><text x="612" y="427" text-anchor="end" class="mono" font-size="10" fill="#34d399">10</text><text x="692" y="427" text-anchor="end" class="mono" font-size="10" fill="#fbbf24">2</text><text x="772" y="427" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">10</text><rect x="792" y="418" width="8.3" height="12" rx="3" fill="#10b981"/><text x="1118" y="427" text-anchor="end" class="muted" font-size="9.5">independent</text><rect x="48" y="443" width="1084" height="27" rx="4" fill="#101b2e"/><text x="60" y="460" class="mono" font-size="10.2" font-weight="700" fill="#10b981">ostia_nova_100ce</text><text x="275" y="460" class="label" font-size="10.2">antiquity_100ce</text><text x="442" y="460" text-anchor="end" class="mono" font-size="10" fill="#cbd5e1">100</text><text x="530" y="460" text-anchor="end" class="mono" font-size="10" fill="#38bdf8">4</text><text x="612" y="460" text-anchor="end" class="mono" font-size="10" fill="#34d399">12</text><text x="692" y="460" text-anchor="end" class="mono" font-size="10" fill="#fbbf24">3</text><text x="772" y="460" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">12</text><rect x="792" y="451" width="10.0" height="12" rx="3" fill="#10b981"/><text x="1118" y="460" text-anchor="end" class="muted" font-size="9.5">continuous</text><rect x="48" y="476" width="1084" height="27" rx="4" fill="#0b1526"/><text x="60" y="493" class="mono" font-size="10.2" font-weight="700" fill="#a855f7">soc_forja_alta</text><text x="275" y="493" class="label" font-size="10.2">aethelgard_medieval</text><text x="442" y="493" text-anchor="end" class="mono" font-size="10" fill="#cbd5e1">1200</text><text x="530" y="493" text-anchor="end" class="mono" font-size="10" fill="#38bdf8">3</text><text x="612" y="493" text-anchor="end" class="mono" font-size="10" fill="#34d399">7</text><text x="692" y="493" text-anchor="end" class="mono" font-size="10" fill="#fbbf24">3</text><text x="772" y="493" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">8</text><rect x="792" y="484" width="6.6" height="12" rx="3" fill="#a855f7"/><text x="1118" y="493" text-anchor="end" class="muted" font-size="9.5">continuous</text><rect x="48" y="509" width="1084" height="27" rx="4" fill="#101b2e"/><text x="60" y="526" class="mono" font-size="10.2" font-weight="700" fill="#a855f7">soc_isla_bruma</text><text x="275" y="526" class="label" font-size="10.2">aethelgard_medieval</text><text x="442" y="526" text-anchor="end" class="mono" font-size="10" fill="#cbd5e1">1200</text><text x="530" y="526" text-anchor="end" class="mono" font-size="10" fill="#38bdf8">2</text><text x="612" y="526" text-anchor="end" class="mono" font-size="10" fill="#34d399">5</text><text x="692" y="526" text-anchor="end" class="mono" font-size="10" fill="#fbbf24">2</text><text x="772" y="526" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">6</text><rect x="792" y="517" width="5.0" height="12" rx="3" fill="#a855f7"/><text x="1118" y="526" text-anchor="end" class="muted" font-size="9.5">continuous</text><rect x="48" y="542" width="1084" height="27" rx="4" fill="#0b1526"/><text x="60" y="559" class="mono" font-size="10.2" font-weight="700" fill="#a855f7">soc_valle_fluvial</text><text x="275" y="559" class="label" font-size="10.2">aethelgard_medieval</text><text x="442" y="559" text-anchor="end" class="mono" font-size="10" fill="#cbd5e1">1200</text><text x="530" y="559" text-anchor="end" class="mono" font-size="10" fill="#38bdf8">3</text><text x="612" y="559" text-anchor="end" class="mono" font-size="10" fill="#34d399">7</text><text x="692" y="559" text-anchor="end" class="mono" font-size="10" fill="#fbbf24">3</text><text x="772" y="559" text-anchor="end" class="mono" font-size="10.2" font-weight="700" fill="#f8fafc">8</text><rect x="792" y="550" width="6.6" height="12" rx="3" fill="#a855f7"/><text x="1118" y="559" text-anchor="end" class="muted" font-size="9.5">continuous</text>
+  <text x="52" y="604" class="muted">Azul = Aethelgard protagonista (205 NPCs) · Verde = 3 épocas universales independientes (100 d. C., 2026, 2500) · Violeta = 3 sociedades vecinas multi-civilización.</text>
+</svg>

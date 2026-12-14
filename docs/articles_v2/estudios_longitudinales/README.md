@@ -7,11 +7,11 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 1. **Comparación directa contra la Serie v1** en el horizonte común de **90 días** (misma topología, misma población inicial, midiendo qué aportan el grafo causal, las percepciones divergentes, la ciencia autónoma y el Historiador §16 sobre el córtex cognitivo v1).
 2. **Validación longitudinal multiescala** en horizontes inalcanzables para la v1 (`1 año` → `1 generación` → `5 generaciones` → `3 siglos`), midiendo las **8 dimensiones formales PFC §18.1**, coherencia biográfica (`0` contradicciones), integridad causal (`0` aristas rotas), fidelidad del Historiador (`grounding_score = 1.0`) y divergencia entre mundos gemelos.
 
-## Tabla de Entregas (`0/6`)
+## Tabla de Entregas (`1/6`)
 
 | # | Horizonte | Escala Principal | Enfoque y Verificación Empírica | Estado |
 |---:|---|---|---|---|
-| **CS-00** | **`T = 0`** | Referencia base | Protocolo reproducible, semillas fijas, catálogo inicial de Aethelgard v2 (`205` NPCs, `20` biomas) y protocolo de métricas comparables V1 vs. V2. | 📝 Planificado |
+| **CS-00** | **`T = 0`** | Referencia base | [**Protocolo reproducible, semillas fijas, catálogo inicial de Aethelgard v2 (`205` NPCs, `20` biomas) y correspondencia V1 vs. V2**](00_protocolo_experimental_y_anatomia_base_t0.md) | ✅ Publicado |
 | **CS-01** | **`90 Días`** | `tick` / `day` | Comparativa directa con V1 (`90d` / `8.640` ticks): cadena causal §18.2 (*clima → mercado → ley → rumor*), diálogo vivo con memoria histórica y coste computacional. | 📝 Planificado |
 | **CS-02** | **`1 Año`** | `week` / `month` / `year` | Ciclo anual completo: invariancia temporal (`53×week` vs. `12×month` vs. `1×year`), economía estacional y primeros materiales/inventos validados en mercado. | 📝 Planificado |
 | **CS-03** | **`25 Años`** | `month` / `year` | 1 generación completa: matrimonios, nacimientos, primeras herencias en 7 capas sin clonar habilidades procedimentales y evolución institucional (`guild → school`). | 📝 Planificado |
@@ -21,6 +21,6 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 ## Reglas de Rigor Experimental y Reproducibilidad
 
 * **Script reproducible oficial:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py) (`python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777`).
-* **Dataset empírico verificado (`all_invariants_ok = true`, `28,0 s`):** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json).
+* **Dataset empírico verificado (`all_invariants_ok = true`, `v2.1.0` con 26 sondas LLM dual en vivo, `184,7 s`):** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json).
 * **Cero datos sintéticos:** cada tabla, cifra, gráfica SVG y expediente `[evt_...]` de los 6 artículos provendrá de corridas reproducibles ejecutadas en el simulador real con semilla fija (`--seed`) y volcadas en JSON auditables.
 * **Verificación en Español primero:** cada entrega se publicará y validará primero en 🇪🇸 Español junto a sus figuras SVG y portada PNG; al completar la serie v2 completa se traducirá a 🇬🇧 English, 🇫🇷 Français y 🇩🇪 Deutsch.
