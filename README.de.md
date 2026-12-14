@@ -92,7 +92,7 @@ Reproduzierbarer Benchmark über 12 bereichsübergreifende Abfragen (Langzeit-Ep
 ### Performance & Codequalität
 * **205-NPC-Simulation (480 Ticks = 5 Tage):** `1,14 ms/Tick` für die Basispopulation und **`4,7–5,8 ms/Tick`** mit hydrierten Agenten + territorialem Markt + aktiven Phasen 1–8 (~42 MB RAM).
 * **Nicht-blockierende HTTP-Nebenläufigkeit:** Netzwerk-I/O zum lokalen LLM läuft außerhalb des globalen `state_lock`, sodass parallele Web-UI-Leseanfragen während langer Generierungen reaktionsschnell bleiben.
-* **Automatisierte Verifikation:** **180/180 `pytest`-Tests bestanden** (`34` Module), **20/20 v1-Benchmarks PASS**, **2/2 v2-Experimente PASS** (`8/8` PFC-Metriken, `grounding_score = 1.0`, `3,5 ms/Jahr`) und Wheel außerhalb des Repos verifiziert.
+* **Automatisierte Verifikation:** **180/180 `pytest`-Tests bestanden** (`35` Module), **20/20 v1-Benchmarks PASS**, **2/2 v2-Experimente PASS** (`8/8` PFC-Metriken, `grounding_score = 1.0`, `3,5 ms/Jahr`) und Wheel außerhalb des Repos verifiziert.
 
 ---
 
@@ -113,6 +113,23 @@ Tiefgehende wissenschaftliche Dokumentation des Projekts (**vollständig lokalis
 
 ---
 
+## 🚀 Wissenschaftliche Artikelreihe v2 — Multi-Epochen-Engine, Autonome Wissenschaft & Emergente Geschichte
+
+Neue wissenschaftliche Reihe zu den **Architektur-Neuerungen von v2.0 (Blöcke 0–18)** inklusive einer **vergleichenden Langzeitstudie auf Aethelgard** von `90 Tagen` (direkter v1-Referenzwert) bis `300 Jahren` (**zuerst vollständig auf 🇪🇸 Spanisch validiert, danach in 🇬🇧 English · 🇫🇷 Français · 🇩🇪 Deutsch übersetzt**, [Index der Serie v2 anzeigen](docs/articles_v2/README.md)):
+
+| # | v2-Artikel | Neuerungen & Technischer Schwerpunkt (Blöcke 0–18) | Status |
+|---:|---|---|---|
+| **V2-01** | **Von der Mittelalterwelt zur Universellen Multi-Epochen-Engine & 100 % Deklarativen Topologie** | `EraPackage`, `Scenario`, JSON-Weltpakete (`worlds/`) ohne statische Zählwerte (`1..N` Biome), 4 Epochen (`100 n. Chr.`, `1200`, `2026`, `2500`) + 3 Nachbargesellschaften, kontinuierliche Migration `switch_era()` & regionale Koexistenz. | 🚧 In Arbeit |
+| **V2-02** | **Kausale Geschichte, Divergente Wahrnehmungen & 7-Schichten-Generationenkontinuität** | `WorldHistoryEngine` (Kausalgraph, zerstörungsfreie Archivierung, abgestufte Gewissheit & heterogene Quellen), Objektiver Fakt vs. Gerücht/Propaganda mit realer Wirkung, Vererbung ohne `SkillLibrary`-Klonen, Monumente mit Autorenvergessen & familiäre Gegennarrative. | 📝 Geplant |
+| **V2-03** | **Autonome Wissenschaft, Komponierbare Erfindung & Weltregel-Sandbox-DSL** | 3-Schichten-Deterministikphysik, 8-Phasen-Wissenschaftszyklus (Falsifikation & Versuche), `OpenInventionGenerator`, Marktadoption in `CityResourceMarket`, Obsoleszenz/Wiederentdeckung & `world_rules_dsl.py` (4 Sandbox-Gates & kumulative Energieerhaltung). | 📝 Geplant |
+| **V2-04** | **Multiskalen-Simulation, Nicht-Deterministische Epochenübergänge & Multi-Gesellschaften** | Skalen `tick → day → week → month → year → decade → century` mit Jahrespuls-Invarianz (`53×week == 1×year`), autonome Epochendeliberation, asynchroner Epochenversatz, Handel/Lizenzen/Embargos, Technologie-Hybridisierung & Kollaps-Diaspora. | 📝 Geplant |
+| **V2-05** | **Der Welthistoriker (§16): Forensische Chroniken, Anti-Halluzination & Interaktives Studio** | Strikter Nur-Lese-Beobachter (6 Ebenen, 6 Stile), Kausalität vs. reine Anwesenheit (`witnesses`), exportierbare Dossiers (`.html`/`.md`/`.json`), mathematisches Fact-Checking Gate (`grounding = 100 %`), *lock-free* LLM-Veredelung & Web-Studio + CLI. | 📝 Geplant |
+| **V2-06** | **PFC §18-Evaluation, Produktions-Engineering & Forensisches Sicherheitsaudit** | 4-Regime-Wissenschaftsvergleich, alle 8 PFC §18.1-Dimensionen, SSE-Streaming, Wheel-Packaging + CI sowie Hardening-Post-Mortem (Blöcke 7, 9 & 18: SVG-XSS + CSP, zusammengesetzter SQLite-PK, SSRF/CRLF, `data-*`-DOM-XSS, `180/180` Tests). | 📝 Geplant |
+
+> ⏳ **Langzeit-Fallstudien-Subserie auf Aethelgard (`0/6`) · [v2 vs. v1 über Wachsende Zeithorizonte](docs/articles_v2/estudios_longitudinales/README.md):** **CS-00** Basisprotokoll (`T=0`) · **CS-01** `90 Tage` (direkter v1-Vergleich) · **CS-02** `1 Jahr` (`week`/`month`/`year`-Invarianz) · **CS-03** `25 Jahre` (1 Generation, 7-Schichten-Erbe) · **CS-04** `125 Jahre` (5 Generationen, Monumente, Gegennarrative & Wiederentdeckung) · **CS-05** `300 Jahre` (3 Jahrhunderte, Zwillingswelten, autonomer Epochenübergang & `ms/Jahr`-Skalierung) — Status: `📝 Geplant` (zuerst auf 🇪🇸 Spanisch, danach `EN/FR/DE`).
+
+---
+
 ## 📁 Modulare Projektstruktur
 
 ```text
@@ -122,7 +139,8 @@ NPC/
 ├── inspect_brain.py              # Schneller Terminal-Inspektor für den kognitiven Zustand einzelner NPCs
 ├── requirements.txt              # Reproduzierbare Abhängigkeiten (Python 3.10+)
 ├── docs/
-│   └── articles/                 # 12 wissenschaftliche Artikel in 4 Sprachen (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+│   ├── articles/                 # Serie v1: 12 wissenschaftliche Artikel in 4 Sprachen (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+│   └── articles_v2/              # Serie v2: 6 Kernartikel + 6 Langzeitstudien auf Aethelgard (90T→300J)
 ├── eras/                         # 4 Epochen-JSON-Pakete (100 n. Chr., 1200, 2026, 2500)
 ├── worlds/                       # 7 deklarative Welten & Gesellschaften (Biome, Pässe, Orte, Parzellen, NPCs)
 ├── core/

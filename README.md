@@ -93,7 +93,7 @@ Comparación reproducible sobre 12 consultas transversales (memoria a largo plaz
 ### Rendimiento y Calidad del Código
 * **Simulación 205 NPCs (480 ticks = 5 días):** `1,14 ms/tick` en población base y **`4,7–5,8 ms/tick`** con agentes hidratados + mercado territorial + Fases 1–8 activas (~42 MB RAM).
 * **Concurrencia HTTP:** la E/S de red hacia el LLM local se ejecuta fuera del `state_lock` global para no bloquear las lecturas concurrentes del panel web.
-* **Verificación automatizada:** **180/180 tests `pytest` en verde** (`34` módulos), **20/20 benchmarks v1 PASS**, **2/2 experimentos v2 PASS** (`8/8` métricas PFC, `grounding_score = 1.0`, `3,5 ms/año` en compresión) y wheel verificado fuera del repositorio.
+* **Verificación automatizada:** **180/180 tests `pytest` en verde** (`35` módulos), **20/20 benchmarks v1 PASS**, **2/2 experimentos v2 PASS** (`8/8` métricas PFC, `grounding_score = 1.0`, `3,5 ms/año` en compresión) y wheel verificado fuera del repositorio.
 
 ---
 
@@ -114,6 +114,23 @@ Documentación científica en profundidad del proyecto (**disponible íntegramen
 
 ---
 
+## 🚀 Serie de Artículos Científicos v2 — Motor Multiépoca, Ciencia Autónoma e Historia Emergente
+
+Nueva serie científica dedicada íntegramente a las novedades arquitectónicas de **v2.0 (Bloques 0–18)** y a un **estudio longitudinal comparado sobre Aethelgard** desde `90 días` (referencia directa de la v1) hasta `300 años` (**validación íntegra primero en 🇪🇸 Español y posterior traducción a 🇬🇧 English · 🇫🇷 Français · 🇩🇪 Deutsch**, [ver índice de la Serie v2](docs/articles_v2/README.md)):
+
+| # | Artículo v2 | Novedades y Alcance Técnico (Bloques 0–18) | Estado |
+|---:|---|---|---|
+| **V2-01** | **Del Mundo Medieval al Motor Universal Multiépoca y Topología 100 % Declarativa** | `EraPackage`, `Scenario`, mundos JSON (`worlds/`) sin recuentos fijos (`1..N` biomas), 4 épocas (`100 d. C.`, `1200`, `2026`, `2500`) + 3 sociedades vecinas, migración continua `switch_era()` y coexistencia regional gradual. | 🚧 En curso |
+| **V2-02** | **Historia Causal, Percepciones Divergentes y Continuidad Generacional en 7 Capas** | `WorldHistoryEngine` (grafo causal, archivo no destructivo, certezas graduadas y fuentes heterogéneas), Hecho Objetivo vs. Rumor/Propaganda con efecto real, herencia sin clonar `SkillLibrary`, monumentos con olvido de autoría y relatos familiares en conflicto. | 📝 Planificado |
+| **V2-03** | **Ciencia Autónoma, Invención Composable y Sandbox DSL de Reglas del Mundo** | Física determinista en 3 capas, ciclo científico de 8 fases (falsación y ensayos), `OpenInventionGenerator`, adopción económica en `CityResourceMarket`, obsolescencia/redescubrimiento y `world_rules_dsl.py` (4 puertas en sandbox y conservación acumulada). | 📝 Planificado |
+| **V2-04** | **Simulación Multiescala, Transiciones No Deterministas y Ecosistema Multi-Sociedad** | Escalas `tick → day → week → month → year → decade → century` con invariancia anual (`53×week == 1×year`), deliberación social autónoma de época, desfase asíncrono inter-civilizatorio, comercio/regalías/embargos, hibridación tecnológica y diáspora por colapso. | 📝 Planificado |
+| **V2-05** | **El Historiador del Mundo (§16): Crónicas Forenses, Anti-Alucinación y Estudio Interactivo** | Observador estricto de solo lectura en 6 niveles y 6 estilos, causalidad vs. mera presencia (`witnesses`), expedientes exportables (`.html`/`.md`/`.json`), Fact-Checking Gate (`grounding = 100 %`), redacción LLM *lock-free* y Estudio Web + CLI. | 📝 Planificado |
+| **V2-06** | **Evaluación PFC §18, Ingeniería de Producción y Auditoría Forense de Seguridad** | Comparativa de 4 regímenes científicos, 8 dimensiones PFC §18.1, SSE, wheel + CI, y post-mortem del hardening integral (Bloques 7, 9 y 18: SVG XSS + CSP, PK compuesta SQLite, SSRF/CRLF, DOM XSS `data-*`, `180/180` tests). | 📝 Planificado |
+
+> ⏳ **Subserie de Casos de Estudio Longitudinales sobre Aethelgard (`0/6`) · [Comparativa v2 vs. v1 a Distintas Longitudes Temporales](docs/articles_v2/estudios_longitudinales/README.md):** **CS-00** Protocolo Base (`T=0`) · **CS-01** `90 Días` (comparativa directa con v1) · **CS-02** `1 Año` (invariancia `week`/`month`/`year`) · **CS-03** `25 Años` (1 generación, herencia 7 capas) · **CS-04** `125 Años` (5 generaciones, monumentos, relatos en conflicto y redescubrimiento) · **CS-05** `300 Años` (3 siglos, mundos gemelos, transición autónoma y rendimiento `ms/año`) — Estado: `📝 Planificado` (primero en 🇪🇸 Español, luego `EN/FR/DE`).
+
+---
+
 ## 📁 Estructura Modular del Proyecto
 
 ```text
@@ -123,7 +140,8 @@ NPC/
 ├── inspect_brain.py              # Inspector CLI rápido de estado cognitivo por NPC
 ├── requirements.txt              # Dependencias reproducibles (Python 3.10+)
 ├── docs/
-│   └── articles/                 # 12 artículos científicos en 4 idiomas (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+│   ├── articles/                 # Serie v1: 12 artículos científicos en 4 idiomas (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+│   └── articles_v2/              # Serie v2: 6 artículos troncales + 6 estudios longitudinales sobre Aethelgard (90d→300a)
 ├── eras/                         # 4 paquetes JSON de época (100 d. C., 1200, 2026, 2500)
 ├── worlds/                       # 7 mundos y sociedades declarativos (biomas, pasos, salas, solares, NPCs)
 ├── core/

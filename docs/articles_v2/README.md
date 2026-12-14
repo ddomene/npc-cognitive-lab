@@ -1,0 +1,37 @@
+# 🚀 Serie de Artículos Científicos v2 — Motor Multiépoca, Ciencia Autónoma e Historia Emergente
+
+> ⬅️ [Volver al README principal](../../README.md) · 📚 [Ver Serie v1 (Aethelgard v40, 12/12 publicados)](../articles/README.md)  
+> 🌐 **Flujo editorial de idiomas:** validación integral primero en **🇪🇸 Español**; traducción posterior a **🇬🇧 English · 🇫🇷 Français · 🇩🇪 Deutsch** al cerrar la serie (mismo protocolo que la Serie v1).
+
+Esta serie documenta de forma rigurosa, reproducible y basada en datos empíricos reales del simulador el salto arquitectónico de **NPC Cognitive Lab v2.0** (Bloques `0–18`): desde el motor universal multiépoca y topología 100 % declarativa hasta la ciencia autónoma composable, la simulación multiescala de siglos, el **Historiador del Mundo (§16)** con verificación matemática anti-alucinación y el endurecimiento integral de seguridad y persistencia.
+
+Cada entrega incluirá figuras vectoriales SVG generadas a partir de corridas reproducibles con semilla fija, portadas editoriales PNG, diagramas de arquitectura Mermaid, expedientes forenses `[evt_...]` trazables al código fuente y bibliografía científica primaria.
+
+---
+
+## Parte I · Serie Troncal v2 — Novedades y Arquitectura (`0/6`)
+
+| # | Artículo | Alcance Técnico y Científico (Bloques 0–18) | Estado |
+|---:|---|---|---|
+| **V2-01** | **Del Mundo Medieval al Motor Universal Multiépoca y Topología 100 % Declarativa** | `EraPackage`, `Scenario`, paquetes JSON en `worlds/` sin recuentos fijos (`1..N` biomas, `1..M` salas, `0..K` solares), 4 épocas (`100 d. C.`, `1200`, `2026`, `2500`) + 3 sociedades vecinas, migración continua `switch_era()`, reversión auditable y coexistencia regional gradual. | 🚧 En curso |
+| **V2-02** | **Historia Causal, Percepciones Divergentes y Continuidad Generacional en 7 Capas** | `WorldHistoryEngine` (grafo causal dirigido, archivo indexado no destructivo, certezas graduadas y fuentes heterogéneas), separación Hecho Objetivo vs. Rumor/Propaganda con impacto comercial/político, herencia por régimen sin clonar `SkillLibrary`, monumentos con olvido de autoría, relatos familiares en conflicto y evolución institucional/cultural. | 📝 Planificado |
+| **V2-03** | **Ciencia Autónoma, Invención Composable y Sandbox DSL de Reglas del Mundo** | Física determinista en 3 capas (realidad física, saber individual, saber institucional), ciclo científico de 8 fases (hipótesis, falsación y ensayos), `OpenInventionGenerator`, adopción económica en `CityResourceMarket`, obsolescencia/redescubrimiento y `world_rules_dsl.py` (4 puertas en sandbox sin `eval`/`exec` y conservación acumulada de energía). | 📝 Planificado |
+| **V2-04** | **Simulación Multiescala, Transiciones No Deterministas y Ecosistema Multi-Sociedad** | Escalas `tick → day → week → month → year → decade → century` con invariancia de pulso anual (`53×week == 1×year`), deliberación social autónoma de transición de época (`societal_choice="auto"`), desfase asíncrono inter-civilizatorio, comercio/regalías/embargos, hibridación tecnológica y diáspora por colapso. | 📝 Planificado |
+| **V2-05** | **El Historiador del Mundo (§16): Crónicas Forenses, Anti-Alucinación y Estudio Interactivo** | Observador estricto de solo lectura en 6 niveles y 6 estilos editoriales, distinción causalidad vs. mera presencia (`witnesses`), expedientes forenses exportables (`.html`/`.md`/`.json`), Fact-Checking Gate matemático (`grounding_score = 1.0`), redacción opcional LLM *lock-free* y Estudio Web + CLI (`/demo`, `/event`, `/chronicle`). | 📝 Planificado |
+| **V2-06** | **Evaluación PFC §18, Ingeniería de Producción y Auditoría Forense de Seguridad** | Comparativa de 4 regímenes científicos, las 8 dimensiones PFC §18.1, streaming SSE, empaquetado wheel no editable + CI multi-versión, y post-mortem técnico del hardening integral (Bloques 7, 9 y 18: SVG XSS + CSP, PK compuesta SQLite, SSRF/CRLF, DOM XSS `data-*`, `180/180` tests). | 📝 Planificado |
+
+---
+
+## Parte II · Subserie de Casos de Estudio Longitudinales sobre Aethelgard (`0/6`)
+
+> ⏳ [**Abrir índice y protocolo completo de los Estudios Longitudinales sobre Aethelgard**](estudios_longitudinales/README.md)  
+> Escenario protagonista: **Aethelgard (`aethelgard_oakhaven_1200`, 20 biomas, 162 salas, 205 NPCs)** para habilitar una **comparativa empírica directa contra la Serie v1** a 90 días y extender el análisis hasta **1 año, 25 años, 125 años y 300 años** bajo semillas reproducibles.
+
+| # | Horizonte | Artículo de Caso de Estudio (Aethelgard v2 vs. v1) | Eje Experimental Principal | Estado |
+|---:|---|---|---|---:|
+| **CS-00** | **`T = 0`** | **Protocolo Experimental Longitudinal y Anatomía Base de Aethelgard v2** | Diseño reproducible con semillas fijas, línea base `T=0`, correspondencia exacta de métricas V1 vs. V2 y matriz de las 8 dimensiones PFC §18.1. | 📝 Planificado |
+| **CS-01** | **`90 Días`** | **Horizonte 90 Días — Comparativa Directa Aethelgard v2 vs. Aethelgard v1** | Referencia exacta de la Serie v1: memoria viva + grafo causal §18.2 (*tormenta → escasez → asamblea/ley → propaganda*), ciencia autónoma temprana y diálogo histórico vivo. | 📝 Planificado |
+| **CS-02** | **`1 Año`** | **Horizonte 1 Año — Ciclo Estacional Completo e Invariancia Multiescala** | `365 días` completos: contraste `53×week` vs. `12×month` vs. `1×year`, primeros inventos validados en `CityResourceMarket` y trazabilidad de fuentes heterogéneas. | 📝 Planificado |
+| **CS-03** | **`25 Años`** | **Horizonte 25 Años (1 Generación) — Herencia en 7 Capas e Instituciones** | Primera cohorte generacional: matrimonios, nacimientos, herencias sin clonación de `SkillLibrary`, evolución de gremios a escuelas y adopción económica acumulada. | 📝 Planificado |
+| **CS-04** | **`125 Años`** | **Horizonte 125 Años (5 Generaciones) — Dinastías, Monumentos y Redescubrimiento** | Relevo completo de 5 generaciones: variación vocacional autónoma, monumentos con olvido de autoría, relatos familiares enfrentados, pérdida y redescubrimiento técnico, `0` contradicciones biográficas. | 📝 Planificado |
+| **CS-05** | **`300 Años`** | **Horizonte 300 Años (3 Siglos) y Mundos Gemelos — Divergencia y Escala** | Sostenibilidad poblacional a 3 siglos, divergencia controlada Semilla A vs. Semilla B, desfase multi-sociedad, transición autónoma de época, archivo indexado y perfilado `ms/año` / RAM. | 📝 Planificado |
