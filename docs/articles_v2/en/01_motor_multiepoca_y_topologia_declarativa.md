@@ -1,7 +1,7 @@
 # Article V2-01 — From a Medieval World to a Universal Multi-Era Engine and 100% Declarative Topology
 
 > ⬅️ [Back to main README](../../../README.en.md) · 📚 [Scientific Series v2 Index](README.md) · ▶️ [Article V2-02: Causal History and 7-Layer Continuity](02_historia_causal_percepciones_y_continuidad_generacional.md) · ⏳ [Longitudinal Case Studies (Aethelgard 90d → 300y)](estudios_longitudinales/README.md)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../01_motor_multiepoca_y_topologia_declarativa.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/01_motor_multiepoca_y_topologia_declarativa.md) *(🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../01_motor_multiepoca_y_topologia_declarativa.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/01_motor_multiepoca_y_topologia_declarativa.md) · [🇩🇪 Deutsch](../de/01_motor_multiepoca_y_topologia_declarativa.md)
 >
 > **Series:** NPC Cognitive Lab v2.0 — Comprehensive Scientific Documentation (Article **V2-01** of 06)  
 > **Audited architecture version:** Engine `ENGINE_VERSION = 2.0.0` · `SCHEMA_VERSION = 2` (Blocks `0–18`)  

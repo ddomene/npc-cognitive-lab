@@ -1,7 +1,7 @@
 # Article V2-01 — Du Monde Médiéval au Moteur Universel Multi-Époques et Topologie 100 % Déclarative
 
 > ⬅️ [Retour au README principal](../../../README.fr.md) · 📚 [Index de la Série Scientifique v2](README.md) · ▶️ [Article V2-02 : Histoire Causale et Continuité en 7 Couches](02_historia_causal_percepciones_y_continuidad_generacional.md) · ⏳ [Études de Cas Longitudinales (Aethelgard 90j → 300a)](estudios_longitudinales/README.md)  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../01_motor_multiepoca_y_topologia_declarativa.md) · [🇬🇧 English](../en/01_motor_multiepoca_y_topologia_declarativa.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../01_motor_multiepoca_y_topologia_declarativa.md) · [🇬🇧 English](../en/01_motor_multiepoca_y_topologia_declarativa.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../de/01_motor_multiepoca_y_topologia_declarativa.md)
 >
 > **Série :** NPC Cognitive Lab v2.0 — Documentation Scientifique Intégrale (Article **V2-01** sur 06)  
 > **Version d'architecture auditée :** Moteur `ENGINE_VERSION = 2.0.0` · `SCHEMA_VERSION = 2` (Blocs `0–18`)  
