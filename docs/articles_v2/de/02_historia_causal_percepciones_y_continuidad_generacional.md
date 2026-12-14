@@ -241,7 +241,7 @@ Nach `25` Jahren (`47` verarbeitete Todesfälle) demonstriert der Kontrast zweie
 2. **Feste Schwelle für Autorenvergessen (`50` Jahre):** Der Übergang von `author_known = True` zu `False` nutzt derzeit eine einheitliche deterministische Zweigenerationenschwelle (`50` Jahre); eine naheliegende Erweiterung moduliert diese Schwelle nach der Präsenz aktiver institutioneller Archive (Buchdruck oder Bibliothek bewahren Urheberschaft länger als rein mündliche Überlieferung).
 3. **Brücke zu V2-03, V2-05 und den Langzeit-Fallstudien:**
    - In **[V2-03](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)** zeigen wir, wie Schicht 6 (*geerbte Dokumente und Wissensverlust*) direkt an autonome Wissenschaft, komponierbare Erfindungen, technische Wiederentdeckung und die Sandbox-DSL gekoppelt ist.
-   - In **[V2-05 (🇪🇸)](../05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** analysieren wir, wie der **Welthistoriker (§16)** diesen Kausalgraphen im strikten Nur-Lese-Modus auswertet und sein mathematisches *Fact-Checking Gate* anwendet (`14/14` akzeptierte `llm_verified`-Chroniken mit `grounding = 1,00`).
+   - In **[V2-05](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** analysieren wir, wie der **Welthistoriker (§16)** diesen Kausalgraphen im strikten Nur-Lese-Modus auswertet und sein mathematisches *Fact-Checking Gate* anwendet (`14/14` akzeptierte `llm_verified`-Chroniken mit `grounding = 1,00`).
    - In **[CS-03 (🇪🇸)](../estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md)** und **[CS-04 (🇪🇸)](../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md)** untersuchen wir im Detail die vollständigen Fünfjahres- und Generationsreihen auf Aethelgard.
 
 ---

@@ -3,7 +3,7 @@
 > **NPC Cognitive Lab V2 Scientific Series — Part I (Architecture and Foundations)**  
 > **Document:** `V2-05` · **Status:** ✅ Published · **Evaluated engine:** `NPC Cognitive Lab v2` (`v2` branch, `182/182` passing tests)  
 > **Empirical dataset:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`14/14` live LLM chronicles verified with `command-a` · `grounding_score = 1.0000` · `0` unblocked hallucinations)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) *(🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🇩🇪 Deutsch](../de/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)
 
 [⬅️ V2-04: Multiscale Simulation, Transitions & Multi-Society](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🏠 V2 Series Index](README.md) · [▶️ V2-06: PFC §18 Evaluation, Engineering & Security](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [📚 Main README](../../../README.en.md)
 

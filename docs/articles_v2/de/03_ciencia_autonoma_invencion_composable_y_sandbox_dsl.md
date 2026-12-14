@@ -217,7 +217,7 @@ Entscheidend für die kognitive Immersion ist zudem, dass **diese emergenten Tec
 2. **Basiskatalog aus 9 primitiven Mechanismen:** Obwohl die rekursive Kombination emergenter Werkstoffe mit 9 Mechanismen über 3 Jahrhunderte `> 80` divergente Technologien erzeugt, würde das Hinzufügen weiterer Grundmechanismen (z. B. optische Linsen, Dampfventile oder Logikschaltungen) den Kombinationsraum weiter vergrößern, ohne den Validator umbauen zu müssen.
 3. **Brücke zu `V2-04`, `V2-05` und `V2-06`:**
    - In **[V2-04](04_simulacion_multiescala_transiciones_y_multi_sociedad.md)** zeigen wir, wie diese Wissenschaftsdynamik auf säkularer Skala läuft (`MultiscaleSimulationEngine`), autonome Epochendeliberation auslöst (`EraTransitionEvaluator`) und Technologien zwischen Nachbargesellschaften ungleicher Entwicklung hybridisiert (`MultiSocietyEngine`).
-   - In **[V2-05 (🇪🇸)](../05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** untersuchen wir, wie der Welthistoriker vollständige Technikgeschichten rekonstruiert (`generate_technological_history`) und jedes wissenschaftliche `[evt_...]` mathematisch prüft.
+   - In **[V2-05](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** untersuchen wir, wie der Welthistoriker vollständige Technikgeschichten rekonstruiert (`generate_technological_history`) und jedes wissenschaftliche `[evt_...]` mathematisch prüft.
 
 ---
 

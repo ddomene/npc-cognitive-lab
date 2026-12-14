@@ -1,7 +1,7 @@
 # V2-05 · El Historiador del Mundo (§16): Crónicas Forenses, Fact-Checking Gate Anti-Alucinación y Estudio Interactivo
 
 > **Serie Científica NPC Cognitive Lab V2 — Parte I (Arquitectura y Fundamentos)**  
-> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🇫🇷 Français](fr/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) *(🇩🇪 Deutsch próximamente)*  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](en/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🇫🇷 Français](fr/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🇩🇪 Deutsch](de/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)  
 > **Documento:** `V2-05` · **Estado:** ✅ Publicado · **Motor evaluado:** `NPC Cognitive Lab v2` (rama `v2`, `182/182` tests en verde)  
 > **Dataset empírico:** [`data/v2_aethelgard_longitudinal_report.json`](../../data/v2_aethelgard_longitudinal_report.json) (`14/14` crónicas LLM en vivo verificadas con `command-a` · `grounding_score = 1.0000` · `0` alucinaciones no bloqueadas)
 
