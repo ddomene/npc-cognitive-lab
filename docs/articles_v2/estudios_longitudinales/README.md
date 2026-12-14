@@ -18,7 +18,9 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 | **CS-04** | **`125 Años`** | `year` / `decade` | 5 generaciones completas: árboles genealógicos verificados, variación vocacional, monumentos con olvido de autoría, relatos familiares en disputa, pérdida/redescubrimiento y `0` contradicciones. | 📝 Planificado |
 | **CS-05** | **`300 Años`** | `decade` / `century` | 3 siglos + comparativa de Mundos Gemelos (Semilla A vs. Semilla B): sostenibilidad demográfica, desfase multi-sociedad, transición autónoma de época, archivado no destructivo y rendimiento (`ms/año`). | 📝 Planificado |
 
-## Reglas de Rigor Experimental
+## Reglas de Rigor Experimental y Reproducibilidad
 
+* **Script reproducible oficial:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py) (`python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777`).
+* **Dataset empírico verificado (`all_invariants_ok = true`, `28,0 s`):** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json).
 * **Cero datos sintéticos:** cada tabla, cifra, gráfica SVG y expediente `[evt_...]` de los 6 artículos provendrá de corridas reproducibles ejecutadas en el simulador real con semilla fija (`--seed`) y volcadas en JSON auditables.
 * **Verificación en Español primero:** cada entrega se publicará y validará primero en 🇪🇸 Español junto a sus figuras SVG y portada PNG; al completar la serie v2 completa se traducirá a 🇬🇧 English, 🇫🇷 Français y 🇩🇪 Deutsch.
