@@ -1,7 +1,7 @@
 # Article V2-04 — Simulation Multi-Échelles, Transitions Non Déterministes et Écosystème Multi-Sociétés
 
 > ⬅️ [Retour au README principal](../../../README.fr.md) · 📚 [Index de la Série Scientifique v2](README.md) · ◀️ [Article V2-03 : Science Autonome et Sandbox DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ▶️ [Article V2-05 : L'Historien du Monde (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · ⏳ [Études de Cas Longitudinales (90j → 300a)](estudios_longitudinales/README.md)  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🇬🇧 English](../en/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🇬🇧 English](../en/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../de/04_simulacion_multiescala_transiciones_y_multi_sociedad.md)
 >
 > **Série :** NPC Cognitive Lab v2.0 — Documentation Scientifique Intégrale (Article **V2-04** sur 06)  
 > **Modules audités :** [`core/multiscale_engine.py`](../../../core/multiscale_engine.py) · [`core/multi_society_engine.py`](../../../core/multi_society_engine.py) · [`core/services/era_world_service.py`](../../../core/services/era_world_service.py) · [`core/resource_market.py`](../../../core/resource_market.py)  

@@ -1,7 +1,7 @@
 # 🚀 Wissenschaftliche Artikelreihe v2 — Multi-Epochen-Engine, Autonome Wissenschaft & Emergente Geschichte
 
 > ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Serie v1 anzeigen (Aethelgard v40, 12/12 veröffentlicht)](../../articles/de/README.md)  
-> 🌐 **Sprachen / Languages:** [🇪🇸 Español](../README.md) · [🇬🇧 English](../en/README.md) · [🇫🇷 Français](../fr/README.md) · 🇩🇪 **Deutsch** *(schrittweise Übersetzung: `V2-01–V2-03` veröffentlicht)*
+> 🌐 **Sprachen / Languages:** [🇪🇸 Español](../README.md) · [🇬🇧 English](../en/README.md) · [🇫🇷 Français](../fr/README.md) · 🇩🇪 **Deutsch** *(schrittweise Übersetzung: `V2-01–V2-04` veröffentlicht)*
 
 Diese Reihe dokumentiert streng, reproduzierbar und ausschließlich auf Basis realer empirischer Simulationsdaten den Architektursprung von **NPC Cognitive Lab v2.0** (Blöcke `0–18`): von der universellen Multi-Epochen-Engine und 100 % deklarativen Raumtopologie über komponierbare autonome Wissenschaft, mehrskalige Jahrhundert-Simulation und den **Welthistoriker (§16)** mit mathematischem Anti-Halluzinations-Gate bis hin zur umfassenden Sicherheits- und Persistenzhärtung.
 
@@ -9,14 +9,14 @@ Jede Ausgabe enthält vektorielle SVG-Abbildungen aus reproduzierbaren Läufen m
 
 ---
 
-## Teil I · Hauptreihe v2 — Architektur & Neuerungen (`3/6` auf 🇩🇪 · `6/6` auf 🇪🇸/🇬🇧/🇫🇷)
+## Teil I · Hauptreihe v2 — Architektur & Neuerungen (`4/6` auf 🇩🇪 · `6/6` auf 🇪🇸/🇬🇧/🇫🇷)
 
 | # | Artikel | Technischer & Wissenschaftlicher Schwerpunkt (Blöcke 0–18) | Status (🇩🇪) |
 |---:|---|---|---|
 | **V2-01** | [**Von der Mittelalterwelt zur Universellen Multi-Epochen-Engine & 100 % Deklarativen Topologie**](01_motor_multiepoca_y_topologia_declarativa.md) | `EraPackage`, `Scenario`, JSON-Pakete in `worlds/` ohne statische Zählwerte (`1..N` Biome, `1..M` Orte, `0..K` Parzellen), 4 Epochen (`100 n. Chr.`, `1200`, `2026`, `2500`) + 3 Nachbargesellschaften, kontinuierliche Migration `switch_era()`, prüfbares Rollback & graduelle regionale Koexistenz. | ✅ Veröffentlicht |
 | **V2-02** | [**Kausale Geschichte, Divergente Wahrnehmungen & 7-Schichten-Generationenkontinuität**](02_historia_causal_percepciones_y_continuidad_generacional.md) | `WorldHistoryEngine` (gerichteter Kausalgraph, zerstörungsfreies Kaltarchiv, abgestufte Gewissheit & heterogene Quellen), Objektiver Fakt vs. Gerücht/Propaganda mit realer Wirkung, Erbrecht ohne `SkillLibrary`-Klonen, Monumente mit Autorenvergessen & familiäre Gegennarrative. | ✅ Veröffentlicht |
 | **V2-03** | [**Autonome Wissenschaft, Komponierbare Erfindung & Weltregel-Sandbox-DSL**](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) | 3-Schichten-Deterministikphysik, 8-Phasen-Wissenschaftszyklus (Falsifikation & Versuche), `OpenInventionGenerator`, ökonomische Adoption in `CityResourceMarket`, Obsoleszenz/Wiederentdeckung & `world_rules_dsl.py` (4 Sandbox-Gates ohne `eval`/`exec` & kumulative Energieerhaltung). | ✅ Veröffentlicht |
-| **V2-04** | [Multiskalen-Simulation, Nicht-Deterministische Übergänge & Multi-Gesellschaften](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) *(🇪🇸)* | Skalen `tick → day → week → month → year → decade → century` mit Jahrespuls-Invarianz (`53×week == 1×year`), autonome Epochendeliberation (`societal_choice="auto"`), asynchroner Epochenversatz, Handel/Lizenzen/Embargos, Technologie-Hybridisierung & Kollaps-Diaspora. | 🔄 In Übersetzung |
+| **V2-04** | [**Multiskalen-Simulation, Nicht-Deterministische Übergänge & Multi-Gesellschaften**](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) | Skalen `tick → day → week → month → year → decade → century` mit Jahrespuls-Invarianz (`53×week == 1×year`), autonome Epochendeliberation (`societal_choice="auto"`), asynchroner Epochenversatz, Handel/Lizenzen/Embargos, Technologie-Hybridisierung & Kollaps-Diaspora. | ✅ Veröffentlicht |
 | **V2-05** | [Der Welthistoriker (§16): Forensische Chroniken, Anti-Halluzination & Interaktives Studio](../05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) *(🇪🇸)* | Strikter Nur-Lese-Beobachter auf 6 Ebenen & 6 Stilen, Kausalität vs. reine Anwesenheit (`witnesses`), exportierbare Dossiers (`.html`/`.md`/`.json`), mathematisches Fact-Checking Gate (`grounding_score = 1,0`), *lock-free* LLM-Veredelung & Web-Studio + CLI (`/demo`, `/event`, `/chronicle`). | 🔄 In Übersetzung |
 | **V2-06** | [PFC §18-Evaluation, Produktions-Engineering & Forensisches Sicherheitsaudit](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) *(🇪🇸)* | 4-Regime-Wissenschaftsvergleich, alle 8 PFC §18.1-Dimensionen, SSE-Streaming, nicht-editierbares Wheel + Multi-Version-CI sowie Hardening-Post-Mortem (Blöcke 7, 9 & 18: SVG-XSS + CSP, zusammengesetzter SQLite-PK, SSRF/CRLF, DOM-XSS `data-*`, `182/182` Tests). | 🔄 In Übersetzung |
 

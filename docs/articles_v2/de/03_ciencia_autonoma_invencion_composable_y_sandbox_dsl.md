@@ -1,6 +1,6 @@
 # Artikel V2-03 — Autonome Wissenschaft, Komponierbare Erfindung und Weltregel-Sandbox-DSL
 
-> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · ▶️ [Artikel V2-04: Multiskala & Multi-Gesellschaften (🇪🇸)](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · ⏳ [Langzeit-Fallstudien (90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md)  
+> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · ▶️ [Artikel V2-04: Multiskala & Multi-Gesellschaften](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · ⏳ [Langzeit-Fallstudien (90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md)  
 > 🌐 **Sprache / Language:** [🇪🇸 Español](../03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [🇬🇧 English](../en/03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [🇫🇷 Français](../fr/03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · 🇩🇪 **Deutsch**
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Umfassende Wissenschaftliche Dokumentation (Artikel **V2-03** von 06)  
@@ -216,7 +216,7 @@ Entscheidend für die kognitive Immersion ist zudem, dass **diese emergenten Tec
 1. **Physikalische Abstraktion nullter Ordnung (skalare Materialgrößen):** `PhysicalWorldModel` wertet algebraische Materialgleichungen und Port-Netze in $< 0{,}2\text{ ms}$ aus (was Tausende Versuche über 3 Jahrhunderte auf der CPU ermöglicht), führt jedoch keine Finite-Elemente-Analyse (FEA) oder numerische Strömungsmechanik durch; Ziel ist **kausale Plausibilität, Falsifizierbarkeit und offene Komposition**, nicht industrielles CAD.
 2. **Basiskatalog aus 9 primitiven Mechanismen:** Obwohl die rekursive Kombination emergenter Werkstoffe mit 9 Mechanismen über 3 Jahrhunderte `> 80` divergente Technologien erzeugt, würde das Hinzufügen weiterer Grundmechanismen (z. B. optische Linsen, Dampfventile oder Logikschaltungen) den Kombinationsraum weiter vergrößern, ohne den Validator umbauen zu müssen.
 3. **Brücke zu `V2-04`, `V2-05` und `V2-06`:**
-   - In **[V2-04 (🇪🇸)](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md)** zeigen wir, wie diese Wissenschaftsdynamik auf säkularer Skala läuft (`MultiscaleSimulationEngine`), autonome Epochendeliberation auslöst (`EraTransitionEvaluator`) und Technologien zwischen Nachbargesellschaften ungleicher Entwicklung hybridisiert (`MultiSocietyEngine`).
+   - In **[V2-04](04_simulacion_multiescala_transiciones_y_multi_sociedad.md)** zeigen wir, wie diese Wissenschaftsdynamik auf säkularer Skala läuft (`MultiscaleSimulationEngine`), autonome Epochendeliberation auslöst (`EraTransitionEvaluator`) und Technologien zwischen Nachbargesellschaften ungleicher Entwicklung hybridisiert (`MultiSocietyEngine`).
    - In **[V2-05 (🇪🇸)](../05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** untersuchen wir, wie der Welthistoriker vollständige Technikgeschichten rekonstruiert (`generate_technological_history`) und jedes wissenschaftliche `[evt_...]` mathematisch prüft.
 
 ---
@@ -256,4 +256,4 @@ Entscheidend für die kognitive Immersion ist zudem, dass **diese emergenten Tec
 
 ---
 
-[⬅️ V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-04: Multiskala & Multi-Gesellschaften (🇪🇸)](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [⏳ Langzeitstudien (🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-04: Multiskala & Multi-Gesellschaften](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [⏳ Langzeitstudien (🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
