@@ -22,7 +22,7 @@ Cada entrega incluirá figuras vectoriales SVG generadas a partir de corridas re
 
 ---
 
-## Parte II · Subserie de Casos de Estudio Longitudinales sobre Aethelgard (`4/6`)
+## Parte II · Subserie de Casos de Estudio Longitudinales sobre Aethelgard (`5/6`)
 
 > ⏳ [**Abrir índice y protocolo completo de los Estudios Longitudinales sobre Aethelgard**](estudios_longitudinales/README.md)  
 > Escenario protagonista: **Aethelgard (`aethelgard_oakhaven_1200`, 20 biomas, 162 salas, 205 NPCs)** para habilitar una **comparativa empírica directa contra la Serie v1** a 90 días y extender el análisis hasta **1 año, 25 años, 125 años y 300 años** bajo semillas reproducibles.
@@ -33,5 +33,5 @@ Cada entrega incluirá figuras vectoriales SVG generadas a partir de corridas re
 | **CS-01** | **`90 Días`** | [**Horizonte 90 Días — Comparativa Directa Aethelgard v2 vs. Aethelgard v1**](estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) | Referencia exacta de la Serie v1: memoria viva + grafo causal §18.2 (*tormenta → escasez → asamblea/ley → propaganda*), ciencia autónoma temprana y diálogo histórico vivo. | ✅ Publicado |
 | **CS-02** | **`1 Año`** | [**Horizonte 1 Año — Ciclo Estacional Completo e Invariancia Multiescala**](estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) | `365 días` completos: contraste exacto `53×week == 13×month == 1×year`, estacionalidad climática, primeros hitos demográficos y rendimiento `18,31 ms/año`. | ✅ Publicado |
 | **CS-03** | **`25 Años`** | [**Horizonte 25 Años (1 Generación) — Herencia en 7 Capas, Ciencia Orgánica y Relevo**](estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) | Primera cohorte generacional: `47` legados sin clonar `SkillLibrary`, `6` tecnologías (`v1→v2`) en mercado, diálogo vivo G2 (`TTR 0,9024`) y `3/3` crónicas `command-a` (`1.00`). | ✅ Publicado |
-| **CS-04** | **`125 Años`** | **Horizonte 125 Años (5 Generaciones) — Dinastías, Monumentos y Redescubrimiento** | Relevo completo de 5 generaciones: variación vocacional autónoma, monumentos con olvido de autoría, relatos familiares enfrentados, pérdida y redescubrimiento técnico, `0` contradicciones biográficas. | 📝 Planificado |
+| **CS-04** | **`125 Años`** | [**Horizonte 125 Años (5 Generaciones) — Dinastías, Monumentos y Redescubrimiento**](estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) | Relevo completo de 5 generaciones (`9,94 ms/año`): Dinastía Thorne (`8` niveles), `97` variaciones vocacionales, `4/6` monumentos con olvido de autoría, redescubrimiento técnico y `0` contradicciones. | ✅ Publicado |
 | **CS-05** | **`300 Años`** | **Horizonte 300 Años (3 Siglos) y Mundos Gemelos — Divergencia y Escala** | Sostenibilidad poblacional a 3 siglos, divergencia controlada Semilla A vs. Semilla B, desfase multi-sociedad, transición autónoma de época, archivo indexado y perfilado `ms/año` / RAM. | 📝 Planificado |

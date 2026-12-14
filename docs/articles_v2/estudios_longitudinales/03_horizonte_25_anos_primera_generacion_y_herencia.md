@@ -4,7 +4,7 @@
 > **Horizonte:** `25 Años` (`1 Generación` · `876.000` ticks · `Año 1200 → 1225 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`CS-03_25_years`, `815,67 ms` compresión pura + `4/4` sondas `command-a` en vivo · `grounding_score = 1.0000`)
 
-[⬅️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-04: Horizonte 125 Años (5 Generaciones)](04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
 
 ---
 
@@ -178,4 +178,4 @@ sequenceDiagram
 
 ---
 
-[⬅️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-02: Horizonte 1 Año e Invariancia](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [▶️ CS-04: Horizonte 125 Años (5 Generaciones)](04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
