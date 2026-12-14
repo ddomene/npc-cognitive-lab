@@ -4,7 +4,7 @@
 > **Horizonte:** `125 Años` (`5 Generaciones` · `4.380.000` ticks · `Año 1200 → 1325 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`CS-04_125_years`, `1.242,47 ms` compresión pura = **`9,94 ms/año`**, `48` capítulos causales, `3/3` sondas `command-a`, `0` contradicciones)
 
-[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md) · [CS-05: Horizonte 300 Años y Mundos Gemelos ➡️](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md)
 
 ---
 
@@ -174,4 +174,4 @@ sequenceDiagram
 
 ---
 
-[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md)
+[⬅️ CS-03: Horizonte 25 Años (1 Generación)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Índice Estudios Longitudinales](README.md) · [📚 Índice Serie V2](../README.md) · [🏠 README Principal](../../../README.md) · [CS-05: Horizonte 300 Años y Mundos Gemelos ➡️](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md)

@@ -7,7 +7,7 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 1. **Comparación directa contra la Serie v1** en el horizonte común de **90 días** (misma topología, misma población inicial, midiendo qué aportan el grafo causal, las percepciones divergentes, la ciencia autónoma y el Historiador §16 sobre el córtex cognitivo v1).
 2. **Validación longitudinal multiescala** en horizontes inalcanzables para la v1 (`1 año` → `1 generación` → `5 generaciones` → `3 siglos`), midiendo las **8 dimensiones formales PFC §18.1**, coherencia biográfica (`0` contradicciones), integridad causal (`0` aristas rotas), fidelidad del Historiador (`grounding_score = 1.0`) y divergencia entre mundos gemelos.
 
-## Tabla de Entregas (`5/6`)
+## Tabla de Entregas (`6/6` ✅ Completa en 🇪🇸 Español)
 
 | # | Horizonte | Escala Principal | Enfoque y Verificación Empírica | Estado |
 |---:|---|---|---|---|
@@ -16,7 +16,7 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 | **CS-02** | **`1 Año`** | `week` / `month` / `year` | [**Ciclo anual completo (`M0..M12` en `18,27 ms`): invariancia temporal exacta (`53×week == 13×month == 1×year`), estacionalidad climática y primeros hitos demográficos**](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) | ✅ Publicado |
 | **CS-03** | **`25 Años`** | `month` / `year` | [**1 generación completa (`1200→1225`, `815,7 ms`): `47` legados en 7 capas sin clonar `SkillLibrary`, `6` techs (`v1→v2`), diálogo G2 (`TTR 0,9024`) y biografías verificadas**](03_horizonte_25_anos_primera_generacion_y_herencia.md) | ✅ Publicado |
 | **CS-04** | **`125 Años`** | `year` / `decade` | [**5 generaciones completas (`1200→1325`, `9,94 ms/año`): curva V (`205→126→218`), Dinastía Thorne (`8` niveles), `4/6` monumentos con autor olvidado, redescubrimiento orgánico y `48` capítulos (`0` contradicciones)**](04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) | ✅ Publicado |
-| **CS-05** | **`300 Años`** | `decade` / `century` | 3 siglos + comparativa de Mundos Gemelos (Semilla A vs. Semilla B): sostenibilidad demográfica, desfase multi-sociedad, transición autónoma de época, archivado no destructivo y rendimiento (`ms/año`). | 📝 Planificado |
+| **CS-05** | **`300 Años`** | `decade` / `century` | [**3 siglos + Mundos Gemelos (`seed 2026` vs. `7777`): convergencia `260` vs. `96,6 %` divergencia tech, archivo frío (`1.900`, `13,91 MB` RAM, SQLite `7,16 MB`), desfase multi-sociedad `1.300 a`, `12,18 ms/año` y consolidado `CS-00→CS-05`**](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) | ✅ Publicado |
 
 ## Reglas de Rigor Experimental y Reproducibilidad
 
