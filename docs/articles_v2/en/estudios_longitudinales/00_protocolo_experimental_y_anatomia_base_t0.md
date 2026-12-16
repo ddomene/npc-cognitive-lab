@@ -3,7 +3,7 @@
 > **Longitudinal Case Studies Sub-Series on Aethelgard v2 (`CS-00` of `05`)**  
 > **Horizon:** `T = 0` (`Year 1200 CE`, `tick = 0`) · **Status:** ✅ Published · **Engine:** `NPC Cognitive Lab v2.0.0` (`182/182` `pytest` tests PASS)  
 > **Reproducible script:** [`experiments/v2_aethelgard_longitudinal.py`](../../../../experiments/v2_aethelgard_longitudinal.py) · **Official dataset:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`report_version = 2.1.0`, `seed = 2026`, `twin_seed = 7777`, `all_invariants_ok = true`)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) *(🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md)
 
 [⬅️ V2-06: PFC §18 Evaluation & Security](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Longitudinal Studies Index](README.md) · [▶️ CS-01: 90-Day Horizon (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Series V2 Index](../README.md) · [🌹 Compare with Series V1 (90 days)](../../../articles/en/salon_de_las_rosas/README.md) · [🏠 Main README](../../../../README.en.md)
 

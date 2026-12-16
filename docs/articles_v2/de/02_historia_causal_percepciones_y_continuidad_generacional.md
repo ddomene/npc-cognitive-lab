@@ -1,6 +1,6 @@
 # Artikel V2-02 — Kausale Geschichte, Divergente Wahrnehmungen und 7-Schichten-Generationenkontinuität
 
-> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Artikel V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ⏳ [Langzeit-Fallstudien (90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md)  
+> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Artikel V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ⏳ [Langzeit-Fallstudien (90T → 300J, 🇪🇸)](estudios_longitudinales/README.md)  
 > 🌐 **Sprache / Language:** [🇪🇸 Español](../02_historia_causal_percepciones_y_continuidad_generacional.md) · [🇬🇧 English](../en/02_historia_causal_percepciones_y_continuidad_generacional.md) · [🇫🇷 Français](../fr/02_historia_causal_percepciones_y_continuidad_generacional.md) · 🇩🇪 **Deutsch**
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Umfassende Wissenschaftliche Dokumentation (Artikel **V2-02** von 06)  
@@ -282,4 +282,4 @@ Nach `25` Jahren (`47` verarbeitete Todesfälle) demonstriert der Kontrast zweie
 
 ---
 
-[⬅️ V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [⏳ Langzeitstudien (🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [⏳ Langzeitstudien (🇪🇸)](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)

@@ -5,7 +5,7 @@
 > **Dokument:** `V2-06` · **Status:** ✅ Veröffentlicht · **Evaluierte Engine:** `NPC Cognitive Lab v2.0.0` (Branch `v2`, `182/182` bestandene `pytest`-Tests)  
 > **Empirischer Datensatz:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`all_invariants_ok = true`, `seed=2026`, `twin_seed=7777`) · **CI:** [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
 
-[⬅️ V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Index Serie V2](README.md) · [▶️ CS-00: Basisprotokoll (T=0, 🇪🇸)](../estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [⏳ Teil II: Langzeitstudien (🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Index Serie V2](README.md) · [▶️ CS-00: Basisprotokoll (T=0, 🇪🇸)](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [⏳ Teil II: Langzeitstudien (🇪🇸)](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
 
 ---
 
@@ -221,7 +221,7 @@ Das vollständige automatisierte Prüfnetz umfasst **`35` Testdateien unter `tes
 - **`7` ONNX-/Semantik-Embedding-Tests** in eigenem Prozess ([`tests/test_phase2_research.py`](../../../tests/test_phase2_research.py)).
 - **`3` ONNX-Tests für Gesundheit, Justiz und Evaluation** in eigenem Prozess ([`tests/test_phase8_health_justice_and_eval.py`](../../../tests/test_phase8_health_justice_and_eval.py)).
 
-Mit diesem Artikel ist **Teil I — Architektur und Grundlagen von NPC Cognitive Lab v2 (`6/6`)** abgeschlossen und vollständig auditiert. Ab hier unterzieht **Teil II — Subserie der Langzeit-Fallstudien auf Aethelgard ([`CS-00` bis `CS-05` (🇪🇸)](../estudios_longitudinales/README.md))** exakt diese verifizierte Engine sechs eigenständigen Experimentalstudien (`T = 0`, `90 Tage` vs. Serie V1, `1 Jahr`, `25 Jahre`, `125 Jahre` und `300 Jahre` + Zwillingswelten) und untersucht eingehend die emergente demografische, ökonomische, wissenschaftliche und narrative Dynamik auf vollständigen empirischen Datensätzen.
+Mit diesem Artikel ist **Teil I — Architektur und Grundlagen von NPC Cognitive Lab v2 (`6/6`)** abgeschlossen und vollständig auditiert. Ab hier unterzieht **Teil II — Subserie der Langzeit-Fallstudien auf Aethelgard ([`CS-00` bis `CS-05` (🇪🇸)](estudios_longitudinales/README.md))** exakt diese verifizierte Engine sechs eigenständigen Experimentalstudien (`T = 0`, `90 Tage` vs. Serie V1, `1 Jahr`, `25 Jahre`, `125 Jahre` und `300 Jahre` + Zwillingswelten) und untersucht eingehend die emergente demografische, ökonomische, wissenschaftliche und narrative Dynamik auf vollständigen empirischen Datensätzen.
 
 ---
 
@@ -266,4 +266,4 @@ Mit diesem Artikel ist **Teil I — Architektur und Grundlagen von NPC Cognitive
 
 ---
 
-[⬅️ V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Index Serie V2](README.md) · [▶️ CS-00: Basisprotokoll (T=0, 🇪🇸)](../estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [⏳ Teil II: Langzeitstudien (🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [🏠 Index Serie V2](README.md) · [▶️ CS-00: Basisprotokoll (T=0, 🇪🇸)](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [⏳ Teil II: Langzeitstudien (🇪🇸)](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)

@@ -1,7 +1,7 @@
 # CS-00 · Protocole Expérimental Longitudinal et Anatomie de Base d'Aethelgard v2 (`T = 0`)
 
 > **Sous-série d'Études de Cas Longitudinales sur Aethelgard v2 (`CS-00` sur `05`)**  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [🇬🇧 English](../../en/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*  
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [🇬🇧 English](../../en/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../../de/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md)  
 > **Horizon :** `T = 0` (`An 1200 ap. J.-C.`, `tick = 0`) · **Statut :** ✅ Publié · **Moteur :** `NPC Cognitive Lab v2.0.0` (`182/182` tests `pytest` PASS)  
 > **Script reproductible :** [`experiments/v2_aethelgard_longitudinal.py`](../../../../experiments/v2_aethelgard_longitudinal.py) · **Jeu de données officiel :** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`report_version = 2.1.0`, `seed = 2026`, `twin_seed = 7777`, `all_invariants_ok = true`)
 

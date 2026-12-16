@@ -1,7 +1,7 @@
 # ⏳ Longitudinal Case Studies Sub-Series — Aethelgard v2 (`90 Days` → `300 Years`)
 
 > ⬅️ [Back to Series v2 Index](../README.md) · 🏠 [Back to Main README](../../../../README.en.md) · 🌹 [Compare with Series v1 Case Study (El Salón de las Rosas, 90 days)](../../../articles/en/salon_de_las_rosas/README.md)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/README.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/README.md) *(🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/README.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/README.md) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md) *(CS-00)*
 
 This sub-series empirically evaluates **the exact same base world — Aethelgard (`aethelgard_oakhaven_1200`, 20 biomes, 162 locations, 205 initial NPCs) — across five escalating temporal horizons** (`90 days`, `1 year`, `25 years`, `125 years`, and `300 years`), enabling:
 

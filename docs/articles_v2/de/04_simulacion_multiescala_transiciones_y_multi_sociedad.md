@@ -1,6 +1,6 @@
 # Artikel V2-04 — Multiskalen-Simulation, Nicht-Deterministische Übergänge und Multi-Gesellschafts-Ökosystem
 
-> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ▶️ [Artikel V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · ⏳ [Langzeit-Fallstudien (90T → 300J, 🇪🇸)](../estudios_longitudinales/README.md)  
+> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ▶️ [Artikel V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · ⏳ [Langzeit-Fallstudien (90T → 300J, 🇪🇸)](estudios_longitudinales/README.md)  
 > 🌐 **Sprache / Language:** [🇪🇸 Español](../04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🇬🇧 English](../en/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · [🇫🇷 Français](../fr/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) · 🇩🇪 **Deutsch**
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Umfassende Wissenschaftliche Dokumentation (Artikel **V2-04** von 06)  
@@ -244,4 +244,4 @@ Das Resultat bestätigt empirisch eine Kernhypothese der vergleichenden Wirtscha
 
 ---
 
-[⬅️ V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [⏳ Langzeitstudien (🇪🇸)](../estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-05: Der Welthistoriker (§16)](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) · [⏳ Langzeitstudien (🇪🇸)](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
