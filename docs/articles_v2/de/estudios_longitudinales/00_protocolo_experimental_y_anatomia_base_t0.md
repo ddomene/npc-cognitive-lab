@@ -5,7 +5,7 @@
 > **Horizont:** `T = 0` (`Jahr 1200 n. Chr.`, `tick = 0`) · **Status:** ✅ Veröffentlicht · **Engine:** `NPC Cognitive Lab v2.0.0` (`182/182` `pytest`-Tests PASS)  
 > **Reproduzierbares Skript:** [`experiments/v2_aethelgard_longitudinal.py`](../../../../experiments/v2_aethelgard_longitudinal.py) · **Offizieller Datensatz:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`report_version = 2.1.0`, `seed = 2026`, `twin_seed = 7777`, `all_invariants_ok = true`)
 
-[⬅️ V2-06: PFC §18-Evaluation & Sicherheit](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-01: Horizont 90 Tage (V2 vs. V1) (🇪🇸)](../../estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Index Serie V2](../README.md) · [🌹 Mit Serie V1 vergleichen (90 Tage)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ V2-06: PFC §18-Evaluation & Sicherheit](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-01: Horizont 90 Tage (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Index Serie V2](../README.md) · [🌹 Mit Serie V1 vergleichen (90 Tage)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)
 
 ---
 
@@ -240,4 +240,4 @@ python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777 \
 
 ---
 
-[⬅️ V2-06: PFC §18-Evaluation & Sicherheit](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-01: Horizont 90 Tage (V2 vs. V1) (🇪🇸)](../../estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Index Serie V2](../README.md) · [🌹 Mit Serie V1 vergleichen (90 Tage)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ V2-06: PFC §18-Evaluation & Sicherheit](../06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-01: Horizont 90 Tage (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [📚 Index Serie V2](../README.md) · [🌹 Mit Serie V1 vergleichen (90 Tage)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)

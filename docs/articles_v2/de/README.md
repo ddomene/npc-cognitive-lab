@@ -1,7 +1,7 @@
 # 🚀 Wissenschaftliche Artikelreihe v2 — Multi-Epochen-Engine, Autonome Wissenschaft & Emergente Geschichte
 
 > ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Serie v1 anzeigen (Aethelgard v40, 12/12 veröffentlicht)](../../articles/de/README.md)  
-> 🌐 **Sprachen / Languages:** [🇪🇸 Español](../README.md) · [🇬🇧 English](../en/README.md) · [🇫🇷 Français](../fr/README.md) · 🇩🇪 **Deutsch** *(Teil I `6/6` abgeschlossen; Teil II `1/6`)*
+> 🌐 **Sprachen / Languages:** [🇪🇸 Español](../README.md) · [🇬🇧 English](../en/README.md) · [🇫🇷 Français](../fr/README.md) · 🇩🇪 **Deutsch** *(Teil I `6/6` abgeschlossen; Teil II `2/6`)*
 
 Diese Reihe dokumentiert streng, reproduzierbar und ausschließlich auf Basis realer empirischer Simulationsdaten den Architektursprung von **NPC Cognitive Lab v2.0** (Blöcke `0–18`): von der universellen Multi-Epochen-Engine und 100 % deklarativen Raumtopologie über komponierbare autonome Wissenschaft, mehrskalige Jahrhundert-Simulation und den **Welthistoriker (§16)** mit mathematischem Anti-Halluzinations-Gate bis hin zur umfassenden Sicherheits- und Persistenzhärtung.
 
@@ -22,7 +22,7 @@ Jede Ausgabe enthält vektorielle SVG-Abbildungen aus reproduzierbaren Läufen m
 
 ---
 
-## Teil II · Subserie der Langzeit-Fallstudien auf Aethelgard (`1/6` auf 🇩🇪 · `6/6` auf 🇪🇸/🇬🇧/🇫🇷)
+## Teil II · Subserie der Langzeit-Fallstudien auf Aethelgard (`2/6` auf 🇩🇪 · `6/6` auf 🇪🇸/🇬🇧/🇫🇷)
 
 > ⏳ [**Vollständigen Index der Langzeitstudien öffnen (🇩🇪)**](estudios_longitudinales/README.md) · [**🇪🇸 Español**](../estudios_longitudinales/README.md) · [**🇬🇧 English**](../en/estudios_longitudinales/README.md) · [**🇫🇷 Français**](../fr/estudios_longitudinales/README.md)  
 > Haupt-Szenario: **Aethelgard (`aethelgard_oakhaven_1200`, 20 Biome, 162 Orte, 205 NPCs)** für einen **direkten empirischen Vergleich mit Serie v1** über 90 Tage und die Ausweitung auf **1 Jahr, 25 Jahre, 125 Jahre und 300 Jahre** unter reproduzierbaren Seeds.
@@ -30,7 +30,7 @@ Jede Ausgabe enthält vektorielle SVG-Abbildungen aus reproduzierbaren Läufen m
 | # | Horizont | Langzeit-Fallstudie (Aethelgard v2 vs. v1) | Zentrale Forschungsachse | Status (🇩🇪) |
 |---:|---|---|---|---:|
 | **CS-00** | **`T = 0`** | [Langzeit-Versuchsprotokoll & Basisanatomie von Aethelgard v2](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) | Reproduzierbares Design mit festen Seeds, Baseline `T=0`, exakte V1-vs.-V2-Metrikzuordnung & 8 PFC §18.1-Dimensionen. | ✅ Veröffentlicht |
-| **CS-01** | **`90 Tage`** | [Horizont 90 Tage — Direkter Vergleich Aethelgard v2 vs. Aethelgard v1](../estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) *(🇪🇸)* | Exakte Referenz von Serie v1: lebendes Gedächtnis + Kausalkette §18.2 (*Sturm → Knappheit → Versammlung/Gesetz → Propaganda*), frühe Wissenschaft & historischer Live-Dialog. | 🔄 In Übersetzung |
+| **CS-01** | **`90 Tage`** | [Horizont 90 Tage — Direkter Vergleich Aethelgard v2 vs. Aethelgard v1](estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) | Exakte Referenz von Serie v1: lebendes Gedächtnis + Kausalkette §18.2 (*Sturm → Knappheit → Versammlung/Gesetz → Propaganda*), frühe Wissenschaft & historischer Live-Dialog. | ✅ Veröffentlicht |
 | **CS-02** | **`1 Jahr`** | [Horizont 1 Jahr — Vollständiger Jahreszyklus & Multiskalen-Invarianz](../estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) *(🇪🇸)* | `365` volle Tage: exakte Übereinstimmung `53×week == 13×month == 1×year`, Klimasaisonalität, erste demografische Meilensteine & `18,31 ms/Jahr`. | 🔄 In Übersetzung |
 | **CS-03** | **`25 Jahre`** | [Horizont 25 Jahre (1 Generation) — 7-Schichten-Erbe, Organische Wissenschaft & Wechsel](../estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) *(🇪🇸)* | Erste Generationskohorte: `47` Nachlässe ohne `SkillLibrary`-Klonen, `6` Markttechnologien (`v1→v2`), G2-Live-Dialog (`TTR 0,9024`) & `3/3` `command-a`-Chroniken (`1,00`). | 🔄 In Übersetzung |
 | **CS-04** | **`125 Jahre`** | [Horizont 125 Jahre (5 Generationen) — Dynastien, Monumente & Wiederentdeckung](../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) *(🇪🇸)* | 5 Generationen (`9,94 ms/Jahr`): Thorne-Dynastie (`8` Stufen), `97` Berufswechsel, `4/6` Monumente mit vergessenem Autor, technische Wiederentdeckung & `0` Widersprüche. | 🔄 In Übersetzung |

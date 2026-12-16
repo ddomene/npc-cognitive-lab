@@ -1,7 +1,7 @@
 # CS-01 · Horizonte 90 Días — Comparativa Directa Aethelgard v2 vs. Aethelgard v1
 
 > **Subserie de Casos de Estudio Longitudinales sobre Aethelgard v2 (`CS-01` de `05`)**  
-> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🇫🇷 Français](../fr/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) *(🇩🇪 Deutsch próximamente)*  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🇫🇷 Français](../fr/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🇩🇪 Deutsch](../de/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md)  
 > **Horizonte:** `90 Días` (`8.832` ticks · `Año 1200 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Datasets contrastados:** V2 [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) vs. V1 [`data/seasonal_llm_vs_heuristic_report.json`](../../../data/seasonal_llm_vs_heuristic_report.json) · [`data/salon_de_las_rosas_90d_report.json`](../../../data/salon_de_las_rosas_90d_report.json) · [`data/comparative_eval_report.json`](../../../data/comparative_eval_report.json)
 
