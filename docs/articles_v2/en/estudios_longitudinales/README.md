@@ -1,7 +1,7 @@
 # ⏳ Longitudinal Case Studies Sub-Series — Aethelgard v2 (`90 Days` → `300 Years`)
 
 > ⬅️ [Back to Series v2 Index](../README.md) · 🏠 [Back to Main README](../../../../README.en.md) · 🌹 [Compare with Series v1 Case Study (El Salón de las Rosas, 90 days)](../../../articles/en/salon_de_las_rosas/README.md)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/README.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/README.md) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md) *(CS-00–CS-04)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/README.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/README.md) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md)
 
 This sub-series empirically evaluates **the exact same base world — Aethelgard (`aethelgard_oakhaven_1200`, 20 biomes, 162 locations, 205 initial NPCs) — across five escalating temporal horizons** (`90 days`, `1 year`, `25 years`, `125 years`, and `300 years`), enabling:
 
@@ -24,4 +24,4 @@ This sub-series empirically evaluates **the exact same base world — Aethelgard
 * **Official reproducible script:** [`experiments/v2_aethelgard_longitudinal.py`](../../../../experiments/v2_aethelgard_longitudinal.py) (`python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777`).
 * **Verified empirical dataset (`all_invariants_ok = true`, `v2.1.0` with 26 live Dual-LLM probes, `184.7 s`):** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json).
 * **Zero synthetic data:** every table, figure, SVG chart, and `[evt_...]` dossier across all 6 articles comes directly from reproducible runs executed in the live simulator under a fixed seed (`--seed`) and exported to auditable JSON artifacts.
-* **Spanish-first verification and localization:** every installment was first published and verified in 🇪🇸 Spanish alongside its SVG figures and covers before full academic translation into 🇬🇧 English *(with 🇫🇷 Français and 🇩🇪 Deutsch forthcoming)*.
+* **Spanish-first verification and full 4-language edition:** every installment was first published and verified in [🇪🇸 Español](../../estudios_longitudinales/README.md) alongside its SVG figures and covers, and is now fully localized in 🇬🇧 **English**, [🇫🇷 Français](../../fr/estudios_longitudinales/README.md), and [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md) (`43` localized SVGs per language · `172` total).

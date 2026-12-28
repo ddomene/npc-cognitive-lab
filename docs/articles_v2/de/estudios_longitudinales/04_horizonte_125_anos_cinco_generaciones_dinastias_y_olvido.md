@@ -5,7 +5,7 @@
 > **Horizont:** `125 Jahre` (`5 Generationen` · `4.380.000` Ticks · `Jahr 1200 → 1325 n. Chr.`) · **Status:** ✅ Veröffentlicht · **Seed:** `seed = 2026`  
 > **Offizieller Datensatz:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-04_125_years`, `1.242,47 ms` reine Kompression = **`9,94 ms/Jahr`**, `48` Kausalkapitel, `3/3` `command-a`-Sonden, `0` Widersprüche)
 
-[⬅️ CS-03: Horizont 25 Jahre (1 Generation)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-05: Horizont 300 Jahre & Zwillingswelten (🇪🇸)](../../estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-03: Horizont 25 Jahre (1 Generation)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-05: Horizont 300 Jahre & Zwillingswelten](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
 
 ---
 
@@ -177,4 +177,4 @@ sequenceDiagram
 
 ---
 
-[⬅️ CS-03: Horizont 25 Jahre (1 Generation)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-05: Horizont 300 Jahre & Zwillingswelten (🇪🇸)](../../estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-03: Horizont 25 Jahre (1 Generation)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-05: Horizont 300 Jahre & Zwillingswelten](05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)

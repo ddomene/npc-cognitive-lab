@@ -1,7 +1,7 @@
 # CS-05 · Horizon 300 Ans (3 Siècles) et Mondes Jumeaux — Divergence Contrefactuelle, Archive Froide, Multi-Sociétés et Passage à l'Échelle
 
 > **Sous-série d'Études de Cas Longitudinales sur Aethelgard v2 (`CS-05` sur `05` · Clôture de la Série V2 en Français `12/12`)**  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [🇬🇧 English](../../en/estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*  
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · [🇬🇧 English](../../en/estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../../de/estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md)  
 > **Horizon :** `300 Ans` (`3 Siècles` · `12` générations · `10 512 000` ticks · `Année 1200 → 1500 ap. J.-C.`) · **Statut :** ✅ Publié · **Graines :** `seed = 2026` vs. `twin_seed = 7777`  
 > **Jeu de données officiel :** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-05_300_years_and_twins`, Monde A `13,91 Mo` RAM pic, `3 100` événements [`1 200` RAM + `1 900` archive], Monde B `12,18 ms/an` réels sans profileur, **`96,6 %` de divergence technologique**, `4/4` sondes `command-a`, `0` contradiction)
 

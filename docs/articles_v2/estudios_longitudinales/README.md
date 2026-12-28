@@ -1,7 +1,7 @@
 # ⏳ Subserie de Casos de Estudio Longitudinales — Aethelgard v2 (`90 Días` → `300 Años`)
 
 > ⬅️ [Volver al índice de la Serie v2](../README.md) · 🏠 [Volver al README principal](../../../README.md) · 🌹 [Comparar con Caso de Estudio v1 (El Salón de las Rosas, 90 días)](../../articles/salon_de_las_rosas/README.md)  
-> 🌐 **Idiomas / Languages:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/README.md) · [🇫🇷 Français](../fr/estudios_longitudinales/README.md) · [🇩🇪 Deutsch](../de/estudios_longitudinales/README.md) *(CS-00–CS-04)*
+> 🌐 **Idiomas / Languages:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/README.md) · [🇫🇷 Français](../fr/estudios_longitudinales/README.md) · [🇩🇪 Deutsch](../de/estudios_longitudinales/README.md)
 
 Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aethelgard_oakhaven_1200`, 20 biomas, 162 salas, 205 NPCs iniciales) — a lo largo de cinco horizontes temporales crecientes** (`90 días`, `1 año`, `25 años`, `125 años` y `300 años`), permitiendo:
 
@@ -24,4 +24,4 @@ Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aeth
 * **Script reproducible oficial:** [`experiments/v2_aethelgard_longitudinal.py`](../../../experiments/v2_aethelgard_longitudinal.py) (`python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777`).
 * **Dataset empírico verificado (`all_invariants_ok = true`, `v2.1.0` con 26 sondas LLM dual en vivo, `184,7 s`):** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json).
 * **Cero datos sintéticos:** cada tabla, cifra, gráfica SVG y expediente `[evt_...]` de los 6 artículos proviene de corridas reproducibles ejecutadas en el simulador real con semilla fija (`--seed`) y volcadas en JSON auditables.
-* **Verificación en Español primero:** cada entrega se ha publicado y validado primero en 🇪🇸 Español junto a sus figuras y portadas SVG, y ya está disponible íntegramente en [🇬🇧 English](../en/estudios_longitudinales/README.md) (`43` SVGs localizados); a continuación se traducirá a 🇫🇷 Français y 🇩🇪 Deutsch.
+* **Verificación y edición completa en 4 idiomas:** cada entrega se ha publicado y validado primero en 🇪🇸 Español junto a sus figuras y portadas SVG, y ya está disponible íntegramente en [🇬🇧 English](../en/estudios_longitudinales/README.md), [🇫🇷 Français](../fr/estudios_longitudinales/README.md) y [🇩🇪 Deutsch](../de/estudios_longitudinales/README.md) (`43` SVGs localizados por idioma · `172` en total).
