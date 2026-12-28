@@ -5,7 +5,7 @@
 > **Horizont:** `1 Sonnenjahr` (`365 Tage` · `35.040` Ticks · `Jahr 1200 → 1201 n. Chr.`) · **Status:** ✅ Veröffentlicht · **Seed:** `seed = 2026`  
 > **Offizieller Datensatz:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-02_1_year`, `rhythm_invariance_test.invariance_ok = true`, `160,85 ms` gesamt)
 
-[⬅️ CS-01: Horizont 90 Tage (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-03: Horizont 25 Jahre (1 Generation) (🇪🇸)](../../estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-01: Horizont 90 Tage (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-03: Horizont 25 Jahre (1 Generation)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
 
 ---
 
@@ -177,4 +177,4 @@ Ein wesentlicher Aspekt wissenschaftlicher Redlichkeit in `CS-02` besteht darin,
 
 ---
 
-[⬅️ CS-01: Horizont 90 Tage (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-03: Horizont 25 Jahre (1 Generation) (🇪🇸)](../../estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-01: Horizont 90 Tage (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-03: Horizont 25 Jahre (1 Generation)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)

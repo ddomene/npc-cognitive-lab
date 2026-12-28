@@ -1,7 +1,7 @@
 # CS-03 · Horizonte 25 Años (1 Generación) — Herencia en 7 Capas, Ciencia Orgánica y Relevo Generacional
 
 > **Subserie de Casos de Estudio Longitudinales sobre Aethelgard v2 (`CS-03` de `05`)**  
-> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🇫🇷 Français](../fr/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) *(🇩🇪 Deutsch próximamente)*  
+> 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🇫🇷 Français](../fr/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · [🇩🇪 Deutsch](../de/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md)  
 > **Horizonte:** `25 Años` (`1 Generación` · `876.000` ticks · `Año 1200 → 1225 d. C.`) · **Estado:** ✅ Publicado · **Semilla:** `seed = 2026`  
 > **Dataset oficial:** [`data/v2_aethelgard_longitudinal_report.json`](../../../data/v2_aethelgard_longitudinal_report.json) (`CS-03_25_years`, `815,67 ms` compresión pura + `4/4` sondas `command-a` en vivo · `grounding_score = 1.0000`)
 

@@ -1,7 +1,7 @@
 # ⏳ Sous-série d'Études de Cas Longitudinales — Aethelgard v2 (`90 Jours` → `300 Ans`)
 
 > ⬅️ [Retour à l'index de la Série v2](../README.md) · 🏠 [Retour au README principal](../../../../README.fr.md) · 🌹 [Comparer avec l'Étude de Cas v1 (Le Salon des Roses, 90 jours)](../../../articles/fr/salon_de_las_rosas/README.md)  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/README.md) · [🇬🇧 English](../../en/estudios_longitudinales/README.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md) *(CS-00–CS-02)*
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/README.md) · [🇬🇧 English](../../en/estudios_longitudinales/README.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md) *(CS-00–CS-03)*
 
 Cette sous-série évalue empiriquement **un même monde de référence — Aethelgard (`aethelgard_oakhaven_1200`, 20 biomes, 162 salles, 205 PNJ initiaux) — sur cinq horizons temporels croissants** (`90 jours`, `1 an`, `25 ans`, `125 ans` et `300 ans`), permettant :
 
@@ -24,4 +24,4 @@ Cette sous-série évalue empiriquement **un même monde de référence — Aeth
 * **Script reproductible officiel :** [`experiments/v2_aethelgard_longitudinal.py`](../../../../experiments/v2_aethelgard_longitudinal.py) (`python -m experiments.v2_aethelgard_longitudinal --seed 2026 --twin-seed 7777`).
 * **Jeu de données empirique vérifié (`all_invariants_ok = true`, `v2.1.0` avec 26 sondes LLM dual en direct, `184,7 s`) :** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json).
 * **Zéro donnée synthétique :** chaque tableau, chiffre, graphique SVG et dossier `[evt_...]` des 6 articles provient d'exécutions reproductibles menées dans le simulateur réel à graine fixe (`--seed`) et exportées dans des fichiers JSON auditables.
-* **Vérification en espagnol d'abord et localisation :** chaque livraison a d'abord été publiée et validée en [🇪🇸 Español](../../estudios_longitudinales/README.md) avec ses figures et couvertures SVG, puis intégralement traduite et localisée en [🇬🇧 English](../../en/estudios_longitudinales/README.md) et en 🇫🇷 Français (`43` SVG localisés) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md) *(CS-00–CS-02)*.
+* **Vérification en espagnol d'abord et localisation :** chaque livraison a d'abord été publiée et validée en [🇪🇸 Español](../../estudios_longitudinales/README.md) avec ses figures et couvertures SVG, puis intégralement traduite et localisée en [🇬🇧 English](../../en/estudios_longitudinales/README.md) et en 🇫🇷 Français (`43` SVG localisés) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/README.md) *(CS-00–CS-03)*.

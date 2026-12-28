@@ -1,7 +1,7 @@
 # ⏳ Subserie de Casos de Estudio Longitudinales — Aethelgard v2 (`90 Días` → `300 Años`)
 
 > ⬅️ [Volver al índice de la Serie v2](../README.md) · 🏠 [Volver al README principal](../../../README.md) · 🌹 [Comparar con Caso de Estudio v1 (El Salón de las Rosas, 90 días)](../../articles/salon_de_las_rosas/README.md)  
-> 🌐 **Idiomas / Languages:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/README.md) · [🇫🇷 Français](../fr/estudios_longitudinales/README.md) · [🇩🇪 Deutsch](../de/estudios_longitudinales/README.md) *(CS-00–CS-02)*
+> 🌐 **Idiomas / Languages:** 🇪🇸 **Español** · [🇬🇧 English](../en/estudios_longitudinales/README.md) · [🇫🇷 Français](../fr/estudios_longitudinales/README.md) · [🇩🇪 Deutsch](../de/estudios_longitudinales/README.md) *(CS-00–CS-03)*
 
 Esta subserie evalúa empíricamente **un mismo mundo base — Aethelgard (`aethelgard_oakhaven_1200`, 20 biomas, 162 salas, 205 NPCs iniciales) — a lo largo de cinco horizontes temporales crecientes** (`90 días`, `1 año`, `25 años`, `125 años` y `300 años`), permitiendo:
 
