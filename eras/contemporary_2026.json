@@ -1,0 +1,310 @@
+{
+  "era_id": "contemporary_2026",
+  "version": "1.0.0",
+  "name": "Metrópolis Nova — Era Contemporánea (2026)",
+  "description": "Ciudad tecnológicamente avanzada con ayuntamiento democrático, sindicato técnico, cámara empresarial y consorcio académico.",
+  "currency": {
+    "name": "Euros",
+    "symbol": "EUR",
+    "unit_label": "euros",
+    "exchange_scale_vs_silver": 10.0
+  },
+  "calendar": {
+    "ticks_per_day": 96,
+    "days_per_year": 365,
+    "start_year": 2026,
+    "year_suffix": "",
+    "era_label": "Era Contemporánea"
+  },
+  "factions": {
+    "sindicato_tecnico": {
+      "id": "sindicato_tecnico",
+      "name": "Sindicato de Técnicos y Trabajadores Urbanos",
+      "icon": "🔧",
+      "priorities": [
+        "precios_justos",
+        "impuestos_bajos",
+        "subsidio_escasez",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.12,
+      "role_keywords": [
+        "técnic",
+        "tecnic",
+        "operari",
+        "sindical",
+        "electric",
+        "mecánic",
+        "mecanic",
+        "enfermer",
+        "conductor"
+      ],
+      "is_default": true
+    },
+    "camara_empresarial": {
+      "id": "camara_empresarial",
+      "name": "Cámara Empresarial y Logística Portuaria",
+      "icon": "📈",
+      "priorities": [
+        "libre_precio",
+        "tesoreria_solida",
+        "aranceles",
+        "contratos"
+      ],
+      "preferred_tax_max": 0.16,
+      "role_keywords": [
+        "emprendedor",
+        "empresari",
+        "financier",
+        "logístic",
+        "logistic",
+        "gerente",
+        "inversor",
+        "comercial"
+      ],
+      "biome_defaults": [
+        "puerto_logistico"
+      ]
+    },
+    "ayuntamiento_civico": {
+      "id": "ayuntamiento_civico",
+      "name": "Ayuntamiento Cívico y Protección Civil",
+      "icon": "🏙️",
+      "priorities": [
+        "orden",
+        "tesoreria_solida",
+        "boicot_estafadores",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.18,
+      "role_keywords": [
+        "concejal",
+        "alcald",
+        "inspector",
+        "polic",
+        "protección",
+        "proteccion",
+        "urbanist",
+        "arquitect"
+      ]
+    },
+    "consorcio_academico": {
+      "id": "consorcio_academico",
+      "name": "Consorcio Universitario y Laboratorios Abiertos",
+      "icon": "🔬",
+      "priorities": [
+        "solidaridad",
+        "subsidio_escasez",
+        "libertad",
+        "obras_comunales"
+      ],
+      "preferred_tax_max": 0.14,
+      "role_keywords": [
+        "investigador",
+        "científic",
+        "cientific",
+        "ingenier",
+        "médic",
+        "medic",
+        "periodist",
+        "profesor",
+        "datos"
+      ]
+    }
+  },
+  "institutions": [
+    {
+      "id": "inst_campus_lab",
+      "name": "Laboratorio Abierto del Campus",
+      "kind": "research_center",
+      "location_id": "laboratorio_campus"
+    },
+    {
+      "id": "inst_hemeroteca_digital",
+      "name": "Archivo y Hemeroteca Cívica",
+      "kind": "archive",
+      "location_id": "biblioteca_civica"
+    },
+    {
+      "id": "inst_ayuntamiento",
+      "name": "Ayuntamiento de Metrópolis Nova",
+      "kind": "council",
+      "location_id": "ayuntamiento_central"
+    }
+  ],
+  "professions": [
+    {
+      "id": "ingeniera_materiales",
+      "name": "Ingeniera de Materiales",
+      "base_income": 15.0
+    },
+    {
+      "id": "medica_clinica",
+      "name": "Médica de Atención Primaria",
+      "base_income": 14.0
+    },
+    {
+      "id": "tecnico_energetico",
+      "name": "Técnico de Redes Eléctricas",
+      "base_income": 12.0
+    },
+    {
+      "id": "periodista",
+      "name": "Periodista de Investigación",
+      "base_income": 11.0
+    },
+    {
+      "id": "gerente_logistica",
+      "name": "Gerente de Logística Portuaria",
+      "base_income": 16.0
+    }
+  ],
+  "starting_technologies": {
+    "materials": [
+      "acero_inoxidable",
+      "silicio_puro",
+      "cobre",
+      "polimero_compuesto",
+      "litio",
+      "vidrio_borosilicato",
+      "arcilla",
+      "arena_silice",
+      "agua",
+      "grafito"
+    ],
+    "energy_sources": [
+      "red_electrica",
+      "panel_solar",
+      "bateria_litio",
+      "turbina_hidraulica"
+    ],
+    "mechanisms": [
+      "motor_electrico",
+      "microcontrolador",
+      "sensor_termico",
+      "prensa_hidraulica",
+      "horno_induccion",
+      "engranaje_precision"
+    ],
+    "processes": [
+      "mecanizar_cnc",
+      "sinterizar",
+      "ensamblar_circuito",
+      "destilar_fraccionado",
+      "analizar_espectro",
+      "mezclar"
+    ]
+  },
+  "communication_mobility": {
+    "channels": [
+      "oral",
+      "red_digital",
+      "prensa_local",
+      "publicacion_cientifica_abierta"
+    ],
+    "modes": [
+      "metro_urbano",
+      "vehiculo_electrico",
+      "ferrocarril",
+      "buque_portacontenedores"
+    ],
+    "diffusion_speed_multiplier": 2.4
+  },
+  "social_norms": {
+    "property_regime": "propiedad_privada_y_servicios_publicos",
+    "governance_form": "consejo_municipal_abierto",
+    "apprenticeship_required": false,
+    "inheritance_regime": "equal_split"
+  },
+  "lexicon": {
+    "world_name": "Metrópolis Nova",
+    "settlement_name": "Distrito Central",
+    "assembly_label": "Pleno Municipal",
+    "courtesy_titles": [
+      "Dra.",
+      "Dr.",
+      "Ing.",
+      "Sr.",
+      "Sra."
+    ],
+    "document_medium": "repositorio digital"
+  },
+  "environmental_risks": {
+    "severe_weathers": [
+      "tormenta",
+      "ola_calor",
+      "viento_fuerte"
+    ],
+    "endemic_ailments": [
+      "gripe_estacional",
+      "estres_termico_urbano"
+    ]
+  },
+  "compatible_transitions": {
+    "future_2500": {
+      "mode": "transition_rule",
+      "requires_conditions": [
+        "technical_capacity",
+        "economic_capacity",
+        "institutional_capacity",
+        "diffusion_reach"
+      ],
+      "faction_map": {
+        "sindicato_tecnico": "cuerpo_ingenieria_orbital",
+        "camara_empresarial": "consorcio_suministros_solares",
+        "ayuntamiento_civico": "asamblea_estacion_helios",
+        "consorcio_academico": "instituto_ciencia_abierta"
+      }
+    }
+  },
+  "economy_config": {
+    "staple_commodity_ids": [
+      "alimentos_frescos",
+      "energia_electrica"
+    ],
+    "subsidy_label": "Bono Municipal de Energía y Alimentos",
+    "tariff_label": "Tasa Logística Portuaria",
+    "base_commodities": [
+      {
+        "id": "alimentos_frescos",
+        "name": "Cesta de Alimentos Frescos",
+        "base_price": 12.0,
+        "total_stock": 55.0,
+        "daily_consumption": 11.0,
+        "origin_biome": "distrito_central"
+      },
+      {
+        "id": "energia_electrica",
+        "name": "Bloques de Energía Eléctrica Renovable",
+        "base_price": 16.0,
+        "total_stock": 45.0,
+        "daily_consumption": 10.0,
+        "origin_biome": "parque_industrial"
+      },
+      {
+        "id": "componentes_silicio",
+        "name": "Módulos de Silicio y Sensores",
+        "base_price": 42.0,
+        "total_stock": 22.0,
+        "daily_consumption": 3.0,
+        "origin_biome": "campus_cientifico"
+      },
+      {
+        "id": "acero_estructural",
+        "name": "Acero Inoxidable y Polímeros",
+        "base_price": 28.0,
+        "total_stock": 30.0,
+        "daily_consumption": 5.0,
+        "origin_biome": "parque_industrial"
+      },
+      {
+        "id": "suministros_logisticos",
+        "name": "Contenedores de Suministro Intermodal",
+        "base_price": 20.0,
+        "total_stock": 35.0,
+        "daily_consumption": 6.0,
+        "origin_biome": "puerto_logistico"
+      }
+    ]
+  }
+}

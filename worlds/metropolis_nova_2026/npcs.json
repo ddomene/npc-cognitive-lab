@@ -1,0 +1,162 @@
+[
+  {
+    "name": "Dra. Elena Rivas",
+    "age": 38,
+    "gender": "Femenino",
+    "role": "Ingeniera de Materiales e Investigadora",
+    "residence_id": "residencia_campus",
+    "workplace_id": "laboratorio_campus",
+    "hobby": "Estudiar física de materiales y lectura científica",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.45,
+      "arousal": 0.48,
+      "dominance": 0.7
+    },
+    "family_name": "Rivas"
+  },
+  {
+    "name": "Javier Ortiz",
+    "age": 41,
+    "gender": "Masculino",
+    "role": "Técnico Industrial y Sindicalista",
+    "residence_id": "residencia_obrera",
+    "workplace_id": "planta_prototipos",
+    "hobby": "Fabricar prototipos mecánicos en taller",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.38,
+      "arousal": 0.45,
+      "dominance": 0.65
+    },
+    "family_name": "Ortiz"
+  },
+  {
+    "name": "Marta Soler",
+    "age": 46,
+    "gender": "Femenino",
+    "role": "Concejala de Urbanismo",
+    "residence_id": "residencia_centro",
+    "workplace_id": "ayuntamiento_central",
+    "hobby": "Debate cívico y planificación comunitaria",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.35,
+      "arousal": 0.42,
+      "dominance": 0.8
+    },
+    "family_name": "Soler"
+  },
+  {
+    "name": "Sofía Pardo",
+    "age": 36,
+    "gender": "Femenino",
+    "role": "Gerente de Logística y Emprendedora",
+    "residence_id": "residencia_centro",
+    "workplace_id": "centro_logistico",
+    "hobby": "Analizar mercados y rutas marítimas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.42,
+      "arousal": 0.55,
+      "dominance": 0.76
+    },
+    "family_name": "Pardo"
+  },
+  {
+    "name": "Clara Vega",
+    "age": 33,
+    "gender": "Femenino",
+    "role": "Periodista de Investigación y Archivista",
+    "residence_id": "residencia_campus",
+    "workplace_id": "biblioteca_civica",
+    "hobby": "Escribir crónicas y contrastar fuentes",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.44,
+      "arousal": 0.5,
+      "dominance": 0.62
+    },
+    "family_name": "Vega"
+  },
+  {
+    "name": "Dra. Nadia Benítez",
+    "age": 39,
+    "gender": "Femenino",
+    "role": "Médica de Atención Primaria",
+    "residence_id": "residencia_centro",
+    "workplace_id": "clinica_urbana",
+    "hobby": "Botánica urbana y medicina preventiva",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.4,
+      "arousal": 0.4,
+      "dominance": 0.66
+    },
+    "family_name": "Benítez"
+  },
+  {
+    "name": "Hugo Méndez",
+    "age": 29,
+    "gender": "Masculino",
+    "role": "Operario de Servicios y Hostelería",
+    "residence_id": "residencia_obrera",
+    "workplace_id": "cafe_central",
+    "hobby": "Música en directo y tertulia",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.55,
+      "arousal": 0.5,
+      "dominance": 0.52
+    },
+    "family_name": "Méndez"
+  },
+  {
+    "name": "Lucas Rivas",
+    "age": 21,
+    "gender": "Masculino",
+    "role": "Investigador Junior de Datos",
+    "residence_id": "residencia_campus",
+    "workplace_id": "laboratorio_campus",
+    "hobby": "Programación y astronomía",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.5,
+      "arousal": 0.52,
+      "dominance": 0.45
+    },
+    "family_name": "Rivas"
+  },
+  {
+    "name": "Inspector Raúl Mora",
+    "age": 44,
+    "gender": "Masculino",
+    "role": "Inspector de Protección Civil",
+    "residence_id": "residencia_centro",
+    "workplace_id": "ayuntamiento_central",
+    "hobby": "Senderismo y vigilancia urbana",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.28,
+      "arousal": 0.52,
+      "dominance": 0.74
+    },
+    "family_name": "Mora"
+  },
+  {
+    "name": "Irene Ortiz",
+    "age": 24,
+    "gender": "Femenino",
+    "role": "Técnica de Redes Eléctricas",
+    "residence_id": "residencia_obrera",
+    "workplace_id": "planta_prototipos",
+    "hobby": "Energía solar y carpintería",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.46,
+      "arousal": 0.46,
+      "dominance": 0.58
+    },
+    "family_name": "Ortiz"
+  }
+]

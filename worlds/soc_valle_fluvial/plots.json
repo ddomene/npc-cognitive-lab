@@ -1,0 +1,32 @@
+[
+  {
+    "id": "solar_noria_doble",
+    "name": "Solar de la Noria de Doble Caudal",
+    "region": "ribera_canales",
+    "area_m2": 130,
+    "required_wood": 70,
+    "required_stone": 45,
+    "cost_silver": 90.0,
+    "description": "Emplazamiento hidráulico para duplicar la capacidad de molienda."
+  },
+  {
+    "id": "solar_granero_seco",
+    "name": "Solar del Granero Ventilado",
+    "region": "vegas_cereal",
+    "area_m2": 150,
+    "required_wood": 65,
+    "required_stone": 50,
+    "cost_silver": 80.0,
+    "description": "Almacén elevado contra humedades y sequías."
+  },
+  {
+    "id": "solar_invernadero_vidrio",
+    "name": "Solar del Vivero Acristalado",
+    "region": "huertas_terrazas",
+    "area_m2": 90,
+    "required_wood": 45,
+    "required_stone": 30,
+    "cost_silver": 70.0,
+    "description": "Banco de aclimatación de especies nuevas."
+  }
+]

@@ -1,0 +1,1004 @@
+{
+  "biomes": [
+    {
+      "id": "valle",
+      "name": "Poblado del Valle (Oakhaven)",
+      "short_name": "Valle de Oakhaven",
+      "bioma": "Pradera y colinas templadas",
+      "icon": "🌿",
+      "coords_2d": {
+        "x": 460,
+        "y": 340
+      },
+      "color": "#10b981",
+      "description": "Centro neurálgico del valle; praderas templadas, molinos y taberna comunal.",
+      "refuge_location_id": "taberna_el_roble",
+      "refuge_name": "Taberna El Roble",
+      "leisure_location_id": "taberna_el_roble",
+      "terrain_type": "pradera_templada",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "bosque",
+        "cantera",
+        "granja",
+        "lago"
+      ]
+    },
+    {
+      "id": "cantera",
+      "name": "Cantera y Minas de Peña Gris",
+      "short_name": "Peña Gris",
+      "bioma": "Montaña rocosa y granito",
+      "icon": "⛏️",
+      "coords_2d": {
+        "x": 420,
+        "y": 210
+      },
+      "color": "#94a3b8",
+      "description": "Frente escarpado de granito, talleres de sillería y galerías de hierro.",
+      "refuge_location_id": "barracones_mineros",
+      "refuge_name": "Barracones de Canteros",
+      "leisure_location_id": "barracones_mineros",
+      "terrain_type": "roca_canteria",
+      "temperature_offset": -2.0,
+      "initial_weather": "parcial_nublado",
+      "climate_weights": {
+        "parcial_nublado": 30,
+        "nublado": 25,
+        "viento_fuerte": 20,
+        "despejado": 15,
+        "tormenta": 10
+      },
+      "neighbors": [
+        "montana",
+        "subterraneo",
+        "tundra",
+        "valle"
+      ]
+    },
+    {
+      "id": "granja",
+      "name": "Granja y Trigales de Tierras Altas",
+      "short_name": "Tierras Altas",
+      "bioma": "Campos de cultivo y molinos",
+      "icon": "🌾",
+      "coords_2d": {
+        "x": 700,
+        "y": 290
+      },
+      "color": "#eab308",
+      "description": "Colinas de cereal dorado, molinos de viento y pastos de mulas comunales.",
+      "refuge_location_id": "casa_thorne",
+      "refuge_name": "Caserío Familiar de los Thorne",
+      "leisure_location_id": "granja_campos",
+      "terrain_type": "cultivo_tierras_altas",
+      "temperature_offset": 1.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 40,
+        "parcial_nublado": 30,
+        "nublado": 12,
+        "viento_fuerte": 10,
+        "lluvia_suave": 8
+      },
+      "neighbors": [
+        "desierto",
+        "estepa",
+        "valle"
+      ]
+    },
+    {
+      "id": "bosque",
+      "name": "Bosque de Robles de Sombraverde",
+      "short_name": "Sombraverde",
+      "bioma": "Arboleda densa y aserraderos",
+      "icon": "🌲",
+      "coords_2d": {
+        "x": 220,
+        "y": 290
+      },
+      "color": "#059669",
+      "description": "Arboleda cerrada de tejos y robles milenarios; aserraderos y sendas de caza.",
+      "refuge_location_id": "cabana_ravenwood",
+      "refuge_name": "Cabaña Refugio de los Ravenwood",
+      "leisure_location_id": "santuario_arbol_antiguo",
+      "terrain_type": "bosque_caducifolio",
+      "temperature_offset": -1.5,
+      "initial_weather": "parcial_nublado",
+      "climate_weights": {
+        "parcial_nublado": 25,
+        "lluvia_suave": 25,
+        "niebla": 20,
+        "despejado": 20,
+        "tormenta": 10
+      },
+      "neighbors": [
+        "montana",
+        "pantano",
+        "valle"
+      ]
+    },
+    {
+      "id": "lago",
+      "name": "Río Serpenteante y Humedales de Lago Espejo",
+      "short_name": "Lago Espejo",
+      "bioma": "Humedal fluvial y orillas",
+      "icon": "💧",
+      "coords_2d": {
+        "x": 420,
+        "y": 480
+      },
+      "color": "#06b6d4",
+      "description": "Cuenca fluvial cristalina, muelles de pescadores y albercas de lirios.",
+      "refuge_location_id": "cofradia_pescadores",
+      "refuge_name": "Cofradía de Pescadores del Lago",
+      "leisure_location_id": "lago_muelle",
+      "terrain_type": "fluvial_lacustre",
+      "temperature_offset": -1.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 30,
+        "parcial_nublado": 25,
+        "niebla": 20,
+        "lluvia_suave": 15,
+        "tormenta": 10
+      },
+      "neighbors": [
+        "costa",
+        "pantano",
+        "valle"
+      ]
+    },
+    {
+      "id": "costa",
+      "name": "Costa y Ciudadela de Bahiagris",
+      "short_name": "Costa Bahiagris",
+      "bioma": "Marítimo portuario y aduanas",
+      "icon": "⚓",
+      "coords_2d": {
+        "x": 460,
+        "y": 640
+      },
+      "color": "#2563eb",
+      "description": "Puerto marítimo amurallado, lonjas de pescado, astilleros y almacenes fiscales.",
+      "refuge_location_id": "almacenes_aduaneros",
+      "refuge_name": "Almacenes Portuarios y Aduana Fiscal",
+      "leisure_location_id": "plaza_mercaderes",
+      "terrain_type": "maritimo_costero",
+      "temperature_offset": 2.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "viento_fuerte": 30,
+        "despejado": 25,
+        "parcial_nublado": 20,
+        "tormenta": 15,
+        "lluvia_suave": 10
+      },
+      "neighbors": [
+        "delta",
+        "isla",
+        "lago",
+        "volcan"
+      ]
+    },
+    {
+      "id": "montana",
+      "name": "Cumbres Nevadas y Picos de Vientofrío",
+      "short_name": "Picos de Vientofrío",
+      "bioma": "Alpino, risco y glaciares",
+      "icon": "❄️",
+      "coords_2d": {
+        "x": 300,
+        "y": 90
+      },
+      "color": "#38bdf8",
+      "description": "Cumbres alpinas de roca y hielo perpetuo; pasos de montaña peligrosos y ventisca.",
+      "refuge_location_id": "refugio_frostborn",
+      "refuge_name": "Chalet Solariego de los Frostborn",
+      "leisure_location_id": "refugio_frostborn",
+      "terrain_type": "alta_montana_glaciar",
+      "temperature_offset": -14.0,
+      "initial_weather": "nieve",
+      "climate_weights": {
+        "nieve": 45,
+        "viento_fuerte": 25,
+        "nublado": 15,
+        "parcial_nublado": 10,
+        "despejado": 5
+      },
+      "neighbors": [
+        "bosque",
+        "cantera",
+        "fiordos"
+      ]
+    },
+    {
+      "id": "pantano",
+      "name": "Ciénaga de las Nieblas y Aguasestancadas",
+      "short_name": "Ciénaga Nieblas",
+      "bioma": "Marisma sombría y turba",
+      "icon": "🌫️",
+      "coords_2d": {
+        "x": 190,
+        "y": 490
+      },
+      "color": "#65a30d",
+      "description": "Humedales pantanosos ricos en turba, juncos y niebla perpetua traicionera.",
+      "refuge_location_id": "palafito_morla",
+      "refuge_name": "Palafito Familiar de los Morla",
+      "leisure_location_id": "cenaga_muelle_turba",
+      "terrain_type": "humedal_turboso",
+      "temperature_offset": 1.5,
+      "initial_weather": "niebla",
+      "climate_weights": {
+        "niebla": 40,
+        "lluvia_suave": 25,
+        "nublado": 20,
+        "parcial_nublado": 10,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "bosque",
+        "delta",
+        "lago"
+      ]
+    },
+    {
+      "id": "desierto",
+      "name": "Dunas de Sílice y Oasis de Terracota",
+      "short_name": "Dunas de Sílice",
+      "bioma": "Árido, dunas y caravanero",
+      "icon": "🏜️",
+      "coords_2d": {
+        "x": 780,
+        "y": 390
+      },
+      "color": "#d97706",
+      "description": "Extensiones de arena dorada, hornos de vidrio soplado y oasis caravanero.",
+      "refuge_location_id": "casa_alkhatib",
+      "refuge_name": "Casa del Patio de los Al-Khatib",
+      "leisure_location_id": "oasis_caravasar",
+      "terrain_type": "arido_dunas",
+      "temperature_offset": 14.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 45,
+        "ola_calor": 30,
+        "viento_fuerte": 20,
+        "parcial_nublado": 5
+      },
+      "neighbors": [
+        "canon",
+        "granja",
+        "volcan"
+      ]
+    },
+    {
+      "id": "volcan",
+      "name": "Faldas Volcánicas y Caldera de Obsidiana",
+      "short_name": "Caldera Obsidiana",
+      "bioma": "Ígneo, basalto y fragua pesada",
+      "icon": "🌋",
+      "coords_2d": {
+        "x": 820,
+        "y": 560
+      },
+      "color": "#dc2626",
+      "description": "Rocas de basalto negro, fumarolas de azufre y fraguas de fundición pesada.",
+      "refuge_location_id": "gran_fundicion_volcan",
+      "refuge_name": "Gran Fundición de Altos Hornos",
+      "leisure_location_id": "gran_fundicion_volcan",
+      "terrain_type": "igneo_volcanico",
+      "temperature_offset": 18.0,
+      "initial_weather": "nublado",
+      "climate_weights": {
+        "ola_calor": 35,
+        "nublado": 30,
+        "viento_fuerte": 20,
+        "despejado": 15
+      },
+      "neighbors": [
+        "ceniza",
+        "costa",
+        "desierto",
+        "subterraneo"
+      ]
+    },
+    {
+      "id": "subterraneo",
+      "name": "Galerías Abisales y Cavernas de Cristal",
+      "short_name": "Galerías Abisales",
+      "bioma": "Subterráneo y bioluminiscente",
+      "icon": "💎",
+      "coords_2d": {
+        "x": 640,
+        "y": 140
+      },
+      "color": "#a855f7",
+      "description": "Cavernas de amatista luminiscente, esporas fosforescentes y ríos sin sol.",
+      "refuge_location_id": "refugio_minero_profundo",
+      "refuge_name": "Pabellón de Mineros de Profundidad",
+      "leisure_location_id": "bosque_esporas_luminosas",
+      "terrain_type": "subterraneo_cavernario",
+      "temperature_offset": -5.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 90,
+        "niebla": 10
+      },
+      "neighbors": [
+        "cantera",
+        "monolitos",
+        "volcan"
+      ]
+    },
+    {
+      "id": "isla",
+      "name": "Archipiélago de Coral y Calas del Naufragio",
+      "short_name": "Archipiélago Coral",
+      "bioma": "Insular, arrecifes y calas",
+      "icon": "🏝️",
+      "coords_2d": {
+        "x": 660,
+        "y": 650
+      },
+      "color": "#0ea5e9",
+      "description": "Islotes de arena blanca, barreras de coral y faro marítimo de ultramar.",
+      "refuge_location_id": "torre_faro_coral",
+      "refuge_name": "Torre del Faro de Coral",
+      "leisure_location_id": "torre_faro_coral",
+      "terrain_type": "insular_arrecifes",
+      "temperature_offset": 4.5,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 35,
+        "viento_fuerte": 25,
+        "parcial_nublado": 20,
+        "tormenta": 15,
+        "lluvia_suave": 5
+      },
+      "neighbors": [
+        "costa",
+        "selva"
+      ]
+    },
+    {
+      "id": "fiordos",
+      "name": "Fiordos Glaciares del Norte",
+      "short_name": "Fiordos Glaciares",
+      "bioma": "Entrantes marinos, riscos de hielo y aguas árticas",
+      "icon": "⚓",
+      "coords_2d": {
+        "x": 120,
+        "y": 100
+      },
+      "color": "#38bdf8",
+      "description": "Canales marinos encajados entre acantilados de hielo, pesca ártica y drakkars.",
+      "refuge_location_id": "puerto_fiordos",
+      "refuge_name": "Dársena de Drakkars de Viento Ártico",
+      "leisure_location_id": "puerto_fiordos",
+      "terrain_type": "fiordos_glaciares",
+      "temperature_offset": -9.5,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "nieve": 35,
+        "viento_fuerte": 30,
+        "niebla": 20,
+        "nublado": 10,
+        "despejado": 5
+      },
+      "neighbors": [
+        "montana",
+        "tundra"
+      ]
+    },
+    {
+      "id": "tundra",
+      "name": "Tundra Ártica y Taiga Boreal",
+      "short_name": "Tundra y Taiga",
+      "bioma": "Taiga de abetos, permafrost y turba polar",
+      "icon": "🌲",
+      "coords_2d": {
+        "x": 500,
+        "y": 70
+      },
+      "color": "#7dd3fc",
+      "description": "Bosques de abetos escarchados, permafrost y asentamientos de cazadores polares.",
+      "refuge_location_id": "campamento_taiga",
+      "refuge_name": "Refugio de Tramperos de la Taiga Boreal",
+      "leisure_location_id": "campamento_taiga",
+      "terrain_type": "tundra_permafrost",
+      "temperature_offset": -12.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "nieve": 40,
+        "viento_fuerte": 25,
+        "parcial_nublado": 20,
+        "despejado": 15
+      },
+      "neighbors": [
+        "cantera",
+        "fiordos",
+        "monolitos"
+      ]
+    },
+    {
+      "id": "monolitos",
+      "name": "Valle Místico de los Monolitos",
+      "short_name": "Valle Monolitos",
+      "bioma": "Menhires rúnicos, auroras boreales y fallas arcanas",
+      "icon": "🔮",
+      "coords_2d": {
+        "x": 840,
+        "y": 90
+      },
+      "color": "#8b5cf6",
+      "description": "Menhires rúnicos ancestrales, fallas de energía telúrica y cielos de auroras.",
+      "refuge_location_id": "santuario_monolitos",
+      "refuge_name": "Círculo Arcano de Menhires y Runas",
+      "leisure_location_id": "santuario_monolitos",
+      "terrain_type": "valle_monolitos_arcano",
+      "temperature_offset": -3.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "niebla": 35,
+        "parcial_nublado": 30,
+        "tormenta": 20,
+        "despejado": 15
+      },
+      "neighbors": [
+        "estepa",
+        "subterraneo",
+        "tundra"
+      ]
+    },
+    {
+      "id": "estepa",
+      "name": "Estepas de Vientolimpio",
+      "short_name": "Estepas Vientolimpio",
+      "bioma": "Pastizales ondulados, campamentos nómadas y viento continuo",
+      "icon": "🐎",
+      "coords_2d": {
+        "x": 930,
+        "y": 240
+      },
+      "color": "#a3e635",
+      "description": "Llanuras interminables de pasto, campamentos nómadas y cría de caballos veloces.",
+      "refuge_location_id": "campamento_nomada_yurtas",
+      "refuge_name": "Poblado de Yurtas de Vientolimpio",
+      "leisure_location_id": "campamento_nomada_yurtas",
+      "terrain_type": "estepa_pastizales",
+      "temperature_offset": 1.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "viento_fuerte": 45,
+        "despejado": 30,
+        "parcial_nublado": 20,
+        "lluvia_suave": 5
+      },
+      "neighbors": [
+        "canon",
+        "granja",
+        "monolitos"
+      ]
+    },
+    {
+      "id": "canon",
+      "name": "Cañón Rojo y Meseta Escarpada",
+      "short_name": "Cañón Rojo",
+      "bioma": "Desfiladeros de arenisca roja y alfarería troglodita",
+      "icon": "🏜️",
+      "coords_2d": {
+        "x": 970,
+        "y": 410
+      },
+      "color": "#ea580c",
+      "description": "Desfiladeros de arenisca roja, puentes colgantes sobre el vacío y alfarería de barro cocido.",
+      "refuge_location_id": "poblado_meseta_roja",
+      "refuge_name": "Pueblo Colgado del Cañón Rojo",
+      "leisure_location_id": "poblado_meseta_roja",
+      "terrain_type": "canon_arenisca_roja",
+      "temperature_offset": 8.5,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "despejado": 50,
+        "viento_fuerte": 25,
+        "ola_calor": 15,
+        "parcial_nublado": 10
+      },
+      "neighbors": [
+        "ceniza",
+        "desierto",
+        "estepa"
+      ]
+    },
+    {
+      "id": "ceniza",
+      "name": "Tierras Yermas de Ceniza y Basalto",
+      "short_name": "Tierras de Ceniza",
+      "bioma": "Campos de lava calcinada, fumarolas y azufre",
+      "icon": "🌋",
+      "coords_2d": {
+        "x": 980,
+        "y": 590
+      },
+      "color": "#71717a",
+      "description": "Suelo calcinado, fumarolas sulfurosas, yacimientos de obsidiana y fortín minero.",
+      "refuge_location_id": "fortaleza_basalto_ceniza",
+      "refuge_name": "Fortín de Piedra Negra y Carbonera",
+      "leisure_location_id": "fortaleza_basalto_ceniza",
+      "terrain_type": "tierras_ceniza_basalto",
+      "temperature_offset": 13.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "nublado": 40,
+        "ola_calor": 30,
+        "viento_fuerte": 20,
+        "despejado": 10
+      },
+      "neighbors": [
+        "canon",
+        "volcan"
+      ]
+    },
+    {
+      "id": "delta",
+      "name": "Manglares y Marisma del Delta Salino",
+      "short_name": "Delta Salino",
+      "bioma": "Canales de marea, raíces aéreas y palafitos salobres",
+      "icon": "🦀",
+      "coords_2d": {
+        "x": 280,
+        "y": 640
+      },
+      "color": "#0d9488",
+      "description": "Canales de marea entre raíces aéreas de manglar, pesca de cangrejos y palafitos.",
+      "refuge_location_id": "aldea_palafitos_delta",
+      "refuge_name": "Muelle Comunal de los Pescadores de Marea",
+      "leisure_location_id": "aldea_palafitos_delta",
+      "terrain_type": "manglares_delta_salino",
+      "temperature_offset": 2.5,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "lluvia_suave": 35,
+        "niebla": 30,
+        "parcial_nublado": 20,
+        "tormenta": 15
+      },
+      "neighbors": [
+        "costa",
+        "pantano",
+        "selva"
+      ]
+    },
+    {
+      "id": "selva",
+      "name": "Selva Tropical y Ruinas del Dosel",
+      "short_name": "Selva del Dosel",
+      "bioma": "Vegetación ecuatorial espesa, cascadas y templos antiguos",
+      "icon": "🌴",
+      "coords_2d": {
+        "x": 110,
+        "y": 660
+      },
+      "color": "#15803d",
+      "description": "Vegetación exuberante, templos de piedra verde devorados por lianas y cascadas.",
+      "refuge_location_id": "campamento_arqueologia_selva",
+      "refuge_name": "Avanzada de Exploradores del Dosel",
+      "leisure_location_id": "campamento_arqueologia_selva",
+      "terrain_type": "selva_tropical_dosel",
+      "temperature_offset": 6.0,
+      "initial_weather": "despejado",
+      "climate_weights": {
+        "lluvia_suave": 40,
+        "tormenta": 30,
+        "parcial_nublado": 20,
+        "despejado": 10
+      },
+      "neighbors": [
+        "delta",
+        "isla"
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "pass_valle_granja",
+      "from_biome": "valle",
+      "to_biome": "granja",
+      "name": "Camino Real del Grano",
+      "pass_type": "road",
+      "distance_km": 3.5,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "El camino de carretas está anegado por el fango y relámpagos."
+    },
+    {
+      "id": "pass_valle_cantera",
+      "from_biome": "valle",
+      "to_biome": "cantera",
+      "name": "Camino de las Carretas de Piedra",
+      "pass_type": "road",
+      "distance_km": 4.2,
+      "blocked_by": [
+        "tormenta",
+        "niebla"
+      ],
+      "hazard_narrative": "Desprendimientos de grava y visibilidad nula en la subida a la cantera."
+    },
+    {
+      "id": "pass_valle_bosque",
+      "from_biome": "valle",
+      "to_biome": "bosque",
+      "name": "Linde Fluvial de Sombraverde",
+      "pass_type": "forest_trail",
+      "distance_km": 4.0,
+      "blocked_by": [
+        "tormenta",
+        "niebla"
+      ],
+      "hazard_narrative": "Ramas caídas y niebla cerrada ocultan los hitos del sendero forestal."
+    },
+    {
+      "id": "pass_valle_lago",
+      "from_biome": "valle",
+      "to_biome": "lago",
+      "name": "Senda del Molinero del Valle",
+      "pass_type": "road",
+      "distance_km": 3.8,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Crecida del arroyo cubre el vado del camino fluvial."
+    },
+    {
+      "id": "pass_cantera_montana",
+      "from_biome": "cantera",
+      "to_biome": "montana",
+      "name": "Paso del Glaciar de Vientofrío",
+      "pass_type": "high_mountain_pass",
+      "distance_km": 6.5,
+      "blocked_by": [
+        "nieve",
+        "tormenta",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Ventisca gélida y aludes de nieve bloquean totalmente el puerto de montaña."
+    },
+    {
+      "id": "pass_bosque_montana",
+      "from_biome": "bosque",
+      "to_biome": "montana",
+      "name": "Paso Alto de las Cumbres",
+      "pass_type": "high_mountain_pass",
+      "distance_km": 7.2,
+      "blocked_by": [
+        "nieve",
+        "tormenta",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Grietas de hielo ocultas por la nevasca y viento polar intransitable."
+    },
+    {
+      "id": "pass_bosque_pantano",
+      "from_biome": "bosque",
+      "to_biome": "pantano",
+      "name": "Ruta de la Marisma Sombría",
+      "pass_type": "forest_trail",
+      "distance_km": 5.0,
+      "blocked_by": [
+        "niebla",
+        "tormenta"
+      ],
+      "hazard_narrative": "Brumas espesas desorientan a los caminantes en las pozas traicioneras."
+    },
+    {
+      "id": "pass_pantano_lago",
+      "from_biome": "pantano",
+      "to_biome": "lago",
+      "name": "Vado Cenagoso de los Juncos",
+      "pass_type": "wetland_ford",
+      "distance_km": 4.5,
+      "blocked_by": [
+        "niebla",
+        "tormenta",
+        "lluvia_suave"
+      ],
+      "hazard_narrative": "El vado fluvial se desborda y el agua cubre los postes de cruce."
+    },
+    {
+      "id": "pass_lago_costa",
+      "from_biome": "lago",
+      "to_biome": "costa",
+      "name": "Estuario Fluvial de Salazones",
+      "pass_type": "road",
+      "distance_km": 5.8,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Fuertes marejadas y viento impiden el avance de carretas hacia Bahiagris."
+    },
+    {
+      "id": "pass_costa_isla",
+      "from_biome": "costa",
+      "to_biome": "isla",
+      "name": "Ruta Náutica de Ultramar",
+      "pass_type": "maritime_channel",
+      "distance_km": 8.0,
+      "blocked_by": [
+        "tormenta",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Mar embravecida con olas de cuatro metros prohíbe el zarpe de goletas."
+    },
+    {
+      "id": "pass_costa_volcan",
+      "from_biome": "costa",
+      "to_biome": "volcan",
+      "name": "Garganta Ígnea de la Costa",
+      "pass_type": "road",
+      "distance_km": 6.2,
+      "blocked_by": [
+        "ola_calor",
+        "tormenta"
+      ],
+      "hazard_narrative": "Vaho tóxico y calor abrasador emanando de las fallas costeras."
+    },
+    {
+      "id": "pass_granja_desierto",
+      "from_biome": "granja",
+      "to_biome": "desierto",
+      "name": "Cañada Seca de los Pastores",
+      "pass_type": "road",
+      "distance_km": 6.0,
+      "blocked_by": [
+        "viento_fuerte",
+        "ola_calor"
+      ],
+      "hazard_narrative": "Tempestad violenta de arena de sílice ciega los caminos hacia el oasis."
+    },
+    {
+      "id": "pass_desierto_volcan",
+      "from_biome": "desierto",
+      "to_biome": "volcan",
+      "name": "Paso de la Escoria y Dunas",
+      "pass_type": "road",
+      "distance_km": 5.5,
+      "blocked_by": [
+        "ola_calor",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Vientos abrasadores e insolación extrema en el paso de basalto."
+    },
+    {
+      "id": "pass_cantera_subterraneo",
+      "from_biome": "cantera",
+      "to_biome": "subterraneo",
+      "name": "Boca de la Mina Abisal",
+      "pass_type": "mine_shaft",
+      "distance_km": 3.0,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Infiltración masiva de agua freática obliga a cerrar los pozos de bajada."
+    },
+    {
+      "id": "pass_volcan_subterraneo",
+      "from_biome": "volcan",
+      "to_biome": "subterraneo",
+      "name": "Conducto Magmático Extinto",
+      "pass_type": "mine_shaft",
+      "distance_km": 4.0,
+      "blocked_by": [
+        "ola_calor"
+      ],
+      "hazard_narrative": "Fumarolas sulfurosas asfixiantes en los túneles inferiores."
+    },
+    {
+      "id": "pass_montana_fiordos",
+      "from_biome": "montana",
+      "to_biome": "fiordos",
+      "name": "Paso Glaciar del Fiordo",
+      "pass_type": "high_mountain_pass",
+      "distance_km": 5.5,
+      "blocked_by": [
+        "nieve",
+        "viento_fuerte",
+        "tormenta"
+      ],
+      "hazard_narrative": "Ventiscas árticas y bloques de hielo desprendidos bloquean el paso marítimo."
+    },
+    {
+      "id": "pass_fiordos_tundra",
+      "from_biome": "fiordos",
+      "to_biome": "tundra",
+      "name": "Ruta Costera del Permafrost",
+      "pass_type": "maritime_channel",
+      "distance_km": 6.0,
+      "blocked_by": [
+        "nieve",
+        "viento_fuerte",
+        "tormenta"
+      ],
+      "hazard_narrative": "Banquisa de hielo flotante impide la navegación entre los fiordos y la taiga."
+    },
+    {
+      "id": "pass_cantera_tundra",
+      "from_biome": "cantera",
+      "to_biome": "tundra",
+      "name": "Sendero de la Taiga Blanca",
+      "pass_type": "road",
+      "distance_km": 4.8,
+      "blocked_by": [
+        "nieve",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Nieve acumulada de metro y medio corta el tránsito de carretas hacia la taiga."
+    },
+    {
+      "id": "pass_tundra_monolitos",
+      "from_biome": "tundra",
+      "to_biome": "monolitos",
+      "name": "Calzada Rúnica del Norte",
+      "pass_type": "road",
+      "distance_km": 5.2,
+      "blocked_by": [
+        "niebla",
+        "nieve"
+      ],
+      "hazard_narrative": "Ventisca blanca ciega el camino rúnico entre los bosques de abetos y los menhires."
+    },
+    {
+      "id": "pass_subterraneo_monolitos",
+      "from_biome": "subterraneo",
+      "to_biome": "monolitos",
+      "name": "Falla Arcana Subterránea",
+      "pass_type": "mine_shaft",
+      "distance_km": 3.8,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Resonancias magnéticas inestables hacen peligroso el túnel de cristal."
+    },
+    {
+      "id": "pass_granja_estepa",
+      "from_biome": "granja",
+      "to_biome": "estepa",
+      "name": "Camino Pastoril de Vientolimpio",
+      "pass_type": "road",
+      "distance_km": 4.0,
+      "blocked_by": [
+        "viento_fuerte",
+        "tormenta"
+      ],
+      "hazard_narrative": "Vendaval huracanado derriba cercados e impide el avance de monturas."
+    },
+    {
+      "id": "pass_monolitos_estepa",
+      "from_biome": "monolitos",
+      "to_biome": "estepa",
+      "name": "Rambla de los Estandartes",
+      "pass_type": "road",
+      "distance_km": 5.6,
+      "blocked_by": [
+        "viento_fuerte",
+        "niebla"
+      ],
+      "hazard_narrative": "Polvareda y niebla arremolinada desorientan a las caravanas nómadas."
+    },
+    {
+      "id": "pass_estepa_canon",
+      "from_biome": "estepa",
+      "to_biome": "canon",
+      "name": "Desfiladero de la Meseta Roja",
+      "pass_type": "high_mountain_pass",
+      "distance_km": 4.8,
+      "blocked_by": [
+        "viento_fuerte",
+        "tormenta"
+      ],
+      "hazard_narrative": "Corrientes de aire en el cañón amenazan con despeñar carretas al vacío."
+    },
+    {
+      "id": "pass_desierto_canon",
+      "from_biome": "desierto",
+      "to_biome": "canon",
+      "name": "Paso de la Garganta Escarlata",
+      "pass_type": "road",
+      "distance_km": 4.2,
+      "blocked_by": [
+        "viento_fuerte",
+        "ola_calor"
+      ],
+      "hazard_narrative": "Tempestad de polvo rojizo y bochorno cierran el acceso al cañón."
+    },
+    {
+      "id": "pass_volcan_ceniza",
+      "from_biome": "volcan",
+      "to_biome": "ceniza",
+      "name": "Ruta de la Escoria y Ceniza",
+      "pass_type": "road",
+      "distance_km": 4.5,
+      "blocked_by": [
+        "ola_calor",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Lluvia de ceniza volcánica caliente y visibilidad nula cortan el camino."
+    },
+    {
+      "id": "pass_canon_ceniza",
+      "from_biome": "canon",
+      "to_biome": "ceniza",
+      "name": "Garganta de Basalto Negro",
+      "pass_type": "high_mountain_pass",
+      "distance_km": 5.0,
+      "blocked_by": [
+        "ola_calor",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Grietas térmicas abiertas en el suelo impiden el cruce seguro."
+    },
+    {
+      "id": "pass_pantano_delta",
+      "from_biome": "pantano",
+      "to_biome": "delta",
+      "name": "Canales de los Manglares Bajos",
+      "pass_type": "wetland_ford",
+      "distance_km": 4.5,
+      "blocked_by": [
+        "niebla",
+        "tormenta",
+        "lluvia_suave"
+      ],
+      "hazard_narrative": "Pleamar y lodo profundo cubren las pasarelas de paso."
+    },
+    {
+      "id": "pass_delta_costa",
+      "from_biome": "delta",
+      "to_biome": "costa",
+      "name": "Boca del Estuario Salino",
+      "pass_type": "maritime_channel",
+      "distance_km": 3.8,
+      "blocked_by": [
+        "tormenta",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Corrientes violentas en la desembocadura impiden el cruce de barcazas."
+    },
+    {
+      "id": "pass_delta_selva",
+      "from_biome": "delta",
+      "to_biome": "selva",
+      "name": "Río de las Lianas y Selva",
+      "pass_type": "forest_trail",
+      "distance_km": 4.2,
+      "blocked_by": [
+        "tormenta",
+        "lluvia_suave"
+      ],
+      "hazard_narrative": "Crecida súbita del río selvático arrastra troncos y lodo."
+    },
+    {
+      "id": "pass_selva_isla",
+      "from_biome": "selva",
+      "to_biome": "isla",
+      "name": "Estrecho del Coral Esmeralda",
+      "pass_type": "maritime_channel",
+      "distance_km": 7.5,
+      "blocked_by": [
+        "tormenta",
+        "viento_fuerte"
+      ],
+      "hazard_narrative": "Oleaje tropical violento prohíbe el paso de canoas y faluchos."
+    }
+  ]
+}

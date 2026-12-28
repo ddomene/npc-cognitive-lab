@@ -51,10 +51,12 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
     # Respetar el anhelo existencial ÚNICO del catálogo de Aethelgard (sin sobrescribir con plantilla genérica)
     catalog_longing = str(npc_info.get("existential_longing") or "").strip()
     longing = catalog_longing or f"Ser reconocido como alguien justo y diestro en su oficio de {role}."
+    from core.era_engine import era_terms
+    world_label = era_terms(ws)["world_name"]
     dreams = [
         longing,
         f"Dedicar tiempo sereno a su afición personal: {hobby}",
-        f"Honrar sus principios ({values[0]}) junto a los vecinos de Aethelgard" if values else "Vivir en una comunidad justa y próspera",
+        f"Honrar sus principios ({values[0]}) junto a los vecinos de {world_label}" if values else "Vivir en una comunidad justa y próspera",
     ]
 
     # Fobias y miedos racionales diferenciados según oficio y bioma (en vez de clonar la misma fobia a los 205 NPCs)
@@ -194,7 +196,7 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
         description=f"Protocolo de ejecución práctica de las tareas de {role}.",
         steps=["Preparar herramientas del oficio", "Evaluar calidad de materias primas", "Ejecutar la labor con esmero artesanal", "Inspeccionar el resultado final"],
         prerequisites=[f"Taller en {npc_info.get('workplace_id', 'valle')}"],
-        mastery_narrative="Décadas de experiencia acumulada en Aethelgard."
+        mastery_narrative=f"Experiencia práctica acumulada en {world_label}."
     ))
 
     # Conocimiento de partida en el Grafo Epistémico
@@ -202,7 +204,7 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
         topic=role.lower(),
         insight=f"En el oficio de {role}, el secreto reside en: {values[0] if values else 'la constancia'}.",
         provenance_type="empirical",
-        source_details={"origen": "Práctica cotidiana en Aethelgard"},
+        source_details={"origen": f"Práctica cotidiana en {world_label}"},
         confidence=0.92,
         tags=[role.lower(), "oficio", clean_name.lower()]
     )
@@ -213,11 +215,41 @@ def get_or_create_full_agent(ws, npc_name: str, active_agents: Optional[Dict[str
         sheet.institutions.factions.append(faction_id)
 
     # Crear agente cognitivo dual y registrarlo en el registro único
-    new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role)
+    new_agent = DualSystemNPC(character_sheet=sheet, name=clean_name, role=role, world_name=world_label)
+    # Acreditar herencia monetaria acumulada mientras el NPC no estaba hidratado (PFC §12.2, §15.3)
+    pending_inh = float(npc_info.pop("pending_inheritance_silver", 0.0) or 0.0)
+    if pending_inh > 0.0:
+        new_agent.sheet.inventory.silver_coins = round(new_agent.sheet.inventory.silver_coins + pending_inh, 2)
     # Sincronizar árbol genealógico real y estado civil en el Córtex (Fase 7)
     ws.kinship.sync_kinship_to_cortex(new_agent, ws.npcs, tick=ws.chronos.tick)
     ws.active_agents[clean_name] = new_agent
     registry[clean_name] = new_agent
+
+    # Sincronizar tecnologías emergentes inventadas/adoptadas en modo comprimido hacia el Córtex (v2 Bloque 6)
+    sci = getattr(ws, "science", None)
+    if sci is not None and getattr(new_agent.memory, "cortex", None):
+        for tid, tech in sci.technologies.items():
+            if tech.maturity in ("validated", "reproducible", "industrializable", "diffused") and (
+                tech.inventor_npc == clean_name or clean_name in tech.adopters
+            ):
+                sid = f"skill_{tid}"
+                if sid not in new_agent.memory.cortex.skill_library.skills:
+                    sci._deploy_technology_to_npc_and_market(ws, clean_name, tech, tick=ws.chronos.tick)
+                new_agent.memory.cortex.record_memory(
+                    modality="FACT",
+                    content=(
+                        f"{'Inventé' if tech.inventor_npc == clean_name else 'Adopté'} la tecnología "
+                        f"'{tech.name}' (v{tech.version}, estado {tech.maturity}) para producir "
+                        f"{tech.outputs.get('product_name', tech.name)}."
+                    ),
+                    tick=tech.created_tick,
+                    importance=0.80,
+                    valence=0.25,
+                    provenance="experiment" if tech.inventor_npc == clean_name else "mentorship",
+                    source_agent=tech.inventor_npc,
+                    metadata={"tech_id": tid, "version": tech.version},
+                    lazy_embed=True,
+                )
     return new_agent
 
 
@@ -302,11 +334,16 @@ def get_npc_full_brain(ws, npc_name: str, active_agents: Optional[Dict[str, Any]
                 "mastery": f"{int(esk.mastery_level * 100)}% ({esk.times_practiced} prácticas | {esk.source_origin})"
             })
 
+    fid = ws.governance.get_faction(agent.name, agent.role)
+    f_catalog = getattr(ws.governance, "factions_catalog", None) or FACTIONS_CATALOG
+    f_entry = f_catalog.get(fid) or FACTIONS_CATALOG.get(fid) or {}
+    faction_name = f_entry.get("name", fid.replace("_", " ").title())
+
     return {
         "name": agent.name,
         "family": npc_info.get("family", "Gremio Libre"),
-        "faction_id": ws.governance.get_faction(agent.name, agent.role),
-        "faction_name": FACTIONS_CATALOG[ws.governance.get_faction(agent.name, agent.role)]["name"],
+        "faction_id": fid,
+        "faction_name": faction_name,
         "role": agent.role,
         "age": agent.sheet.identity.age,
         "gender": agent.sheet.identity.gender,

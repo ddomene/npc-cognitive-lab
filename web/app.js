@@ -1,4 +1,14 @@
-// NPC Cognitive Lab (Aethelgard v40) — Motor principal de UI, simulación, chat, censo, solares, consola LLM y observatorio
+// NPC Cognitive Lab (v2 Multi-Época) — Motor principal de UI, simulación, chat, censo, solares, consola LLM y observatorio
+function _escHtml(txt) {
+  return String(txt == null ? '' : txt)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+window._escHtml = _escHtml;
+
 function updateEnvironmentalHUD(chronos) {
   if (!chronos) return;
   WORLD_DATA.chronos = chronos;
@@ -30,9 +40,6 @@ function updateEnvironmentalHUD(chronos) {
 
   const headLine = document.getElementById('sim-headline-text');
   if (headLine) headLine.textContent = chronos.environment_headline || "";
-
-  const hTick = document.getElementById('header-tick');
-  if (hTick) hTick.textContent = chronos.tick || 0;
 
   // Actualizar widgets del Observatorio Circadiano si existen
   const obsSecName = document.getElementById('obs-season-name-bar');
@@ -179,7 +186,7 @@ function appendSimulationEvent(ev) {
   }
   const div = document.createElement('div');
   div.style.cssText = 'padding: 0.2rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); display: flex; align-items: center; gap: 0.4rem;';
-  div.innerHTML = `<span style="color:var(--accent-blue);">${ev.time_str}</span> <span style="color:#e2e8f0;">${ev.message}</span>`;
+  div.innerHTML = `<span style="color:var(--accent-blue);">${_escHtml(ev.time_str)}</span> <span style="color:#e2e8f0;">${_escHtml(ev.message)}</span>`;
   feed.appendChild(div);
   feed.scrollTop = feed.scrollHeight;
 
@@ -205,7 +212,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof rebuildCartoLocationIndex === 'function') rebuildCartoLocationIndex();
     if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
     if (typeof renderCartographyMap2D === 'function') renderCartographyMap2D();
-    if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: 'valle' });
+    const initKeys = Object.keys(WORLD_DATA.spatial_biomes || {});
+    if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: initKeys[0] || 'valle' });
     renderObservatoryView();
   }, 80);
 });
@@ -221,7 +229,8 @@ function switchTab(tabId) {
   if (tabId === 'cartography-tab') {
     setTimeout(() => {
       if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
-      if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: 'valle' });
+      const initKeys = Object.keys(WORLD_DATA.spatial_biomes || {});
+    if (typeof inspectCartographyNode === 'function') inspectCartographyNode(window.selectedCartoNode || { type: 'biome', id: initKeys[0] || 'valle' });
       if (typeof renderCartographyMap2D === 'function') renderCartographyMap2D();
     }, 50);
   } else if (tabId === 'observatory-tab') {
@@ -239,18 +248,21 @@ function switchTab(tabId) {
 }
 
 async function loadWorldData(fullRefresh = true) {
-  // Sincronizar contadores de forma inmediata (soporta offline y online)
-  const locCount = WORLD_DATA.locations ? WORLD_DATA.locations.length : 160;
-  const npcCount = WORLD_DATA.npcs ? WORLD_DATA.npcs.length : 200;
-  const plotCount = WORLD_DATA.plots ? WORLD_DATA.plots.length : 100;
+  // Sincronizar contadores de forma inmediata (soporta offline y online, 1..N biomas / 0..K solares)
+  const locCount = WORLD_DATA.locations ? WORLD_DATA.locations.length : 0;
+  const npcCount = WORLD_DATA.npcs ? WORLD_DATA.npcs.length : 0;
+  const plotCount = WORLD_DATA.plots ? WORLD_DATA.plots.length : 0;
   const hLoc = document.getElementById('header-locs');
   if (hLoc) hLoc.textContent = locCount;
   const hNpc = document.getElementById('header-npcs');
   if (hNpc) hNpc.textContent = npcCount;
   const hPlot = document.getElementById('header-plots');
   if (hPlot) hPlot.textContent = plotCount;
+  const hBiomes = document.getElementById('header-biomes');
   const mapTitle = document.getElementById('map-title-badge');
-  if (mapTitle) mapTitle.textContent = `🗺️ Topología de Aethelgard (${locCount} Salas en 20 Biomas)`;
+  const initBiomesCnt = Object.keys(WORLD_DATA.spatial_biomes || {}).length;
+  if (hBiomes) hBiomes.textContent = initBiomesCnt;
+  if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${WORLD_DATA.era_name || 'Mundo Vivo'} (${locCount} Salas en ${initBiomesCnt} Biomas)`;
   if (WORLD_DATA.chronos) updateEnvironmentalHUD(WORLD_DATA.chronos);
 
   if (isOnlineServer) {
@@ -258,36 +270,56 @@ async function loadWorldData(fullRefresh = true) {
       const res = await fetch('/api/world');
       if (res.ok) {
         const data = await res.json();
-        WORLD_DATA.locations = data.locations;
-        WORLD_DATA.plots = data.buildable_plots;
-        const liveLocs = data.total_locations || data.locations.length;
+        WORLD_DATA.locations = data.locations || [];
+        WORLD_DATA.plots = data.buildable_plots || [];
+        WORLD_DATA.world_name = data.world_name || WORLD_DATA.world_name;
+        WORLD_DATA.era_id = data.era_id || WORLD_DATA.era_id;
+        WORLD_DATA.era_name = data.era_name || WORLD_DATA.era_name;
+        WORLD_DATA.scenario_id = data.scenario_id || WORLD_DATA.scenario_id;
+        WORLD_DATA.hub_biome_id = data.hub_biome_id || WORLD_DATA.hub_biome_id;
+        WORLD_DATA.currency = data.currency || WORLD_DATA.currency;
+        if (!WORLD_DATA.locations.some(l => l.id === currentLocationId)) {
+          currentLocationId = data.default_location_id || (WORLD_DATA.locations[0] && WORLD_DATA.locations[0].id) || '';
+          lastRenderedChatLocId = null;
+        }
+        const liveLocs = data.total_locations ?? WORLD_DATA.locations.length;
+        const liveBiomesCnt = data.total_biomes ?? (Array.isArray(data.regions) ? data.regions.length : Object.keys(data.regions || {}).length);
         if (hLoc) hLoc.textContent = liveLocs;
-        if (mapTitle) mapTitle.textContent = `🗺️ Topología de Aethelgard (${liveLocs} Salas en 20 Biomas)`;
+        if (hBiomes) hBiomes.textContent = liveBiomesCnt;
+        if (mapTitle) mapTitle.textContent = `🗺️ Topología de ${data.era_name || 'Mundo Vivo'} (${liveLocs} Salas en ${liveBiomesCnt} Biomas)`;
         const hPlots = document.getElementById('header-plots');
-        if (hPlots) hPlots.textContent = data.total_plots || (data.buildable_plots ? data.buildable_plots.length : 100);
+        if (hPlots) hPlots.textContent = data.total_plots ?? WORLD_DATA.plots.length;
         if (data.chronos) updateEnvironmentalHUD(data.chronos);
       }
       const npcsRes = await fetch('/api/npcs');
       if (npcsRes.ok) {
         const nData = await npcsRes.json();
-        WORLD_DATA.npcs = nData.npcs;
-        if (hNpc) hNpc.textContent = nData.total || nData.npcs.length;
+        WORLD_DATA.npcs = nData.npcs || [];
+        if (hNpc) hNpc.textContent = nData.total ?? WORLD_DATA.npcs.length;
+        if (WORLD_DATA.npcs.length > 0 && !WORLD_DATA.npcs.some(n => n.name === selectedWhisperTarget)) {
+          selectedWhisperTarget = WORLD_DATA.npcs[0].name;
+        }
       }
       if (fullRefresh) {
         const spRes = await fetch('/api/spatial/map');
         if (spRes.ok) {
           const spData = await spRes.json();
-          if (spData.biomes) {
+          if (spData.biomes && Object.keys(spData.biomes).length > 0) {
+            const nextBiomes = {};
             Object.keys(spData.biomes).forEach(bid => {
-              const b = spData.biomes[bid];
-              if (b && b.coords && !b.coords_2d) b.coords_2d = b.coords;
-              WORLD_DATA.spatial_biomes[bid] = Object.assign({}, WORLD_DATA.spatial_biomes[bid] || {}, b);
+              const b = Object.assign({}, spData.biomes[bid]);
+              if (b.coords && !b.coords_2d) b.coords_2d = b.coords;
+              nextBiomes[bid] = b;
             });
+            WORLD_DATA.spatial_biomes = nextBiomes;
+            const bKeys = Object.keys(nextBiomes);
+            if (hBiomes) hBiomes.textContent = bKeys.length;
+            if (!window.selectedCartoNode || (window.selectedCartoNode.type === 'biome' && !nextBiomes[window.selectedCartoNode.id])) {
+              window.selectedCartoNode = { type: 'biome', id: spData.hub_biome_id || bKeys[0] };
+            }
           }
-          if (Array.isArray(spData.passes) && spData.passes.length > 0) {
-            const existingById = {};
-            (WORLD_DATA.spatial_passes || []).forEach(p => { existingById[p.id] = p; });
-            WORLD_DATA.spatial_passes = spData.passes.map(p => Object.assign({}, existingById[p.id] || {}, p));
+          if (Array.isArray(spData.passes)) {
+            WORLD_DATA.spatial_passes = spData.passes.map(p => Object.assign({}, p));
           }
         }
       }
@@ -295,12 +327,82 @@ async function loadWorldData(fullRefresh = true) {
       console.warn("Fallback to simulated world data:", e);
     }
   }
+  syncDynamicBiomeSelectors();
   if (typeof rebuildCartoLocationIndex === 'function') rebuildCartoLocationIndex();
   if (typeof updateCartoPassesPanel === 'function') updateCartoPassesPanel();
+  if (typeof populateLabNPCSelector === 'function') populateLabNPCSelector(true);
   populateProfilerSelect();
   renderMapLocations();
   renderCensusTable();
+  renderPlots();
   updateCurrentLocationUI();
+  const cartoTab = document.getElementById('cartography-tab');
+  if (cartoTab && cartoTab.classList.contains('active') && typeof renderCartographyMap2D === 'function') {
+    renderCartographyMap2D();
+  }
+}
+
+function syncDynamicBiomeSelectors() {
+  const biomes = Object.values(WORLD_DATA.spatial_biomes || {});
+  const plots = WORLD_DATA.plots || [];
+  const locs = WORLD_DATA.locations || [];
+  const npcs = WORLD_DATA.npcs || [];
+  const bCnt = biomes.length;
+
+  const brandTitle = document.getElementById('brand-title');
+  if (brandTitle && WORLD_DATA.world_name) {
+    brandTitle.textContent = String(WORLD_DATA.world_name).split('[')[0].trim().toUpperCase().slice(0, 32);
+  }
+  const brandSub = document.getElementById('brand-subtitle');
+  if (brandSub) {
+    brandSub.textContent = `NPC Cognitive Lab v2 • ${bCnt} Biomas • ${locs.length} Salas • ${plots.length} Solares • ${npcs.length} NPCs`;
+  }
+  const censusBtn = document.getElementById('tab-btn-census');
+  if (censusBtn) censusBtn.textContent = `👥 Censo de ${npcs.length} NPCs`;
+  const obsTitle = document.getElementById('obs-microclimates-title');
+  if (obsTitle) obsTitle.textContent = `🌦️ Matriz de Microclimas Espaciales (${bCnt} Biomas)`;
+  const simTitle = document.getElementById('sim-telemetry-title');
+  if (simTitle) simTitle.textContent = `📡 Canal de Telemetría y Actividad Autónoma en Vivo (${npcs.length} NPCs):`;
+  const plotsTitle = document.getElementById('plots-section-title');
+  if (plotsTitle) plotsTitle.textContent = `🔨 Solares Edificables (${plots.length} Parcelas en ${bCnt} Biomas)`;
+
+  // 1. Filtro dinámico de solares por bioma (funciona con 1..N biomas y 0..K solares)
+  const plotFilter = document.getElementById('plot-region-filter');
+  if (plotFilter) {
+    const prevVal = plotFilter.value || 'all';
+    const plotsByRegion = {};
+    plots.forEach(p => { plotsByRegion[p.region] = (plotsByRegion[p.region] || 0) + 1; });
+    plotFilter.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = `🌐 Todos los Biomas (${bCnt}) — ${plots.length} Solares`;
+    plotFilter.appendChild(allOpt);
+    biomes.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = `${b.icon || '🗺️'} ${b.short_name || b.name} (${plotsByRegion[b.id] || 0})`;
+      plotFilter.appendChild(opt);
+    });
+    plotFilter.value = (prevVal === 'all' || biomes.some(b => b.id === prevVal)) ? prevVal : 'all';
+  }
+
+  // 2. Selector dinámico de salto de cámara cartográfica (1..N biomas)
+  const cartoJump = document.getElementById('carto-jump-biome');
+  if (cartoJump) {
+    const prevJump = cartoJump.value || 'fit';
+    cartoJump.innerHTML = '';
+    const fitOpt = document.createElement('option');
+    fitOpt.value = 'fit';
+    fitOpt.textContent = `🌐 Atlas Completo (${bCnt} Biomas)`;
+    cartoJump.appendChild(fitOpt);
+    biomes.forEach((b, idx) => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = `${b.icon || '🗺️'} ${idx + 1}. ${b.short_name || b.name}`;
+      cartoJump.appendChild(opt);
+    });
+    cartoJump.value = (prevJump === 'fit' || biomes.some(b => b.id === prevJump)) ? prevJump : 'fit';
+  }
 }
 
 function renderMapLocations() {
@@ -317,24 +419,25 @@ function renderMapLocations() {
     const locsInBiome = locations.filter(l => l.region === b.id);
     const bw = biomesWeathers[b.id] || { weather_icon: '☀️', weather_name: 'Despejado', temperature: 16.0 };
 
+    const safeBid = _escHtml(b.id);
     const section = document.createElement('div');
     section.className = 'biome-section';
     section.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:0.35rem; flex-wrap:wrap; gap:0.5rem;">
         <div class="biome-title" style="margin-bottom:0; font-size:0.95rem; display:flex; align-items:center; gap:0.5rem;">
-          <span>${b.icon} ${idx+1}. ${b.name}</span>
+          <span>${_escHtml(b.icon)} ${idx+1}. ${_escHtml(b.name)}</span>
           <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono); font-weight:400;">(${locsInBiome.length} Salas)</span>
         </div>
         <div style="font-family:var(--font-mono); font-size:0.75rem; display:flex; align-items:center; gap:0.65rem;">
-          <span style="color:#cbd5e1;">${bw.weather_icon} ${bw.weather_name}</span>
-          <strong style="color:${bw.temperature < 0 ? '#38bdf8' : (bw.temperature > 28 ? '#f87171' : '#34d399')};">${bw.temperature > 0 ? '+' : ''}${bw.temperature.toFixed(1)}°C</strong>
+          <span style="color:#cbd5e1;">${_escHtml(bw.weather_icon)} ${_escHtml(bw.weather_name)}</span>
+          <strong style="color:${bw.temperature < 0 ? '#38bdf8' : (bw.temperature > 28 ? '#f87171' : '#34d399')};">${bw.temperature > 0 ? '+' : ''}${Number(bw.temperature || 0).toFixed(1)}°C</strong>
         </div>
       </div>
-      <div class="locations-grid" id="grid-${b.id}" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:0.75rem;"></div>
+      <div class="locations-grid" id="grid-${safeBid}" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:0.75rem;"></div>
     `;
     container.appendChild(section);
 
-    const grid = section.querySelector(`#grid-${b.id}`);
+    const grid = section.querySelector('.locations-grid');
     locsInBiome.forEach(loc => {
       const box = document.createElement('div');
       box.className = `location-box ${loc.id === currentLocationId ? 'active' : ''}`;
@@ -347,10 +450,10 @@ function renderMapLocations() {
       box.innerHTML = `
         <div>
           <div class="loc-header">
-            <span class="loc-name">${loc.name}</span>
+            <span class="loc-name">${_escHtml(loc.name)}</span>
             <span class="loc-tag ${tagClass}">${tagLabel}</span>
           </div>
-          <div class="loc-desc">${loc.description}</div>
+          <div class="loc-desc">${_escHtml(loc.description)}</div>
         </div>
         <div class="loc-occupants">
           ${occupantsCount > 0 ? `👥 ${occupantsCount} NPCs presentes` : '<span style="color:#64748b;">(Vacío)</span>'}
@@ -528,7 +631,7 @@ function renderLocationAtmosphereAndAcoustics(loc) {
   const occupants = loc.occupants || [];
   const isNight = WORLD_DATA.chronos ? WORLD_DATA.chronos.is_night : false;
   const occNote = occupants.length > 0 
-    ? `Personas presentes en la sala: <strong>${occupants.join(', ')}</strong>.` 
+    ? `Personas presentes en la sala: <strong>${occupants.map(_escHtml).join(', ')}</strong>.` 
     : (isNight 
         ? 'No hay ningún habitante en la estancia en este momento; el establecimiento está cerrado y los vecinos descansan en sus hogares.' 
         : 'No hay ningún habitante en la estancia en este momento.');
@@ -537,11 +640,11 @@ function renderLocationAtmosphereAndAcoustics(loc) {
     <div class="msg-bubble msg-npc">
       <div class="msg-meta">
         <span>SISTEMA DE MUNDO VIVO</span>
-        <span>Acústica & Entorno — ${loc.name}</span>
+        <span>Acústica & Entorno — ${_escHtml(loc.name)}</span>
       </div>
-      <span class="stage-dir">(${acoustics})</span>
+      <span class="stage-dir">(${_escHtml(acoustics)})</span>
       <div class="speech-text">
-        Has entrado en <strong>${loc.name}</strong> (${typeLabel}).${ownerNote} ${loc.description} 
+        Has entrado en <strong>${_escHtml(loc.name)}</strong> (${_escHtml(typeLabel)}).${_escHtml(ownerNote)} ${_escHtml(loc.description)} 
         <div style="margin-top:0.35rem; font-size:0.8rem; color:var(--accent-blue);">${occNote}</div>
         <div style="margin-top:0.35rem; font-size:0.75rem; color:var(--text-muted); font-style:italic;">Puedes hablar en voz alta con <code>/say</code> para que te escuchen todos en la sala o seleccionar a un vecino para susurrarle en privado.</div>
       </div>
@@ -601,9 +704,9 @@ function updateCurrentLocationUI() {
         chip.innerHTML = `
           <div style="display:flex; align-items:center; gap:0.45rem;">
             <div style="width:24px; height:24px; flex-shrink:0;">${chipAvatar}</div>
-            <strong>${nObj.name}</strong>
+            <strong>${_escHtml(nObj.name)}</strong>
           </div>
-          <span style="font-size:0.7rem; color:var(--text-muted);">${nObj.role}</span>
+          <span style="font-size:0.7rem; color:var(--text-muted);">${_escHtml(nObj.role)}</span>
         `;
         listEl.appendChild(chip);
       }
@@ -617,8 +720,8 @@ function updateCurrentLocationUI() {
           <div style="display:flex; align-items:center; gap:0.5rem;">
             <div style="width:28px; height:28px; flex-shrink:0;">${itemAvatar}</div>
             <div class="npc-chat-info">
-              <span class="npc-chat-name">${nObj.name}</span>
-              <span class="npc-chat-role">${nObj.role}</span>
+              <span class="npc-chat-name">${_escHtml(nObj.name)}</span>
+              <span class="npc-chat-role">${_escHtml(nObj.role)}</span>
             </div>
           </div>
           <span style="font-size:0.68rem; color:var(--accent-blue);">Susurrar →</span>
@@ -655,8 +758,8 @@ async function sendChatMessage() {
   const uBubble = document.createElement('div');
   uBubble.className = 'msg-bubble msg-user';
   uBubble.innerHTML = `
-    <div style="font-size:0.7rem; opacity:0.85; margin-bottom:0.25rem;">TÚ (${currentChatMode === 'say' ? 'En voz alta' : `Susurro a ${selectedWhisperTarget}`})</div>
-    <div>${text}</div>
+    <div style="font-size:0.7rem; opacity:0.85; margin-bottom:0.25rem;">TÚ (${currentChatMode === 'say' ? 'En voz alta' : `Susurro a ${_escHtml(selectedWhisperTarget)}`})</div>
+    <div>${_escHtml(text)}</div>
   `;
   stream.appendChild(uBubble);
 
@@ -1002,13 +1105,13 @@ function appendNPCResponse(name, role, stage, speech, turnRole = 'primary_speake
         <div style="width:32px; height:32px; border-radius:50%; overflow:hidden; border:1px solid var(--border-color); flex-shrink:0; box-shadow:0 0 8px rgba(56,189,248,0.25); background:#0f172a;">
           ${avatarSvg}
         </div>
-        <span><strong>${name}</strong> (${role})</span>
+        <span><strong>${_escHtml(name)}</strong> (${_escHtml(role)})</span>
         ${roleBadge}
       </div>
-      <span style="color:var(--text-muted); font-size:0.68rem; font-family:var(--font-mono);">${engineBadge}</span>
+      <span style="color:var(--text-muted); font-size:0.68rem; font-family:var(--font-mono);">${_escHtml(engineBadge)}</span>
     </div>
-    <span class="stage-dir">${stage.startsWith('(') ? stage : `(${stage})`}</span>
-    <div class="speech-text">"${speech}"</div>
+    <span class="stage-dir">${_escHtml(stage.startsWith('(') ? stage : `(${stage})`)}</span>
+    <div class="speech-text">"${_escHtml(speech)}"</div>
   `;
   stream.appendChild(b);
   stream.scrollTop = stream.scrollHeight;
@@ -1018,7 +1121,7 @@ function appendAmbientReactions(ambientList) {
   const stream = document.getElementById('chat-stream');
   const ambBox = document.createElement('div');
   ambBox.style.cssText = 'background:rgba(255,255,255,0.02); border-left:2px solid var(--border-color); padding:0.5rem 0.85rem; margin:0.4rem 0 0.8rem 0; border-radius:4px; font-size:0.75rem; color:var(--text-muted); font-style:italic;';
-  const itemsHtml = ambientList.map(a => `<div style="margin-top:0.25rem;">• <strong>${a.npc}</strong> (${a.role}): ${a.stage_direction}</div>`).join('');
+  const itemsHtml = ambientList.map(a => `<div style="margin-top:0.25rem;">• <strong>${_escHtml(a.npc)}</strong> (${_escHtml(a.role)}): ${_escHtml(a.stage_direction)}</div>`).join('');
   ambBox.innerHTML = `
     <div style="font-style:normal; font-weight:600; color:var(--accent-blue); font-size:0.7rem; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.2rem;">Acciones Ambientales de Fondo en la Sala:</div>
     ${itemsHtml}
@@ -1037,10 +1140,10 @@ function appendEmptyRoomEcho(locName, echoText) {
   b.innerHTML = `
     <div class="msg-meta">
       <span style="color: var(--accent-gold); font-size: 0.72rem; font-family: var(--font-mono);">🌙 SALA EN REPOSO • SIN HABITANTES</span>
-      <span style="color: var(--text-muted); font-size: 0.68rem; font-family: var(--font-mono);">${timeStr}</span>
+      <span style="color: var(--text-muted); font-size: 0.68rem; font-family: var(--font-mono);">${_escHtml(timeStr)}</span>
     </div>
     <div style="font-style: italic; color: #94a3b8; font-size: 0.82rem; line-height: 1.5; margin-top: 0.35rem;">
-      ${echoText}
+      ${_escHtml(echoText)}
     </div>
   `;
   stream.appendChild(b);
@@ -1141,11 +1244,11 @@ function renderProfilerUI(t) {
   Object.values(t.layer_breakdown || {}).forEach(l => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><strong>${l.layer_name}</strong></td>
-      <td style="font-family:var(--font-mono);">${l.item_count}</td>
-      <td style="font-family:var(--font-mono);">${l.raw_bytes} B</td>
-      <td style="font-family:var(--font-mono); color:var(--accent-blue);">~${l.estimated_tokens}</td>
-      <td style="color:var(--text-muted); font-size:0.75rem;">${l.summary_description}</td>
+      <td><strong>${_escHtml(l.layer_name)}</strong></td>
+      <td style="font-family:var(--font-mono);">${Number(l.item_count || 0)}</td>
+      <td style="font-family:var(--font-mono);">${Number(l.raw_bytes || 0)} B</td>
+      <td style="font-family:var(--font-mono); color:var(--accent-blue);">~${Number(l.estimated_tokens || 0)}</td>
+      <td style="color:var(--text-muted); font-size:0.75rem;">${_escHtml(l.summary_description)}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1199,22 +1302,23 @@ let currentModalNPC = 'Bruno';
     tr.style.cursor = 'pointer';
     tr.onclick = () => openNPCBrainModal(n.name);
     const avSvg = getNPCAvatarSVG(n, 28);
+    const safeNameAttr = _escHtml(n.name);
     tr.innerHTML = `
       <td>
         <div style="display:flex; align-items:center; gap:0.5rem;">
           <div style="width:28px; height:28px; flex-shrink:0; border-radius:50%; overflow:hidden; border:1px solid var(--border-color);">${avSvg}</div>
-          <strong style="color:var(--accent-blue);">🔍 ${n.name}</strong>
+          <strong style="color:var(--accent-blue);">🔍 ${safeNameAttr}</strong>
         </div>
       </td>
-      <td><span style="font-size:0.75rem; background:rgba(168,85,247,0.15); color:#c084fc; padding:2px 6px; border-radius:4px; font-family:var(--font-mono);">${familyText}</span></td>
-      <td style="color:var(--accent-gold); font-weight:500;">${n.role}</td>
-      <td style="font-family:var(--font-mono); font-size:0.75rem;">${n.age || 35}a</td>
-      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:#38bdf8;">🏠 ${n.residence_id}</span></td>
-      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${n.current_location}</span></td>
-      <td style="font-size:0.75rem; color:var(--text-muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${n.hobby || 'Artesanía'}</td>
+      <td><span style="font-size:0.75rem; background:rgba(168,85,247,0.15); color:#c084fc; padding:2px 6px; border-radius:4px; font-family:var(--font-mono);">${_escHtml(familyText)}</span></td>
+      <td style="color:var(--accent-gold); font-weight:500;">${_escHtml(n.role)}</td>
+      <td style="font-family:var(--font-mono); font-size:0.75rem;">${Number(n.age || 35)}a</td>
+      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:#38bdf8;">🏠 ${_escHtml(n.residence_id)}</span></td>
+      <td><span style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${_escHtml(n.current_location)}</span></td>
+      <td style="font-size:0.75rem; color:var(--text-muted); max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${_escHtml(n.hobby || 'Artesanía')}</td>
       <td style="display:flex; gap:0.4rem;">
-        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); openNPCBrainModal('${n.name}')">🧠 Ver Cerebro & Grafos</button>
-        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); selectWhisperTarget('${n.name}'); switchTab('chat-tab');">💬 Hablar</button>
+        <button class="btn btn-primary btn-sm" data-npc="${safeNameAttr}" onclick="event.stopPropagation(); openNPCBrainModal(this.getAttribute('data-npc'))">🧠 Ver Cerebro & Grafos</button>
+        <button class="btn btn-secondary btn-sm" data-npc="${safeNameAttr}" onclick="event.stopPropagation(); selectWhisperTarget(this.getAttribute('data-npc')); switchTab('chat-tab');">💬 Hablar</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -1244,15 +1348,15 @@ function renderPlots() {
     item.innerHTML = `
       <div>
         <div style="display:flex; align-items:center; gap:0.5rem;">
-          <span style="font-weight:600; font-size:0.85rem; color:#fff;">${p.name}</span>
-          <span style="font-size:0.68rem; background:rgba(56,189,248,0.12); color:#38bdf8; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${p.area_m2} m² | ${p.region.toUpperCase()}</span>
+          <span style="font-weight:600; font-size:0.85rem; color:#fff;">${_escHtml(p.name)}</span>
+          <span style="font-size:0.68rem; background:rgba(56,189,248,0.12); color:#38bdf8; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${Number(p.area_m2 || 0)} m² | ${_escHtml((p.region || '').toUpperCase())}</span>
         </div>
         <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">
-          ${p.is_constructed ? `✅ Construido: '${p.building_name}' por ${p.builder_id}` : `Madera: <strong>${p.current_wood}/${p.required_wood}</strong> | Piedra: <strong>${p.current_stone}/${p.required_stone}</strong>`}
+          ${p.is_constructed ? `✅ Construido: '${_escHtml(p.building_name)}' por ${_escHtml(p.builder_id)}` : `Madera: <strong>${Number(p.current_wood || 0)}/${Number(p.required_wood || 0)}</strong> | Piedra: <strong>${Number(p.current_stone || 0)}/${Number(p.required_stone || 0)}</strong>`}
         </div>
       </div>
       <div>
-        ${p.is_constructed ? '<span class="badge-sat badge-optimal">Edificado</span>' : `<button class="btn btn-secondary btn-sm" onclick="buildPlotPrompt('${p.id}')">🔨 Aportar +</button>`}
+        ${p.is_constructed ? '<span class="badge-sat badge-optimal">Edificado</span>' : `<button class="btn btn-secondary btn-sm" data-plot="${_escHtml(p.id)}" onclick="buildPlotPrompt(this.getAttribute('data-plot'))">🔨 Aportar +</button>`}
       </div>
     `;
     pList.appendChild(item);
@@ -1260,12 +1364,15 @@ function renderPlots() {
 
   // Market Items
   const mList = document.getElementById('market-list');
-  mList.innerHTML = `
-    <div class="plot-item-card"><div><strong>Harina Blanca</strong> (Panadería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">15.00 FB/ud</div></div>
-    <div class="plot-item-card"><div><strong>Madera de Roble</strong> (Construcción)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">10.00 FB/ud</div></div>
-    <div class="plot-item-card"><div><strong>Bloque de Granito</strong> (Cantería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">12.00 FB/ud</div></div>
-    <div class="plot-item-card"><div><strong>Mena de Hierro</strong> (Forja)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">22.50 FB/ud</div></div>
-  `;
+  const curSym = _escHtml((WORLD_DATA.currency && WORLD_DATA.currency.symbol) || 'MP');
+  if (mList) {
+    mList.innerHTML = `
+      <div class="plot-item-card"><div><strong>Harina Blanca</strong> (Panadería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">15.00 ${curSym}/ud</div></div>
+      <div class="plot-item-card"><div><strong>Madera de Roble</strong> (Construcción)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">10.00 ${curSym}/ud</div></div>
+      <div class="plot-item-card"><div><strong>Bloque de Granito</strong> (Cantería)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">12.00 ${curSym}/ud</div></div>
+      <div class="plot-item-card"><div><strong>Mena de Hierro</strong> (Forja)</div><div style="color:var(--accent-gold); font-family:var(--font-mono);">22.50 ${curSym}/ud</div></div>
+    `;
+  }
 }
 
 async function buildPlotPrompt(plotId) {
@@ -1428,14 +1535,14 @@ async function checkLLMStatus() {
           heroBadge.style.color = '#34d399';
           heroBadge.style.borderColor = '#34d399';
           heroBadge.textContent = 'En Línea';
-          box.innerHTML = `<span style="color:#34d399; font-weight:600;">✔ LM BIONIC CONECTADO:</span> Servidor respondiendo en ${st.endpoint}. Modelo activo: <strong>${st.active_model}</strong> (${st.models_count || 0} modelos detectados).`;
+          box.innerHTML = `<span style="color:#34d399; font-weight:600;">✔ LM BIONIC CONECTADO:</span> Servidor respondiendo en ${_escHtml(st.endpoint)}. Modelo activo: <strong>${_escHtml(st.active_model)}</strong> (${Number(st.models_count || 0)} modelos detectados).`;
         } else {
           dot.className = 'status-dot offline';
           txt.textContent = 'LM Bionic: Offline (Fallback)';
           heroBadge.style.color = '#f87171';
           heroBadge.style.borderColor = '#f87171';
           heroBadge.textContent = 'Modo Híbrido';
-          box.innerHTML = `<span style="color:#f87171; font-weight:600;">⚠ LM BIONIC OFFLINE:</span> ${st.reason || 'Puerto local sin respuesta.'}<br>El simulador está usando el motor heurístico determinista de respaldo (latencia < 5ms).`;
+          box.innerHTML = `<span style="color:#f87171; font-weight:600;">⚠ LM BIONIC OFFLINE:</span> ${_escHtml(st.reason || 'Puerto local sin respuesta.')}<br>El simulador está usando el motor heurístico determinista de respaldo (latencia &lt; 5ms).`;
         }
       }
     } catch (e) {
@@ -1510,7 +1617,7 @@ async function applySelectedModel() {
       });
       if (res.ok) {
         const data = await res.json();
-        box.innerHTML = `<span style="color:#34d399;">✔ Modelo Conmutado:</span> Ahora el motor de NPCs enviará sus inferencias a <strong>${data.active_model}</strong>.`;
+        box.innerHTML = `<span style="color:#34d399;">✔ Modelo Conmutado:</span> Ahora el motor de NPCs enviará sus inferencias a <strong>${_escHtml(data.active_model)}</strong>.`;
         checkLLMStatus();
         renderBenchmarkTable();
         return;
@@ -1520,7 +1627,7 @@ async function applySelectedModel() {
     }
   }
 
-  box.innerHTML = `<span style="color:#34d399;">✔ Modelo cambiado:</span> Modelo activo fijado en <strong>${selectedModel}</strong>.`;
+  box.innerHTML = `<span style="color:#34d399;">✔ Modelo cambiado:</span> Modelo activo fijado en <strong>${_escHtml(selectedModel)}</strong>.`;
   renderBenchmarkTable();
 }
 
@@ -1551,7 +1658,7 @@ async function runLiveModelBenchmark() {
 
         const outBox = document.getElementById('bm-output-container');
         outBox.style.display = 'block';
-        document.getElementById('bm-res-speech').innerHTML = `(${data.stage_direction}) &ldquo;${data.speech}&rdquo;`;
+        document.getElementById('bm-res-speech').innerHTML = `(${_escHtml(data.stage_direction)}) &ldquo;${_escHtml(data.speech)}&rdquo;`;
 
         // Actualizar tabla de benchmarks
         if (!localModelBenchmarks[selectedModel]) {
@@ -1611,11 +1718,11 @@ function renderBenchmarkTable() {
     const tr = document.createElement('tr');
     tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
     tr.innerHTML = `
-      <td style="padding: 0.6rem 0.75rem; color: ${isActive ? 'var(--accent-gold)' : 'var(--text-main)'}; font-weight: ${isActive ? '700' : '400'};">${mId}</td>
-      <td style="padding: 0.6rem 0.75rem;">${b.queries}</td>
-      <td style="padding: 0.6rem 0.75rem; color: var(--accent-blue);">${avgLat}</td>
-      <td style="padding: 0.6rem 0.75rem; color: var(--accent-green);">${avgSpeed}</td>
-      <td style="padding: 0.6rem 0.75rem;">${b.successes} / ${b.fallbacks}</td>
+      <td style="padding: 0.6rem 0.75rem; color: ${isActive ? 'var(--accent-gold)' : 'var(--text-main)'}; font-weight: ${isActive ? '700' : '400'};">${_escHtml(mId)}</td>
+      <td style="padding: 0.6rem 0.75rem;">${Number(b.queries || 0)}</td>
+      <td style="padding: 0.6rem 0.75rem; color: var(--accent-blue);">${_escHtml(avgLat)}</td>
+      <td style="padding: 0.6rem 0.75rem; color: var(--accent-green);">${_escHtml(avgSpeed)}</td>
+      <td style="padding: 0.6rem 0.75rem;">${Number(b.successes || 0)} / ${Number(b.fallbacks || 0)}</td>
       <td style="padding: 0.6rem 0.75rem; color: ${isActive ? 'var(--accent-green)' : 'var(--text-muted)'};">${isActive ? '★ Activo' : 'Disponible'}</td>
     `;
     tbody.appendChild(tr);
@@ -1735,7 +1842,7 @@ function drawSector(ctx, cx, cy, r, startH, endH, color) {
 }
 
 function renderObservatoryRadarGrid() {
-  const grid = document.getElementById('obs-weather-radar-grid');
+  const grid = document.getElementById('obs-radar-biomes-grid');
   if (!grid) return;
   grid.innerHTML = '';
 
@@ -1762,17 +1869,17 @@ function renderObservatoryRadarGrid() {
     card.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.35rem;">
         <div>
-          <strong style="color: #fff; font-size: 0.85rem;">${b.icon} ${b.short_name}</strong>
-          <div style="font-size: 0.68rem; color: var(--text-muted);">${b.name}</div>
+          <strong style="color: #fff; font-size: 0.85rem;">${_escHtml(b.icon)} ${_escHtml(b.short_name)}</strong>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">${_escHtml(b.name)}</div>
         </div>
         <span style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: ${bw.temperature < 0 ? '#38bdf8' : (bw.temperature > 28 ? '#f87171' : '#34d399')};">
-          ${bw.temperature > 0 ? '+' : ''}${bw.temperature.toFixed(1)}°C
+          ${bw.temperature > 0 ? '+' : ''}${Number(bw.temperature || 0).toFixed(1)}°C
         </span>
       </div>
 
       <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; margin-top: 0.4rem; background: var(--bg-surface); padding: 0.35rem 0.5rem; border-radius: 4px; font-family: var(--font-mono);">
-        <span>${bw.weather_icon} ${bw.weather_name}</span>
-        <span style="color: var(--text-muted);">💨 ${bw.wind_kmh || 10} km/h</span>
+        <span>${_escHtml(bw.weather_icon)} ${_escHtml(bw.weather_name)}</span>
+        <span style="color: var(--text-muted);">💨 ${Number(bw.wind_kmh || 10)} km/h</span>
       </div>
 
       <div style="margin-top: 0.45rem; font-size: 0.7rem; display: flex; justify-content: space-between; align-items: center;">
@@ -1824,7 +1931,7 @@ function updateObservatoryPopulationGauges() {
 }
 
 function syncSpeedFromObservatory() {
-  const obsSel = document.getElementById('obs-speed-select');
+  const obsSel = document.getElementById('obs-sim-speed-select');
   const simSel = document.getElementById('sim-speed-select');
   if (obsSel && simSel) {
     simSel.value = obsSel.value;
@@ -1837,7 +1944,7 @@ function filterObservatoryEvents(filterType) {
   const activeBtn = document.getElementById(`btn-obs-filter-${filterType}`);
   if (activeBtn) activeBtn.classList.add('active');
 
-  const feed = document.getElementById('obs-events-feed');
+  const feed = document.getElementById('obs-telemetry-feed');
   if (!feed) return;
   const items = feed.querySelectorAll('.obs-feed-item');
   items.forEach(it => {
@@ -1854,7 +1961,7 @@ function filterObservatoryEvents(filterType) {
 }
 
 function refreshObservatoryTelemetryFeed() {
-  const feed = document.getElementById('obs-events-feed');
+  const feed = document.getElementById('obs-telemetry-feed');
   if (!feed) return;
   if (WORLD_DATA.simulation_events && WORLD_DATA.simulation_events.length > 0) {
     feed.innerHTML = '';
@@ -1863,7 +1970,7 @@ function refreshObservatoryTelemetryFeed() {
       div.className = 'obs-feed-item';
       div.dataset.type = ev.type || 'movement';
       div.style.cssText = 'padding: 0.35rem 0.5rem; background: var(--bg-surface); border-radius: 4px; border-left: 3px solid var(--accent-blue); display: flex; align-items: center; gap: 0.5rem; font-size: 0.76rem; font-family: var(--font-mono);';
-      div.innerHTML = `<span style="color:var(--accent-gold);">${ev.time_str || '12:00'}</span> <span>${ev.message}</span>`;
+      div.innerHTML = `<span style="color:var(--accent-gold);">${_escHtml(ev.time_str || '12:00')}</span> <span>${_escHtml(ev.message)}</span>`;
       feed.appendChild(div);
     });
   }

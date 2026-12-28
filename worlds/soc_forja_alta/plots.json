@@ -1,0 +1,32 @@
+[
+  {
+    "id": "solar_alto_horno_2",
+    "name": "Solar del Segundo Alto Horno",
+    "region": "ciudadela_forja",
+    "area_m2": 140,
+    "required_wood": 35,
+    "required_stone": 90,
+    "cost_silver": 110.0,
+    "description": "Plataforma basáltica lista para fundición avanzada."
+  },
+  {
+    "id": "solar_teleferico_mina",
+    "name": "Solar del Elevador de Mineral",
+    "region": "vetas_hierro_azul",
+    "area_m2": 95,
+    "required_wood": 50,
+    "required_stone": 60,
+    "cost_silver": 85.0,
+    "description": "Estación de poleas para bajar mena durante ventiscas."
+  },
+  {
+    "id": "solar_deposito_caravanas",
+    "name": "Solar del Depósito de Exportación",
+    "region": "paso_carboneras",
+    "area_m2": 110,
+    "required_wood": 60,
+    "required_stone": 45,
+    "cost_silver": 75.0,
+    "description": "Almacén cubierto para lingotes de intercambio."
+  }
+]

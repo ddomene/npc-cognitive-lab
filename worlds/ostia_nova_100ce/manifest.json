@@ -1,0 +1,20 @@
+{
+  "scenario_id": "ostia_nova_100ce",
+  "era_id": "antiquity_100ce",
+  "society_id": null,
+  "name": "Ostia Nova (Año 100 d. C.)",
+  "description": "Polis portuaria mediterránea ideal para probar ciencia emergente desde cerámica/bronce y evolución continua a través de siglos.",
+  "mode": "continuous",
+  "start_year": 100,
+  "seed": 42,
+  "demography_mode": "realistic",
+  "hub_biome_id": "foro_ciudad",
+  "use_default_aethelgard_catalog": false,
+  "initial_events": [
+    {
+      "event_type": "founding",
+      "summary": "Se inaugura el registro cívico del Foro de Ostia Nova en el año 100 d. C.",
+      "region": "foro_ciudad"
+    }
+  ]
+}

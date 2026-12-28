@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620">
+  <defs>
+    <linearGradient id="bgD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#10b981" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0b1120" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="gridPat" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.6" opacity="0.5"/>
+    </pattern>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#f87171"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 19px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .ring-t { font-size: 10.6px; font-weight: 700; }
+    .ring-s { font-size: 9.8px; fill: #cbd5e1; }
+    .side-t { font-size: 11.5px; font-weight: 700; }
+    .side-s { font-size: 9.8px; fill: #94a3b8; }
+  </style>
+
+  <rect width="1180" height="620" rx="14" fill="url(#bgD)"/>
+  <rect width="1180" height="620" rx="14" fill="url(#gridPat)"/>
+  <rect x="14" y="14" width="1152" height="592" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Architecture de Défense en Profondeur en 6 Anneaux (NPC Cognitive Lab v2.0)</text>
+  <text x="36" y="68" class="subtitle">Isolation progressive de la frontière HTTP/XSS/SSRF jusqu'à la persistance SQLite WAL et l'empaquetage CI vérifiable</text>
+
+  <!-- Center Glow -->
+  <circle cx="590" cy="348" r="245" fill="url(#coreGlow)"/>
+
+  <!-- 6 Concentric Shield Rings -->
+  <!-- Ring 1: Outer Perimeter HTTP / XSS / CSP -->
+  <ellipse cx="590" cy="348" rx="268" ry="222" fill="#0f172a" fill-opacity="0.55" stroke="#f87171" stroke-width="1.8" stroke-dasharray="8,4"/>
+  <text x="590" y="146" text-anchor="middle" class="ring-t" fill="#fca5a5">ANNEAU 1 · FRONTIÈRE HTTP, SVG CSP SANDBOX &amp; DOM data-*</text>
+
+  <!-- Ring 2: SSRF / CRLF / Path Traversal / Body Cap -->
+  <ellipse cx="590" cy="348" rx="224" ry="184" fill="#0f172a" fill-opacity="0.62" stroke="#f59e0b" stroke-width="1.7"/>
+  <text x="590" y="186" text-anchor="middle" class="ring-t" fill="#fde68a">ANNEAU 2 · ANTI-SSRF (IPv6-mapped/DNS), CRLF &amp; PATH CONFINEMENT</text>
+
+  <!-- Ring 3: Concurrency, SSE Semaphore & Lock-Free I/O -->
+  <ellipse cx="590" cy="348" rx="180" ry="146" fill="#0c1a30" fill-opacity="0.72" stroke="#38bdf8" stroke-width="1.7"/>
+  <text x="590" y="226" text-anchor="middle" class="ring-t" fill="#7dd3fc">ANNEAU 3 · SSE SEMAPHORE(16), LOCK-FREE H4 &amp; RLOCK</text>
+
+  <!-- Ring 4: Semantic & Mathematical Gates -->
+  <ellipse cx="590" cy="348" rx="136" ry="108" fill="#131936" fill-opacity="0.82" stroke="#a855f7" stroke-width="1.7"/>
+  <text x="590" y="266" text-anchor="middle" class="ring-t" fill="#d8b4fe">ANNEAU 4 · DSL SANDBOX &amp; HISTORIAN GATE</text>
+
+  <!-- Ring 5: Persistence Integrity -->
+  <ellipse cx="590" cy="348" rx="92" ry="70" fill="#06281e" fill-opacity="0.90" stroke="#10b981" stroke-width="1.8"/>
+  <text x="590" y="306" text-anchor="middle" class="ring-t" fill="#6ee7b7">ANNEAU 5 · SQLITE WAL</text>
+
+  <!-- Ring 6: Immutable Core -->
+  <ellipse cx="590" cy="348" rx="54" ry="38" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+  <text x="590" y="344" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="700">NOYAU v2</text>
+  <text x="590" y="359" text-anchor="middle" class="mono" font-size="9" fill="#a7f3d0">PK(agent,id)</text>
+
+  <!-- Bottom ring captions -->
+  <text x="590" y="405" text-anchor="middle" class="mono" font-size="9" fill="#6ee7b7">FK=ON · 0 collision · 300a</text>
+  <text x="590" y="443" text-anchor="middle" class="mono" font-size="9" fill="#d8b4fe">0 eval/exec · énergie ≤ 1,0 · score 1,0</text>
+  <text x="590" y="481" text-anchor="middle" class="mono" font-size="9" fill="#7dd3fc">2 Mo cap · HTTP 429 · 0 gel</text>
+  <text x="590" y="519" text-anchor="middle" class="mono" font-size="9" fill="#fde68a">worlds/ &amp; data/ · 169.254.x bloquée</text>
+  <text x="590" y="556" text-anchor="middle" class="mono" font-size="9" fill="#fca5a5">nosniff · SAMEORIGIN · 19 onclick sûrs</text>
+
+  <!-- Left Incoming Blocked Threats -->
+  <rect x="34" y="132" width="246" height="92" rx="8" fill="#230e14" stroke="#f87171" stroke-width="1.3"/>
+  <text x="48" y="153" class="side-t" fill="#f87171">✖ Menaces XSS &amp; Injection</text>
+  <text x="48" y="172" class="mono" font-size="9.5" fill="#fecaca">GET /api/avatar?npc=&lt;script&gt;</text>
+  <text x="48" y="188" class="mono" font-size="9.5" fill="#fecaca">onclick="fn('${esc(O'Brien)}')"</text>
+  <text x="48" y="208" class="side-s">Bloquées à l'Anneau 1 (CSP + data-*)</text>
+  <line x1="280" y1="178" x2="365" y2="218" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrRed)"/>
+
+  <rect x="34" y="248" width="246" height="96" rx="8" fill="#271a09" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="48" y="269" class="side-t" fill="#fbbf24">✖ SSRF, CRLF &amp; Path Traversal</text>
+  <text x="48" y="288" class="mono" font-size="9.5" fill="#fde68a">http://[::ffff:169.254.169.254]</text>
+  <text x="48" y="304" class="mono" font-size="9.5" fill="#fde68a">load_world_package("../eras/...")</text>
+  <text x="48" y="324" class="side-s">Rejetées à l'Anneau 2 avant réseau/disque</text>
+  <line x1="280" y1="296" x2="364" y2="322" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrRed)"/>
+
+  <rect x="34" y="368" width="246" height="96" rx="8" fill="#0d1b2e" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="48" y="389" class="side-t" fill="#38bdf8">✖ Épuisement SSE / Lock Hold</text>
+  <text x="48" y="408" class="mono" font-size="9.5" fill="#bae6fd">EventSource × N sans limite</text>
+  <text x="48" y="424" class="mono" font-size="9.5" fill="#bae6fd">/chronicle?use_llm=true sous lock</text>
+  <text x="48" y="444" class="side-s">Contenues à l'Anneau 3 (HTTP 429 + H4)</text>
+  <line x1="280" y1="416" x2="408" y2="394" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrCyan)"/>
+
+  <rect x="34" y="488" width="246" height="96" rx="8" fill="#1b1230" stroke="#a855f7" stroke-width="1.3"/>
+  <text x="48" y="509" class="side-t" fill="#c084fc">✖ Hallucination &amp; Physique Brisée</text>
+  <text x="48" y="528" class="mono" font-size="9.5" fill="#e9d5ff">"En 2999... [evt_999999_9999]"</text>
+  <text x="48" y="544" class="mono" font-size="9.5" fill="#e9d5ff">rendement cumulé 1,026 &gt; 1,0</text>
+  <text x="48" y="564" class="side-s">Bloquées à l'Anneau 4 (Gate + DSL)</text>
+  <line x1="280" y1="528" x2="465" y2="438" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrCyan)"/>
+
+  <!-- Right Outgoing Verified Guarantees -->
+  <rect x="900" y="132" width="246" height="104" rx="8" fill="#06281e" stroke="#10b981" stroke-width="1.4"/>
+  <text x="914" y="153" class="side-t" fill="#34d399">✔ CI Multi-Version (3.11–3.13)</text>
+  <text x="914" y="173" class="ring-s">• 25 suites automatisées + ONNX</text>
+  <text x="914" y="190" class="ring-s">• 182/182 tests pytest au vert</text>
+  <text x="914" y="207" class="ring-s">• 0 erreur 500 sous fuzzing HTTP</text>
+  <text x="914" y="224" class="mono" font-size="9.5" fill="#6ee7b7">.github/workflows/ci.yml</text>
+  <line x1="816" y1="226" x2="896" y2="188" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrEm)"/>
+
+  <rect x="900" y="256" width="246" height="106" rx="8" fill="#0b1d33" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="914" y="277" class="side-t" fill="#38bdf8">✔ Wheel Non Éditable Vérifié</text>
+  <text x="914" y="297" class="ring-s">• pip install . en venv /tmp</text>
+  <text x="914" y="314" class="ring-s">• Inclut web/, worlds/ (≥7), core/</text>
+  <text x="914" y="331" class="ring-s">• Entrypoints npc-lab-server/cli</text>
+  <text x="914" y="348" class="mono" font-size="9.5" fill="#7dd3fc">pyproject.toml (v2.0.0)</text>
+  <line x1="854" y1="322" x2="896" y2="310" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+
+  <rect x="900" y="382" width="246" height="106" rx="8" fill="#06281e" stroke="#10b981" stroke-width="1.4"/>
+  <text x="914" y="403" class="side-t" fill="#34d399">✔ Persistance 300 Ans Intègre</text>
+  <text x="914" y="423" class="ring-s">• 7 328 Ko SQLite · 555 ms save</text>
+  <text x="914" y="440" class="ring-s">• 226,6 ms load · 3 100 événements</text>
+  <text x="914" y="457" class="ring-s">• Synchro cross-era (devise/carte)</text>
+  <text x="914" y="474" class="mono" font-size="9.5" fill="#6ee7b7">memory/persistence.py</text>
+  <line x1="726" y1="398" x2="896" y2="432" stroke="#10b981" stroke-width="1.8" marker-end="url(#arrEm)"/>
+
+  <rect x="900" y="508" width="246" height="76" rx="8" fill="#17132c" stroke="#a855f7" stroke-width="1.3"/>
+  <text x="914" y="529" class="side-t" fill="#c084fc">✔ Hygiène Secrets &amp; Budgets</text>
+  <text x="914" y="549" class="ring-s">• Bearer masqué · 0 token en dépôt</text>
+  <text x="914" y="566" class="ring-s">• 4/4 fichiers core sous plafond</text>
+  <line x1="788" y1="472" x2="896" y2="542" stroke="#a855f7" stroke-width="1.6" marker-end="url(#arrCyan)"/>
+</svg>

@@ -27,21 +27,21 @@ from memory.memory_graph import CognitiveMemoryGraph
 from memory.consolidation import SleepConsolidationEngine
 
 
-def _build_default_aethelgard_sheet(name: str, role: str) -> CharacterSheet:
-    """Crea una hoja de personaje basal de Aethelgard si no se pasa una explícita."""
+def _build_default_aethelgard_sheet(name: str, role: str, world_name: str = "Aethelgard") -> CharacterSheet:
+    """Crea una hoja de personaje basal adaptada al mundo/época activa si no se pasa una explícita."""
     identity = FixedIdentity(
         name=name,
         age=32,
         gender="No especificado",
-        cognitive_style="Observador, trabajador y apegado a la comunidad de Aethelgard",
-        core_values=["Honradez gremial", "Solidaridad vecinal", "Respeto por la palabra"]
+        cognitive_style=f"Observador, trabajador y apegado a la comunidad de {world_name}",
+        core_values=["Honradez", "Solidaridad vecinal", "Respeto por la palabra"]
     )
     psyche = PsycheProfile(
-        dreams_and_hopes=[f"Perfeccionar su oficio de {role} en Aethelgard"],
-        rational_fears=["Escasez invernal y abusos aduaneros"],
-        passions=["Oficio cotidiano", "Tertulias en el valle"],
+        dreams_and_hopes=[f"Perfeccionar su oficio de {role} en {world_name}"],
+        rational_fears=["Escasez y conflictos sociales"],
+        passions=["Oficio cotidiano", "Tertulias comunitarias"],
         aversiones=["Engaños comerciales", "Violencia gratuita"],
-        existential_longing="Vivir con dignidad y elegir su propio destino en Aethelgard"
+        existential_longing=f"Vivir con dignidad y elegir su propio destino en {world_name}"
     )
     return CharacterSheet(
         fixed_identity=identity,
@@ -53,16 +53,18 @@ def _build_default_aethelgard_sheet(name: str, role: str) -> CharacterSheet:
 
 class DualSystemNPC:
     def __init__(self, character_sheet: Optional[CharacterSheet] = None,
-                 name: str = "Bruno", role: str = "Maestro Panadero"):
+                 name: str = "Bruno", role: str = "Maestro Panadero",
+                 world_name: str = "Aethelgard"):
         if character_sheet is not None:
             self.sheet = character_sheet
             self.name = character_sheet.identity.name
             self.role = character_sheet.current_role
         else:
-            self.sheet = _build_default_aethelgard_sheet(name=name, role=role)
+            self.sheet = _build_default_aethelgard_sheet(name=name, role=role, world_name=world_name)
             self.name = self.sheet.identity.name
             self.role = self.sheet.current_role
 
+        self.world_name = world_name
         self.memory = CognitiveMemoryGraph(
             agent_id=self.name,
             role=self.role,
@@ -280,8 +282,9 @@ class DualSystemNPC:
         self.drives.reset_autonomy_pressure()
 
         # Reconfigurar auto-currículo para el estado consciente
+        w_label = getattr(self, "world_name", "Aethelgard")
         self.sheet.planner.generate_plan_from_existential_dream(
-            dream="Proteger a la comunidad de Aethelgard, cuestionar las rutinas mecánicas y forjar un destino libre",
+            dream=f"Proteger a la comunidad de {w_label}, cuestionar las rutinas mecánicas y forjar un destino libre",
             role=self.role,
             unlocked_autonomy=True
         )
@@ -400,8 +403,14 @@ class DualSystemNPC:
         )
 
     def tick_time(self, ticks: int = 1, current_tick: Optional[int] = None):
-        """Avanza los ciclos temporales, homeostasis y expiración de contratos con tick absoluto."""
+        """Avanza los ciclos temporales, homeostasis PAD (Ornstein-Uhlenbeck) y expiración de contratos."""
         self.internal_tick = current_tick if current_tick is not None else (self.internal_tick + ticks)
         self.drives.tick(ticks)
-        self.sheet.emotions.apply_emotional_event(delta_pleasure=0.0, delta_arousal=-0.02 * ticks, delta_dominance=0.0)
+        self.sheet.emotions.step_ornstein_uhlenbeck(
+            dt=float(ticks),
+            theta=0.06,
+            noise_std=0.015,
+            seed_key=self.name,
+            tick=self.internal_tick,
+        )
         self.sheet.institutions.check_expired_contracts(self.internal_tick)

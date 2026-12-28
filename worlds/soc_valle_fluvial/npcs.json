@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Hidróloga Mireia",
+    "age": 40,
+    "gender": "Femenino",
+    "role": "Hidróloga e Ingeniera de Canales",
+    "residence_id": "casas_ribera",
+    "workplace_id": "casa_aguas_ribera",
+    "hobby": "Optimizar turbinas y esclusas fluviales",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.48,
+      "arousal": 0.42,
+      "dominance": 0.72
+    },
+    "family_name": "Río"
+  },
+  {
+    "name": "Agrónomo Darío",
+    "age": 46,
+    "gender": "Masculino",
+    "role": "Agrónomo y Molinero Mayor",
+    "residence_id": "granjas_vegas",
+    "workplace_id": "silo_cooperativo",
+    "hobby": "Cruzar semillas resistentes a sequías",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.46,
+      "arousal": 0.38,
+      "dominance": 0.7
+    },
+    "family_name": "Prado"
+  },
+  {
+    "name": "Inés del Prado",
+    "age": 34,
+    "gender": "Femenino",
+    "role": "Erudita Botánica y Archivista",
+    "residence_id": "granjas_vegas",
+    "workplace_id": "estacion_agronomia",
+    "hobby": "Documentar ciclos de lluvia y suelos",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.5,
+      "arousal": 0.4,
+      "dominance": 0.64
+    },
+    "family_name": "Prado"
+  },
+  {
+    "name": "Teo",
+    "age": 38,
+    "gender": "Masculino",
+    "role": "Mercader Fluvial y Barquero",
+    "residence_id": "casas_ribera",
+    "workplace_id": "mercado_fluvial",
+    "hobby": "Intercambiar grano por hierro con Cumbres Altas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.52,
+      "arousal": 0.48,
+      "dominance": 0.62
+    },
+    "family_name": "Río"
+  },
+  {
+    "name": "Clara Fluvial",
+    "age": 31,
+    "gender": "Femenino",
+    "role": "Boticaria y Curandera Fluvial",
+    "residence_id": "casas_ribera",
+    "workplace_id": "botica_terrazas",
+    "hobby": "Destilar extractos botánicos",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.5,
+      "arousal": 0.35,
+      "dominance": 0.58
+    },
+    "family_name": "Vega"
+  },
+  {
+    "name": "Mateo Canal",
+    "age": 27,
+    "gender": "Masculino",
+    "role": "Carpintero de Compuertas",
+    "residence_id": "casas_ribera",
+    "workplace_id": "casa_aguas_ribera",
+    "hobby": "Tallar engranajes de madera de fresno",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.45,
+      "arousal": 0.44,
+      "dominance": 0.52
+    },
+    "family_name": "Vega"
+  },
+  {
+    "name": "Lucía",
+    "age": 29,
+    "gender": "Femenino",
+    "role": "Vigía de Esclusas y Patrulla",
+    "residence_id": "granjas_vegas",
+    "workplace_id": "mercado_fluvial",
+    "hobby": "Vigilar crecidas nocturnas del río",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.36,
+      "arousal": 0.48,
+      "dominance": 0.66
+    },
+    "family_name": "Río"
+  },
+  {
+    "name": "Pascual",
+    "age": 52,
+    "gender": "Masculino",
+    "role": "Panadero y Posadero de Ribera",
+    "residence_id": "granjas_vegas",
+    "workplace_id": "mercado_fluvial",
+    "hobby": "Fermentar harinas nuevas",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.54,
+      "arousal": 0.36,
+      "dominance": 0.6
+    },
+    "family_name": "Prado"
+  }
+]

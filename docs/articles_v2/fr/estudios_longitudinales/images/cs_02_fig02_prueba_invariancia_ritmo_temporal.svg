@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <radialGradient id="wheelGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#10b981" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#070d1a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 2 · Test Contrôlé d'Invariance du Rythme Temporel (PFC §15.4)</text>
+  <text x="36" y="70" class="subtitle">Trois simulateurs vierges identiques (seed=2026) avancés de 1 an à des échelles distinctes : 53×week, 13×month et 1×year</text>
+
+  <!-- Panel A -->
+  <rect x="34" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="116" class="sec-title">Panneau A · Latence d'Exécution par Échelle (Dispersion 6,32 %)</text>
+  <text x="52" y="135" class="muted">Coût quasi constant O(1) par an indépendamment de la taille du pas</text>
+  <text x="52" y="172" fill="#38bdf8" font-size="12.5" font-weight="700">Branche A · 53 × week</text><text x="52" y="189" class="mono" font-size="10" fill="#94a3b8">53 × 672 = 35 616 ticks · reste en attente conservé</text><rect x="52" y="198" width="440" height="18" rx="4" fill="#1e293b"/><rect x="52" y="198" width="298.8" height="18" rx="4" fill="#38bdf8"/><text x="356.8" y="211" class="mono" font-size="11.2" font-weight="700" fill="#f8fafc">32,30 ms</text><text x="52" y="266" fill="#10b981" font-size="12.5" font-weight="700">Branche B · 13 × month</text><text x="52" y="283" class="mono" font-size="10" fill="#94a3b8">13 × 2 880 = 37 440 ticks · reste en attente conservé</text><rect x="52" y="292" width="440" height="18" rx="4" fill="#1e293b"/><rect x="52" y="292" width="317.1" height="18" rx="4" fill="#10b981"/><text x="375.1" y="305" class="mono" font-size="11.2" font-weight="700" fill="#f8fafc">34,28 ms</text><text x="52" y="360" fill="#a855f7" font-size="12.5" font-weight="700">Branche C · 1 × year</text><text x="52" y="377" class="mono" font-size="10" fill="#94a3b8">1 × 35 040 = 35 040 ticks · reste en attente conservé</text><rect x="52" y="386" width="440" height="18" rx="4" fill="#1e293b"/><rect x="52" y="386" width="317.6" height="18" rx="4" fill="#a855f7"/><text x="375.6" y="399" class="mono" font-size="11.2" font-weight="700" fill="#f8fafc">34,34 ms</text>
+
+  <rect x="52" y="454" width="508" height="142" rx="8" fill="#2c0f14" stroke="#f87171" stroke-width="1.2"/>
+  <text x="66" y="476" fill="#f87171" font-size="11.8" font-weight="700">Pourquoi un Simulateur Sans Accumulateur Persistant Échoue</text>
+  <text x="66" y="498" class="label" font-size="10.6">• <tspan font-weight="700" fill="#fecaca">Erreur de troncature :</tspan> exécuter 12×month (360 j) perd 5 jours par an → dérive</text>
+  <text x="66" y="515" class="label" font-size="10.6">  de 15 ans tous les 3 siècles et 0 impulsion annuelle lors de sauts infra-annuels.</text>
+  <text x="66" y="536" class="label" font-size="10.6">• <tspan font-weight="700" fill="#fecaca">Erreur de sur-échantillonnage :</tspan> appliquer des taux annuels par semaine multiplie</text>
+  <text x="66" y="553" class="label" font-size="10.6">  mortalité et natalité par 52×, effondrant ou faisant exploser la démographie.</text>
+  <text x="66" y="578" fill="#34d399" font-size="10.8" font-weight="700">✔ Solution v2 : _pending_annual_ticks découple le pas de requête du pouls biologique.</text>
+
+  <!-- Panel B -->
+  <rect x="600" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="116" class="sec-title">Panneau B · Matrice de Convergence Bit-Identique (3 Branches)</text>
+  <text x="618" y="135" class="muted">Même seed=2026 → résultats démographiques et calendaires rigoureusement identiques</text>
+
+  <text x="626" y="164" class="muted">Métrique vérifiée</text>
+  <text x="836" y="164" text-anchor="end" class="mono" font-size="9.5" fill="#38bdf8">53×week</text>
+  <text x="920" y="164" text-anchor="end" class="mono" font-size="9.5" fill="#34d399">13×month</text>
+  <text x="1004" y="164" text-anchor="end" class="mono" font-size="9.5" fill="#c084fc">1×year</text>
+  <text x="1116" y="164" text-anchor="end" class="muted">État</text>
+  <rect x="616" y="172" width="512" height="27" rx="4" fill="#0b1526"/><text x="626" y="189" class="mono" font-size="10.2" fill="#cbd5e1">calendar_year_end</text><text x="836" y="189" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">1201</text><text x="920" y="189" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">1201</text><text x="1004" y="189" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">1201</text><text x="1116" y="189" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">✔ Exact</text><rect x="616" y="205" width="512" height="27" rx="4" fill="#101b2e"/><text x="626" y="222" class="mono" font-size="10.2" fill="#cbd5e1">annual_pulse_counter</text><text x="836" y="222" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">1</text><text x="920" y="222" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">1</text><text x="1004" y="222" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">1</text><text x="1116" y="222" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">✔ Exact</text><rect x="616" y="238" width="512" height="27" rx="4" fill="#0b1526"/><text x="626" y="255" class="mono" font-size="10.2" fill="#cbd5e1">population_end</text><text x="836" y="255" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">206</text><text x="920" y="255" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">206</text><text x="1004" y="255" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">206</text><text x="1116" y="255" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">✔ Exact</text><rect x="616" y="271" width="512" height="27" rx="4" fill="#101b2e"/><text x="626" y="288" class="mono" font-size="10.2" fill="#cbd5e1">births_count</text><text x="836" y="288" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">1</text><text x="920" y="288" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">1</text><text x="1004" y="288" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">1</text><text x="1116" y="288" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">✔ Exact</text><rect x="616" y="304" width="512" height="27" rx="4" fill="#0b1526"/><text x="626" y="321" class="mono" font-size="10.2" fill="#cbd5e1">deaths_count</text><text x="836" y="321" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">0</text><text x="920" y="321" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">0</text><text x="1004" y="321" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">0</text><text x="1116" y="321" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">✔ Exact</text><rect x="616" y="337" width="512" height="27" rx="4" fill="#101b2e"/><text x="626" y="354" class="mono" font-size="10.2" fill="#cbd5e1">marriages_count</text><text x="836" y="354" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">0</text><text x="920" y="354" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">0</text><text x="1004" y="354" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">0</text><text x="1116" y="354" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">✔ Exact</text><rect x="616" y="370" width="512" height="27" rx="4" fill="#0b1526"/><text x="626" y="387" class="mono" font-size="10.2" fill="#cbd5e1">technologies_count</text><text x="836" y="387" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">0</text><text x="920" y="387" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">0</text><text x="1004" y="387" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">0</text><text x="1116" y="387" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">✔ Exact</text><rect x="616" y="403" width="512" height="27" rx="4" fill="#101b2e"/><text x="626" y="420" class="mono" font-size="10.2" fill="#cbd5e1">elapsed_ms</text><text x="836" y="420" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">32,30</text><text x="920" y="420" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#34d399">34,28</text><text x="1004" y="420" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#c084fc">34,34</text><text x="1116" y="420" text-anchor="end" class="mono" font-size="9.8" font-weight="700" fill="#34d399">Δ = 6,32 %</text>
+
+  <rect x="616" y="454" width="512" height="142" rx="8" fill="#06281e" stroke="#10b981" stroke-width="1.3"/>
+  <text x="632" y="478" fill="#34d399" font-size="12" font-weight="700">Verdict de l'Invariant PFC §15.4</text>
+  <text x="632" y="502" class="label">• Les trois échelles déclenchent exactement <tspan class="mono" font-weight="700" fill="#6ee7b7">1 impulsion annuelle</tspan> à 35 040 ticks.</text>
+  <text x="632" y="523" class="label">• Le reliquat de ticks (576 t en 53×week ; 2 400 t en 13×month) est conservé</text>
+  <text x="632" y="540" class="label">  intégralement dans <tspan class="mono" fill="#a7f3d0">_pending_annual_ticks</tspan> pour l'année suivante.</text>
+  <text x="632" y="564" class="label">• Autorise rigoureusement les sauts à <tspan class="mono" font-weight="700" fill="#fbbf24">25, 125 et 300 ans</tspan> dans CS-03..CS-05.</text>
+  <text x="632" y="584" class="mono" font-size="10.5" font-weight="700" fill="#34d399">✔ rhythm_invariance_test.invariance_ok = true</text>
+</svg>

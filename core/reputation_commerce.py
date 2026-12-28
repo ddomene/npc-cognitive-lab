@@ -58,10 +58,13 @@ class SocialReputationEngine:
     def evaluate_commercial_policy(cls,
                                    agent_obj: Optional[Any],
                                    cortex: Optional[Any],
-                                   interlocutor_name: str = "Aventurero") -> CommercialPolicy:
+                                   interlocutor_name: str = "Aventurero",
+                                   continuity: Optional[Any] = None,
+                                   region: Optional[str] = None,
+                                   family_name: Optional[str] = None) -> CommercialPolicy:
         """
         Evalúa en < 0.05 ms la confianza real de un NPC hacia un interlocutor y devuelve
-        su política comercial determinista.
+        su política comercial determinista, acoplando memoria, ToM, reputación regional y familiar.
         """
         npc_name = getattr(agent_obj, "name", None) or getattr(cortex, "agent_name", "NPC")
         target_low = (interlocutor_name or "Aventurero").strip().lower()
@@ -126,6 +129,18 @@ class SocialReputationEngine:
                     delta = -(excess_susp * 0.45 + min(0.25, deceptions * 0.12))
                     score += delta
                     evidences.append(f"ToM:sospecha={suspicion:.2f}({delta:+.2f})")
+
+        # 4. Reputación regional/comunitaria y reputación familiar heredada (PFC §11.3, §12.2)
+        if continuity is not None and hasattr(continuity, "get_effective_reputation"):
+            rep_info = continuity.get_effective_reputation(
+                entity_name=interlocutor_name,
+                region=region,
+                family_name=family_name,
+            )
+            rep_delta = float(rep_info.get("commercial_bias", 0.0))
+            if abs(rep_delta) >= 0.02:
+                score += rep_delta
+                evidences.append(f"reputacion({rep_info.get('source', 'regional')}:{rep_delta:+.2f})")
 
         trust = round(max(-1.0, min(1.0, score)), 3)
 

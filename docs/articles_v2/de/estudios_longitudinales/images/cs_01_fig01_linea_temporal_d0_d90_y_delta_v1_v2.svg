@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16.5px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Abb. 1 · 15-Tage-Verlauf T0 → T90 und Quantitativer Sprung V1 vs. V2 (90 Tage)</text>
+  <text x="36" y="70" class="subtitle">Reale Checkpoints D0..D90 (seed=2026) verglichen mit data/seasonal_llm_vs_heuristic_report.json und salon_de_las_rosas_90d_report.json</text>
+
+  <!-- Panel A -->
+  <rect x="34" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="114" class="sec-title">Panel A · Historische und Kausale Akkumulation in CS-01 (D0 → D90)</text>
+  <circle cx="60" cy="134" r="4.5" fill="#38bdf8"/><text x="70" y="138" class="muted">Ereignisse gesamt (20)</text>
+  <circle cx="204" cy="134" r="4.5" fill="#10b981"/><text x="214" y="138" class="muted">Verschiedene Quellen (11)</text>
+  <circle cx="354" cy="134" r="4.5" fill="#a855f7"/><text x="364" y="138" class="muted">Ereignistypen (8)</text>
+  <circle cx="480" cy="134" r="4.5" fill="#f59e0b"/><text x="490" y="138" class="muted">Kanten (6)</text>
+
+  <line x1="62" y1="210" x2="560" y2="210" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="62" y1="320" x2="560" y2="320" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="62" y1="430" x2="560" y2="430" stroke="#475569" stroke-width="1.3"/>
+  <text x="56" y="214" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">20</text>
+  <text x="56" y="324" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">10</text>
+  <text x="56" y="433" text-anchor="end" class="mono" font-size="9.5" fill="#64748b">0</text>
+
+  <polyline points="76,430.0 154,386.0 232,375.0 310,353.0 388,210.0 466,210.0 544,210.0" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+  <polyline points="76,430.0 154,364.0 232,364.0 310,342.0 388,309.0 466,309.0 544,309.0" fill="none" stroke="#10b981" stroke-width="2.1"/>
+  <polyline points="76,430.0 154,397.0 232,397.0 310,375.0 388,342.0 466,342.0 544,342.0" fill="none" stroke="#a855f7" stroke-width="1.9" stroke-dasharray="5,3"/>
+  <polyline points="76,430.0 154,397.0 232,397.0 310,375.0 388,364.0 466,364.0 544,364.0" fill="none" stroke="#f59e0b" stroke-width="2.1"/>
+  <line x1="76" y1="184" x2="76" y2="430" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/><circle cx="76" cy="430.0" r="4.5" fill="#38bdf8"/><text x="76" y="422.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">0</text><circle cx="76" cy="430.0" r="3.8" fill="#10b981"/><circle cx="76" cy="430.0" r="3.8" fill="#f59e0b"/><text x="76" y="448" text-anchor="middle" class="label" font-weight="700">D0</text><text x="76" y="463" text-anchor="middle" class="mono" font-size="8.8" fill="#64748b">T-0</text><line x1="154" y1="184" x2="154" y2="430" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/><circle cx="154" cy="386.0" r="4.5" fill="#38bdf8"/><text x="154" y="378.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">4</text><circle cx="154" cy="364.0" r="3.8" fill="#10b981"/><circle cx="154" cy="397.0" r="3.8" fill="#f59e0b"/><text x="154" y="448" text-anchor="middle" class="label" font-weight="700">D15</text><text x="154" y="463" text-anchor="middle" class="mono" font-size="8.8" fill="#64748b">T-1440</text><line x1="232" y1="184" x2="232" y2="430" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/><circle cx="232" cy="375.0" r="4.5" fill="#38bdf8"/><text x="232" y="367.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">5</text><circle cx="232" cy="364.0" r="3.8" fill="#10b981"/><circle cx="232" cy="397.0" r="3.8" fill="#f59e0b"/><text x="232" y="448" text-anchor="middle" class="label" font-weight="700">D30</text><text x="232" y="463" text-anchor="middle" class="mono" font-size="8.8" fill="#64748b">T-2880</text><line x1="310" y1="184" x2="310" y2="430" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/><circle cx="310" cy="353.0" r="4.5" fill="#38bdf8"/><text x="310" y="345.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">7</text><circle cx="310" cy="342.0" r="3.8" fill="#10b981"/><circle cx="310" cy="375.0" r="3.8" fill="#f59e0b"/><text x="310" y="448" text-anchor="middle" class="label" font-weight="700">D45</text><text x="310" y="463" text-anchor="middle" class="mono" font-size="8.8" fill="#64748b">T-4320</text><line x1="388" y1="184" x2="388" y2="430" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/><circle cx="388" cy="210.0" r="4.5" fill="#38bdf8"/><text x="388" y="202.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">20</text><circle cx="388" cy="309.0" r="3.8" fill="#10b981"/><circle cx="388" cy="364.0" r="3.8" fill="#f59e0b"/><text x="388" y="448" text-anchor="middle" class="label" font-weight="700">D60</text><text x="388" y="463" text-anchor="middle" class="mono" font-size="8.8" fill="#64748b">T-5952</text><line x1="466" y1="184" x2="466" y2="430" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/><circle cx="466" cy="210.0" r="4.5" fill="#38bdf8"/><text x="466" y="202.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">20</text><circle cx="466" cy="309.0" r="3.8" fill="#10b981"/><circle cx="466" cy="364.0" r="3.8" fill="#f59e0b"/><text x="466" y="448" text-anchor="middle" class="label" font-weight="700">D75</text><text x="466" y="463" text-anchor="middle" class="mono" font-size="8.8" fill="#64748b">T-7392</text><line x1="544" y1="184" x2="544" y2="430" stroke="#1e293b" stroke-width="1" stroke-dasharray="3,3"/><circle cx="544" cy="210.0" r="4.5" fill="#38bdf8"/><text x="544" y="202.0" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#38bdf8">20</text><circle cx="544" cy="309.0" r="3.8" fill="#10b981"/><circle cx="544" cy="364.0" r="3.8" fill="#f59e0b"/><text x="544" y="448" text-anchor="middle" class="label" font-weight="700">D90</text><text x="544" y="463" text-anchor="middle" class="mono" font-size="8.8" fill="#64748b">T-8832</text>
+
+  <!-- Milestone callouts -->
+  <rect x="52" y="484" width="510" height="114" rx="8" fill="#0b1526" stroke="#334155"/>
+  <text x="66" y="505" fill="#38bdf8" font-size="11.2" font-weight="700">Entscheidende Meilensteine der 90 Tage</text>
+  <text x="66" y="525" class="label" font-size="10.4">• <tspan fill="#f87171" font-weight="700">D15 (T-1440):</tspan> Sturm in granja → Mehlknappheit → Subvention 6-0-1 → Propaganda (Quote 1,00)</text>
+  <text x="66" y="544" class="label" font-size="10.4">• <tspan fill="#a855f7" font-weight="700">D45 (T-4320):</tspan> Errichtung 'Piedra del Granero' + mündlicher Streit 'Linaje Miller' im Dialog</text>
+  <text x="66" y="563" class="label" font-size="10.4">• <tspan fill="#34d399" font-weight="700">D60 (T-5952):</tspan> 192 Ticks Live-Wissenschaft → +13 Ereignisse, 2 Techs, 1 Material, 2 Marktprodukte</text>
+  <text x="66" y="582" class="label" font-size="10.4">• <tspan fill="#38bdf8" font-weight="700">D75–D90:</tspan> SQLite 1.676 KB (100% intakt) + 12 Dual-LLM-Sonden (6 kognitive + 6 Stile)</text>
+
+  <!-- Panel B -->
+  <rect x="600" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="114" class="sec-title">Panel B · Rechenaufwand (90 Tage) und Delta V1 → V2</text>
+  <text x="618" y="134" class="muted">Realer Wall-Clock-Vergleich über dieselben 205 NPCs und 20 Biome</text>
+  <text x="618" y="171" class="label" font-size="10.5">V1 ohne LLM (seasonal 90T)</text><rect x="790" y="160" width="18.5" height="15" rx="4" fill="#64748b"/><text x="814.5" y="171.5" class="mono" font-size="10.2" font-weight="700" fill="#64748b">79.6 s</text><text x="618" y="215" class="label" font-size="10.5">V2 CS-01 reine Sim. (90T)</text><rect x="790" y="204" width="8" height="15" rx="4" fill="#10b981"/><text x="804" y="215.5" class="mono" font-size="10.2" font-weight="700" fill="#10b981">7.1 s</text><text x="618" y="259" class="label" font-size="10.5">V1 Dual LLM (seasonal 90T)</text><rect x="790" y="248" width="281.7" height="15" rx="4" fill="#f87171"/><text x="1077.7" y="259.5" class="mono" font-size="10.2" font-weight="700" fill="#f87171">1214.0 s</text><text x="618" y="303" class="label" font-size="10.5">V1 Dual LLM (Salon 90T)</text><rect x="790" y="292" width="254.2" height="15" rx="4" fill="#fb923c"/><text x="1050.2" y="303.5" class="mono" font-size="10.2" font-weight="700" fill="#fb923c">1095.8 s</text><text x="618" y="347" class="label" font-size="10.5">V2 CS-01 + 12 LLM-Sonden</text><rect x="790" y="336" width="18.5" height="15" rx="4" fill="#38bdf8"/><text x="814.5" y="347.5" class="mono" font-size="10.2" font-weight="700" fill="#38bdf8">79.7 s</text>
+  <text x="618" y="396" fill="#e2e8f0" font-size="12" font-weight="700">Neue Strukturelle Dimensionen in CS-01 (v1_vs_v2_90d_delta)</text>
+  <rect x="618" y="420" width="246" height="80" rx="8" fill="#0b1526" stroke="#38bdf8" stroke-width="1.2"/><text x="630" y="441" fill="#38bdf8" font-size="11" font-weight="700">Ereignisse im DAG</text><text x="630" y="468" class="kpi" fill="#f8fafc">0 → 20</text><text x="630" y="488" class="muted">0 gebrochene Kanten</text><rect x="878" y="420" width="246" height="80" rx="8" fill="#0b1526" stroke="#10b981" stroke-width="1.2"/><text x="890" y="441" fill="#10b981" font-size="11" font-weight="700">Kausalkanten</text><text x="890" y="468" class="kpi" fill="#f8fafc">0 → 6</text><text x="890" y="488" class="muted">reale Kette §18.2</text><rect x="618" y="512" width="246" height="80" rx="8" fill="#0b1526" stroke="#f59e0b" stroke-width="1.2"/><text x="630" y="533" fill="#f59e0b" font-size="11" font-weight="700">Getrennte Wahrn.</text><text x="630" y="560" class="kpi" fill="#f8fafc">0 → 3</text><text x="630" y="580" class="muted">isolierte Propaganda</text><rect x="878" y="512" width="246" height="80" rx="8" fill="#0b1526" stroke="#a855f7" stroke-width="1.2"/><text x="890" y="533" fill="#a855f7" font-size="11" font-weight="700">Techs am Markt</text><text x="890" y="560" class="kpi" fill="#f8fafc">0 → 2</text><text x="890" y="580" class="muted">1 Mat. + 2 Produkte</text>
+</svg>

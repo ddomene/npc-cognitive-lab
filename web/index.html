@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aethelgard - Simulador de Mundo Vivo, Ecosistema Circadiano & 200 NPCs Autónomos (v28)</title>
+  <title>NPC Cognitive Lab — Simulador de Mundo Vivo, Ecosistema Circadiano & NPCs Autónomos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,8 +16,8 @@
     <div class="brand">
       <div class="brand-icon">A</div>
       <div>
-        <div class="brand-title">AETHELGARD</div>
-        <div class="brand-subtitle">NPC Cognitive Lab v40 • 205 NPCs Autónomos (GOAP + RRF + SQLite)</div>
+        <div class="brand-title" id="brand-title">AETHELGARD</div>
+        <div class="brand-subtitle" id="brand-subtitle">NPC Cognitive Lab v2 • Mundo Dinámico Multi-Bioma (GOAP + RRF + SQLite)</div>
       </div>
     </div>
 
@@ -71,11 +71,13 @@
     <button class="tab-btn" onclick="switchTab('map-tab')">📍 Exploración de Salas</button>
     <button class="tab-btn" onclick="switchTab('chat-tab')">💬 Chat Espacial (Sala & Susurro)</button>
     <button class="tab-btn" onclick="switchTab('profiler-tab')">🧠 Profiling & Memoria en Vivo</button>
-    <button class="tab-btn" onclick="switchTab('census-tab')">👥 Censo de 205 NPCs</button>
+    <button class="tab-btn" id="tab-btn-census" onclick="switchTab('census-tab')">👥 Censo de NPCs</button>
     <button class="tab-btn" onclick="switchTab('economy-tab')">⚖️ Mercado & Solares Libres</button>
     <button class="tab-btn" onclick="switchTab('config-tab')">⚡ Modelos LM Bionic & Benchmarks</button>
     <button class="tab-btn" onclick="switchTab('tester-tab')">🧪 Consola en Vivo LM Bionic</button>
     <button class="tab-btn" onclick="switchTab('lab-tab')" style="color:#34d399; font-weight:600;">🔬 Lab Científico (GOAP, RRF, Política & Benchmarks)</button>
+    <button class="tab-btn" onclick="switchTab('v2-tab'); refreshV2Dashboard();" style="color:#fbbf24; font-weight:600;">🌍 Motor v2 (Multiépoca · Ciencia · Historia)</button>
+    <button class="tab-btn" onclick="switchTab('historian-tab'); hsInitStudio();" style="color:#60a5fa; font-weight:600;">📜 Historiador del Mundo (§16)</button>
   </nav>
 
   <!-- Main Content Area -->
@@ -83,7 +85,7 @@
 
     <!-- TAB 1: MAPA & EXPLORACIÓN -->
     
-    <!-- TAB 0.1: CARTOGRAFÍA 2D INTERACTIVA DEL MUNDO VIVO (20 BIOMAS & 30 PASOS) -->
+    <!-- TAB 0.1: CARTOGRAFÍA 2D INTERACTIVA DEL MUNDO VIVO (BIOMAS Y PASOS DINÁMICOS) -->
     <section id="cartography-tab" class="tab-content active">
       <div class="cartography-layout">
         <!-- Lienzo de Dibujo del Mapa Cartográfico 2D -->
@@ -97,7 +99,7 @@
           <div class="map-floating-controls">
             <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(1.22)" title="Acercar">+</button>
             <button class="btn btn-secondary btn-sm" onclick="zoomCartographyMap(0.82)" title="Alejar">−</button>
-            <button class="btn btn-secondary btn-sm" onclick="resetCartographyMap()" title="Encuadrar los 20 biomas">⟲ Encuadrar</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetCartographyMap()" title="Encuadrar todos los biomas del mundo activo">⟲ Encuadrar</button>
             <button class="btn btn-gold btn-sm" id="btn-toggle-atlas-fullscreen" onclick="toggleAtlasFullscreen()" title="Modo Atlas Panorámico (ESC para salir)">🗖 Panorámico</button>
             <button class="btn btn-secondary btn-sm" id="btn-carto-theme" onclick="toggleCartoTheme()" title="Alternar estilo Nocturno / Pergamino Clásico">📜 Pergamino</button>
             <button class="btn btn-secondary btn-sm" onclick="exportCartographyPNG()" title="Exportar figura de alta resolución PNG para informes y artículos">📸 PNG</button>
@@ -110,27 +112,7 @@
             <label class="map-layer-pill"><input type="checkbox" id="chk-map-particles" checked onchange="toggleMapLayer('particles')"> Atmósfera</label>
             <span style="width: 1px; height: 16px; background: var(--border-color); margin: 0 0.1rem;"></span>
             <select id="carto-jump-biome" onchange="jumpCameraToBiome(this.value)" style="background: var(--bg-surface); color: var(--accent-gold); border: 1px solid rgba(245,158,11,0.35); padding: 0.22rem 0.5rem; border-radius: 4px; font-size: 0.71rem; font-family: var(--font-mono);">
-              <option value="fit">🌐 Atlas Completo (20 Biomas)</option>
-              <option value="valle">🌿 1. Valle de Oakhaven</option>
-              <option value="cantera">⛏️ 2. Cantera Peña Gris</option>
-              <option value="granja">🌾 3. Tierras Altas</option>
-              <option value="bosque">🌲 4. Sombraverde</option>
-              <option value="lago">💧 5. Lago Espejo</option>
-              <option value="costa">⚓ 6. Costa Bahiagris</option>
-              <option value="montana">❄️ 7. Picos Vientofrío</option>
-              <option value="pantano">🌫️ 8. Ciénaga Nieblas</option>
-              <option value="desierto">🏜️ 9. Dunas de Sílice</option>
-              <option value="volcan">🌋 10. Caldera Obsidiana</option>
-              <option value="subterraneo">💎 11. Galerías Abisales</option>
-              <option value="isla">🏝️ 12. Archipiélago Coral</option>
-              <option value="fiordos">⚓ 13. Fiordos Glaciares</option>
-              <option value="tundra">🌲 14. Tundra y Taiga</option>
-              <option value="monolitos">🔮 15. Valle Monolitos</option>
-              <option value="estepa">🐎 16. Estepas Vientolimpio</option>
-              <option value="canon">🏜️ 17. Cañón Rojo</option>
-              <option value="ceniza">🌋 18. Tierras de Ceniza</option>
-              <option value="delta">🦀 19. Delta Salino</option>
-              <option value="selva">🌴 20. Selva del Dosel</option>
+              <option value="fit">🌐 Atlas Completo (Todos los Biomas)</option>
             </select>
           </div>
 
@@ -150,7 +132,7 @@
           </div>
 
           <!-- Telemetría de Coordenadas y Zoom -->
-          <div class="map-coords-readout" id="carto-coords-readout">Zoom 100% • 20 Biomas • 30 Pasos</div>
+          <div class="map-coords-readout" id="carto-coords-readout">Zoom 100% • Atlas Dinámico</div>
         </div>
 
         <!-- Barra Lateral: Inspector Espacial & Estado de Tránsito -->
@@ -344,10 +326,10 @@
         </div>
       </div>
 
-      <!-- Fila 3: Matriz de Radares Meteorológicos de los 20 Biomas -->
+      <!-- Fila 3: Matriz de Radares Meteorológicos de Biomas Activos -->
       <div class="card" style="margin-bottom: 1.25rem;">
         <div class="card-header">
-          <span class="card-title">🌦️ Matriz de Microclimas Espaciales de los 20 Biomas</span>
+          <span class="card-title" id="obs-microclimates-title">🌦️ Matriz de Microclimas Espaciales</span>
           <span style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--accent-gold);">Propagación de Frentes en Red</span>
         </div>
         <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
@@ -424,7 +406,7 @@
         <!-- Feed en Vivo de Eventos Autónomos (Movimientos & Charlas) -->
         <div style="margin-top: 0.85rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; font-size: 0.72rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">
-            <span>📡 Canal de Telemetría y Actividad Autónoma en Vivo (205 NPCs):</span>
+            <span id="sim-telemetry-title">📡 Canal de Telemetría y Actividad Autónoma en Vivo:</span>
             <span id="sim-events-counter" style="color: var(--accent-gold);">0 eventos registrados</span>
           </div>
           <div style="background: #080c14; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.6rem 0.85rem; max-height: 110px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.76rem; display: flex; flex-direction: column; gap: 0.3rem;" id="sim-events-feed">
@@ -464,11 +446,11 @@
         <!-- Biomes & Locations Grid -->
         <div class="card" style="min-height: 750px; max-height: 820px; overflow-y: auto;">
           <div class="card-header">
-            <span class="card-title" id="map-title-badge">📍 Exploración de Salas (162 Salas en 20 Biomas)</span>
+            <span class="card-title" id="map-title-badge">📍 Exploración de Salas y Biomas</span>
             <span style="font-size: 0.75rem; color: var(--text-muted);">Selecciona un lugar para desplazarte</span>
           </div>
           <div id="biomes-exploration-container" style="display: flex; flex-direction: column; gap: 1.25rem;">
-            <!-- Las 20 secciones de biomas con sus 160 salas se generan dinámicamente -->
+            <!-- Las secciones de biomas y sus salas se generan dinámicamente -->
           </div>
         </div>
       </div>
@@ -703,24 +685,12 @@
         <div class="card">
           <div class="card-header" style="flex-wrap: wrap; gap: 0.5rem;">
             <div>
-              <span class="card-title">🔨 Solares Edificables (100 Parcelas en 20 Biomas)</span>
+              <span class="card-title" id="plots-section-title">🔨 Solares Edificables</span>
               <span style="font-size: 0.75rem; color: var(--text-muted);">Aporta madera y piedra para erigir talleres comunales</span>
             </div>
             <div style="display: flex; gap: 0.5rem; align-items: center;">
               <select id="plot-region-filter" onchange="renderPlots()" style="background: var(--bg-surface); border: 1px solid var(--border-color); color: #fff; padding: 0.35rem 0.65rem; border-radius: var(--radius-sm); font-size: 0.78rem;">
-                <option value="all">🌐 Todos los 20 Biomas (100 Solares)</option>
-                <option value="valle">🌿 Valle (9)</option>
-                <option value="cantera">⛏️ Cantera (8)</option>
-                <option value="granja">🌾 Granja (9)</option>
-                <option value="bosque">🌲 Bosque (8)</option>
-                <option value="lago">💧 Lago (8)</option>
-                <option value="costa">⚓ Costa (9)</option>
-                <option value="montana">❄️ Montaña (8)</option>
-                <option value="pantano">🌫️ Pantano (8)</option>
-                <option value="desierto">🏜️ Desierto (8)</option>
-                <option value="volcan">🌋 Volcán (8)</option>
-                <option value="subterraneo">💎 Subterráneo (8)</option>
-                <option value="isla">🏝️ Islas (9)</option>
+                <option value="all">🌐 Todos los Biomas</option>
               </select>
             </div>
           </div>
@@ -961,7 +931,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           <!-- Panel Autonomía GOAP & CogLOD -->
           <div class="panel">
             <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-              <div class="panel-title">🧭 Autonomía GOAP / Utilidad & Cognitive LOD (205 NPCs)</div>
+              <div class="panel-title">🧭 Autonomía GOAP / Utilidad & Cognitive LOD</div>
               <div style="display:flex; gap:0.5rem;">
                 <button class="btn btn-secondary btn-sm" onclick="refreshAutonomyPanel()">🔄 Actualizar</button>
                 <button class="btn btn-primary btn-sm" onclick="stepAndRefreshAutonomy(4)">▶ Avanzar +4 Ticks</button>
@@ -1013,7 +983,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
             </div>
             <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
               <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
-                Guarda atómicamente en <code style="color:#38bdf8;">data/aethelgard.db</code> el reloj circadiano, microclimas, solares, ubicaciones de los 205 NPCs y todas las capas del <code style="color:var(--accent-gold);">VanguardCognitiveCortex</code> (Core Memory, memorias con embeddings, hechos bi-temporales, relaciones y SkillLibrary).
+                Guarda atómicamente en <code style="color:#38bdf8;">data/aethelgard.db</code> el reloj circadiano, microclimas, solares, ubicaciones de los NPCs activos y todas las capas del <code style="color:var(--accent-gold);">VanguardCognitiveCortex</code> (Core Memory, memorias con embeddings, hechos bi-temporales, relaciones y SkillLibrary).
               </div>
               <div style="display:flex; flex-direction:column; gap:0.5rem;">
                 <button class="btn btn-primary" onclick="persistSaveSQLite()" style="justify-content:center;">💾 Guardar Sesión en SQLite</button>
@@ -1176,7 +1146,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
         <div class="panel">
           <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <div class="panel-title">❤️ Familia, Genealogía, Matrimonios, Nacimientos, Vínculos & Secretos (Fase 7)</div>
-            <span id="lab-p7-demo-badge" class="loc-tag" style="background:rgba(236,72,153,0.16); color:#f472b6; border:1px solid rgba(236,72,153,0.35);">Población: 205 | Modo: lab</span>
+            <span id="lab-p7-demo-badge" class="loc-tag" style="background:rgba(236,72,153,0.16); color:#f472b6; border:1px solid rgba(236,72,153,0.35);">Población: — | Modo: lab</span>
           </div>
           <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
             <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
@@ -1214,8 +1184,8 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           <div class="panel-body" style="display:flex; flex-direction:column; gap:0.85rem;">
             <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
               <button class="btn btn-secondary btn-sm" onclick="refreshPhase8HealthJusticePanel()">🔄 Actualizar Salud & Justicia</button>
-              <button class="btn btn-secondary btn-sm" onclick="triggerLabHealerDemo()">🌿 Simular Brote ➔ Curación Elena</button>
-              <button class="btn btn-secondary btn-sm" onclick="triggerLabGuardDemo()">🛡️ Simular Denuncia ➔ Sanción Belisario</button>
+              <button class="btn btn-secondary btn-sm" onclick="triggerLabHealerDemo()">🌿 Simular Brote ➔ Curación Sanitaria</button>
+              <button class="btn btn-secondary btn-sm" onclick="triggerLabGuardDemo()">🛡️ Simular Denuncia ➔ Sanción Legal</button>
               <button class="btn btn-primary btn-sm" id="btn-run-comparative-eval" onclick="runComparativeBaselineUI()">⚖️ Comparar Córtex v40 vs. Full-History (30d)</button>
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1.3fr; gap:0.75rem;">
@@ -1265,7 +1235,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
           <div class="panel-body" style="display:flex; flex-direction:column; gap:0.9rem;">
             <div id="lab-bench-cards-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:0.85rem;">
-              <div style="color:var(--text-muted); font-size:0.8rem;">Pulsa "Ejecutar Suite Científica" para medir Bi-Temporal `as_of`, MRR Híbrido vs. Léxico, ToM F1 + Sally-Anne, Decision Gate p50/p95 ms, Deriva/Sueño y Escalabilidad CogLOD en 205 NPCs.</div>
+              <div style="color:var(--text-muted); font-size:0.8rem;">Pulsa "Ejecutar Suite Científica" para medir Bi-Temporal `as_of`, MRR Híbrido vs. Léxico, ToM F1 + Sally-Anne, Decision Gate p50/p95 ms, Deriva/Sueño y Escalabilidad CogLOD poblacional.</div>
             </div>
             <details id="lab-bench-raw-wrap" style="display:none; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.65rem;">
               <summary style="cursor:pointer; font-size:0.78rem; color:#38bdf8; font-family:var(--font-mono);">Ver JSON científico completo</summary>
@@ -1274,6 +1244,189 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- TAB V2: MOTOR MULTIÉPOCA, HISTORIA CAUSAL, CIENCIA AUTÓNOMA, MULTIESCALA Y MULTI-SOCIEDAD -->
+    <section id="v2-tab" class="tab-content">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:1rem;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🌍 Época Activa, Transiciones y Compresión Multiescala</span>
+            <button class="btn btn-secondary btn-sm" onclick="refreshV2Dashboard()">↻ Actualizar</button>
+          </div>
+          <div id="v2-era-summary" style="font-size:0.82rem; margin-bottom:0.75rem;">Pulsa Actualizar para cargar el estado v2...</div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+            <select id="v2-target-era-select" onchange="refreshV2Dashboard()" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+              <option value="antiquity_100ce">Antigüedad (100 d. C.)</option>
+              <option value="aethelgard_medieval">Edad Media (1200 d. C.)</option>
+              <option value="contemporary_2026" selected>Contemporánea (2026)</option>
+              <option value="future_2500">Orbital (2500)</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="v2SwitchEra('adopt')">Adoptar</button>
+            <button class="btn btn-gold btn-sm" onclick="v2SwitchEra('auto')" title="Deliberación autónoma de ciudadanos y facciones (PFC §6.2)">🗳️ Voto Autónomo</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('debate')">Debatir</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('resist')">Resistir</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2SwitchEra('')">Forzar Cambio</button>
+            <button class="btn btn-gold btn-sm" onclick="v2ResetScenario()" title="Reinicia el mapa y población al escenario nativo de la época seleccionada">🌍 Escenario Nativo</button>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center; margin-bottom:0.65rem;">
+            <select id="v2-world-select" style="flex:1; min-width:200px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+              <option value="aethelgard_oakhaven_1200">Catálogo worlds/ (pulsa Actualizar)...</option>
+            </select>
+            <input id="v2-custom-year" type="number" placeholder="Año inicio" style="width:88px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Año inicial opcional (Modalidad A: mundo independiente)">
+            <select id="v2-custom-demo" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Régimen demográfico">
+              <option value="">Demografía por defecto</option>
+              <option value="realistic">Realista (mortalidad)</option>
+              <option value="lab">Laboratorio</option>
+            </select>
+            <select id="v2-custom-mode" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Modalidad A vs B (PFC §5)"><option value="">Modo por defecto</option><option value="closed_era">Época cerrada (A)</option><option value="continuous_evolution">Evolución continua (B)</option></select>
+            <input id="v2-custom-seed" type="number" placeholder="Seed" style="width:74px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.74rem;" title="Semilla reproducible (world_seed, PFC §5)">
+            <button class="btn btn-gold btn-sm" onclick="v2LoadSelectedWorld()" title="Carga dinámicamente cualquier mundo o sociedad desde worlds/ con su propio número de biomas, salas y solares">🗺️ Cargar Mundo / Sociedad</button>
+          </div>
+          <div id="v2-readiness-box" style="font-size:0.74rem; color:#cbd5e1; margin-bottom:0.65rem; background:rgba(15,23,42,0.55); padding:0.5rem; border-radius:4px; border:1px solid var(--border-color);">—</div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+            <input id="v2-ms-steps" type="number" value="1" min="1" max="50" style="width:62px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.78rem;">
+            <select id="v2-ms-scale" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.35rem; border-radius:4px; font-size:0.78rem;">
+              <option value="day">Días</option>
+              <option value="week">Semanas</option>
+              <option value="month">Meses</option>
+              <option value="year">Años</option>
+              <option value="decade" selected>Décadas</option>
+              <option value="century">Siglos</option>
+            </select>
+            <label style="font-size:0.74rem; color:#94a3b8; display:flex; align-items:center; gap:0.25rem; cursor:pointer;">
+              <input id="v2-ms-stop-crit" type="checkbox"> Hito crítico
+            </label>
+            <button class="btn btn-gold btn-sm" onclick="v2AdvanceMultiscale()">⏩ Comprimir Tiempo</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2StepSocieties()">🌐 +5a Multi-Sociedad</button>
+            <button class="btn btn-secondary btn-sm" onclick="v2TradeSociety()">🤝 Comercio Vecino</button>
+            <button id="v2-sse-btn" class="btn btn-secondary btn-sm" onclick="v2ToggleLiveStream()">📡 Stream SSE</button>
+          </div>
+          <div id="v2-sse-status" style="margin-top:0.4rem; font-size:0.7rem; color:#64748b; font-family:var(--font-mono);">Stream SSE: inactivo</div>
+          <div id="v2-multiscale-output" style="margin-top:0.5rem; font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1; background:#080c14; padding:0.55rem; border-radius:4px; border:1px solid var(--border-color);">Listo para avance multiescala.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔬 Ciencia Autónoma, Invenciones y Reglas DSL Sandbox</span>
+          </div>
+          <div id="v2-science-summary" style="font-size:0.8rem; margin-bottom:0.75rem;">—</div>
+          <div id="v2-rules-summary" style="font-size:0.78rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">—</div>
+          <div id="v2-societies-summary" style="font-size:0.78rem; margin-top:0.65rem; padding-top:0.6rem; border-top:1px solid var(--border-color);">—</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🧬 Linaje Tecnológico (v1 → v2 → v3) y Materiales Emergentes</span>
+          </div>
+          <div id="v2-tech-lineage" style="font-size:0.76rem; max-height:240px; overflow:auto; margin-bottom:0.65rem;">—</div>
+          <div id="v2-materials-grid" style="font-size:0.74rem; max-height:170px; overflow:auto; padding-top:0.55rem; border-top:1px solid var(--border-color);">—</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🕸️ Grafo Causal Histórico y Percepciones Recientes</span>
+          </div>
+          <div id="v2-causal-graph" style="font-size:0.75rem; max-height:420px; overflow:auto;">—</div>
+        </div>
+
+        <div class="card" style="grid-column:1 / -1;">
+          <div class="card-header">
+            <span class="card-title">📜 El Historiador del Mundo (6 Niveles) & Suite Experimental v2</span>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <select id="v2-chronicle-level" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.76rem;">
+                <option value="global">Historia Global</option>
+                <option value="technological">Historia Tecnológica</option>
+                <option value="biography">Biografía NPC</option>
+                <option value="family">Historia Familiar</option>
+                <option value="local">Historia Local</option>
+                <option value="institutional">Historia Institucional</option>
+              </select>
+              <input id="v2-chronicle-subject" type="text" placeholder="Sujeto opcional (NPC / familia / región)..." style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem 0.5rem; border-radius:4px; font-size:0.76rem; min-width:190px;">
+              <select id="v2-chronicle-format" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.76rem;">
+                <option value="structured">Estructurada</option>
+                <option value="narrative">Capítulos Narrativos</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="v2LoadChronicle()">📜 Generar Crónica</button>
+              <button class="btn btn-secondary btn-sm" onclick="v2LoadPfcMetrics()">📊 Métricas PFC</button>
+              <button class="btn btn-secondary btn-sm" onclick="v2CompareSeeds()">⚖️ Diff Semillas</button>
+              <button class="btn btn-secondary btn-sm" onclick="v2RunExperiments()">🧪 Ejecutar Experimentos v2</button>
+            </div>
+          </div>
+          <pre id="v2-chronicle-output" style="background:#080c14; border:1px solid var(--border-color); border-radius:4px; padding:0.75rem; font-size:0.74rem; max-height:300px; overflow:auto; color:#e2e8f0; white-space:pre-wrap;">Selecciona un nivel del Historiador o ejecuta la batería experimental comparativa v2.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 12: ESTUDIO FORENSE DEL HISTORIADOR DEL MUNDO (PFC §16 — BLOQUE 15) -->
+    <section id="historian-tab" class="tab-content">
+      <div class="card" style="margin-bottom:0.85rem;">
+        <div class="card-header" style="flex-wrap:wrap; gap:0.5rem;">
+          <span class="card-title">📜 Estudio Forense del Historiador del Mundo (Solo Lectura · Basado en Hechos · PFC §16)</span>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="hsRunDemo('crisis_chain')" title="Ejecuta Prueba de Acontecimiento (§18.2): Tormenta → Escasez → Ley → Rumor">⚡ Demo 1: Crisis → Ley → Rumor</button>
+            <button class="btn btn-primary btn-sm" onclick="hsRunDemo('five_generations')" title="Ejecuta Simulación Emergente de 5 Generaciones (125 años, §17)">🏛️ Demo 2: 5 Generaciones (125a)</button>
+            <button class="btn btn-secondary btn-sm" onclick="hsCompareTwinWorlds()" title="Ejecuta Prueba de Mundos Gemelos (§18.2): 2 semillas divergentes en la misma época">⚖️ Mundos Gemelos</button>
+            <button class="btn btn-secondary btn-sm" onclick="hsInitStudio()">↻ Actualizar</button>
+          </div>
+        </div>
+        <div id="hs-audit-badge" style="font-family:var(--font-mono); font-size:0.74rem; padding:0.4rem 0.7rem; border-radius:6px; background:rgba(30,41,59,0.85); color:#cbd5e1; margin-bottom:0.65rem;">Auditoría anti-alucinación: pulsa Actualizar o ejecuta una Demo guiada.</div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+          <select id="hs-level" onchange="hsOnLevelChange()" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.34rem; border-radius:4px; font-size:0.76rem;">
+            <option value="global">Nivel 6 · Historia Global</option>
+            <option value="biography">Nivel 1 · Biografía (Vivos y ✝)</option>
+            <option value="family">Nivel 2 · Historia Familiar</option>
+            <option value="local">Nivel 3 · Historia Local / Bioma</option>
+            <option value="institutional">Nivel 4 · Historia Institucional</option>
+            <option value="technological">Nivel 5 · Ciencia y Tecnología</option>
+          </select>
+          <select id="hs-subject-select" style="flex:1; min-width:210px; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.34rem; border-radius:4px; font-size:0.76rem;">
+            <option value="">Historia Global del Mundo Activo</option>
+          </select>
+          <select id="hs-style" style="background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.34rem; border-radius:4px; font-size:0.76rem;">
+            <option value="cronica">Estilo · Crónica</option>
+            <option value="biografia">Estilo · Biografía</option>
+            <option value="informe">Estilo · Informe Forense</option>
+            <option value="genealogia">Estilo · Genealogía</option>
+            <option value="historia_regional">Estilo · Historia Regional</option>
+            <option value="resumen_politico">Estilo · Resumen Político</option>
+          </select>
+          <label style="font-size:0.73rem; color:#94a3b8; display:flex; align-items:center; gap:0.25rem; cursor:pointer;" title="Usa LLM local solo como estilista pasando por el Fact-Checking Gate determinista">
+            <input id="hs-use-llm" type="checkbox"> LLM Verificado
+          </label>
+          <button class="btn btn-primary btn-sm" onclick="hsGenerateChronicle()">📜 Generar</button>
+          <button class="btn btn-secondary btn-sm" onclick="hsExportChronicle('html')">⬇ HTML</button>
+          <button class="btn btn-secondary btn-sm" onclick="hsExportChronicle('markdown')">⬇ MD</button>
+          <button class="btn btn-secondary btn-sm" onclick="hsExportChronicle('json')">⬇ JSON</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:0.9rem;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📖 Crónica Verificada (Haz clic en cualquier cita <code>evt_...</code>)</span></div>
+          <div id="hs-context-card" style="font-size:0.76rem; color:#cbd5e1; background:#080c14; padding:0.5rem 0.65rem; border-radius:4px; border:1px solid var(--border-color); margin-bottom:0.6rem;">—</div>
+          <div id="hs-narrative-box" style="font-size:0.8rem; max-height:360px; overflow:auto; padding-right:0.25rem; margin-bottom:0.75rem;">Pulsa <strong>Demo 1</strong> o <strong>Demo 2</strong> para presenciar una demostración completa de historia emergente verificable.</div>
+          <div class="card-header" style="padding-top:0.55rem; border-top:1px solid var(--border-color);"><span class="card-title">🕸️ Grafo Causal Interactivo (Causa → Efecto · Nodos clicables)</span></div>
+          <div id="hs-causal-svg-box">—</div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.9rem;">
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap; gap:0.4rem;">
+              <span class="card-title">🔎 Expediente Forense · Verdad vs. Percepciones (§10.4, §16.3)</span>
+              <select id="hs-featured-select" onchange="hsInspectEvent()" style="width:100%; background:var(--bg-surface); color:#fff; border:1px solid var(--border-color); padding:0.32rem; border-radius:4px; font-size:0.73rem;">
+                <option value="">Eventos destacados...</option>
+              </select>
+            </div>
+            <div id="hs-dossier-box" style="font-size:0.77rem; max-height:370px; overflow:auto;">Haz clic en cualquier cita <code>evt_...</code> o nodo del grafo para inspeccionar precondiciones, roles, cadena causal y contraste Verdad vs. Rumores.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">📊 Métricas Formales PFC §18.1 + Fidelidad del Historiador</span></div>
+            <div id="hs-pfc-metrics-box">—</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1779,8 +1932,8 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
 
   <!-- Footer -->
   <footer>
-    <div>Aethelgard Cognitive Lab v40 (Fase 2) | Utility GOAP + CogLOD + RRF 5-Canales + Persistencia SQLite</div>
-    <div style="color: var(--accent-gold);">Desarrollado para Investigación de NPCs Autónomos</div>
+    <div>NPC Cognitive Lab v2.0 | Motor Multiépoca, Ciencia Autónoma, Continuidad Generacional &amp; Historiador Forense (§16)</div>
+    <div style="color: var(--accent-gold);">Memoria Desacoplada RRF 5-Canales + GOAP + SQLite</div>
   </footer>
 
   <script src="offline_data.js"></script>
@@ -1789,5 +1942,7 @@ Presiona el botón para enviar una petición y verificar la respuesta del modelo
   <script src="brain_modal.js"></script>
   <script src="lab_ui.js"></script>
   <script src="cartography_engine.js"></script>
+  <script src="v2_panel.js"></script>
+  <script src="historian_studio.js"></script>
 </body>
 </html>

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "solar_acueducto",
+    "name": "Solar del Acueducto Norte",
+    "region": "foro_ciudad",
+    "cost_silver": 80.0,
+    "description": "Parcela para ampliar el suministro de agua al foro.",
+    "area_m2": 120,
+    "required_wood": 35,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_horno_comunal",
+    "name": "Solar del Gran Horno Cerámico",
+    "region": "cantera_marmol",
+    "cost_silver": 65.0,
+    "description": "Espacio para un horno de alta temperatura junto a las vetas de sílice.",
+    "area_m2": 120,
+    "required_wood": 35,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_faro_puerto",
+    "name": "Solar de la Torre del Faro",
+    "region": "puerto_antiguo",
+    "cost_silver": 95.0,
+    "description": "Torre costera para guiar trirremes nocturnos.",
+    "area_m2": 120,
+    "required_wood": 35,
+    "required_stone": 45
+  }
+]

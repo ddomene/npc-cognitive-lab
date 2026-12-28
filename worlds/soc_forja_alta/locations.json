@@ -1,0 +1,65 @@
+[
+  {
+    "id": "salon_fragua_mayor",
+    "name": "Salón de la Fragua Mayor",
+    "region": "ciudadela_forja",
+    "space_type": "commercial",
+    "owner_npc": "Maestra Ingrid",
+    "description": "Altos hornos de tiro forzado y mesa del Consejo Metalúrgico.",
+    "capacity": 35
+  },
+  {
+    "id": "taller_templado_kael",
+    "name": "Taller de Templado y Maquinaria",
+    "region": "ciudadela_forja",
+    "space_type": "commercial",
+    "owner_npc": "Forjador Kael",
+    "description": "Prensas hidráulicas, fuelles dobles y banco de aleaciones.",
+    "capacity": 24
+  },
+  {
+    "id": "casas_gremio_forja",
+    "name": "Residencia de Maestros Fundidores",
+    "region": "ciudadela_forja",
+    "space_type": "private",
+    "owner_npc": "Maestra Ingrid",
+    "description": "Viviendas de piedra gruesa calefactadas con vapor residual.",
+    "capacity": 24
+  },
+  {
+    "id": "mina_hierro_azul",
+    "name": "Boca de Mina del Hierro Azul",
+    "region": "vetas_hierro_azul",
+    "space_type": "public",
+    "owner_npc": "Bram",
+    "description": "Extracción principal de mineral ferroso y sílice refractaria.",
+    "capacity": 30
+  },
+  {
+    "id": "barracones_cumbres",
+    "name": "Barracones de Cumbres Altas",
+    "region": "vetas_hierro_azul",
+    "space_type": "private",
+    "owner_npc": "Bram",
+    "description": "Albergue robusto para cuadrillas mineras.",
+    "capacity": 24
+  },
+  {
+    "id": "hornos_coque_sur",
+    "name": "Batería de Hornos de Coque",
+    "region": "paso_carboneras",
+    "space_type": "commercial",
+    "owner_npc": "Soren",
+    "description": "Destilación de carbón de alto poder calorífico.",
+    "capacity": 25
+  },
+  {
+    "id": "posada_caravaneros_cumbre",
+    "name": "Posada del Yunque y Aduana",
+    "region": "paso_carboneras",
+    "space_type": "commercial",
+    "owner_npc": "Greta Alta",
+    "description": "Punto de encuentro de arrieros y mercaderes inter-sociedad.",
+    "capacity": 30
+  }
+]

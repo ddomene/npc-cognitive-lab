@@ -82,6 +82,7 @@ class AilmentRecord:
     treated_by: Optional[str] = None
     treated_tick: Optional[int] = None
     status: str = "active"          # "active", "recovered"
+    history_event_id: Optional[str] = None
 
 
 @dataclass
@@ -98,6 +99,7 @@ class CrimeIncident:
     resolved_tick: Optional[int] = None
     fine_collected: float = 0.0
     detained_until_tick: Optional[int] = None
+    history_event_id: Optional[str] = None
 
 
 class HealthAndJusticeEngine:
@@ -119,10 +121,13 @@ class HealthAndJusticeEngine:
 
     @staticmethod
     def is_guard(npc_dict: Dict[str, Any]) -> bool:
-        if npc_dict.get("faction_id") == "guardia_comarcal":
+        if npc_dict.get("faction_id") in ("guardia_comarcal", "senado_patricio", "ayuntamiento_civico", "asamblea_estacion_helios"):
             return True
         r = (npc_dict.get("role") or "").lower()
-        return any(k in r for k in ("guardia", "sargento", "capitán", "capitan", "rondador", "centinela", "vigía", "patrull"))
+        return any(k in r for k in (
+            "guardia", "sargento", "capitán", "capitan", "rondador", "centinela", "vigía", "vigia", "patrull",
+            "centuri", "legion", "polic", "inspector", "protección", "proteccion", "comandant", "seguridad",
+        ))
 
     def get_healers(self, npcs: Dict[str, Dict[str, Any]]) -> List[str]:
         return [n for n, d in npcs.items() if self.is_healer(d)]
@@ -140,18 +145,46 @@ class HealthAndJusticeEngine:
     # =========================================================================
     # 1. SUB-MÓDULO DE SALUD Y CURANDERÍA
     # =========================================================================
+    @staticmethod
+    def _resolve_ailment_spec(ailment_type: str, world_server: Any) -> Dict[str, Any]:
+        if ailment_type in AILMENT_SPECS:
+            return AILMENT_SPECS[ailment_type]
+        ep = getattr(world_server, "era_package", None)
+        endemic = list((getattr(ep, "environmental_risks", None) or {}).get("endemic_ailments") or [])
+        if ailment_type in endemic:
+            pretty = ailment_type.replace("_", " ").capitalize()
+            remedy = (
+                "Protocolo Clínico y Electrolitos" if getattr(ep, "era_id", "") in ("contemporary_2026", "future_2500")
+                else "Tratamiento Restaurador Local"
+            )
+            return {
+                "name": pretty,
+                "severity": 0.50,
+                "duration_ticks": 144,
+                "energy_drain": 0.025,
+                "remedy_cost": 6.0,
+                "remedy_name": remedy,
+                "contagious": ("fiebre" in ailment_type or "gripe" in ailment_type),
+            }
+        return AILMENT_SPECS["fiebre_estacional"]
+
     def infect_npc(self, npc_name: str, ailment_type: str, world_server: Any,
                    tick: int, cause: str = "exposición climática") -> Dict[str, Any]:
         if npc_name not in world_server.npcs:
             return {"success": False, "reason": f"NPC '{npc_name}' no existe."}
         if self.is_sick(npc_name):
             return {"success": False, "reason": f"{npc_name} ya tiene una dolencia activa."}
-        spec = AILMENT_SPECS.get(ailment_type, AILMENT_SPECS["fiebre_estacional"])
+        ep = getattr(world_server, "era_package", None)
+        endemic = list((getattr(ep, "environmental_risks", None) or {}).get("endemic_ailments") or [])
+        if ailment_type == "auto" and endemic:
+            ailment_type = endemic[0]
+        spec = self._resolve_ailment_spec(ailment_type, world_server)
+        resolved_type = ailment_type if (ailment_type in AILMENT_SPECS or ailment_type in endemic) else "fiebre_estacional"
         self._ailment_counter += 1
         rec = AilmentRecord(
             ailment_id=f"ail_{tick}_{self._ailment_counter:03d}",
             npc_name=npc_name,
-            ailment_type=ailment_type if ailment_type in AILMENT_SPECS else "fiebre_estacional",
+            ailment_type=resolved_type,
             started_tick=tick,
             expected_recovery_tick=tick + spec["duration_ticks"],
             severity=spec["severity"],
@@ -177,21 +210,46 @@ class HealthAndJusticeEngine:
                     entities=[npc_name, "salud", spec["name"]], provenance="direct_experience", lazy_embed=True,
                 )
 
+        from core.era_engine import era_terms
+        terms = era_terms(world_server)
         # Si hay >= 3 enfermos simultáneos, lanzar atractor dinámico de brote sanitario
         active_sick = sum(1 for a in self.ailments.values() if a.status == "active")
         if active_sick >= 3 and hasattr(world_server.simulation, "narrative_fields"):
+            hub_biome = getattr(getattr(world_server, "topology", None), "hub_biome_id", "valle")
+            hub_loc = next(
+                (l for l in world_server.locations.values() if l.region == hub_biome),
+                next(iter(world_server.locations.values()), None),
+            )
             world_server.simulation.narrative_fields.spawn_dynamic_attractor(
                 attractor_id="attr_brote_salud",
-                title="Brote Estacional en Oakhaven: Boticaria en Alerta",
-                description=f"Se registran {active_sick} vecinos con fiebre o catarro; Elena y Marta preparan infusiones curativas.",
-                location_id="plaza_valle",
-                location_name="Plaza Mayor del Valle",
-                thematic_tags=["salud", "curacion", "herboristeria", "familia", "solidaridad"],
+                title=f"Brote Estacional en {terms['settlement_name']}: Alerta Sanitaria",
+                description=f"Se registran {active_sick} habitantes con síntomas estacionales; el personal sanitario prepara remedios.",
+                location_id=hub_loc.id if hub_loc else "plaza_valle",
+                location_name=hub_loc.name if hub_loc else "Plaza Central",
+                thematic_tags=["salud", "curacion", "sanidad", "familia", "solidaridad"],
                 valence_impact=-0.25,
                 intensity=0.82,
                 expires_at_tick=tick + 96,
             )
 
+        if hasattr(world_server, "world_history"):
+            loc_id = world_server.npcs[npc_name].get("current_location", "world")
+            ev_h = world_server.world_history.record_event(
+                event_type="crisis" if active_sick >= 3 else "health_event",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=loc_id,
+                region=world_server.locations[loc_id].region if loc_id in world_server.locations else "global",
+                action_summary=f"{npc_name} contrae '{spec['name']}' por {cause} (enfermos activos: {active_sick}).",
+                participants=[npc_name],
+                participant_roles={npc_name: "patient"},
+                preconditions={"cause": cause, "active_sick": active_sick},
+                sources=["medical_registry", "witness_testimony"],
+                certainty=0.93 if active_sick >= 3 else 0.90,
+                duration_ticks=max(24, int(spec.get("duration_ticks", 48))),
+                metadata={"ailment_id": rec.ailment_id, "ailment_type": rec.ailment_type, "active_sick": active_sick},
+            )
+            rec.history_event_id = ev_h.event_id
         return {"success": True, "ailment": asdict(rec)}
 
     def treat_patient(self, healer_name: str, patient_name: str,
@@ -205,7 +263,7 @@ class HealthAndJusticeEngine:
         if not ail or ail.status != "active":
             return {"success": False, "reason": f"{patient_name} no presenta ninguna dolencia activa."}
 
-        spec = AILMENT_SPECS.get(ail.ailment_type, AILMENT_SPECS["fiebre_estacional"])
+        spec = self._resolve_ailment_spec(ail.ailment_type, world_server)
         fee = float(spec["remedy_cost"])
         kin = getattr(world_server, "kinship", None)
         is_family = bool(kin and kin.get_relationship(healer_name, patient_name)["code"] in ("spouse", "parent", "child", "sibling"))
@@ -229,9 +287,11 @@ class HealthAndJusticeEngine:
             p_ag.sheet.institutions.moral_ledger.record_favor(
                 healer_name, 0.45, f"Me curó '{spec['name']}' con {spec['remedy_name']} (T-{tick})."
             )
+            from core.era_engine import era_terms
+            csym = era_terms(world_server)["currency_symbol"]
             for ag, txt in (
-                (p_ag, f"Curación (T-{tick}): {healer_name} me trató '{spec['name']}' con {spec['remedy_name']} ({'gratis por solidaridad' if paid == 0 else f'{paid:.1f} MP'})."),
-                (h_ag, f"Atención boticaria (T-{tick}): curé a {patient_name} de '{spec['name']}' aplicando {spec['remedy_name']}."),
+                (p_ag, f"Curación (T-{tick}): {healer_name} me trató '{spec['name']}' con {spec['remedy_name']} ({'gratis por solidaridad' if paid == 0 else f'{paid:.1f} {csym}'})."),
+                (h_ag, f"Atención sanitaria (T-{tick}): curé a {patient_name} de '{spec['name']}' aplicando {spec['remedy_name']}."),
             ):
                 cx = getattr(ag.memory, "cortex", None)
                 if cx:
@@ -271,6 +331,24 @@ class HealthAndJusticeEngine:
         self.treatments_log.append(rec_log)
         if len(self.treatments_log) > 60:
             self.treatments_log = self.treatments_log[-60:]
+        if hasattr(world_server, "world_history"):
+            loc_id = world_server.npcs[patient_name].get("current_location", "world")
+            reg = world_server.locations[loc_id].region if loc_id in world_server.locations else "global"
+            causes_h = [ail.history_event_id] if getattr(ail, "history_event_id", None) else []
+            world_server.world_history.record_event(
+                event_type="social_aid",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=loc_id,
+                region=reg,
+                action_summary=f"{healer_name} cura a {patient_name} de '{spec['name']}' con {spec['remedy_name']}.",
+                participants=[healer_name, patient_name],
+                causes=causes_h,
+                metadata={"ailment": ail.ailment_type, "fee_paid": paid},
+            )
+            cont = getattr(world_server, "continuity", None)
+            if cont is not None and hasattr(cont, "update_regional_reputation"):
+                cont.update_regional_reputation(reg, healer_name, +0.12, f"curación solidaria de {patient_name}", tick)
         return {"success": True, **rec_log}
 
     # =========================================================================
@@ -311,13 +389,45 @@ class HealthAndJusticeEngine:
                     offender_name, CRIME_SPECS[ctype]["severity"], f"Denunció {CRIME_SPECS[ctype]['label']}: {description}"
                 )
 
+        if hasattr(world_server, "world_history"):
+            wh = world_server.world_history
+            reg = world_server.locations[location_id].region if location_id in world_server.locations else "global"
+            tpd = int(getattr(world_server.chronos, "ticks_per_day", 96))
+            crime_causes = wh.find_recent_events_by_type(
+                ["economic_crisis", "conflict"], current_tick=tick, max_age_ticks=tpd * 14, limit=2
+            ) if hasattr(wh, "find_recent_events_by_type") else []
+            ev_c = wh.record_event(
+                event_type="crime",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=location_id,
+                region=reg,
+                action_summary=f"Denuncia de {CRIME_SPECS[ctype]['label']}: {offender_name} contra {victim_name} ({description}).",
+                participants=[offender_name, victim_name],
+                participant_roles={offender_name: "actor", victim_name: "victim"},
+                preconditions={"crime_type": ctype, "location_id": location_id},
+                causes=crime_causes,
+                sources=["witness_testimony", "community_report"],
+                certainty=0.68,
+                duration_ticks=4,
+                metadata={"incident_id": inc.incident_id, "crime_type": ctype},
+            )
+            inc.history_event_id = ev_c.event_id
+            # Rumor local divergente: la rumorología exagera el incidente sin alterar el hecho real (PFC §10.4)
+            wh.record_perception(
+                event_id=ev_c.event_id,
+                observer=f"Rumores de {reg}",
+                belief_text=f"Corre el rumor en {reg} de que {offender_name} protagonizó un grave escándalo contra {victim_name}.",
+                tick=tick,
+                distortion_type="rumor",
+            )
         return {"success": True, "incident": asdict(inc)}
 
     def investigate_and_enforce(self, guard_name: str, incident_id: str,
                                 world_server: Any, tick: int) -> Dict[str, Any]:
         """Un miembro de la Guardia Comarcal resuelve una denuncia: cobra multa a tesorería o aplica detención."""
         if guard_name not in world_server.npcs or not self.is_guard(world_server.npcs[guard_name]):
-            return {"success": False, "reason": f"'{guard_name}' no pertenece a la Guardia Comarcal."}
+            return {"success": False, "reason": f"'{guard_name}' no tiene autoridad de seguridad/orden en esta época."}
         inc = self.incidents.get(incident_id)
         if not inc or inc.status != "open":
             return {"success": False, "reason": f"Incidente '{incident_id}' no abierto o inexistente."}
@@ -333,6 +443,8 @@ class HealthAndJusticeEngine:
 
         fine_paid = 0.0
         detained_until = None
+        from core.era_engine import era_terms
+        csym = era_terms(world_server)["currency_symbol"]
         if off_ag is not None:
             avail = float(off_ag.sheet.inventory.silver_coins)
             if avail >= fine:
@@ -350,12 +462,12 @@ class HealthAndJusticeEngine:
             if o_cx:
                 o_cx.bi_temporal.assert_fact(
                     subject=inc.offender, predicate="antecedente_penal",
-                    object_value=f"sancionado por {spec['label']} (multa {fine_paid:.1f} MP" + (f", detención hasta T-{detained_until})" if detained_until else ")"),
+                    object_value=f"sancionado por {spec['label']} (multa {fine_paid:.1f} {csym}" + (f", detención hasta T-{detained_until})" if detained_until else ")"),
                     tick=tick, source_type="direct_observation", source_agent=guard_name, confidence=0.99,
                     tags=["justicia", "guardia", "antecedente"],
                 )
                 ev = o_cx.record_event(
-                    event_text=f"Sanción de la Guardia (T-{tick}): {guard_name} me impuso {fine_paid:.1f} MP de multa por {spec['label']}.",
+                    event_text=f"Sanción legal (T-{tick}): {guard_name} me impuso {fine_paid:.1f} {csym} de multa por {spec['label']}.",
                     tick=tick, importance=0.84, valence=-0.60,
                     entities=[inc.offender, guard_name, "justicia", "multa"],
                     provenance="direct_experience", lazy_embed=True,
@@ -376,12 +488,12 @@ class HealthAndJusticeEngine:
             if g_cx:
                 g_cx.bi_temporal.assert_fact(
                     subject=inc.offender, predicate="antecedente_penal",
-                    object_value=f"{spec['label']} resuelto en T-{tick} (multa {fine_paid:.1f} MP)",
+                    object_value=f"{spec['label']} resuelto en T-{tick} (multa {fine_paid:.1f} {csym})",
                     tick=tick, source_type="direct_observation", source_agent=guard_name, confidence=0.98,
                     tags=["justicia", "guardia"],
                 )
                 g_cx.record_event(
-                    event_text=f"Patrulla y Justicia (T-{tick}): resolví denuncia contra {inc.offender} ({spec['label']}); recaudados {fine_paid:.1f} MP para la tesorería.",
+                    event_text=f"Patrulla y Justicia (T-{tick}): resolví denuncia contra {inc.offender} ({spec['label']}); recaudados {fine_paid:.1f} {csym} para la tesorería.",
                     tick=tick, importance=0.76, valence=+0.20,
                     entities=[guard_name, inc.offender, inc.victim, "justicia"],
                     provenance="direct_experience", lazy_embed=True,
@@ -392,6 +504,31 @@ class HealthAndJusticeEngine:
         inc.resolved_tick = tick
         inc.fine_collected = fine_paid
         inc.detained_until_tick = detained_until
+
+        if hasattr(world_server, "world_history"):
+            reg = world_server.locations[inc.location_id].region if inc.location_id in world_server.locations else "global"
+            causes_enf = [inc.history_event_id] if getattr(inc, "history_event_id", None) else []
+            world_server.world_history.record_event(
+                event_type="legal_enforcement",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=inc.location_id,
+                region=reg,
+                action_summary=(
+                    f"{guard_name} resuelve incidente '{inc.incident_id}' ({spec['label']}) contra {inc.offender}: "
+                    f"multa {fine_paid:.1f}" + (f", detención hasta T-{detained_until}." if detained_until else ".")
+                ),
+                participants=[guard_name, inc.offender, inc.victim],
+                participant_roles={guard_name: "actor", inc.offender: "affected", inc.victim: "victim"},
+                causes=causes_enf,
+                sources=["guard_ledger", "institutional_archive"],
+                certainty=0.97,
+                duration_ticks=max(4, det_ticks if detained_until else 6),
+                metadata={"incident_id": inc.incident_id, "fine_collected": fine_paid, "detained_until": detained_until},
+            )
+            cont = getattr(world_server, "continuity", None)
+            if cont is not None and hasattr(cont, "update_regional_reputation"):
+                cont.update_regional_reputation(reg, inc.offender, -0.22, f"sanción por {spec['label']}", tick)
 
         return {
             "success": True,
@@ -419,7 +556,7 @@ class HealthAndJusticeEngine:
                 continue
             ag = world_server.active_agents.get(name)
             if ag and cur_tick % 8 == 0:
-                drain = AILMENT_SPECS.get(ail.ailment_type, {}).get("energy_drain", 0.02)
+                drain = self._resolve_ailment_spec(ail.ailment_type, world_server).get("energy_drain", 0.02)
                 ag.drives.energy = round(max(0.08, ag.drives.energy - drain), 3)
 
         # 2. Cada 48 ticks (12h): comprobar exposición a temporal severo, atención de boticarias y patrulla de guardia
@@ -434,7 +571,9 @@ class HealthAndJusticeEngine:
             loc = world_server.locations.get(world_server.npcs.get(name, {}).get("current_location", ""))
             w_id = world_server.chronos.biome_weathers.get(loc.region, "despejado") if loc else "despejado"
             if w_id in severe_set and ag.drives.energy < 0.30:
-                r = self.infect_npc(name, "agotamiento_temporal", world_server, cur_tick, cause=f"temporal '{w_id}' con fatiga")
+                era_id_now = getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval")
+                ail_pick = "agotamiento_temporal" if era_id_now == "aethelgard_medieval" else "auto"
+                r = self.infect_npc(name, ail_pick, world_server, cur_tick, cause=f"temporal '{w_id}' con fatiga")
                 if r.get("success"):
                     events.append({
                         "type": "health_ailment",
@@ -446,6 +585,8 @@ class HealthAndJusticeEngine:
                     })
                 break  # máx 1 nuevo caso por ventana de 12h
 
+        from core.era_engine import era_terms
+        csym = era_terms(world_server)["currency_symbol"]
         # 2b. Curanderas atienden automáticamente al primer paciente enfermo disponible
         healers = self.get_healers(world_server.npcs)
         if healers:
@@ -461,7 +602,7 @@ class HealthAndJusticeEngine:
                         "icon": "🌿",
                         "actor": healer_pick,
                         "patient": sick_list[0],
-                        "message": f"🌿 [{time_str} | BOTICARIA] {healer_pick} curó a {sick_list[0]} con {t_res['remedy']} ({t_res['fee_paid']:.1f} MP).",
+                        "message": f"🌿 [{time_str} | SALUD] {healer_pick} curó a {sick_list[0]} con {t_res['remedy']} ({t_res['fee_paid']:.1f} {csym}).",
                     })
 
         # 2c. Incidentes emergentes por pobreza extrema o enemistad grave (acotado)
@@ -471,11 +612,12 @@ class HealthAndJusticeEngine:
                 if self.is_guard(world_server.npcs.get(name, {})) or self.is_detained(name, cur_tick):
                     continue
                 if ag.sheet.inventory.silver_coins < 3.5 and getattr(ag.drives, "sustenance", 0.5) < 0.30:
-                    loc_id = world_server.npcs.get(name, {}).get("current_location", "plaza_valle")
+                    fallback_loc = next(iter(world_server.locations.keys()), "plaza_valle")
+                    loc_id = world_server.npcs.get(name, {}).get("current_location", fallback_loc)
                     rep = self.report_crime(
                         offender_name=name, victim_name="Mercado Comunal",
                         crime_type="hurto_desesperado", location_id=loc_id,
-                        description=f"Intentó sustraer víveres por necesidad extrema ({ag.sheet.inventory.silver_coins:.1f} MP).",
+                        description=f"Intentó sustraer víveres por necesidad extrema ({ag.sheet.inventory.silver_coins:.1f} {csym}).",
                         world_server=world_server, tick=cur_tick,
                     )
                     if rep.get("success"):
@@ -506,8 +648,8 @@ class HealthAndJusticeEngine:
                     "offender": inc.offender,
                     "fine_collected": enf["fine_collected"],
                     "message": (
-                        f"🛡️ [{time_str} | GUARDIA] {guard_pick} resolvió {inc.crime_type} contra {inc.offender} "
-                        f"(multa: {enf['fine_collected']:.1f} MP a tesorería)."
+                        f"🛡️ [{time_str} | JUSTICIA] {guard_pick} resolvió {inc.crime_type} contra {inc.offender} "
+                        f"(multa: {enf['fine_collected']:.1f} {csym} a tesorería)."
                     ),
                 })
 

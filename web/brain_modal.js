@@ -1,4 +1,11 @@
-// NPC Cognitive Lab (Aethelgard v40) — Inspector cerebral, memoria Core/Bi-Temporal, grafos Canvas y seeding
+// NPC Cognitive Lab (v2 Multi-Época) — Inspector cerebral, memoria Core/Bi-Temporal, grafos Canvas y seeding
+function _bmEsc(txt) {
+  if (typeof window._escHtml === 'function') return window._escHtml(txt);
+  return String(txt == null ? '' : txt)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 // --- MANEJO DEL MODAL DEL CEREBRO Y GRAFOS COGNITIVOS ---
 async function openNPCBrainModal(npcName) {
   currentModalNPC = npcName;
@@ -241,11 +248,11 @@ function renderBrainDataIntoModal(brain) {
   const plEl = document.getElementById('m-psy-longing');
   if (plEl) plEl.textContent = `"${psy.existential_longing}"`;
   const pdEl = document.getElementById('m-psy-dreams');
-  if (pdEl) pdEl.innerHTML = (psy.dreams_and_hopes || []).map(d => `<li>✦ ${d}</li>`).join('');
+  if (pdEl) pdEl.innerHTML = (psy.dreams_and_hopes || []).map(d => `<li>✦ ${_bmEsc(d)}</li>`).join('');
   const pfEl = document.getElementById('m-psy-fears');
-  if (pfEl) pfEl.innerHTML = (psy.rational_fears || []).map(f => `<li>▲ ${f}</li>`).join('');
+  if (pfEl) pfEl.innerHTML = (psy.rational_fears || []).map(f => `<li>▲ ${_bmEsc(f)}</li>`).join('');
   const pphEl = document.getElementById('m-psy-phobias');
-  if (pphEl) pphEl.innerHTML = (psy.irrational_phobias || []).map(ph => `• <strong>${ph.name}</strong> (Disparadores: <em>${(ph.triggers||[]).join(', ')}</em> | Intensidad: ${ph.intensity})`).join('<br>');
+  if (pphEl) pphEl.innerHTML = (psy.irrational_phobias || []).map(ph => `• <strong>${_bmEsc(ph.name)}</strong> (Disparadores: <em>${_bmEsc((ph.triggers||[]).join(', '))}</em> | Intensidad: ${Number(ph.intensity || 0)})`).join('<br>');
   const pasEl = document.getElementById('m-psy-passions');
   if (pasEl) pasEl.textContent = (psy.passions || []).join(', ');
   const pavEl = document.getElementById('m-psy-aversions');
@@ -268,9 +275,9 @@ function renderBrainDataIntoModal(brain) {
     } else {
       sList.innerHTML = allSkills.map(sk => `
         <div style="background:var(--bg-card); padding:0.45rem 0.65rem; border-radius:4px; border-left:2px solid var(--accent-blue); margin-bottom:0.4rem;">
-          <div style="font-weight:600; color:#fff;">${sk.name}</div>
-          <div style="color:var(--text-muted); font-size:0.72rem; margin-top:0.15rem;">${sk.description}</div>
-          <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-gold); margin-top:0.25rem;">Pasos: ${(sk.steps || []).join(' → ')}</div>
+          <div style="font-weight:600; color:#fff;">${_bmEsc(sk.name)}</div>
+          <div style="color:var(--text-muted); font-size:0.72rem; margin-top:0.15rem;">${_bmEsc(sk.description)}</div>
+          <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-gold); margin-top:0.25rem;">Pasos: ${_bmEsc((sk.steps || []).join(' → '))}</div>
         </div>
       `).join('');
     }
@@ -286,10 +293,10 @@ function renderBrainDataIntoModal(brain) {
       tomList.innerHTML = toms.map(tm => `
         <div style="background:var(--bg-card); padding:0.6rem 0.75rem; border-radius:4px; border:1px solid var(--border-color);">
           <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
-            <strong style="color:var(--accent-blue);">${tm.target_name}</strong>
-            <span style="font-family:var(--font-mono); font-size:0.7rem; color:${tm.suspicion_level > 0.5 ? '#f87171' : '#34d399'};">Sospecha: ${Math.round(tm.suspicion_level * 100)}%</span>
+            <strong style="color:var(--accent-blue);">${_bmEsc(tm.target_name)}</strong>
+            <span style="font-family:var(--font-mono); font-size:0.7rem; color:${tm.suspicion_level > 0.5 ? '#f87171' : '#34d399'};">Sospecha: ${Math.round(Number(tm.suspicion_level || 0) * 100)}%</span>
           </div>
-          <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.25rem;">Intención: <em>${tm.inferred_role_intent}</em></div>
+          <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.25rem;">Intención: <em>${_bmEsc(tm.inferred_role_intent)}</em></div>
         </div>
       `).join('');
     }
@@ -549,16 +556,16 @@ function renderCoreMemoryBlocks(coreBlocks) {
     card.style.cssText = 'background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem; display:flex; flex-direction:column; gap:0.6rem;';
     card.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="color:var(--accent-blue); font-size:0.9rem; text-transform:uppercase;">${icon} &lt;${b.label}&gt;</strong>
+        <strong style="color:var(--accent-blue); font-size:0.9rem; text-transform:uppercase;">${icon} &lt;${_bmEsc(b.label)}&gt;</strong>
         <span style="font-size:0.72rem; font-family:var(--font-mono); color:${pct > 85 ? '#ef4444' : '#34d399'};">${curLen} / ${maxLen} car. (${pct}%)</span>
       </div>
-      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;"><em>${b.description}</em></div>
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;"><em>${_bmEsc(b.description)}</em></div>
       <div class="progress-bar-wrap" style="height:4px;">
         <div class="progress-bar-fill" style="width:${pct}%; background:${pct > 85 ? '#ef4444' : 'var(--accent-blue)'};"></div>
       </div>
-      <textarea id="cm-editor-${b.label}" style="background:#080c14; border:1px solid var(--border-color); color:#f1f5f9; padding:0.6rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem; width:100%; height:130px; resize:vertical;">${b.value || ''}</textarea>
+      <textarea id="cm-editor-${_bmEsc(b.label)}" style="background:#080c14; border:1px solid var(--border-color); color:#f1f5f9; padding:0.6rem; border-radius:4px; font-family:var(--font-mono); font-size:0.78rem; width:100%; height:130px; resize:vertical;">${_bmEsc(b.value || '')}</textarea>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-        <button class="btn btn-primary btn-sm" onclick="saveCoreMemoryBlock('${b.label}')" style="font-size:0.72rem;">💾 Guardar &lt;${b.label}&gt;</button>
+        <button class="btn btn-primary btn-sm" data-label="${_bmEsc(b.label)}" onclick="saveCoreMemoryBlock(this.getAttribute('data-label'))" style="font-size:0.72rem;">💾 Guardar &lt;${_bmEsc(b.label)}&gt;</button>
       </div>
     `;
     grid.appendChild(card);
@@ -625,13 +632,13 @@ function renderBiTemporalTable(factsData) {
 
     tr.innerHTML = `
       <td>${stBadge}</td>
-      <td><strong style="color:#fff;">${f.subject}</strong></td>
-      <td style="color:var(--accent-gold); font-family:var(--font-mono);">${f.predicate}</td>
-      <td style="color:#e2e8f0;">${f.object_value}</td>
+      <td><strong style="color:#fff;">${_bmEsc(f.subject)}</strong></td>
+      <td style="color:var(--accent-gold); font-family:var(--font-mono);">${_bmEsc(f.predicate)}</td>
+      <td style="color:#e2e8f0;">${_bmEsc(f.object_value)}</td>
       <td style="font-family:var(--font-mono); color:var(--accent-green);">${Math.round((f.confidence||0.9)*100)}%</td>
-      <td style="font-family:var(--font-mono);">T-${f.event_tick}</td>
-      <td style="font-family:var(--font-mono); color:${f.valid_until_tick ? '#f87171' : 'var(--text-muted)'};">${f.valid_until_tick ? `T-${f.valid_until_tick}` : 'Infinito (Vigente)'}</td>
-      <td style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-blue);">${f.superseded_by_id || '—'}</td>
+      <td style="font-family:var(--font-mono);">T-${Number(f.event_tick || 0)}</td>
+      <td style="font-family:var(--font-mono); color:${f.valid_until_tick ? '#f87171' : 'var(--text-muted)'};">${f.valid_until_tick ? `T-${Number(f.valid_until_tick)}` : 'Infinito (Vigente)'}</td>
+      <td style="font-family:var(--font-mono); font-size:0.7rem; color:var(--accent-blue);">${_bmEsc(f.superseded_by_id || '—')}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -692,17 +699,17 @@ function renderArchitectureLayers(arch) {
   if (fBadge) fBadge.textContent = arch.architecture_framework || "GARP Dual-Tier Architecture";
 
   grid.innerHTML = arch.layers.map(l => `
-    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-left:4px solid ${l.color}; border-radius:var(--radius-sm); padding:0.85rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.5rem; transition:transform 0.15s ease;" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform='none'">
+    <div style="background:var(--bg-card); border:1px solid var(--border-color); border-left:4px solid ${_bmEsc(l.color || '#38bdf8')}; border-radius:var(--radius-sm); padding:0.85rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.5rem; transition:transform 0.15s ease;" onmouseenter="this.style.transform='translateY(-2px)'" onmouseleave="this.style.transform='none'">
       <div>
         <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:0.35rem;">
-          <strong style="color:#fff; font-size:0.85rem;">${l.name}</strong>
-          <span style="font-size:0.65rem; background:rgba(255,255,255,0.08); color:${l.color}; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${l.status}</span>
+          <strong style="color:#fff; font-size:0.85rem;">${_bmEsc(l.name)}</strong>
+          <span style="font-size:0.65rem; background:rgba(255,255,255,0.08); color:${_bmEsc(l.color || '#38bdf8')}; padding:2px 5px; border-radius:3px; font-family:var(--font-mono);">${_bmEsc(l.status)}</span>
         </div>
-        <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">${l.function}</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.4;">${_bmEsc(l.function)}</div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-surface); padding:0.4rem 0.6rem; border-radius:4px; font-family:var(--font-mono); font-size:0.75rem; margin-top:0.35rem;">
-        <span>RAM: <strong style="color:var(--accent-gold);">${l.bytes} B</strong></span>
-        <span>Tokens: <strong style="color:var(--accent-blue);">~${l.tokens}</strong></span>
+        <span>RAM: <strong style="color:var(--accent-gold);">${Number(l.bytes || 0)} B</strong></span>
+        <span>Tokens: <strong style="color:var(--accent-blue);">~${Number(l.tokens || 0)}</strong></span>
       </div>
     </div>
   `).join('');
@@ -937,33 +944,33 @@ function renderEpistemicNodeDetails(node, graphData) {
     const otherId = (e.source === node.id) ? e.target : e.source;
     const otherNode = (graphData && graphData.nodes) ? graphData.nodes.find(n => n.id === otherId) : null;
     const otherLabel = otherNode ? otherNode.label : otherId;
-    return `<span style="display:inline-block; background:rgba(56,189,248,0.12); color:#38bdf8; padding:2px 6px; border-radius:3px; font-size:0.7rem; margin:2px;" title="${e.label || ''}">➔ ${otherLabel}</span>`;
+    return `<span style="display:inline-block; background:rgba(56,189,248,0.12); color:#38bdf8; padding:2px 6px; border-radius:3px; font-size:0.7rem; margin:2px;" title="${_bmEsc(e.label || '')}">➔ ${_bmEsc(otherLabel)}</span>`;
   }).join(' ');
 
   el.innerHTML = `
-    <div style="font-weight:700; color:#fff; font-size:1rem; margin-bottom:0.35rem;">${node.label}</div>
+    <div style="font-weight:700; color:#fff; font-size:1rem; margin-bottom:0.35rem;">${_bmEsc(node.label)}</div>
     <div style="font-size:0.75rem; color:var(--accent-gold); font-family:var(--font-mono); margin-bottom:0.6rem;">
-      ${provIcons[node.provenance] || node.provenance}
+      ${_bmEsc(provIcons[node.provenance] || node.provenance)}
     </div>
     <div style="background:var(--bg-surface); padding:0.75rem; border-radius:var(--radius-sm); border-left:3px solid var(--accent-blue); margin-bottom:0.75rem;">
       <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; font-family:var(--font-mono); margin-bottom:0.3rem;">Insight Asimilado:</div>
-      <div style="font-style:italic; color:#e2e8f0; font-size:0.82rem; line-height:1.45;">"${node.insight}"</div>
+      <div style="font-style:italic; color:#e2e8f0; font-size:0.82rem; line-height:1.45;">"${_bmEsc(node.insight)}"</div>
     </div>
     <div style="font-family:var(--font-mono); font-size:0.75rem; display:flex; justify-content:space-between; margin-bottom:0.35rem;">
       <span>Certeza Epistémica:</span>
-      <strong style="color:var(--accent-green); font-size:0.85rem;">${Math.round(node.confidence * 100)}%</strong>
+      <strong style="color:var(--accent-green); font-size:0.85rem;">${Math.round(Number(node.confidence || 0) * 100)}%</strong>
     </div>
     <div class="progress-bar-wrap" style="height:6px; margin-bottom:0.8rem;">
-      <div class="progress-bar-fill" style="width:${Math.round(node.confidence * 100)}%; background:var(--accent-green);"></div>
+      <div class="progress-bar-fill" style="width:${Math.round(Number(node.confidence || 0) * 100)}%; background:var(--accent-green);"></div>
     </div>
     <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.6rem;">
-      <strong>Categoría:</strong> <span style="color:#cbd5e1;">${node.category_label || node.category || 'General'}</span>
+      <strong>Categoría:</strong> <span style="color:#cbd5e1;">${_bmEsc(node.category_label || node.category || 'General')}</span>
     </div>
     <div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.6rem;">
       <strong>Conceptos Conectados:</strong><br>${edgePills || '<span style="font-style:italic;">Nodo terminal</span>'}
     </div>
     <div style="font-size:0.7rem; color:var(--text-muted);">
-      <strong>Etiquetas:</strong> ${(node.tags || []).join(', ')}
+      <strong>Etiquetas:</strong> ${(node.tags || []).map(_bmEsc).join(', ')}
     </div>
   `;
 }
@@ -1089,21 +1096,21 @@ function renderEpisodicEventDetails(ev) {
   const el = document.getElementById('episodic-event-details');
   if (!el || !ev) return;
   el.innerHTML = `
-    <div style="font-weight:700; color:#fff; font-size:0.95rem; margin-bottom:0.25rem;">${ev.title}</div>
-    <div style="font-size:0.75rem; color:var(--accent-blue); font-family:var(--font-mono); margin-bottom:0.5rem;">Tick Registrado: ${ev.tick} | Peso Mnémico: ${(ev.importance*10).toFixed(1)}/10</div>
+    <div style="font-weight:700; color:#fff; font-size:0.95rem; margin-bottom:0.25rem;">${_bmEsc(ev.title)}</div>
+    <div style="font-size:0.75rem; color:var(--accent-blue); font-family:var(--font-mono); margin-bottom:0.5rem;">Tick Registrado: ${Number(ev.tick || 0)} | Peso Mnémico: ${(Number(ev.importance || 0)*10).toFixed(1)}/10</div>
     
     <div style="background:var(--bg-surface); padding:0.65rem; border-radius:4px; border-left:3px solid ${ev.emotional_valence>0?'#10b981':'#ef4444'}; margin-bottom:0.75rem;">
       <div style="font-size:0.72rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:0.2rem;">Suceso Vivido:</div>
-      <div style="color:#f1f5f9; font-size:0.8rem;">"${ev.event_text}"</div>
+      <div style="color:#f1f5f9; font-size:0.8rem;">"${_bmEsc(ev.event_text)}"</div>
     </div>
 
     <div style="background:rgba(245, 158, 11, 0.08); padding:0.65rem; border-radius:4px; border:1px solid rgba(245, 158, 11, 0.25); margin-bottom:0.75rem;">
       <div style="font-size:0.72rem; color:var(--accent-gold); font-weight:700; text-transform:uppercase; margin-bottom:0.2rem;">✦ Reflexión Inducida (Sistema 2):</div>
-      <div style="font-style:italic; color:#e2e8f0; font-size:0.78rem;">"${ev.reflection_generated || 'Consolidado sin disonancia cognitiva.'}"</div>
+      <div style="font-style:italic; color:#e2e8f0; font-size:0.78rem;">"${_bmEsc(ev.reflection_generated || 'Consolidado sin disonancia cognitiva.')}"</div>
     </div>
 
     <div style="font-size:0.75rem; font-family:var(--font-mono); color:var(--text-muted);">
-      <strong>Capa:</strong> ${ev.memory_layer || 'consolidated_permanent'}<br>
+      <strong>Capa:</strong> ${_bmEsc(ev.memory_layer || 'consolidated_permanent')}<br>
       <strong>Valencia Afectiva:</strong> <span style="color:${ev.emotional_valence>0?'#10b981':'#ef4444'}">${ev.emotional_valence > 0 ? '+'+ev.emotional_valence : ev.emotional_valence}</span>
     </div>
   `;

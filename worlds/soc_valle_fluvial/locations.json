@@ -1,0 +1,65 @@
+[
+  {
+    "id": "casa_aguas_ribera",
+    "name": "Casa de las Aguas y Esclusas",
+    "region": "ribera_canales",
+    "space_type": "commercial",
+    "owner_npc": "Hidróloga Mireia",
+    "description": "Centro técnico de medición de caudales, norias y compuertas.",
+    "capacity": 30
+  },
+  {
+    "id": "mercado_fluvial",
+    "name": "Mercado Fluvial de Barcazas",
+    "region": "ribera_canales",
+    "space_type": "public",
+    "owner_npc": "Teo",
+    "description": "Muelle bullicioso donde se intercambian granos, frutas y manufacturas.",
+    "capacity": 40
+  },
+  {
+    "id": "casas_ribera",
+    "name": "Caserío de la Ribera",
+    "region": "ribera_canales",
+    "space_type": "private",
+    "owner_npc": "Hidróloga Mireia",
+    "description": "Hogares comunales junto a los canales navegables.",
+    "capacity": 24
+  },
+  {
+    "id": "silo_cooperativo",
+    "name": "Gran Silo y Molino de Agua",
+    "region": "vegas_cereal",
+    "space_type": "commercial",
+    "owner_npc": "Agrónomo Darío",
+    "description": "Molienda hidráulica continua y reserva estratégica de semillas.",
+    "capacity": 30
+  },
+  {
+    "id": "granjas_vegas",
+    "name": "Alquerías de las Vegas",
+    "region": "vegas_cereal",
+    "space_type": "private",
+    "owner_npc": "Agrónomo Darío",
+    "description": "Residencias de familias labradoras.",
+    "capacity": 24
+  },
+  {
+    "id": "estacion_agronomia",
+    "name": "Estación Experimental de Agronomía",
+    "region": "huertas_terrazas",
+    "space_type": "public",
+    "owner_npc": "Inés del Prado",
+    "description": "Selección de variedades resistentes y registro climático de cosechas.",
+    "capacity": 25
+  },
+  {
+    "id": "botica_terrazas",
+    "name": "Herbolario de las Terrazas",
+    "region": "huertas_terrazas",
+    "space_type": "commercial",
+    "owner_npc": "Clara Fluvial",
+    "description": "Plantas medicinales y conservación en frío fluvial.",
+    "capacity": 20
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "muelle_bruma",
+    "name": "Muelle Cubierto de la Bruma",
+    "region": "rada_bruma",
+    "space_type": "public",
+    "owner_npc": "Navegante Orfeo",
+    "description": "Dársena silenciosa de barcos ligeros y redes de altura.",
+    "capacity": 28
+  },
+  {
+    "id": "casa_astrolabio",
+    "name": "Casa del Astrolabio y Cartas",
+    "region": "rada_bruma",
+    "space_type": "commercial",
+    "owner_npc": "Navegante Orfeo",
+    "description": "Archivo reservado de derroteros, brújulas y mapas estelares.",
+    "capacity": 20
+  },
+  {
+    "id": "aldea_bruma",
+    "name": "Casas de Piedra Marina",
+    "region": "rada_bruma",
+    "space_type": "private",
+    "owner_npc": "Nerea",
+    "description": "Viviendas compactas protegidas de la humedad salina.",
+    "capacity": 24
+  },
+  {
+    "id": "faro_observatorio_bruma",
+    "name": "Faro y Observatorio de la Bruma",
+    "region": "acantilado_faro",
+    "space_type": "public",
+    "owner_npc": "Sibilina",
+    "description": "Linterna de aceite marino y lentes pulidas para observar constelaciones.",
+    "capacity": 20
+  },
+  {
+    "id": "saladero_acantilado",
+    "name": "Saladero y Conservas del Viento",
+    "region": "acantilado_faro",
+    "space_type": "commercial",
+    "owner_npc": "Nerea",
+    "description": "Secado de pescado y algas para largas travesías.",
+    "capacity": 20
+  }
+]

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="violetGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#f87171"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.5px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11.2px; fill: #cbd5e1; }
+    .muted { font-size: 10.2px; fill: #94a3b8; }
+    .kpi { font-size: 15.5px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 2 · Production Engineering: Line Budgets, SSE, 300-Year SQLite &amp; CI Wheel</text>
+  <text x="36" y="70" class="subtitle">Maintainable modular architecture · Bounded SSE streaming · WAL persistence with composite PK · Python 3.11–3.13 CI</text>
+
+  <!-- Top Row Card 1: Line Budgets -->
+  <rect x="34" y="92" width="340" height="270" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="116" class="sec-title">1. Line Budgets (4/4 ✔)</text>
+  <text x="52" y="133" class="muted">Architectural limits enforced in CI</text>
+  <text x="52" y="156" class="mono" font-size="10.8" fill="#e2e8f0">core/world_server.py</text><text x="356" y="156" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#38bdf8">569 / 600 (94.8%)</text><rect x="52" y="164" width="304" height="11" rx="5" fill="#1e293b"/><rect x="52" y="164" width="288.3" height="11" rx="5" fill="#38bdf8"/><text x="52" y="202" class="mono" font-size="10.8" fill="#e2e8f0">server.py</text><text x="356" y="202" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#10b981">259 / 260 (99.6%)</text><rect x="52" y="210" width="304" height="11" rx="5" fill="#1e293b"/><rect x="52" y="210" width="302.8" height="11" rx="5" fill="#10b981"/><text x="52" y="248" class="mono" font-size="10.8" fill="#e2e8f0">main.py</text><text x="356" y="248" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#a855f7">175 / 180 (97.2%)</text><rect x="52" y="256" width="304" height="11" rx="5" fill="#1e293b"/><rect x="52" y="256" width="295.6" height="11" rx="5" fill="#a855f7"/><text x="52" y="294" class="mono" font-size="10.8" fill="#e2e8f0">web/index.html</text><text x="356" y="294" text-anchor="end" class="mono" font-size="10.5" font-weight="700" fill="#f59e0b">1,948 / 2,000 (97.4%)</text><rect x="52" y="302" width="304" height="11" rx="5" fill="#1e293b"/><rect x="52" y="302" width="296.1" height="11" rx="5" fill="#f59e0b"/>
+  <text x="52" y="346" class="muted">Zero monoliths · API decoupled into api_routes.py</text>
+
+  <!-- Top Row Card 2: SSE & Concurrency -->
+  <rect x="394" y="92" width="372" height="270" rx="10" fill="url(#cardGrad)" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="412" y="116" class="sec-title">2. SSE Streaming &amp; HTTP Concurrency</text>
+  <text x="412" y="133" class="muted">server.py (ThreadingHTTPServer) + core/api_routes.py</text>
+
+  <rect x="412" y="148" width="336" height="58" rx="7" fill="#0b1526" stroke="#38bdf8" stroke-width="1"/>
+  <text x="424" y="168" class="mono" font-size="10.8" font-weight="700" fill="#38bdf8">GET /api/v2/stream (text/event-stream)</text>
+  <text x="424" y="186" class="label" font-size="10.5">• BoundedSemaphore(16) → HTTP 429 on overflow</text>
+  <text x="424" y="200" class="muted">• Configurable NPC_CORS_ORIGIN · finally release</text>
+
+  <rect x="412" y="216" width="336" height="62" rx="7" fill="#0b1526" stroke="#a855f7" stroke-width="1"/>
+  <text x="424" y="236" class="mono" font-size="10.8" font-weight="700" fill="#c084fc">Fine-Grained Locking + UNLOCKED Routes</text>
+  <text x="424" y="254" class="label" font-size="10.5">• Chat, LLM &amp; /chronicle Phase 2 outside state_lock</text>
+  <text x="424" y="270" class="muted">• LMBionicClient guarded by threading.RLock()</text>
+
+  <rect x="412" y="288" width="336" height="58" rx="7" fill="#0b1526" stroke="#10b981" stroke-width="1"/>
+  <text x="424" y="308" class="mono" font-size="10.8" font-weight="700" fill="#34d399">Anti-DoS Quotas &amp; Security Headers</text>
+  <text x="424" y="326" class="label" font-size="10.5">• MAX_HTTP_BODY_BYTES = 2 MB · nosniff · SAMEORIGIN</text>
+  <text x="424" y="340" class="muted">• SVG CSP sandbox · 24/26 live LLM (73.6 tok/s)</text>
+
+  <!-- Top Row Card 3: SQLite 300y Probe -->
+  <rect x="786" y="92" width="360" height="270" rx="10" fill="url(#cardGrad)" stroke="#10b981" stroke-width="1.2"/>
+  <text x="804" y="116" class="sec-title">3. 300-Year SQLite Persistence</text>
+  <text x="804" y="133" class="muted">CS-05 round-trip (PRAGMA WAL + foreign_keys=ON)</text>
+
+  <rect x="804" y="148" width="156" height="68" rx="7" fill="#06281e" stroke="#10b981" stroke-width="1"/>
+  <text x="816" y="168" class="muted">SAVE (save_world)</text>
+  <text x="816" y="198" class="kpi" fill="#34d399">555.1 ms</text>
+
+  <rect x="972" y="148" width="156" height="68" rx="7" fill="#0b1d33" stroke="#38bdf8" stroke-width="1"/>
+  <text x="984" y="168" class="muted">LOAD (load_world)</text>
+  <text x="984" y="198" class="kpi" fill="#38bdf8">226.7 ms</text>
+
+  <rect x="804" y="226" width="324" height="120" rx="7" fill="#0b1526" stroke="#334155" stroke-width="1"/>
+  <text x="816" y="246" class="label">• SQLite file size: <tspan class="mono" font-weight="700" fill="#fbbf24">7,328.0 KB (7.16 MB)</tspan></text>
+  <text x="816" y="266" class="label">• Preserved events: <tspan class="mono" font-weight="700" fill="#34d399">3,100</tspan> (1,900 archived)</text>
+  <text x="816" y="286" class="label">• Population &amp; currency: <tspan class="mono" font-weight="700" fill="#38bdf8">260 NPCs · MP</tspan></text>
+  <text x="816" y="306" class="label">• C2 Schema: <tspan class="mono" fill="#a7f3d0">PRIMARY KEY (agent_name, id)</tspan></text>
+  <text x="816" y="328" class="mono" font-size="10.2" font-weight="700" fill="#34d399">✔ invariant_ok = true · safe legacy migration</text>
+
+  <!-- Bottom Section: CI/CD Multi-Version & Wheel Packaging -->
+  <rect x="34" y="382" width="1112" height="236" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="408" class="sec-title">4. Multi-Version CI Pipeline &amp; Non-Editable Wheel Packaging (.github/workflows/ci.yml · pyproject.toml)</text>
+  <text x="52" y="426" class="muted">Continuous validation on push &amp; PR to master / main / v2 · Zero editable dependency for final distribution</text>
+
+  <!-- Stage 1 -->
+  <rect x="52" y="446" width="234" height="148" rx="8" fill="#0b1526" stroke="#38bdf8" stroke-width="1.3"/>
+  <text x="66" y="468" fill="#38bdf8" font-size="12" font-weight="700">Phase 1 · Python Matrix</text>
+  <text x="66" y="490" class="mono" font-size="11" fill="#e2e8f0">ubuntu-latest</text>
+  <rect x="66" y="502" width="58" height="24" rx="5" fill="#1e293b" stroke="#38bdf8"/><text x="95" y="518" text-anchor="middle" class="mono" font-size="10.5" fill="#bae6fd">3.11</text>
+  <rect x="132" y="502" width="58" height="24" rx="5" fill="#1e293b" stroke="#38bdf8"/><text x="161" y="518" text-anchor="middle" class="mono" font-size="10.5" fill="#bae6fd">3.12</text>
+  <rect x="198" y="502" width="58" height="24" rx="5" fill="#1e293b" stroke="#38bdf8"/><text x="227" y="518" text-anchor="middle" class="mono" font-size="10.5" fill="#bae6fd">3.13</text>
+  <text x="66" y="548" class="muted">Local verified: Python 3.14.3</text>
+  <text x="66" y="566" class="mono" font-size="9.5" fill="#94a3b8">pip install -e ".[dev]"</text>
+  <text x="66" y="582" class="muted">Core deps: only numpy&gt;=1.26</text>
+
+  <!-- Stage 2 -->
+  <rect x="318" y="446" width="256" height="148" rx="8" fill="#0b1526" stroke="#10b981" stroke-width="1.3"/>
+  <text x="332" y="468" fill="#34d399" font-size="12" font-weight="700">Phase 2 · Regression Suite</text>
+  <text x="332" y="492" class="kpi" fill="#34d399">182 / 182 PASS</text>
+  <text x="332" y="514" class="label">• 19 v2 blocks (Blocks 0–18)</text>
+  <text x="332" y="532" class="label">• 25 CI suites + 10 ONNX (F2/F8)</text>
+  <text x="332" y="550" class="label">• HTTP null/type fuzzing (0 500s)</text>
+  <text x="332" y="572" class="muted">35 test_*.py files in tests/</text>
+
+  <!-- Stage 3 -->
+  <rect x="606" y="446" width="234" height="148" rx="8" fill="#0b1526" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="620" y="468" fill="#fbbf24" font-size="12" font-weight="700">Phase 3 · v2 Experiments</text>
+  <text x="620" y="490" class="mono" font-size="10" fill="#fde68a">python -m</text>
+  <text x="620" y="506" class="mono" font-size="10" fill="#fde68a">experiments.v2_experiments</text>
+  <text x="620" y="530" class="label">• 4 scientific regimes</text>
+  <text x="620" y="548" class="label">• Twin worlds (seeds)</text>
+  <text x="620" y="566" class="label">• DSL rules &amp; conservation</text>
+  <text x="620" y="582" class="muted">all_invariants_ok = true</text>
+
+  <!-- Stage 4 -->
+  <rect x="872" y="446" width="256" height="148" rx="8" fill="#06281e" stroke="#10b981" stroke-width="1.5"/>
+  <text x="886" y="468" fill="#6ee7b7" font-size="12" font-weight="700">Phase 4 · Non-Editable Wheel</text>
+  <text x="886" y="490" class="mono" font-size="10" fill="#a7f3d0">isolated /tmp venv → pip install .</text>
+  <text x="886" y="512" class="label">• Bundles web/, worlds/, core/</text>
+  <text x="886" y="530" class="label">• Entrypoints: npc-lab-server/cli</text>
+  <text x="886" y="548" class="label">• Checks ≥7 worlds + Studio JS</text>
+  <text x="886" y="566" class="label">• Checks 8/8 PFC + grounding 1.0</text>
+  <text x="886" y="583" class="mono" font-size="9.5" font-weight="700" fill="#34d399">✔ Wheel OK outside repo</text>
+
+  <!-- Arrows -->
+  <line x1="286" y1="520" x2="314" y2="520" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+  <line x1="574" y1="520" x2="602" y2="520" stroke="#10b981" stroke-width="2" marker-end="url(#arrEm)"/>
+  <line x1="840" y1="520" x2="868" y2="520" stroke="#10b981" stroke-width="2" marker-end="url(#arrEm)"/>
+</svg>

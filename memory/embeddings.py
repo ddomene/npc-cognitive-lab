@@ -18,6 +18,7 @@ import os
 import re
 import time
 import unicodedata
+from collections import OrderedDict
 from functools import lru_cache
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
@@ -186,18 +187,21 @@ class HybridEmbeddingEngine:
                  embedding_model: str = "text-embedding-nomic-embed-text-v1.5",
                  enable_remote_embeddings: bool = True,
                  enable_local_cpu_model: bool = True,
-                 dim: int = 256):
+                 dim: int = 256,
+                 api_key: Optional[str] = None):
         self.endpoint_url = endpoint_url.rstrip("/")
         self.embedding_model = embedding_model
         self.enable_remote_embeddings = enable_remote_embeddings
         self.enable_local_cpu_model = enable_local_cpu_model
         self.dim = dim
+        raw_key = api_key if api_key is not None else os.environ.get("NPC_LLM_API_KEY", "")
+        self.api_key: Optional[str] = str(raw_key).strip() or None
 
         self._remote_available: Optional[bool] = None
         self._last_probe_ts: float = 0.0
         self._local_model = None
         self._local_backend: Optional[str] = None
-        self._cache: Dict[str, np.ndarray] = {}
+        self._cache: "OrderedDict[str, np.ndarray]" = OrderedDict()
         self.active_backend: str = "dense_spanish_ngram_256d"
 
         if self.enable_local_cpu_model:
@@ -263,7 +267,10 @@ class HybridEmbeddingEngine:
             conn_cls = http.client.HTTPSConnection if parsed.scheme == "https" else http.client.HTTPConnection
             conn = conn_cls(host, port, timeout=0.6)
             payload = json.dumps({"model": self.embedding_model, "input": text}).encode("utf-8")
-            conn.request("POST", path, body=payload, headers={"Content-Type": "application/json"})
+            req_headers = {"Content-Type": "application/json"}
+            if self.api_key:
+                req_headers["Authorization"] = f"Bearer {self.api_key}"
+            conn.request("POST", path, body=payload, headers=req_headers)
             resp = conn.getresponse()
             raw = resp.read().decode("utf-8", errors="replace")
             conn.close()
@@ -350,23 +357,29 @@ class HybridEmbeddingEngine:
             vec /= norm
         return vec
 
+    @staticmethod
+    def _norm_cache_text(text: str) -> str:
+        return " ".join((text or "").strip().lower().split())
+
     def _store_cache(self, cache_key: str, vec: np.ndarray):
-        """Almacena en caché LRU acotada para evitar crecimiento ilimitado de RAM en simulaciones largas."""
-        if len(self._cache) >= MAX_EMBEDDING_CACHE_SIZE:
-            evict_n = max(1, MAX_EMBEDDING_CACHE_SIZE // 8)
-            for old_k in list(self._cache.keys())[:evict_n]:
-                self._cache.pop(old_k, None)
+        """Almacena en caché LRU acotada (OrderedDict) para evitar crecimiento ilimitado de RAM."""
+        if cache_key in self._cache:
+            self._cache.move_to_end(cache_key)
         self._cache[cache_key] = vec
+        while len(self._cache) > MAX_EMBEDDING_CACHE_SIZE:
+            self._cache.popitem(last=False)
 
     def embed(self, text: str) -> np.ndarray:
-        """Genera (o recupera de caché) el vector L2-normalizado para el texto."""
+        """Genera (o recupera de caché LRU) el vector L2-normalizado para el texto."""
         key = text.strip()
         if not key:
             return np.zeros(self.dim, dtype=np.float32)
+        norm_key = self._norm_cache_text(key)
         mode_tag = "remote" if self.enable_remote_embeddings else (self._local_backend or "fallback")
-        cache_key = f"{mode_tag}::{key}"
+        cache_key = f"{mode_tag}::{norm_key}"
         cached = self._cache.get(cache_key)
         if cached is not None:
+            self._cache.move_to_end(cache_key)
             self.dim = int(cached.shape[0])
             if mode_tag == "fastembed":
                 self.active_backend = f"fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
@@ -382,43 +395,50 @@ class HybridEmbeddingEngine:
             if not self._local_backend:
                 self.active_backend = "dense_spanish_ngram_256d"
 
-        self._store_cache(cache_key, vec)
+        final_mode = "remote" if (self.enable_remote_embeddings and self._remote_available) else (self._local_backend or "fallback")
+        self._store_cache(f"{final_mode}::{norm_key}", vec)
         return vec
 
     def embed_batch(self, texts: List[str]) -> List[np.ndarray]:
         """Genera embeddings en lote (1 sola invocación ONNX para textos no cacheados)."""
         if not texts:
             return []
+        if (not self.enable_remote_embeddings) and self._local_model is None and self.enable_local_cpu_model:
+            self._try_init_local_cpu_model()
         mode_tag = "remote" if self.enable_remote_embeddings else (self._local_backend or "fallback")
         results: List[Optional[np.ndarray]] = [None] * len(texts)
         missing_idx: List[int] = []
         missing_keys: List[str] = []
+        missing_norms: List[str] = []
 
         for i, raw in enumerate(texts):
             key = (raw or "").strip()
             if not key:
                 results[i] = np.zeros(self.dim, dtype=np.float32)
                 continue
-            c_key = f"{mode_tag}::{key}"
+            norm_k = self._norm_cache_text(key)
+            c_key = f"{mode_tag}::{norm_k}"
             cached = self._cache.get(c_key)
             if cached is not None:
+                self._cache.move_to_end(c_key)
                 results[i] = cached
             else:
                 missing_idx.append(i)
                 missing_keys.append(key)
+                missing_norms.append(norm_k)
 
         if missing_keys:
             if (not self.enable_remote_embeddings) and self._local_model is not None and self._local_backend == "fastembed":
                 try:
                     vecs = list(self._local_model.embed(missing_keys))
-                    for idx, key, raw_v in zip(missing_idx, missing_keys, vecs):
+                    for idx, norm_k, raw_v in zip(missing_idx, missing_norms, vecs):
                         arr = np.asarray(raw_v, dtype=np.float32)
                         norm = float(np.linalg.norm(arr))
                         if norm > 0:
                             arr = arr / norm
                         self.dim = int(arr.shape[0])
                         self.active_backend = f"fastembed_onnx (paraphrase-multilingual-MiniLM-L12-v2, {self.dim}d)"
-                        self._store_cache(f"{mode_tag}::{key}", arr)
+                        self._store_cache(f"{mode_tag}::{norm_k}", arr)
                         results[idx] = arr
                 except Exception as exc:
                     logger.debug("Fallback de embed_batch a embed individual: %s", exc)

@@ -85,8 +85,11 @@ class KinshipEngine:
 
     def __init__(self, config: Optional[DemographyConfig] = None):
         self.config = config or DemographyConfig()
-        self.parents_of: Dict[str, List[str]] = {}    # child -> [parent1, parent2]
+        self.parents_of: Dict[str, List[str]] = {}    # child -> [parent1, parent2] (biológicos)
         self.children_of: Dict[str, List[str]] = {}   # parent -> [child1, ...]
+        self.adoptive_parents_of: Dict[str, List[str]] = {}  # ward -> [adoptive_parent, ...] (PDF 2 §12.1)
+        self.adopted_children_of: Dict[str, List[str]] = {}  # adoptive_parent -> [ward, ...]
+        self.guardians_of: Dict[str, List[str]] = {}         # ward -> [guardian, ...] (tutela social)
         self.spouses: Dict[str, str] = {}             # a -> b (bidireccional)
         self.ex_spouses: Dict[str, List[str]] = {}    # a -> [ex1, ...]
         self.marriages: List[MarriageRecord] = []
@@ -328,6 +331,14 @@ class KinshipEngine:
             return {"code": "parent", "label_es": "madre" if fem else "padre", "degree": 1, "blood_related": True}
         if b in self.parents_of.get(a, []):
             return {"code": "child", "label_es": "hija" if fem else "hijo", "degree": 1, "blood_related": True}
+        if a in self.adoptive_parents_of.get(b, []):
+            return {"code": "adoptive_parent", "label_es": "madre adoptiva" if fem else "padre adoptivo", "degree": 1, "blood_related": False}
+        if b in self.adoptive_parents_of.get(a, []):
+            return {"code": "adopted_child", "label_es": "hija adoptiva" if fem else "hijo adoptivo", "degree": 1, "blood_related": False}
+        if a in self.guardians_of.get(b, []):
+            return {"code": "guardian", "label_es": "tutora legal" if fem else "tutor legal", "degree": 1, "blood_related": False}
+        if b in self.guardians_of.get(a, []):
+            return {"code": "ward", "label_es": "pupila" if fem else "pupilo", "degree": 1, "blood_related": False}
         if a in self.get_siblings(b):
             return {"code": "sibling", "label_es": "hermana" if fem else "hermano", "degree": 2, "blood_related": True}
         if a in self.get_grandparents(b):
@@ -433,7 +444,7 @@ class KinshipEngine:
     def marry(self, name_a: str, name_b: str, world_server: Any, tick: int) -> Dict[str, Any]:
         """Formaliza un matrimonio entre dos NPCs adultos solteros no emparentados con rito comunitario."""
         if name_a not in world_server.npcs or name_b not in world_server.npcs:
-            return {"success": False, "reason": "Uno o ambos NPCs no existen en Aethelgard."}
+            return {"success": False, "reason": "Uno o ambos NPCs no existen en el censo."}
         if name_a == name_b:
             return {"success": False, "reason": "Un NPC no puede casarse consigo mismo."}
         if name_a in self.spouses or name_b in self.spouses:
@@ -462,6 +473,8 @@ class KinshipEngine:
                 delta_respect=+0.20, tick=tick, kinship=self, force_stage="partner"
             )
 
+        from core.era_engine import era_terms
+        world_label = era_terms(world_server)["world_name"]
         for self_n, other_n in ((name_a, name_b), (name_b, name_a)):
             ag = world_server.active_agents.get(self_n)
             if ag and getattr(ag.memory, "cortex", None):
@@ -473,7 +486,7 @@ class KinshipEngine:
                 )
                 cx.add_entity_relation(self_n, other_n, "SPOUSE_OF", weight=0.98, sentiment=+0.80, tick=tick, notes=f"Boda T-{tick}")
                 ev = cx.record_event(
-                    event_text=f"Boda en Aethelgard (T-{tick}): contraje matrimonio con {other_n} y compartimos hogar en '{shared_home}'.",
+                    event_text=f"Boda en {world_label} (T-{tick}): contraje matrimonio con {other_n} y compartimos hogar en '{shared_home}'.",
                     tick=tick, importance=0.94, valence=+0.85,
                     entities=[self_n, other_n, "boda", "matrimonio"], provenance="direct_experience",
                 )
@@ -493,7 +506,52 @@ class KinshipEngine:
             valence=+0.55,
             duration_ticks=96,
         )
+        # Registrar hito histórico causal en WorldHistory (v2)
+        if hasattr(world_server, "world_history"):
+            world_server.world_history.record_event(
+                event_type="marriage",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=shared_home,
+                region=world_server.locations[shared_home].region if shared_home in world_server.locations else "global",
+                action_summary=f"{name_a} y {name_b} contraen matrimonio y establecen hogar común en '{shared_home}'.",
+                participants=[name_a, name_b],
+                metadata={"marriage_id": rec.marriage_id, "shared_residence": shared_home},
+            )
         return {"success": True, "marriage": asdict(rec), "shared_residence": shared_home}
+
+    def adopt_or_assign_guardian(self, adult_name: str, child_name: str, kind: str = "adoption",
+                                 world_server: Optional[Any] = None, tick: int = 0) -> Dict[str, Any]:
+        """Establece vínculo familiar social (adopción o tutela) distinto del parentesco biológico (PDF 2 §12.1)."""
+        if adult_name == child_name:
+            return {"success": False, "reason": "No se puede establecer adopción o tutela sobre uno mismo."}
+        if world_server is not None and (adult_name not in world_server.npcs or child_name not in world_server.npcs):
+            return {"success": False, "reason": "Uno de los participantes no existe en el censo."}
+        if kind == "guardian":
+            gl = self.guardians_of.setdefault(child_name, [])
+            if adult_name not in gl:
+                gl.append(adult_name)
+        else:
+            ap = self.adoptive_parents_of.setdefault(child_name, [])
+            if adult_name not in ap:
+                ap.append(adult_name)
+            ac = self.adopted_children_of.setdefault(adult_name, [])
+            if child_name not in ac:
+                ac.append(child_name)
+        if world_server is not None and hasattr(world_server, "world_history"):
+            label = "tutela legal" if kind == "guardian" else "adopción familiar"
+            loc_id = world_server.npcs[adult_name].get("residence_id", "world")
+            world_server.world_history.record_event(
+                event_type="social_kinship",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=loc_id,
+                region=world_server.locations[loc_id].region if loc_id in world_server.locations else "global",
+                action_summary=f"{adult_name} formaliza {label} de {child_name} (vínculo social reconocido distinto del biológico).",
+                participants=[adult_name, child_name],
+                metadata={"kinship_kind": kind},
+            )
+        return {"success": True, "kind": kind, "adult": adult_name, "ward": child_name}
 
     def divorce(self, name_a: str, name_b: str, reason: str, world_server: Any, tick: int) -> Dict[str, Any]:
         """Disuelve un matrimonio preservando el historial bi-temporal (`as_of`) y separando hogares."""
@@ -544,6 +602,17 @@ class KinshipEngine:
                 ev.metadata["protected_landmark"] = True
                 ag.sheet.emotions.apply_emotional_event(delta_pleasure=-0.45, delta_arousal=+0.30, delta_dominance=-0.10)
 
+        if hasattr(world_server, "world_history"):
+            world_server.world_history.record_event(
+                event_type="divorce",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=world_server.npcs.get(name_a, {}).get("residence_id", "world"),
+                region="global",
+                action_summary=f"{name_a} y {name_b} disuelven su matrimonio ({reason}).",
+                participants=[name_a, name_b],
+                metadata={"reason": reason},
+            )
         return {"success": True, "ex_spouses": [name_a, name_b], "reason": reason, "tick": tick}
 
     def conceive_child(self, mother_name: str, father_name: str, world_server: Any,
@@ -634,13 +703,15 @@ class KinshipEngine:
                 "dominance": round(max(0.15, (m_pad.get("dominance", 0.3) + f_pad.get("dominance", 0.3)) / 2.0 - 0.10), 2),
             }
 
+            from core.era_engine import era_terms
+            world_label = era_terms(world_server)["world_name"]
             new_npc = {
                 "name": child_name,
                 "family": family_name,
                 "age": 0,
                 "gender": gender,
                 "role": f"Infante de {family_name}",
-                "inherited_role_potential": f_npc.get("role") or m_npc.get("role") or "Artesano del Valle",
+                "inherited_role_potential": f_npc.get("role") or m_npc.get("role") or "Artesano",
                 "residence_id": home_id,
                 "workplace_id": home_id,
                 "parent_workplace_id": parent_work_id,
@@ -649,7 +720,7 @@ class KinshipEngine:
                 "pad": child_pad,
                 "values": child_values,
                 "dialogue_tone": "Curioso, inocente y cercano a su familia",
-                "existential_longing": f"Crecer junto a {preg.mother} y {preg.father} y labrar su propio destino en Aethelgard",
+                "existential_longing": f"Crecer junto a {preg.mother} y {preg.father} y labrar su propio destino en {world_label}",
                 "shift_type": "diurnal",
                 "life_stage": "infante",
                 "marital_status": "soltero",
@@ -719,6 +790,17 @@ class KinshipEngine:
                 duration_ticks=96,
             )
 
+            if hasattr(world_server, "world_history"):
+                world_server.world_history.record_event(
+                    event_type="birth",
+                    tick=tick,
+                    calendar_year=world_server.chronos.calendar_year,
+                    location_id=home_id,
+                    region=world_server.locations[home_id].region if home_id in world_server.locations else "global",
+                    action_summary=f"Nace {child_name} ({family_name}), descendiente de {preg.mother} y {preg.father}.",
+                    participants=[preg.mother, preg.father, child_name],
+                    metadata={"pregnancy_id": preg.pregnancy_id, "is_extramarital": preg.is_extramarital},
+                )
             births.append({
                 "child_name": child_name,
                 "gender": gender,
@@ -795,7 +877,19 @@ class KinshipEngine:
         return events
 
     def _process_natural_passing(self, npc_name: str, world_server: Any, tick: int) -> Optional[Dict[str, Any]]:
-        """Registra fallecimiento natural por vejez, luto en familiares y reparto de herencia en plata."""
+        """Registra fallecimiento natural por vejez, continuidad en 7 capas, luto en familiares y herencia."""
+        if npc_name not in world_server.npcs:
+            return None
+        # Ejecutar continuidad generacional en 7 capas (documentos, taller, reputación, conocimiento perdido, historia)
+        # ANTES de retirar al NPC del censo activo (la plata la reparte este método para 100% compatibilidad v1).
+        if hasattr(world_server, "continuity"):
+            world_server.continuity.process_npc_death_legacy(
+                world_server=world_server,
+                deceased_name=npc_name,
+                tick=tick,
+                cause_of_death="vejez",
+                transfer_silver=False,
+            )
         npc = world_server.npcs.pop(npc_name, None)
         if not npc:
             return None
@@ -824,6 +918,8 @@ class KinshipEngine:
 
         heirs = [h for h in ([sp] if sp else []) + self.get_children(npc_name) if h and h in world_server.npcs]
         share = round(estate_silver / len(heirs), 2) if (heirs and estate_silver > 0) else 0.0
+        from core.era_engine import era_terms
+        terms = era_terms(world_server)
         for h in heirs:
             hag = world_server.active_agents.get(h)
             if hag:
@@ -832,7 +928,7 @@ class KinshipEngine:
                 cx = getattr(hag.memory, "cortex", None)
                 if cx:
                     ev = cx.record_event(
-                        event_text=f"Luto familiar (T-{tick}): falleció {npc_name} a los {npc['age']} años. Recibí herencia de {share:.2f} MP.",
+                        event_text=f"Luto familiar (T-{tick}): falleció {npc_name} a los {npc['age']} años. Recibí herencia de {share:.2f} {terms['currency_symbol']}.",
                         tick=tick, importance=0.95, valence=-0.80,
                         entities=[h, npc_name, "luto", "herencia", "familia"], provenance="direct_experience",
                     )
@@ -853,7 +949,7 @@ class KinshipEngine:
             ritual_type="funeral",
             attractor_id=f"attr_duelo_{npc_name.lower().replace(' ', '_')}_{tick}",
             title=f"Velatorio y Homenaje a {npc_name}",
-            description=f"Familiares y gremio despiden a {npc_name} ({npc.get('role')}) tras una larga vida en Aethelgard.",
+            description=f"Familiares y comunidad despiden a {npc_name} ({npc.get('role')}) tras una larga vida en {terms['world_name']}.",
             location_id="plaza_valle",
             location_name="Plaza Mayor del Valle",
             tags=["familia", "luto", "solidaridad", "gremio"],
@@ -909,6 +1005,9 @@ class KinshipEngine:
             "config": asdict(self.config),
             "parents_of": self.parents_of,
             "children_of": self.children_of,
+            "adoptive_parents_of": self.adoptive_parents_of,
+            "adopted_children_of": self.adopted_children_of,
+            "guardians_of": self.guardians_of,
             "spouses": self.spouses,
             "ex_spouses": self.ex_spouses,
             "marriages": [asdict(m) for m in self.marriages],
@@ -932,6 +1031,9 @@ class KinshipEngine:
         )
         self.parents_of = {k: list(v) for k, v in data.get("parents_of", {}).items()}
         self.children_of = {k: list(v) for k, v in data.get("children_of", {}).items()}
+        self.adoptive_parents_of = {k: list(v) for k, v in data.get("adoptive_parents_of", {}).items()}
+        self.adopted_children_of = {k: list(v) for k, v in data.get("adopted_children_of", {}).items()}
+        self.guardians_of = {k: list(v) for k, v in data.get("guardians_of", {}).items()}
         self.spouses = dict(data.get("spouses", {}))
         self.ex_spouses = {k: list(v) for k, v in data.get("ex_spouses", {}).items()}
         self.marriages = [MarriageRecord(**m) for m in data.get("marriages", [])]
@@ -944,11 +1046,17 @@ class KinshipEngine:
         self._last_aged_year = int(data.get("_last_aged_year", 1))
         self._initialized_catalog = True
 
-        # Restaurar NPCs dinámicos nacidos y retirar fallecidos en world_server
+        # Restaurar NPCs dinámicos nacidos (solo vivos) y retirar fallecidos en world_server
         if world_server is not None:
             for d_name in self.deceased_npcs:
                 world_server.npcs.pop(d_name, None)
+                world_server.active_agents.pop(d_name, None)
+                for loc in world_server.locations.values():
+                    if d_name in loc.occupants:
+                        loc.occupants.remove(d_name)
             for cname, cdict in self.dynamic_npcs.items():
+                if cname in self.deceased_npcs or not cdict.get("alive", True):
+                    continue
                 world_server.npcs[cname] = cdict
                 loc_id = cdict.get("current_location") or cdict.get("residence_id")
                 loc = world_server.locations.get(loc_id)

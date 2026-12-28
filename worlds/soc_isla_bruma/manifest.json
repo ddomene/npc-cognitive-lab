@@ -1,0 +1,20 @@
+{
+  "scenario_id": "soc_isla_bruma",
+  "era_id": "aethelgard_medieval",
+  "society_id": "soc_isla_bruma",
+  "name": "Enclave Insular de la Bruma",
+  "description": "Comunidad isleña aislada y celosa de sus tradiciones náuticas, astronomía estelar y conservación marina.",
+  "mode": "continuous",
+  "start_year": 1200,
+  "seed": 311,
+  "demography_mode": "lab",
+  "hub_biome_id": "rada_bruma",
+  "use_default_aethelgard_catalog": false,
+  "initial_events": [
+    {
+      "event_type": "founding",
+      "summary": "El Enclave Insular de la Bruma renueva su pacto de vigilancia costera y navegación estelar.",
+      "region": "rada_bruma"
+    }
+  ]
+}

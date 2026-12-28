@@ -1,0 +1,20 @@
+{
+  "scenario_id": "soc_forja_alta",
+  "era_id": "aethelgard_medieval",
+  "society_id": "soc_forja_alta",
+  "name": "Confederación Minera de Cumbres Altas",
+  "description": "Sociedad montañosa especializada en metalurgia, altos hornos de alta presión y extracción mineral profunda.",
+  "mode": "continuous",
+  "start_year": 1200,
+  "seed": 107,
+  "demography_mode": "lab",
+  "hub_biome_id": "ciudadela_forja",
+  "use_default_aethelgard_catalog": false,
+  "initial_events": [
+    {
+      "event_type": "founding",
+      "summary": "La Confederación Minera de Cumbres Altas enciende la batería central de altos hornos.",
+      "region": "ciudadela_forja"
+    }
+  ]
+}

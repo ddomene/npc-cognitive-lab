@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="680" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1178" height="678" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="590" y="36" text-anchor="middle" fill="#f8fafc" font-size="18.5" font-weight="700">Triangle Ontologique de NPC Cognitive Lab v2.0 — Moteur Universel, Époques et Mondes Déclaratifs</text>
+  <text x="590" y="56" text-anchor="middle" fill="#94a3b8" font-size="11.4">Séparation stricte entre logique agnostique de simulation, règles historico-institutionnelles (eras/*.json) et topologie spatiale arbitraire (worlds/&lt;id&gt;/)</text>
+
+  <!-- TOP LEFT: EraPackage -->
+  <rect x="28" y="78" width="540" height="208" rx="10" fill="#101c33" stroke="#38bdf8" stroke-width="1.7"/>
+  <rect x="28" y="78" width="540" height="32" rx="10" fill="#0c2d4d"/>
+  <text x="44" y="99" fill="#7dd3fc" font-size="13.0" font-weight="700">1. Paquets d'Époque — EraPackage (eras/*.json · core/era_engine.py)</text>
+
+  <rect x="44" y="122" width="246" height="68" rx="7" fill="#0f172a" stroke="#1e3a5f"/>
+  <text x="56" y="140" fill="#38bdf8" font-size="11.2" font-weight="700">Identité Économique et Temporelle</text>
+  <text x="56" y="157" fill="#cbd5e1" font-size="10.5">• CurrencySpec (DN, MP, EUR, CS)</text>
+  <text x="56" y="172" fill="#cbd5e1" font-size="10.5">• CalendarSpec (ticks/j, j/an, suffixe)</text>
+  <text x="56" y="185" fill="#94a3b8" font-size="9.5">• economy_config (biens base + subsides)</text>
+
+  <rect x="304" y="122" width="248" height="68" rx="7" fill="#0f172a" stroke="#1e3a5f"/>
+  <text x="316" y="140" fill="#38bdf8" font-size="11.5" font-weight="700">Société, Factions et Normes</text>
+  <text x="316" y="157" fill="#cbd5e1" font-size="10.5">• 4 factions + assign_faction_for_role()</text>
+  <text x="316" y="172" fill="#cbd5e1" font-size="9.2">• Héritage : equal_split / primogeniture / trust</text>
+  <text x="316" y="185" fill="#94a3b8" font-size="9.5">• Institutions, métiers, lexique et risques</text>
+
+  <rect x="44" y="202" width="508" height="72" rx="7" fill="#0f172a" stroke="#1e3a5f"/>
+  <text x="56" y="220" fill="#7dd3fc" font-size="11.5" font-weight="700">Profils Opérationnels &amp; Matrice de Compatibilité (4 Époques Canoniques)</text>
+  <text x="56" y="238" fill="#e2e8f0" font-size="8.8">antiquity_100ce (100 ap. J.-C.) · aethelgard_medieval (1200) · contemporary_2026 (2026) · future_2500 (2500)</text>
+  <text x="56" y="255" fill="#94a3b8" font-size="8.9">comm_profile [0,85×–4,0×, 1–4 sauts, 78–96 %] · travel_profile [1,0×–6,0×, résil. 10–90 %] · transitions</text>
+
+  <!-- TOP RIGHT: World Loader & Declarative Topology -->
+  <rect x="608" y="78" width="544" height="208" rx="10" fill="#08241d" stroke="#10b981" stroke-width="1.7"/>
+  <rect x="608" y="78" width="544" height="32" rx="10" fill="#064e3b"/>
+  <text x="624" y="99" fill="#6ee7b7" font-size="13.0" font-weight="700">2. Territoire 100 % Déclaratif — worlds/&lt;id&gt;/ (core/world_loader.py)</text>
+
+  <rect x="624" y="122" width="236" height="84" rx="7" fill="#0f172a" stroke="#14532d"/>
+  <text x="636" y="140" fill="#34d399" font-size="11.2" font-weight="700">Manifestes JSON (Cardinalité Libre)</text>
+  <text x="636" y="157" fill="#cbd5e1" font-size="10.5">• manifest.json (ère, mode, hub, seed)</text>
+  <text x="636" y="172" fill="#cbd5e1" font-size="9.9">• biomes.json → 1..N biomes · 0..E passages</text>
+  <text x="636" y="187" fill="#cbd5e1" font-size="9.8">• locations.json (1..M) · plots.json (0..K)</text>
+  <text x="636" y="200" fill="#94a3b8" font-size="9.2">• npcs.json (population propre ou catalogue)</text>
+
+  <rect x="874" y="122" width="262" height="84" rx="7" fill="#0f172a" stroke="#14532d"/>
+  <text x="886" y="140" fill="#34d399" font-size="11.5" font-weight="700">Pipeline de Sécurité et Validation</text>
+  <text x="886" y="157" fill="#cbd5e1" font-size="10.5">1. discover_world_ids() + cache mtime</text>
+  <text x="886" y="172" fill="#cbd5e1" font-size="10.2">2. _validate_safe_world_id() [anti-traversal]</text>
+  <text x="886" y="187" fill="#cbd5e1" font-size="10.3">3. _normalize_biomes_and_passes() [↔]</text>
+  <text x="886" y="200" fill="#cbd5e1" font-size="10.3">4. validate_world_package() [intégrité FK]</text>
+
+  <rect x="624" y="216" width="512" height="58" rx="7" fill="#0f172a" stroke="#14532d"/>
+  <text x="636" y="234" fill="#6ee7b7" font-size="11.5" font-weight="700">7 Paquets Découverts Dynamiquement (4 Époques + 3 Sociétés Voisines)</text>
+  <text x="636" y="252" fill="#e2e8f0" font-size="9.0">aethelgard (20B/162L) · ostia_nova (4B/12L) · metropolis_2026 (4B/10L) · helios_2500 (3B/6L)</text>
+  <text x="636" y="266" fill="#94a3b8" font-size="9.0">soc_forja_alta (3B/7L) · soc_valle_fluvial (3B/7L) · soc_isla_bruma (2B/5L) + add_biome/loc/plot</text>
+
+  <!-- Vertical arrows into Universal Engine -->
+  <line x1="298" y1="286" x2="298" y2="330" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrCyan)"/>
+  <text x="310" y="313" fill="#7dd3fc" font-size="10.5" font-weight="600">EraRegistry.get_era()</text>
+  <line x1="880" y1="286" x2="880" y2="330" stroke="#10b981" stroke-width="2.2" marker-end="url(#arrEmerald)"/>
+  <text x="892" y="313" fill="#6ee7b7" font-size="10.5" font-weight="600">Scenario + SpatialTopologyNetwork</text>
+
+  <!-- MIDDLE: Universal Engine -->
+  <rect x="28" y="334" width="1124" height="174" rx="10" fill="#18122b" stroke="#a855f7" stroke-width="1.8"/>
+  <rect x="28" y="334" width="1124" height="32" rx="10" fill="#2e1065"/>
+  <text x="44" y="355" fill="#e9d5ff" font-size="13.5" font-weight="700">3. Moteur Universel Agnostique d'Époque — WorldServer Facade (569 L · SCHEMA_VERSION = 2 · ENGINE_VERSION = 2.0.0)</text>
+
+  <!-- 5 core subsystem boxes inside Universal Engine -->
+  <rect x="44" y="378" width="206" height="116" rx="8" fill="#0f172a" stroke="#7c3aed"/>
+  <text x="147" y="397" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="700">Topologie &amp; Climat</text>
+  <text x="56" y="416" fill="#cbd5e1" font-size="10">• ws.topology (1..N nœuds)</text>
+  <text x="56" y="432" fill="#cbd5e1" font-size="10">• BFS routes + refuges</text>
+  <text x="56" y="448" fill="#cbd5e1" font-size="10">• weather_resilience d'époque</text>
+  <text x="56" y="464" fill="#cbd5e1" font-size="9.8">• Chronos calendrier dynamique</text>
+  <text x="56" y="480" fill="#94a3b8" font-size="9.5">• sync_biome() à chaud</text>
+
+  <rect x="264" y="378" width="206" height="116" rx="8" fill="#0f172a" stroke="#7c3aed"/>
+  <text x="367" y="397" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="700">Cognition &amp; Mémoire</text>
+  <text x="276" y="416" fill="#cbd5e1" font-size="10">• VanguardCognitiveCortex</text>
+  <text x="276" y="432" fill="#cbd5e1" font-size="10">• 6-Modal + Bi-Temporel</text>
+  <text x="276" y="448" fill="#cbd5e1" font-size="10">• FastDecisionGate (0 tok)</text>
+  <text x="276" y="464" fill="#cbd5e1" font-size="10">• Routeur Dual LLM Bearer</text>
+  <text x="276" y="480" fill="#94a3b8" font-size="9.5">• D2A + GOAP + HTN + ExpeL</text>
+
+  <rect x="484" y="378" width="206" height="116" rx="8" fill="#0f172a" stroke="#7c3aed"/>
+  <text x="587" y="397" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="700">Économie &amp; Politique</text>
+  <text x="496" y="416" fill="#cbd5e1" font-size="9.8">• CityResourceMarket dynamique</text>
+  <text x="496" y="432" fill="#cbd5e1" font-size="10">• GovernanceEngine (4 fac.)</text>
+  <text x="496" y="448" fill="#cbd5e1" font-size="10">• Kinship + Héritage 7 couches</text>
+  <text x="496" y="464" fill="#cbd5e1" font-size="10">• Secrets ToM · Santé · Loi</text>
+  <text x="496" y="480" fill="#94a3b8" font-size="9.5">• remap_factions_for_era()</text>
+
+  <rect x="704" y="378" width="206" height="116" rx="8" fill="#0f172a" stroke="#7c3aed"/>
+  <text x="807" y="397" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="700">Science &amp; Multi-échelle</text>
+  <text x="716" y="416" fill="#cbd5e1" font-size="10">• ScienceAndInventionEngine</text>
+  <text x="716" y="432" fill="#cbd5e1" font-size="9.8">• Multi-échelle (tick → century)</text>
+  <text x="716" y="448" fill="#cbd5e1" font-size="10">• WorldRuleExtension (DSL)</text>
+  <text x="716" y="464" fill="#cbd5e1" font-size="10">• MultiSocietyEngine</text>
+  <text x="716" y="480" fill="#94a3b8" font-size="9.5">• EraTransitionEvaluator</text>
+
+  <rect x="924" y="378" width="212" height="116" rx="8" fill="#0f172a" stroke="#7c3aed"/>
+  <text x="1030" y="397" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="700">Histoire &amp; Historien</text>
+  <text x="936" y="416" fill="#cbd5e1" font-size="10">• WorldHistoryEngine (DAG)</text>
+  <text x="936" y="432" fill="#cbd5e1" font-size="9.6">• Archive indexée sans suppression</text>
+  <text x="936" y="448" fill="#cbd5e1" font-size="10">• GenerationalContinuity</text>
+  <text x="936" y="464" fill="#cbd5e1" font-size="10">• WorldHistorian (lecture seule)</text>
+  <text x="936" y="480" fill="#94a3b8" font-size="9.5">• Fact-Checking Gate (1,00)</text>
+
+  <!-- Vertical arrows to Operational Layer -->
+  <line x1="210" y1="508" x2="210" y2="544" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrAmber)"/>
+  <line x1="590" y1="508" x2="590" y2="544" stroke="#a855f7" stroke-width="2" marker-end="url(#arrViolet)"/>
+  <line x1="970" y1="508" x2="970" y2="544" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <!-- BOTTOM: Migration, Persistence & Interfaces -->
+  <rect x="28" y="548" width="366" height="106" rx="9" fill="#231807" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="211" y="570" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="700">Migration Continue et Coexistence</text>
+  <text x="44" y="590" fill="#fef3c7" font-size="10.2">• switch_era() préserve 100 % PNJ, mémoire et histoire</text>
+  <text x="44" y="608" fill="#fde68a" font-size="10.0">• advance_era_coexistence() : diffusion centre → périphérie</text>
+  <text x="44" y="626" fill="#fde68a" font-size="10.3">• rollback_last_migration() + pile MigrationRecord</text>
+  <text x="44" y="643" fill="#94a3b8" font-size="9.5">Service découplé : core/services/era_world_service.py</text>
+
+  <rect x="410" y="548" width="360" height="106" rx="9" fill="#17122b" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="590" y="570" text-anchor="middle" fill="#d8b4fe" font-size="12.5" font-weight="700">Persistance SQLite v2 Multi-époque</text>
+  <text x="426" y="590" fill="#e2e8f0" font-size="10.3">• WAL + PK composite + schéma v2 (Bloc 18 H5)</text>
+  <text x="426" y="608" fill="#cbd5e1" font-size="10.1">• Persiste biomes étendus, lieux et parcelles dynamiques</text>
+  <text x="426" y="626" fill="#cbd5e1" font-size="9.9">• Synchronise devise, calendrier et marché au rechargement</text>
+  <text x="426" y="643" fill="#94a3b8" font-size="9.5">Module : memory/persistence.py (SQLiteStateStore)</text>
+
+  <rect x="786" y="548" width="366" height="106" rx="9" fill="#0d1e33" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="969" y="570" text-anchor="middle" fill="#7dd3fc" font-size="12.5" font-weight="700">Surfaces Opérationnelles (API · CLI · Web)</text>
+  <text x="802" y="590" fill="#e0f2fe" font-size="10.3">• REST : /api/v2/era, /worlds, /era/switch, /world/reset</text>
+  <text x="802" y="608" fill="#cbd5e1" font-size="10.3">• CLI : --era, --world, --seed, --mode, /era, /world</text>
+  <text x="802" y="626" fill="#cbd5e1" font-size="10.3">• Web : cartography_engine.js adaptable à 1..N biomes</text>
+  <text x="802" y="643" fill="#94a3b8" font-size="9.5">Parité stricte v1 (36 GET + 36 POST) + v2 (14 GET + 10 POST)</text>
+</svg>

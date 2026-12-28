@@ -336,6 +336,29 @@ class SecretsAndDramaEngine:
             duration_ticks=96,
         )
 
+        if hasattr(world_server, "world_history"):
+            loc_id = world_server.npcs.get(discoverer_name, {}).get("current_location", "world")
+            ev = world_server.world_history.record_event(
+                event_type="scandal",
+                tick=tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id=loc_id,
+                region=world_server.locations[loc_id].region if loc_id in world_server.locations else "global",
+                action_summary=(
+                    f"Escándalo expuesto por {witness_name or discoverer_name}: sale a la luz relación secreta "
+                    f"entre {af.partner_a} y {af.partner_b} (divorcios detonados: {len(divorces_triggered)})."
+                ),
+                participants=list(dict.fromkeys([af.partner_a, af.partner_b, witness_name or discoverer_name] + list(af.betrayed_spouses))),
+                metadata={"affair_id": affair_id, "divorces_count": len(divorces_triggered)},
+            )
+            world_server.world_history.record_perception(
+                ev.event_id,
+                af.partner_a,
+                belief_text=f"Un rumor malintencionado de {witness_name or discoverer_name} exageró nuestra cercanía.",
+                tick=tick,
+                distortion_type="rumor",
+            )
+
         return {
             "success": True,
             "affair_id": affair_id,

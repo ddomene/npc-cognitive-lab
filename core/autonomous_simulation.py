@@ -20,37 +20,23 @@ from core.narrative_attractors import NarrativeFieldManager
 from core.npc_dialogue_engine import EmergentNPCDialogueEngine
 from core.spatial_topology import SpatialTopologyNetwork
 from core.world_books import WORLD_TREATISES, select_book_for_npc
+from core.science_autonomy import ScienceAutonomyDriver
 from memory.social_diffusion import SocialKnowledgeDiffusionEngine
 
 
 class AutonomousSimulationEngine:
-    """Motor multi-agente con Utility/GOAP + Cognitive LOD para los 205 habitantes de Aethelgard."""
+    """Motor multi-agente con Utility/GOAP + Cognitive LOD adaptable a cualquier mundo/sociedad."""
 
-    LEISURE_SPOTS = {
-        "valle": "taberna_el_roble",
-        "costa": "plaza_mercaderes",
-        "cantera": "barracones_mineros",
-        "desierto": "oasis_caravasar",
-        "lago": "lago_muelle",
-        "granja": "granja_campos",
-        "bosque": "santuario_arbol_antiguo",
-        "montana": "refugio_frostborn",
-        "pantano": "cenaga_muelle_turba",
-        "volcan": "gran_fundicion_volcan",
-        "subterraneo": "bosque_esporas_luminosas",
-        "isla": "torre_faro_coral",
-        "fiordos": "puerto_fiordos",
-        "tundra": "campamento_taiga",
-        "monolitos": "santuario_monolitos",
-        "estepa": "campamento_nomada_yurtas",
-        "canon": "poblado_meseta_roja",
-        "ceniza": "fortaleza_basalto_ceniza",
-        "delta": "aldea_palafitos_delta",
-        "selva": "campamento_arqueologia_selva",
+    # Derivado dinámicamente del catálogo de biomas por defecto (solo fallback retrocompatible)
+    LEISURE_SPOTS: Dict[str, str] = {
+        bid: (b.leisure_location_id or b.refuge_location_id)
+        for bid, b in SpatialTopologyNetwork.BIOMES.items()
     }
 
     def __init__(self, world_server):
         self.world_server = world_server
+        w_seed = getattr(world_server, "world_seed", None)
+        self._rng = random.Random(int(w_seed) * 7919 + 17) if w_seed is not None else random.Random()
         self.is_running = False
         self.tick_delay_sec = 1.0
         self.autonomous_events_log: List[Dict[str, Any]] = []
@@ -66,10 +52,15 @@ class AutonomousSimulationEngine:
         self._last_season: str = s0.get("name", str(s0)) if isinstance(s0, dict) else str(s0)
         self._step_counter = 0
 
-        # Motores de Fase 2–4 integrados en la simulación poblacional
+        # Motores de Fase 2–4 y v2 integrados en la simulación poblacional
         self.lod_manager = CognitiveLODManager()
-        self.narrative_fields = NarrativeFieldManager()
-        self.player_focus_location: str = "plaza_valle"
+        self.narrative_fields = NarrativeFieldManager(world_server=world_server)
+        self.science_driver = ScienceAutonomyDriver(regime="scientific_autonomous", pulse_interval_ticks=96)
+        self.player_focus_location: str = (
+            "plaza_valle"
+            if getattr(getattr(world_server, "scenario", None), "use_default_aethelgard_catalog", True)
+            else next(iter(getattr(world_server, "locations", {}).keys()), "plaza_valle")
+        )
         self.last_decisions: Dict[str, Dict[str, Any]] = {}
         self._valid_location_ids: Set[str] = set()
         self._valid_locations_len: int = -1
@@ -117,21 +108,26 @@ class AutonomousSimulationEngine:
         }
 
     def _refresh_cog_lod_tiers(self):
-        """Asigna Tiers CogLOD a los 205 NPCs según distancia topológica al foco del jugador."""
+        """Asigna Tiers CogLOD a todos los NPCs según distancia topológica al foco del jugador."""
         locs = self.world_server.locations
+        topo = getattr(self.world_server, "topology", SpatialTopologyNetwork)
+        hub = getattr(topo, "hub_biome_id", "valle")
         focus_loc_id = self.player_focus_location
+        if focus_loc_id not in locs and locs:
+            focus_loc_id = next(iter(locs.keys()))
+            self.player_focus_location = focus_loc_id
         p_loc = locs.get(focus_loc_id)
-        p_biome = p_loc.region if p_loc else "valle"
-        adjacent_biomes = SpatialTopologyNetwork.get_adjacent_biomes(p_biome)
+        p_biome = p_loc.region if p_loc else hub
+        adjacent_biomes = topo.get_adjacent_biomes(p_biome)
         update_dist = self.lod_manager.update_agent_distance
 
         for name, npc in self.world_server.npcs.items():
-            cur_loc_id = npc.get("current_location", "plaza_valle")
+            cur_loc_id = npc.get("current_location", focus_loc_id)
             if cur_loc_id == focus_loc_id:
                 dist = 5.0
             else:
                 cur_loc = locs.get(cur_loc_id)
-                npc_biome = cur_loc.region if cur_loc else "valle"
+                npc_biome = cur_loc.region if cur_loc else hub
                 if npc_biome == p_biome:
                     dist = 22.0
                 elif npc_biome in adjacent_biomes:
@@ -143,13 +139,20 @@ class AutonomousSimulationEngine:
     def _determine_target_location(self, npc: Dict[str, Any], hour: int, weather_id: str) -> str:
         """Determina el destino óptimo usando UtilityGOAPPlanner (compatible con inicialización)."""
         npc_name = npc["name"]
-        work_id = npc.get("workplace_id", "plaza_valle")
-        res_id = npc.get("residence_id", "plaza_valle")
-        work_loc = self.world_server.locations.get(work_id)
-        region = work_loc.region if work_loc else "valle"
-        b_node = SpatialTopologyNetwork.BIOMES.get(region)
-        refuge_id = b_node.refuge_location_id if b_node else res_id
-        leisure_id = self.LEISURE_SPOTS.get(region, res_id)
+        default_loc = next(iter(self.world_server.locations.keys()), "plaza_valle")
+        work_id = npc.get("workplace_id", default_loc)
+        res_id = npc.get("residence_id", default_loc)
+        topo = getattr(self.world_server, "topology", SpatialTopologyNetwork)
+        hub = getattr(topo, "hub_biome_id", "valle")
+        work_loc = self.world_server.locations.get(work_id) or self.world_server.locations.get(res_id)
+        region = work_loc.region if work_loc else hub
+        b_node = getattr(topo, "biomes", SpatialTopologyNetwork.BIOMES).get(region)
+        if b_node is not None:
+            refuge_id = b_node.refuge_location_id or res_id
+            leisure_id = b_node.leisure_location_id or refuge_id
+        else:
+            refuge_id = res_id
+            leisure_id = self.LEISURE_SPOTS.get(region, res_id)
 
         agent_obj = self.world_server.active_agents.get(npc_name)
         biome_weather = self.world_server.chronos.biome_weathers.get(region, weather_id)
@@ -179,6 +182,9 @@ class AutonomousSimulationEngine:
                     (12 <= hour <= 14 or 19 <= hour <= 21),
                     17 <= hour <= 20,
                 )
+            cur_loc = npc.get("current_location", res_id)
+            cur_day_bucket = int(self.world_server.chronos.total_days) % 7
+            is_night_venue = (hour >= 18 or hour < 4)
             cache_key = (
                 sched_regime,
                 biome_weather,
@@ -188,6 +194,9 @@ class AutonomousSimulationEngine:
                 shift,
                 pad.get("pleasure", 0.2) < 0.10,
                 pad.get("arousal", 0.3) < 0.25,
+                is_night_venue,
+                cur_day_bucket,
+                cur_loc if biome_weather in ("tormenta", "nieve", "viento_fuerte") else "",
             )
             cached = self._unhydrated_decision_cache.get(npc_name)
             if cached is not None and cached[0] == cache_key:
@@ -225,6 +234,8 @@ class AutonomousSimulationEngine:
             valid_location_ids=valid_locs,
             agent_obj=agent_obj,
             narrative_fields=self.narrative_fields if agent_obj is not None else None,
+            locations_map=self.world_server.locations,
+            current_day=self.world_server.chronos.total_days,
         )
         dec_dict = {
             "npc": npc_name,
@@ -282,6 +293,11 @@ class AutonomousSimulationEngine:
             if hasattr(self.world_server, "health_justice"):
                 hj_events = self.world_server.health_justice.tick_health_and_justice(self.world_server, cur_tick, time_str)
                 new_events.extend(hj_events)
+
+            # Fase v2: Ciencia autónoma, estudio de cuadernos heredados e invención en bucle vivo
+            if cur_tick >= self.science_driver.pulse_interval_ticks:
+                sci_events = self.science_driver.step_autonomous_science(self.world_server, cur_tick, time_str)
+                new_events.extend(sci_events)
 
         self.autonomous_events_log.extend(new_events)
         if len(self.autonomous_events_log) > 150:
@@ -398,13 +414,17 @@ class AutonomousSimulationEngine:
                         market_shortage_detail = f"Escasez crítica de {comm.name} en mercado (stock={comm.total_stock:.1f})"
                         break
                     elif n.get("urgency", 0.0) >= 0.85 and agent.sheet.inventory.silver_coins < needed_cost:
+                        from core.era_engine import era_terms
+                        csym = era_terms(self.world_server)["currency_symbol"]
                         market_shortage_detail = (
-                            f"Insolvencia al reponer {comm.name}: cuesta {needed_cost:.1f} MP y solo dispone de "
-                            f"{agent.sheet.inventory.silver_coins:.1f} MP"
+                            f"Insolvencia al reponer {comm.name}: cuesta {needed_cost:.1f} {csym} y solo dispone de "
+                            f"{agent.sheet.inventory.silver_coins:.1f} {csym}"
                         )
                         break
 
-            outcome_ok = (not severe_weather) and (not market_shortage_detail)
+            tech_bonuses = EmergentEconomyEngine.get_agent_emergent_tech_bonuses(agent)
+            weather_mitigated = severe_weather and tech_bonuses.get("weather_shield", 0.0) >= 0.25
+            outcome_ok = ((not severe_weather) or weather_mitigated) and (not market_shortage_detail)
             used_skill_id = None
             if produced:
                 detail = f"Produjo lote de {', '.join(p['commodity_name'] for p in produced)} en {loc.name} ({w_obj.name})"
@@ -413,7 +433,7 @@ class AutonomousSimulationEngine:
                     used_skill_id = getattr(p_comm, "source_skill_id", None) if p_comm else None
             elif market_shortage_detail:
                 detail = market_shortage_detail
-            elif severe_weather:
+            elif severe_weather and not weather_mitigated:
                 detail = f"El temporal ({w_obj.name}) dificultó las entregas y el trabajo en {loc.name}"
             else:
                 detail = f"Jornada regular de {agent.role} en {loc.name} con clima {w_obj.name.lower()}"
@@ -428,14 +448,36 @@ class AutonomousSimulationEngine:
                 skill_id=used_skill_id,
             )
             if outcome_ok:
-                wage = 3.2 if produced else 2.0
+                base_wage = 3.2 if produced else 2.0
+                wage = round(base_wage * tech_bonuses.get("wage_multiplier", 1.0), 2)
                 agent.sheet.inventory.silver_coins = round(agent.sheet.inventory.silver_coins + wage, 2)
-                # Sumidero económico real: compra periódica de insumos del oficio en CityResourceMarket (cada ~48 ticks)
-                if city_market is not None and agent.sheet.inventory.silver_coins >= 14.0:
+                # Sumidero económico real: compra periódica de insumos y adopción de tecnologías emergentes (cada ~48 ticks)
+                if city_market is not None and agent.sheet.inventory.silver_coins >= 10.0:
                     last_buy = self._last_market_buy_tick.get(agent.name, -999)
                     if (cur_tick - last_buy) >= 48:
                         self._last_market_buy_tick[agent.name] = cur_tick
-                        EmergentEconomyEngine.execute_npc_market_decision(agent, city_market)
+                        if agent.sheet.inventory.silver_coins >= 14.0:
+                            EmergentEconomyEngine.execute_npc_market_decision(agent, city_market)
+                        tech_buy = EmergentEconomyEngine.execute_emergent_tech_adoption(
+                            agent, city_market, world_server=self.world_server,
+                            cur_tick=cur_tick, severe_weather=severe_weather,
+                        )
+                        if tech_buy:
+                            out_events.append({
+                                "type": "emergent_tech_adoption",
+                                "tick": cur_tick,
+                                "time_str": time_str,
+                                "icon": "⚙️",
+                                "actor": agent.name,
+                                "role": agent.role,
+                                "commodity_id": tech_buy["commodity_id"],
+                                "commodity_name": tech_buy["commodity_name"],
+                                "effect_domain": tech_buy["effect_domain"],
+                                "message": (
+                                    f"⚙️ [{time_str} | ADOPCIÓN TECNOLÓGICA] {agent.name} adquirió y aplicó "
+                                    f"'{tech_buy['commodity_name']}' ({tech_buy['effect_domain']})."
+                                ),
+                            })
             self._last_goal_action_tick[agent.name] = cur_tick
             if exp_res.get("lesson_extracted"):
                 out_events.append({
@@ -576,6 +618,16 @@ class AutonomousSimulationEngine:
             )
             self._last_goal_action_tick[agent.name] = cur_tick
 
+        elif goal == "RESEARCH_AND_INVENT":
+            if (cur_tick - self._last_goal_action_tick.get(agent.name, -999)) >= 48:
+                res_evs = self.science_driver.run_agent_autonomous_research(
+                    self.world_server, agent.name, loc.id, cur_tick, time_str, charge_resources=True
+                )
+                agent.drives.curiosity = round(max(0.25, agent.drives.curiosity - 0.18), 3)
+                agent.drives.satisfy_actualization(0.45)
+                self._last_goal_action_tick[agent.name] = cur_tick
+                out_events.extend(res_evs)
+
         return out_events
 
     def _evaluate_and_move_npcs(self, cur_tick: int, hour: int, minute: int, time_str: str) -> List[Dict[str, Any]]:
@@ -600,14 +652,16 @@ class AutonomousSimulationEngine:
                     or (agent_obj is not None and goal_tag in ("STUDY_SELF_DIRECTED", "PURSUE_HOBBY", "PURSUE_ASPIRATION", "EXECUTE_HTN_STEP") and dec.get("utility_score", 0.0) >= 0.60)
                 )
                 prob = 1.0 if is_urgent else (0.65 if tier == 1 else 0.40)
-                if random.random() < prob:
+                if self._rng.random() < prob:
                     old_loc = self.world_server.locations.get(cur_loc_id)
                     new_loc = self.world_server.locations.get(target_loc_id)
                     if not old_loc or not new_loc:
                         continue
 
-                    route_eval = SpatialTopologyNetwork.find_travel_route(
-                        old_loc.region, new_loc.region, self.world_server.chronos.biome_weathers
+                    resilience = float(self.world_server.era_package.get_travel_profile().get("weather_resilience", 0.0)) if hasattr(self.world_server, "era_package") else 0.0
+                    topo = getattr(self.world_server, "topology", SpatialTopologyNetwork)
+                    route_eval = topo.find_travel_route(
+                        old_loc.region, new_loc.region, self.world_server.chronos.biome_weathers, weather_resilience=resilience
                     )
                     if not route_eval.get("can_travel", True):
                         refuge_id = route_eval.get("recommended_refuge_id")
@@ -658,6 +712,7 @@ class AutonomousSimulationEngine:
                         "PURSUE_HOBBY": ("🎨", f"acudió a '{new_loc.name}' para practicar su afición ({dec_meta.get('hobby', npc.get('hobby', 'ocio'))})"),
                         "PURSUE_ASPIRATION": ("✨", f"se encaminó a '{new_loc.name}' persiguiendo su anhelo personal"),
                         "STUDY_SELF_DIRECTED": ("📚", f"acudió a '{new_loc.name}' por iniciativa propia a estudiar '{dec_meta.get('book_title', 'un tratado')}'"),
+                        "RESEARCH_AND_INVENT": ("🔬", f"acudió a '{new_loc.name}' para investigar e inventar por iniciativa propia"),
                     }
                     act_icon, action_desc = goal_meta.get(goal_tag, ("🚶", f"se desplazó a '{new_loc.name}'"))
 
@@ -707,7 +762,7 @@ class AutonomousSimulationEngine:
         # Priorizar salas del foco del jugador (Tier 1) + 1–2 salas aleatorias
         focus_rooms = [l for l in candidate_rooms if l.id == self.player_focus_location]
         other_rooms = [l for l in candidate_rooms if l.id != self.player_focus_location]
-        selected_rooms = focus_rooms + random.sample(other_rooms, min(len(other_rooms), random.randint(1, 2)))
+        selected_rooms = focus_rooms + self._rng.sample(other_rooms, min(len(other_rooms), self._rng.randint(1, 2)))
 
         llm_client = getattr(self.world_server, "llm_client", None)
         llm_ready = bool(llm_client and getattr(llm_client, "enable_local_llm", False) and getattr(llm_client, "_server_online", False))
@@ -717,7 +772,7 @@ class AutonomousSimulationEngine:
             if len(occupants) < 2:
                 continue
 
-            p_a_name, p_b_name = random.sample(occupants, 2)
+            p_a_name, p_b_name = self._rng.sample(occupants, 2)
             pair_key = tuple(sorted([p_a_name, p_b_name]))
             if cur_tick - self.last_interactions.get(pair_key, -999) < 8:
                 continue
@@ -735,7 +790,8 @@ class AutonomousSimulationEngine:
             diffused_summary = None
             if ag_a and ag_b:
                 diff_evs = SocialKnowledgeDiffusionEngine.diffuse_knowledge_in_location(
-                    location_id=loc.id, present_agents=[ag_a, ag_b], current_tick=cur_tick, diffusion_probability=0.55
+                    location_id=loc.id, present_agents=[ag_a, ag_b], current_tick=cur_tick,
+                    diffusion_probability=0.55, era_package=getattr(self.world_server, "era_package", None),
                 )
                 if diff_evs:
                     diffused_summary = diff_evs[0]
@@ -777,6 +833,8 @@ class AutonomousSimulationEngine:
             if secrets is not None and kin is not None and bonds is not None and secrets.affairs:
                 leak = secrets.attempt_gossip_leak(p_a_name, p_b_name, self.world_server, kin, bonds, cur_tick) or secrets.attempt_gossip_leak(p_b_name, p_a_name, self.world_server, kin, bonds, cur_tick)
                 if leak:
+                    from core.era_engine import era_terms
+                    wname = era_terms(self.world_server)["world_name"]
                     events.append({
                         "type": leak.get("type", "secret_exposed"),
                         "tick": cur_tick,
@@ -784,7 +842,7 @@ class AutonomousSimulationEngine:
                         "icon": "🤫",
                         "actor": p_a_name,
                         "interlocutor": p_b_name,
-                        "message": f"🤫 [{time_str} | SECRETO] Una confidencia entre {p_a_name} y {p_b_name} agitó un secreto de Aethelgard.",
+                        "message": f"🤫 [{time_str} | SECRETO] Una confidencia entre {p_a_name} y {p_b_name} agitó un secreto de {wname}.",
                     })
 
             topic_desc = dlg_res["topic"]
@@ -848,11 +906,19 @@ class AutonomousSimulationEngine:
                     self.lod_manager.simulate_background_tick(agent, elapsed_ticks=1)
                 else:
                     agent.tick_time(1, current_tick=cur_tick)
+                npc["pad"] = {
+                    "pleasure": round(agent.sheet.emotions.current_pad.pleasure, 2),
+                    "arousal": round(agent.sheet.emotions.current_pad.arousal, 2),
+                    "dominance": round(agent.sheet.emotions.current_pad.dominance, 2),
+                }
 
             if is_resting_at_home:
-                pad = npc.get("pad", {})
-                pad["arousal"] = round(max(0.15, pad.get("arousal", 0.4) - 0.05), 2)
-                pad["pleasure"] = round(min(0.85, pad.get("pleasure", 0.3) + 0.02), 2)
+                if not agent:
+                    pad = npc.get("pad", {})
+                    base_pad = npc.setdefault("baseline_pad", dict(pad) if pad else {"pleasure": 0.25, "arousal": 0.35, "dominance": 0.25})
+                    pad["pleasure"] = round(pad.get("pleasure", 0.3) + 0.12 * (base_pad.get("pleasure", 0.25) - pad.get("pleasure", 0.3)), 2)
+                    pad["arousal"] = round(pad.get("arousal", 0.4) + 0.15 * (base_pad.get("arousal", 0.35) - pad.get("arousal", 0.4)), 2)
+                    pad["dominance"] = round(pad.get("dominance", 0.3) + 0.12 * (base_pad.get("dominance", 0.25) - pad.get("dominance", 0.3)), 2)
 
                 if agent and self._last_sleep_day.get(name) != current_day:
                     # Sumidero económico diario (manutención, sustento, alquiler de taller y diezmo gremial progresivo)
@@ -895,7 +961,7 @@ class AutonomousSimulationEngine:
             return events
 
         # 1. Liquidar contratos y préstamos que vencen en este tick
-        for ev in toolbox.settle_due_contracts(active_agents, city_market, gov, cur_tick):
+        for ev in toolbox.settle_due_contracts(active_agents, city_market, gov, cur_tick, world_server=self.world_server):
             events.append({
                 "type": ev["type"],
                 "tick": cur_tick,
@@ -908,7 +974,10 @@ class AutonomousSimulationEngine:
                 ),
             })
 
-        for ev in toolbox.settle_due_loans(active_agents, gov, cur_tick):
+        from core.era_engine import era_terms
+        terms = era_terms(self.world_server)
+        csym = terms["currency_symbol"]
+        for ev in toolbox.settle_due_loans(active_agents, gov, cur_tick, world_server=self.world_server):
             events.append({
                 "type": ev["type"],
                 "tick": cur_tick,
@@ -917,7 +986,7 @@ class AutonomousSimulationEngine:
                 "actor": ev.get("borrower", ""),
                 "message": (
                     f"💰 [{time_str} | PRÉSTAMO] {ev['borrower']} "
-                    f"{'saldó' if ev['type'] == 'loan_repaid' else 'impagó'} {ev['amount']:.2f} MP con {ev['lender']}."
+                    f"{'saldó' if ev['type'] == 'loan_repaid' else 'impagó'} {ev['amount']:.2f} {csym} con {ev['lender']}."
                 ),
             })
 
@@ -959,7 +1028,7 @@ class AutonomousSimulationEngine:
                             "tax_paid": tx_res["tax_paid"],
                             "message": (
                                 f"🤝 [{time_str} | COMERCIO NPC↔NPC] {buyer.name} compró 1x {tx_res['commodity_name']} "
-                                f"a {seller.name} por {tx_res['gross_cost']:.2f} MP (tasa fiscal: {tx_res['tax_paid']:.2f} MP)."
+                                f"a {seller.name} por {tx_res['gross_cost']:.2f} {csym} (tasa fiscal: {tx_res['tax_paid']:.2f} {csym})."
                             ),
                         })
 
@@ -986,7 +1055,7 @@ class AutonomousSimulationEngine:
                         "time_str": time_str,
                         "icon": "🏦",
                         "actor": borrower.name,
-                        "message": f"🏦 [{time_str} | PRÉSTAMO] {borrower.name} obtuvo {ln['principal']:.0f} MP de {ln['lender']} (vence T-{ln['due_tick']}).",
+                        "message": f"🏦 [{time_str} | PRÉSTAMO] {borrower.name} obtuvo {ln['principal']:.0f} {csym} de {ln['lender']} (vence T-{ln['due_tick']}).",
                     })
 
             # 2c. Patrocinio autónomo de solares edificables por NPCs con excedente (> 48 MP)
@@ -1007,7 +1076,7 @@ class AutonomousSimulationEngine:
                         "plot_id": b_res["plot_id"],
                         "completed": b_res["completed"],
                         "message": (
-                            f"🏗️ [{time_str} | OBRA COMUNAL] {patrons[0].name} aportó madera y piedra (-12 MP) "
+                            f"🏗️ [{time_str} | OBRA COMUNAL] {patrons[0].name} aportó madera y piedra (-12 {csym}) "
                             f"al solar '{b_res['plot_name']}'{' [¡INAUGURADO!]' if b_res['completed'] else ''}."
                         ),
                     })
@@ -1036,7 +1105,7 @@ class AutonomousSimulationEngine:
                             "icon": "🖋️",
                             "actor": init_ag.name,
                             "interlocutor": cp_ag.name,
-                            "message": f"🖋️ [{time_str} | CONTRATO] {init_ag.name} y {cp_ag.name} firmaron suministro gremial por 10 MP.",
+                            "message": f"🖋️ [{time_str} | CONTRATO] {init_ag.name} y {cp_ag.name} firmaron suministro por 10 {csym}.",
                         })
 
         # 4. Asambleas legislativas emergentes (ante crisis aguda cada >= 384 ticks, o quincenal cada 1.344 ticks)
@@ -1141,11 +1210,13 @@ class AutonomousSimulationEngine:
         if cur_season != self._last_season:
             self._last_season = cur_season
             season_slug = cur_season.lower().replace(" ", "_")
+            from core.era_engine import era_terms
+            terms_fest = era_terms(self.world_server)
             kin._emit_ritual(
                 self.world_server, cur_tick,
                 ritual_type="seasonal_festival",
                 attractor_id=f"attr_festival_{season_slug}_{self.world_server.chronos.year}",
-                title=f"Gran Festival de {cur_season} en Oakhaven",
+                title=f"Gran Festival de {cur_season} en {terms_fest['settlement_name']}",
                 description=f"Familias, gremios y viajeros celebran el cambio de estación hacia {cur_season} con música y feria.",
                 location_id="plaza_valle",
                 location_name="Plaza Mayor del Valle",
@@ -1184,19 +1255,21 @@ class AutonomousSimulationEngine:
                 if bd.romantic >= 0.68 and bd.affinity >= 0.55 and bd.npc_a not in kin.spouses and bd.npc_b not in kin.spouses:
                     m_res = kin.marry(bd.npc_a, bd.npc_b, self.world_server, cur_tick)
                     if m_res.get("success"):
+                        from core.era_engine import era_terms
+                        wname_m = era_terms(self.world_server)["world_name"]
                         events.append({
                             "type": "marriage",
                             "tick": cur_tick,
                             "time_str": time_str,
                             "icon": "💍",
                             "actors": [bd.npc_a, bd.npc_b],
-                            "message": f"💍 [{time_str} | BODA] {bd.npc_a} y {bd.npc_b} contrajeron matrimonio tras su cortejo en Aethelgard.",
+                            "message": f"💍 [{time_str} | BODA] {bd.npc_a} y {bd.npc_b} contrajeron matrimonio tras su cortejo en {wname_m}.",
                         })
                         break  # Máx 1 boda por día para fluidez natural
 
             # 4b. Natalidad orgánica acotada (solo si hay espacio bajo max_population y < 4 gestaciones activas)
             active_pregs = sum(1 for p in kin.pregnancies if p.status == "active")
-            if active_pregs < 4 and len(self.world_server.npcs) < kin.config.max_population and random.random() < 0.08:
+            if active_pregs < 4 and len(self.world_server.npcs) < kin.config.max_population and self._rng.random() < 0.08:
                 seen_couples = set()
                 for a, b in list(kin.spouses.items()):
                     pair = tuple(sorted([a, b]))

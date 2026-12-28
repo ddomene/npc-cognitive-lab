@@ -102,9 +102,16 @@ class PoliticalMotion:
 
 
 class GovernanceEngine:
-    """Motor institucional de facciones, política fiscal, tesorería, votaciones y embargos de Aethelgard."""
+    """Motor institucional universal de facciones, política fiscal, tesorería, votaciones y embargos."""
 
-    def __init__(self):
+    def __init__(self, factions_catalog: Optional[Dict[str, Dict[str, Any]]] = None,
+                 era_package: Optional[Any] = None):
+        self.era_package = era_package
+        self.factions_catalog: Dict[str, Dict[str, Any]] = (
+            dict(factions_catalog)
+            if factions_catalog
+            else (dict(era_package.factions) if era_package is not None else dict(FACTIONS_CATALOG))
+        )
         self.treasury_silver: float = 120.0
         self.sales_tax_rate: float = 0.08           # 8% inicial sobre ventas
         self.caravan_tariff_rate: float = 0.05      # 5% inicial sobre aranceles
@@ -121,19 +128,56 @@ class GovernanceEngine:
         self.total_subsidies_paid: float = 0.0
         self.total_communal_grants_paid: float = 0.0
 
+    def _faction_priorities(self, faction_id: str) -> List[str]:
+        meta = self.factions_catalog.get(faction_id, {})
+        return list(meta.get("priorities", []))
+
+    def _resolve_faction_id(self, role: str, biome_id: str = "valle") -> str:
+        if self.era_package is not None and hasattr(self.era_package, "assign_faction_for_role"):
+            return self.era_package.assign_faction_for_role(role, biome_id)
+        if set(self.factions_catalog.keys()) == set(FACTIONS_CATALOG.keys()):
+            return assign_faction_for_npc(role, biome_id)
+        r_low = (role or "").lower()
+        for fid, fmeta in self.factions_catalog.items():
+            if any(k.lower() in r_low for k in fmeta.get("role_keywords", [])):
+                return fid
+        for fid, fmeta in self.factions_catalog.items():
+            if fmeta.get("is_default"):
+                return fid
+        return next(iter(self.factions_catalog.keys()))
+
     def register_population_factions(self, npcs: Dict[str, Dict[str, Any]], locations: Dict[str, Any]):
-        """Asigna a todos los NPCs de Aethelgard su facción gremial/política real."""
+        """Asigna a todos los habitantes su facción política/gremial según el EraPackage vigente."""
         for name, npc in npcs.items():
             w_loc = locations.get(npc.get("workplace_id", ""))
             biome = w_loc.region if w_loc else "valle"
-            fid = assign_faction_for_npc(npc.get("role", ""), biome)
+            fid = self._resolve_faction_id(npc.get("role", ""), biome)
             self.npc_factions[name] = fid
             npc["faction_id"] = fid
-            npc["faction_name"] = FACTIONS_CATALOG[fid]["name"]
+            npc["faction_name"] = self.factions_catalog[fid]["name"]
+
+    def remap_factions_for_era(self, new_era_package: Any, faction_map: Dict[str, str],
+                               npcs: Dict[str, Dict[str, Any]], locations: Dict[str, Any]) -> int:
+        """Migra facciones existentes al cambiar de EraPackage sin perder población ni historial."""
+        self.era_package = new_era_package
+        self.factions_catalog = dict(new_era_package.factions)
+        remapped = 0
+        for name, npc in npcs.items():
+            old_fid = self.npc_factions.get(name) or npc.get("faction_id", "")
+            new_fid = faction_map.get(old_fid)
+            if not new_fid or new_fid not in self.factions_catalog:
+                w_loc = locations.get(npc.get("workplace_id", ""))
+                biome = w_loc.region if w_loc else ""
+                new_fid = self._resolve_faction_id(npc.get("role", ""), biome)
+            self.npc_factions[name] = new_fid
+            npc["faction_id"] = new_fid
+            npc["faction_name"] = self.factions_catalog[new_fid]["name"]
+            remapped += 1
+        return remapped
 
     def get_faction(self, npc_name: str, role: str = "", biome_id: str = "valle") -> str:
-        if npc_name not in self.npc_factions:
-            self.npc_factions[npc_name] = assign_faction_for_npc(role, biome_id)
+        if npc_name not in self.npc_factions or self.npc_factions[npc_name] not in self.factions_catalog:
+            self.npc_factions[npc_name] = self._resolve_faction_id(role, biome_id)
         return self.npc_factions[npc_name]
 
     def collect_tax(self, gross_silver: float, reason: str = "venta") -> float:
@@ -151,19 +195,36 @@ class GovernanceEngine:
             self.treasury_silver = round(self.treasury_silver + amt, 2)
             self.total_tax_collected = round(self.total_tax_collected + amt, 2)
 
+    def _era_labels(self, city_market: Optional[Any] = None) -> Dict[str, Any]:
+        ep = self.era_package
+        econ = (getattr(ep, "economy_config", None) or {}) if ep is not None else {}
+        staples = list(econ.get("staple_commodity_ids") or getattr(city_market, "staple_commodity_ids", None) or ["harina", "trigo"])
+        world_name = (ep.get_lexicon_term("world_name", ep.name) if ep is not None else "Aethelgard")
+        csym = ep.currency.symbol if (ep is not None and getattr(ep, "currency", None)) else "MP"
+        tpd = int(ep.calendar.ticks_per_day) if (ep is not None and getattr(ep, "calendar", None)) else 96
+        return {
+            "staples": staples,
+            "subsidy_label": econ.get("subsidy_label") or "Subsidio de Emergencia de Suministros Básicos",
+            "tariff_label": econ.get("tariff_label") or "Arancel Comercial",
+            "world_name": world_name,
+            "csym": csym,
+            "tpd": max(1, tpd),
+        }
+
     def tick_policies(self, current_tick: int) -> List[str]:
-        """Mantiene vigentes o vence políticas temporales (p. ej. subsidio de harina financiado por tesorería)."""
+        """Mantiene vigentes o vence políticas temporales financiadas por tesorería."""
         notes: List[str] = []
+        lbl = self._era_labels()
         if self.flour_subsidy_active:
             if current_tick > self.flour_subsidy_until_tick or self.treasury_silver < 10.0:
                 self.flour_subsidy_active = False
                 self._record_policy_change(
                     "flour_subsidy_active", True, False, current_tick,
                     "Tesorería Comunal", "auto_expiry",
-                    "Subsidio de emergencia finalizado por vencimiento de plazo o límite de tesorería."
+                    f"{lbl['subsidy_label']} finalizado por vencimiento de plazo o límite de tesorería."
                 )
-                notes.append("Subsidio de emergencia de harina finalizado.")
-            elif current_tick % 96 == 0:
+                notes.append(f"{lbl['subsidy_label']} finalizado.")
+            elif current_tick % lbl["tpd"] == 0:
                 cost = min(self.treasury_silver, 10.0)
                 self.treasury_silver = round(self.treasury_silver - cost, 2)
                 self.total_subsidies_paid = round(self.total_subsidies_paid + cost, 2)
@@ -223,67 +284,71 @@ class GovernanceEngine:
                         t_ent = f.subject
                         break
 
-            # 2. ¿Hay carestía de harina/trigo y fondos en tesorería?
+            # 2. ¿Hay carestía de bienes básicos de la época y fondos en tesorería?
+            lbl = self._era_labels(city_market)
             if not m_type and city_market is not None:
-                harina = city_market.get_commodity("harina")
-                trigo = city_market.get_commodity("trigo")
-                high_food_price = (harina and harina.current_price >= harina.base_price * 1.45) or (
-                    trigo and trigo.current_price >= trigo.base_price * 1.45
+                high_food_price = any(
+                    (c is not None and c.current_price >= c.base_price * 1.45)
+                    for c in (city_market.get_commodity(cid) for cid in lbl["staples"])
                 )
                 if high_food_price and not self.flour_subsidy_active and self.treasury_silver >= 35.0:
                     m_type = "EMERGENCY_SUBSIDY"
                 elif high_food_price and self.price_cap_multiplier > 2.2:
                     m_type = "SOLIDARITY_PRICE_CAP"
 
-            # 3. ¿Tesorería baja y el proponente es Cámara/Guardia? -> Subir impuestos
-            if not m_type and self.treasury_silver < 65.0 and p_faction in ("camara_mercantil", "guardia_comarcal") and self.sales_tax_rate < 0.18:
+            p_prios = self._faction_priorities(p_faction)
+
+            # 3. ¿Tesorería baja y el proponente prioriza solvencia fiscal? -> Subir impuestos
+            if not m_type and self.treasury_silver < 65.0 and "tesoreria_solida" in p_prios and self.sales_tax_rate < 0.18:
                 m_type = "RAISE_TAXES"
 
-            # 4. ¿Impuestos altos o proponente con poca plata? -> Bajar impuestos
+            # 4. ¿Impuestos altos o proponente con poca liquidez? -> Bajar impuestos
             if not m_type and (self.sales_tax_rate >= 0.10 or proposer_agent.sheet.inventory.silver_coins < 20.0) and self.sales_tax_rate > 0.04:
                 m_type = "LOWER_TAXES"
 
-            # 5. ¿Tesorería abundante (>= 110 MP) y solares sin construir? -> Financiar obra comunal
+            # 5. ¿Tesorería abundante (>= 110) y solares sin construir? -> Financiar obra comunal
             if not m_type and self.treasury_silver >= 110.0:
                 unbuilt = [p for p in world_server.buildable_plots.values() if not p.is_constructed]
                 if unbuilt:
                     m_type = "COMMUNAL_BUILD_GRANT"
                     t_ent = unbuilt[0].id
 
-            # 6. Fallback racional según facción
+            # 6. Fallback racional según prioridades de facción
             if not m_type:
-                m_type = "LOWER_TAXES" if p_faction == "gremio_artesanos" else "RAISE_TAXES"
+                m_type = "LOWER_TAXES" if "impuestos_bajos" in p_prios else "RAISE_TAXES"
 
         self._motion_counter += 1
         mid = f"law_{current_tick}_{self._motion_counter:03d}"
 
+        lbl = self._era_labels(city_market)
+        staple_names = "/".join(lbl["staples"][:2])
         specs = {
             "LOWER_TAXES": (
-                "Rebaja del Impuesto Gremial de Ventas",
-                f"Reducir la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(max(0.02, self.sales_tax_rate-0.04)*100)}% para aliviar a los obradores.",
+                "Rebaja del Impuesto de Ventas",
+                f"Reducir la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(max(0.02, self.sales_tax_rate-0.04)*100)}% para aliviar la economía local.",
             ),
             "RAISE_TAXES": (
                 "Incremento Fiscal para Fondo Comunal",
-                f"Elevar la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(min(0.22, self.sales_tax_rate+0.04)*100)}% para reforzar la tesorería y la guardia.",
+                f"Elevar la tasa fiscal de {int(self.sales_tax_rate*100)}% a {int(min(0.22, self.sales_tax_rate+0.04)*100)}% para reforzar la tesorería y los servicios públicos.",
             ),
             "EMERGENCY_SUBSIDY": (
-                "Subsidio Comunal de Harina y Grano",
-                "Destinar fondos de la tesorería durante 7 días para abaratar harina/trigo un 20% y reforzar caravanas.",
+                lbl["subsidy_label"],
+                f"Destinar fondos de la tesorería durante 7 días para abaratar {staple_names} un 20% y reforzar el suministro.",
             ),
             "SOLIDARITY_PRICE_CAP": (
                 "Edicto de Tope Solidario de Precios (2.0x)",
                 "Limitar los precios máximos del mercado al doble del valor base frente a especuladores.",
             ),
             "COMMUNAL_BUILD_GRANT": (
-                f"Subvención de Obra Comunal ({t_ent or 'solar_valle'})",
-                f"Invertir 35 MP de la tesorería comunal en madera y piedra para impulsar el solar '{t_ent or 'solar_valle'}'.",
+                f"Subvención de Obra Comunal ({t_ent or 'solar_comunal'})",
+                f"Invertir 35 {lbl['csym']} de la tesorería en infraestructura para impulsar el solar '{t_ent or 'solar_comunal'}'.",
             ),
             "GUILD_BOYCOTT": (
-                f"Embargo Gremial Oficial contra {t_ent or 'Infractor'}",
-                f"Declarar boicot comercial oficial en Aethelgard contra '{t_ent or 'Infractor'}' por fraude o acaparamiento.",
+                f"Embargo Comercial Oficial contra {t_ent or 'Infractor'}",
+                f"Declarar boicot comercial oficial en {lbl['world_name']} contra '{t_ent or 'Infractor'}' por fraude o acaparamiento.",
             ),
         }
-        title, desc = specs.get(m_type, ("Moción Comunal", "Propuesta legislativa de Aethelgard."))
+        title, desc = specs.get(m_type, ("Moción Cívica", f"Propuesta legislativa de {lbl['world_name']}."))
 
         motion = PoliticalMotion(
             motion_id=mid,
@@ -313,43 +378,45 @@ class GovernanceEngine:
         score = 0.0
         reasons: List[str] = []
 
-        # 1. Interés económico y de facción según tipo de moción
+        # 1. Interés económico y prioridades declarativas de facción (agnóstico a la época)
+        v_prios = self._faction_priorities(v_faction)
+        cur_sym = self.era_package.currency.symbol if self.era_package is not None else "MP"
         mt = motion.motion_type
         if mt == "LOWER_TAXES":
-            if v_faction in ("gremio_artesanos", "circulo_erudito"):
+            if "impuestos_bajos" in v_prios or "solidaridad" in v_prios:
                 score += 0.35
                 reasons.append("defiende márgenes artesanales")
             if silver < 35.0:
                 score += 0.35
-                reasons.append(f"poca liquidez ({silver:.1f} MP)")
-            if v_faction in ("camara_mercantil", "guardia_comarcal") and self.treasury_silver < 90.0:
+                reasons.append(f"poca liquidez ({silver:.1f} {cur_sym})")
+            if "tesoreria_solida" in v_prios and self.treasury_silver < 90.0:
                 score -= 0.45
                 reasons.append("teme desfinanciar tesorería")
         elif mt == "RAISE_TAXES":
-            if v_faction in ("camara_mercantil", "guardia_comarcal"):
+            if "tesoreria_solida" in v_prios:
                 score += 0.35
                 reasons.append("prioriza solvencia fiscal")
             if self.treasury_silver < 75.0:
                 score += 0.30
                 reasons.append("tesorería baja")
-            if v_faction == "gremio_artesanos" or silver < 25.0:
+            if "impuestos_bajos" in v_prios or silver < 25.0:
                 score -= 0.45
                 reasons.append("carga excesiva sobre el obrador")
         elif mt == "EMERGENCY_SUBSIDY":
-            if v_faction in ("gremio_artesanos", "circulo_erudito", "guardia_comarcal"):
+            if "subsidio_escasez" in v_prios or "orden" in v_prios:
                 score += 0.40
                 reasons.append("protege el sustento comunal")
             if any(k in vals_blob for k in ("solidar", "hospital", "just", "comun")):
                 score += 0.25
                 reasons.append("valores solidarios")
-            if v_faction == "camara_mercantil" and self.treasury_silver < 80.0:
+            if "libre_precio" in v_prios and self.treasury_silver < 80.0:
                 score -= 0.30
                 reasons.append("cautela presupuestaria")
         elif mt == "SOLIDARITY_PRICE_CAP":
-            if v_faction in ("gremio_artesanos", "circulo_erudito"):
+            if "precios_justos" in v_prios or "solidaridad" in v_prios:
                 score += 0.45
                 reasons.append("frena especulación en insumos")
-            elif v_faction == "camara_mercantil":
+            elif "libre_precio" in v_prios:
                 score -= 0.45
                 reasons.append("defiende precios libres de aduanas")
             else:
@@ -402,6 +469,19 @@ class GovernanceEngine:
                     score += s_delta
                     if s_reason:
                         reasons.append(s_reason)
+            # v2 Bloque 12: Sesgo por reputación regional y familiar heredada del proponente (PFC §11.3, §12.2)
+            if world_server is not None and hasattr(world_server, "continuity") and hasattr(world_server.continuity, "get_effective_reputation"):
+                v_loc = world_server.locations.get(world_server.npcs.get(v_name, {}).get("current_location", ""))
+                v_reg = v_loc.region if v_loc else None
+                p_info = world_server.npcs.get(motion.proposer_name, {})
+                p_fam = p_info.get("family_name") or p_info.get("family")
+                rep_data = world_server.continuity.get_effective_reputation(
+                    entity_name=motion.proposer_name, region=v_reg, family_name=p_fam
+                )
+                pol_bias = round(float(rep_data.get("commercial_bias", 0.0)) * 0.65, 3)
+                if abs(pol_bias) >= 0.03:
+                    score += pol_bias
+                    reasons.append(f"prestigio {rep_data.get('source', 'comunitario')} de {motion.proposer_name} ({pol_bias:+.2f})")
 
         score = round(max(-1.0, min(1.0, score)), 3)
         if score >= 0.15:
@@ -441,14 +521,69 @@ class GovernanceEngine:
         if len(self.motions_history) > 60:
             self.motions_history = self.motions_history[-60:]
 
+        # v2 Bloque 2 & 12: Registrar la deliberación legislativa con encadenamiento causal y percepciones divergentes
+        if world_server is not None and hasattr(world_server, "world_history"):
+            wh = world_server.world_history
+            tpd = int(getattr(world_server.chronos, "ticks_per_day", 96))
+            cause_types = (
+                ["crime", "conflict"] if motion.motion_type == "GUILD_BOYCOTT"
+                else ["economic_crisis", "crisis", "climate_disruption", "institution_change"]
+            )
+            auto_causes = wh.find_recent_events_by_type(
+                cause_types, current_tick=current_tick, max_age_ticks=tpd * 14, limit=3
+            ) if hasattr(wh, "find_recent_events_by_type") else []
+            ev_law = wh.record_event(
+                event_type="political_law",
+                tick=current_tick,
+                calendar_year=world_server.chronos.calendar_year,
+                location_id="assembly",
+                region="global",
+                action_summary=(
+                    f"Votación legislativa '{motion.title}' (propuesta por {motion.proposer_name}): "
+                    f"{'APROBADA' if passed else 'RECHAZADA'} ({motion.yes_count} Sí / {motion.no_count} No / {motion.abstain_count} Abst.). {enacted_effect}"
+                ),
+                participants=[motion.proposer_name] + [v.voter_name for v in motion.votes],
+                participant_roles={motion.proposer_name: "proposer"},
+                preconditions={
+                    "motion_type": motion.motion_type,
+                    "treasury_silver": round(self.treasury_silver, 2),
+                    "yes_count": motion.yes_count,
+                    "no_count": motion.no_count,
+                    "abstain_count": motion.abstain_count,
+                },
+                causes=auto_causes,
+                sources=["assembly_record", "institutional_archive"],
+                certainty=0.98,
+                duration_ticks=4,
+                metadata={"motion_id": motion.motion_id, "motion_type": motion.motion_type, "passed": passed},
+            )
+            # Percepciones divergentes activas cuando existe disenso o controversia política (PFC §10.4)
+            dissenters = [v for v in motion.votes if (v.vote == "NO" if passed else v.vote == "YES")]
+            if dissenters:
+                d_fac = dissenters[0].faction_id
+                d_fac_name = self.factions_catalog.get(d_fac, {}).get("name", d_fac)
+                belief_txt = (
+                    f"La facción '{d_fac_name}' sostiene que '{motion.title}' responde a intereses particulares de {motion.proposer_name} ({dissenters[0].rationale})."
+                    if passed
+                    else f"Los partidarios de '{d_fac_name}' denuncian que el rechazo de '{motion.title}' bloquea medidas urgentes para la comunidad."
+                )
+                wh.record_perception(
+                    event_id=ev_law.event_id,
+                    observer=d_fac_name,
+                    belief_text=belief_txt,
+                    tick=current_tick,
+                    distortion_type="propaganda" if motion.motion_type in ("RAISE_TAXES", "GUILD_BOYCOTT", "EMERGENCY_SUBSIDY") else "interpretation",
+                )
+
         # Registrar resultado en la memoria bi-temporal y diario de los votantes
         for ag in voter_agents:
             cortex = getattr(ag.memory, "cortex", None)
             if not cortex:
                 continue
             if passed:
+                world_subj = self.era_package.lexicon.get("world_name", "Aethelgard") if self.era_package else "Aethelgard"
                 cortex.bi_temporal.assert_fact(
-                    subject="Aethelgard",
+                    subject=world_subj,
                     predicate=f"ley_vigente:{motion.motion_type.lower()}",
                     object_value=f"{motion.title} ({enacted_effect})",
                     tick=current_tick,
@@ -472,17 +607,22 @@ class GovernanceEngine:
             if passed:
                 ev.metadata["protected_landmark"] = True
 
-        # Crear atractor narrativo dinámico temporal anunciando el resultado en la Plaza Mayor
+        # Crear atractor narrativo dinámico temporal anunciando el resultado en el centro cívico del mundo activo
         if hasattr(world_server, "simulation") and hasattr(world_server.simulation, "narrative_fields"):
             nf = world_server.simulation.narrative_fields
             if hasattr(nf, "spawn_dynamic_attractor"):
+                hub_biome = getattr(getattr(world_server, "topology", None), "hub_biome_id", None)
+                hub_loc = next(
+                    (l for l in world_server.locations.values() if l.region == hub_biome),
+                    next(iter(world_server.locations.values()), None),
+                )
                 nf.spawn_dynamic_attractor(
                     attractor_id=f"attr_law_{motion.motion_id}",
                     title=f"Edicto de Asamblea: {motion.title}",
                     description=enacted_effect,
-                    location_id="plaza_valle",
-                    location_name="Plaza Mayor del Valle",
-                    thematic_tags=["ley", "gremio", "comercio", "justicia", "asamblea"],
+                    location_id=hub_loc.id if hub_loc else "plaza_valle",
+                    location_name=hub_loc.name if hub_loc else "Centro Cívico",
+                    thematic_tags=["ley", "comercio", "justicia", "asamblea"],
                     valence_impact=+0.30 if passed else -0.10,
                     intensity=0.82,
                     expires_at_tick=current_tick + 192,
@@ -511,20 +651,21 @@ class GovernanceEngine:
             return f"Tasa fiscal elevada del {int(old*100)}% al {int(self.sales_tax_rate*100)}%."
 
         if mt == "EMERGENCY_SUBSIDY":
+            lbl = self._era_labels(city_market)
             old = self.flour_subsidy_active
             self.flour_subsidy_active = True
-            self.flour_subsidy_until_tick = current_tick + (7 * 96)
+            self.flour_subsidy_until_tick = current_tick + (7 * lbl["tpd"])
             grant = min(self.treasury_silver, 20.0)
             self.treasury_silver = round(self.treasury_silver - grant, 2)
             self.total_subsidies_paid = round(self.total_subsidies_paid + grant, 2)
             if city_market is not None:
-                for cid in ("harina", "trigo"):
+                for cid in lbl["staples"]:
                     c = city_market.get_commodity(cid)
                     if c:
                         c.total_stock = round(c.total_stock + 8.0, 2)
                         c.update_price_from_scarcity()
             self._record_policy_change("flour_subsidy_active", old, True, current_tick, motion.proposer_name, motion.motion_id, motion.title)
-            return f"Subsidio de harina/trigo activado 7 días (-{grant:.1f} MP de tesorería, +8 uds de suministro)."
+            return f"{lbl['subsidy_label']} activado 7 días (-{grant:.1f} {lbl['csym']} de tesorería, +8 uds de suministro)."
 
         if mt == "SOLIDARITY_PRICE_CAP":
             old = self.price_cap_multiplier
@@ -566,12 +707,13 @@ class GovernanceEngine:
                 if hasattr(ag.sheet, "tom"):
                     tm = ag.sheet.tom.get_or_create_model(target, default_intent="Boicoteado por decreto gremial")
                     tm.suspicion_level = min(1.0, max(tm.suspicion_level, 0.55))
-            return f"Embargo gremial oficial promulgado contra '{target}' en toda Aethelgard."
+            lbl = self._era_labels(city_market)
+            return f"Embargo comercial oficial promulgado contra '{target}' en {lbl['world_name']}."
 
         return "Resolución registrada en actas."
 
     def get_policy_snapshot(self) -> Dict[str, Any]:
-        faction_counts: Dict[str, int] = {fid: 0 for fid in FACTIONS_CATALOG}
+        faction_counts: Dict[str, int] = {fid: 0 for fid in self.factions_catalog}
         for fid in self.npc_factions.values():
             faction_counts[fid] = faction_counts.get(fid, 0) + 1
 
@@ -588,7 +730,7 @@ class GovernanceEngine:
             "total_communal_grants_paid": round(self.total_communal_grants_paid, 2),
             "factions": [
                 {**meta, "members_count": faction_counts.get(fid, 0)}
-                for fid, meta in FACTIONS_CATALOG.items()
+                for fid, meta in self.factions_catalog.items()
             ],
             "policy_history_count": len(self.policy_history),
             "recent_policy_changes": [asdict(r) for r in self.policy_history[-10:]],

@@ -1,0 +1,15 @@
+{
+  "scenario_id": "aethelgard_oakhaven_1200",
+  "era_id": "aethelgard_medieval",
+  "society_id": null,
+  "name": "Aethelgard — Valle de Oakhaven (1200 d. C.)",
+  "description": "Escenario principal completo de Aethelgard con biomas, pasos, salas, solares y NPCs cargados dinámicamente desde JSON.",
+  "mode": "continuous",
+  "start_year": 1200,
+  "seed": 42,
+  "demography_mode": "lab",
+  "hub_biome_id": "valle",
+  "use_default_aethelgard_catalog": true,
+  "initial_events": [],
+  "npcs_file": "../../core/data/world_catalog_npcs.json"
+}

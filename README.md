@@ -1,19 +1,38 @@
 <div align="center">
 
-# 🧠 NPC Cognitive Lab — Aethelgard (v40)
+# 🧠 NPC Cognitive Lab — Motor Multi-Época v2.0 (Aethelgard & Más Allá)
 
-**Laboratorio Científico y Simulador de Arquitectura Cognitiva Desacoplada para NPCs Autónomos a Gran Escala**
+**Laboratorio Científico de Civilizaciones Autónomas, Ciencia Abierta e Historia Generacional con Arquitectura Cognitiva Desacoplada**
 
 🌐 **Idioma / Language:** 🇪🇸 **Español** · [🇬🇧 English](README.en.md) · [🇫🇷 Français](README.fr.md) · [🇩🇪 Deutsch](README.de.md)
 
 [![Visitas](https://visitor-badge.laobi.icu/badge?page_id=npc-cognitive-lab-aethelgard-v40&left_text=Visitas)](https://visitor-badge.laobi.icu)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
-[![Tests](https://img.shields.io/badge/Pytest-67%2F67%20PASS-22c55e)](tests/)
-[![Benchmarks](https://img.shields.io/badge/Benchmarks%20Cient%C3%ADficos-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Pytest-182%2F182%20PASS-22c55e)](tests/)
+[![Benchmarks](https://img.shields.io/badge/Benchmarks%20v1-20%2F20%20PASS-0ea5e9)](experiments/benchmarks/)
+[![Experimentos v2](https://img.shields.io/badge/Experimentos%20v2-2%2F2%20PASS-f59e0b)](experiments/v2_experiments.py)
+[![PFC](https://img.shields.io/badge/Historiador%20%C2%A716-Grounding%20100%25%20%C2%B7%208%2F8%20M%C3%A9tricas-3b82f6)](core/world_historian.py)
 [![Artículos](https://img.shields.io/badge/Art%C3%ADculos%20Cient%C3%ADficos-12%20Art%C3%ADculos%20(ES%2FEN%2FFR%2FDE)-22c55e)](docs/articles/README.md)
 [![LLM](https://img.shields.io/badge/LLM%20Local-Dual%20Router%20(Gemma%204%20%2B%20LFM3)-a855f7)](core/llm_client.py)
 
 </div>
+
+---
+
+## 🚀 Novedades Motor v2.0 (Bloques 0–18 · Cierre 100 % Multiépoca e Historia Emergente)
+
+* **Motor Multiépoca y 7 Mundos Declarativos (`eras/`, `worlds/`, `core/era_engine.py`, `core/world_loader.py`):** 4 paquetes de época (`antiquity_100ce`, `aethelgard_medieval`, `contemporary_2026`, `future_2500`) y 7 mundos/sociedades cargados desde JSON con topología 100 % dinámica (`1..N` biomas, `0..E` pasos, `1..M` salas, `0..K` solares), calendario configurable, `world_seed` reproducible, Modalidad A (época cerrada) y Modalidad B (evolución continua).
+* **El Historiador del Mundo — Crónicas Forenses Basadas en Hechos (`core/world_historian.py`, `core/historian_exporter.py`, `web/historian_studio.js`):** observador de solo lectura sobre hechos activos y archivados con **6 niveles** (global, biografía de vivos y fallecidos `✝`, historia familiar con **árbol genealógico SVG**, local, institucional y tecnológica), **6 estilos editoriales**, separación causalidad vs. testigos, contraste *Hecho Objetivo vs. Percepciones/Rumores*, **verificador matemático anti-alucinación** (`grounding_score = 1.0`) + Fact-Checking Gate para LLM opcional, **exportación `.html`/`.md`/`.json`** de crónicas y expedientes individuales, y **8 dimensiones de métricas PFC** (`/api/v2/pfc_metrics`).
+* **Ciencia Abierta, Continuidad en 7 Capas y Multiescala Invariante (`core/science_invention_engine.py`, `core/generational_continuity.py`, `core/multiscale_engine.py`):** invención sin árbol prefijado (`v1 → v2 → v3`, obsolescencia, pérdida y redescubrimiento), herencia por régimen sin clonar habilidades (`zero_auto_cloned_skills=True`), monumentos conmemorativos, relatos familiares en disputa (citados en diálogo vivo), génesis cultural, ciclo orgánico de instituciones, 7 escalas temporales (`tick`, `day`, `week`, `month`, `year`, `decade`, `century`) con acumulador anual invariante, transiciones con voto social autónomo (`adopt`/`debate`/`resist`), coexistencia regional gradual y **Multi-Sociedad** con hibridación y comercio.
+
+### ⚡ Demostración en 60 Segundos (Estudio Forense del Historiador)
+```bash
+python server.py --port 8000 --seed 2026
+```
+1. Abre **http://localhost:8000** y entra en la pestaña **`📜 Historiador del Mundo (§16)`**.
+2. Pulsa **`⚡ Demo 1: Crisis → Ley → Rumor`** para ver en vivo una cadena causal completa, hacer clic en cualquier cita `[evt_...]` y contrastar *Hecho Objetivo* vs. *Propaganda* (con descarga HTML/MD del expediente).
+3. Pulsa **`🏛️ Demo 2: 5 Generaciones (125a)`** para generar 5 generaciones emergentes (`0` contradicciones, `0` aristas rotas), navegar por **Historia Familiar** (árbol genealógico SVG), inspeccionar un antepasado fallecido `✝` o comparar 2 semillas con **`⚖️ Mundos Gemelos`**.
+4. También disponible en CLI sin navegador: `python main.py --no-llm --seed 2026 --cmd "/demo five_generations"`.
 
 ---
 
@@ -74,7 +93,7 @@ Comparación reproducible sobre 12 consultas transversales (memoria a largo plaz
 ### Rendimiento y Calidad del Código
 * **Simulación 205 NPCs (480 ticks = 5 días):** `1,14 ms/tick` en población base y **`4,7–5,8 ms/tick`** con agentes hidratados + mercado territorial + Fases 1–8 activas (~42 MB RAM).
 * **Concurrencia HTTP:** la E/S de red hacia el LLM local se ejecuta fuera del `state_lock` global para no bloquear las lecturas concurrentes del panel web.
-* **Verificación automatizada:** **67/67 tests `pytest` en verde** (`14` módulos) y **20/20 benchmarks científicos PASS**.
+* **Verificación automatizada:** **182/182 tests `pytest` en verde** (`35` módulos), **20/20 benchmarks v1 PASS**, **2/2 experimentos v2 PASS** (`8/8` métricas PFC, `grounding_score = 1.0`, `3,5 ms/año` en compresión) y wheel verificado fuera del repositorio.
 
 ---
 
@@ -95,6 +114,23 @@ Documentación científica en profundidad del proyecto (**disponible íntegramen
 
 ---
 
+## 🚀 Serie de Artículos Científicos v2 — Motor Multiépoca, Ciencia Autónoma e Historia Emergente
+
+Nueva serie científica dedicada íntegramente a las novedades arquitectónicas de **v2.0 (Bloques 0–18)** y a un **estudio longitudinal comparado sobre Aethelgard** desde `90 días` (referencia directa de la v1) hasta `300 años` (**disponible íntegramente en 4 idiomas: 🇪🇸 Español · [🇬🇧 English](docs/articles_v2/en/README.md) · [🇫🇷 Français](docs/articles_v2/fr/README.md) · [🇩🇪 Deutsch](docs/articles_v2/de/README.md)**, con 43 SVGs localizados por idioma · [ver índice completo de la Serie v2](docs/articles_v2/README.md)):
+
+| # | Artículo v2 | Novedades y Alcance Técnico (Bloques 0–18) | Estado |
+|---:|---|---|---|
+| **V2-01** | [**Del Mundo Medieval al Motor Universal Multiépoca y Topología 100 % Declarativa**](docs/articles_v2/01_motor_multiepoca_y_topologia_declarativa.md) | `EraPackage`, `Scenario`, mundos JSON (`worlds/`) sin recuentos fijos (`1..N` biomas), 4 épocas (`100 d. C.`, `1200`, `2026`, `2500`) + 3 sociedades vecinas, migración continua `switch_era()` y coexistencia regional gradual. | ✅ Publicado |
+| **V2-02** | [**Historia Causal, Percepciones Divergentes y Continuidad Generacional en 7 Capas**](docs/articles_v2/02_historia_causal_percepciones_y_continuidad_generacional.md) | `WorldHistoryEngine` (grafo causal, archivo no destructivo, certezas graduadas y fuentes heterogéneas), Hecho Objetivo vs. Rumor/Propaganda con efecto real, herencia sin clonar `SkillLibrary`, monumentos con olvido de autoría y relatos familiares en conflicto. | ✅ Publicado |
+| **V2-03** | [**Ciencia Autónoma, Invención Composable y Sandbox DSL de Reglas del Mundo**](docs/articles_v2/03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) | Física determinista en 3 capas, ciclo científico de 8 fases (falsación y ensayos), `OpenInventionGenerator`, adopción económica en `CityResourceMarket`, obsolescencia/redescubrimiento y `world_rules_dsl.py` (4 puertas en sandbox y conservación acumulada). | ✅ Publicado |
+| **V2-04** | [**Simulación Multiescala, Transiciones No Deterministas y Ecosistema Multi-Sociedad**](docs/articles_v2/04_simulacion_multiescala_transiciones_y_multi_sociedad.md) | Escalas `tick → day → week → month → year → decade → century` con invariancia anual (`53×week == 1×year`), deliberación social autónoma de época, desfase asíncrono inter-civilizatorio, comercio/regalías/embargos, hibridación tecnológica y diáspora por colapso. | ✅ Publicado |
+| **V2-05** | [**El Historiador del Mundo (§16): Crónicas Forenses, Anti-Alucinación y Estudio Interactivo**](docs/articles_v2/05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) | Observador estricto de solo lectura en 6 niveles y 6 estilos, causalidad vs. mera presencia (`witnesses`), expedientes exportables (`.html`/`.md`/`.json`), Fact-Checking Gate (`grounding = 100 %`), redacción LLM *lock-free* y Estudio Web + CLI. | ✅ Publicado |
+| **V2-06** | [**Evaluación PFC §18, Ingeniería de Producción y Auditoría Forense de Seguridad**](docs/articles_v2/06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) | Comparativa de 4 regímenes científicos, 8 dimensiones PFC §18.1, SSE, wheel + CI, y post-mortem del hardening integral (Bloques 7, 9 y 18: SVG XSS + CSP, PK compuesta SQLite, SSRF/CRLF, DOM XSS `data-*`, `182/182` tests). | ✅ Publicado |
+
+> ⏳ **Subserie de Casos de Estudio Longitudinales sobre Aethelgard (`6/6`) · [Comparativa v2 vs. v1 a Distintas Longitudes Temporales](docs/articles_v2/estudios_longitudinales/README.md):** [**CS-00** Protocolo Base (`T=0`) ✅](docs/articles_v2/estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) · [**CS-01** `90 Días` (V2 vs. V1) ✅](docs/articles_v2/estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [**CS-02** `1 Año` (invariancia `week`/`month`/`year`) ✅](docs/articles_v2/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [**CS-03** `25 Años` (1 generación, herencia 7 capas) ✅](docs/articles_v2/estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) · [**CS-04** `125 Años` (5 generaciones, monumentos y redescubrimiento) ✅](docs/articles_v2/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [**CS-05** `300 Años` (3 siglos, mundos gemelos `96,6 %`, archivo frío y multi-sociedad) ✅](docs/articles_v2/estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) — Estado: **`✅ Completo en los 4 idiomas: 🇪🇸, 🇬🇧, 🇫🇷 y 🇩🇪 (12/12 Serie V2 · 172 SVGs localizados)`**.
+
+---
+
 ## 📁 Estructura Modular del Proyecto
 
 ```text
@@ -104,43 +140,42 @@ NPC/
 ├── inspect_brain.py              # Inspector CLI rápido de estado cognitivo por NPC
 ├── requirements.txt              # Dependencias reproducibles (Python 3.10+)
 ├── docs/
-│   └── articles/                 # 12 artículos científicos en 4 idiomas (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+│   ├── articles/                 # Serie v1: 12 artículos científicos en 4 idiomas (ES/EN/FR/DE) + 264 SVGs/12 PNGs
+│   └── articles_v2/              # Serie v2: 6 artículos troncales + 6 estudios longitudinales sobre Aethelgard (90d→300a)
+├── eras/                         # 4 paquetes JSON de época (100 d. C., 1200, 2026, 2500)
+├── worlds/                       # 7 mundos y sociedades declarativos (biomas, pasos, salas, solares, NPCs)
 ├── core/
-│   ├── world_server.py           # Facade principal del mundo (delega en core/services/)
-│   ├── api_routes.py             # Tablas de rutas REST (36 GET + 36 POST)
-│   ├── cli_commands.py           # Tabla de comandos CLI (CLI_COMMAND_HANDLERS)
-│   ├── world_catalog.py          # Cargador de 20 biomas, 162 salas, 100 solares y 205 NPCs
-│   ├── data/
-│   │   └── world_catalog_npcs.json  # Catálogo JSON aislado de los 205 NPCs orgánicos
-│   ├── services/                 # Servicios cohesivos extraídos de WorldServer
-│   │   ├── chat_service.py
-│   │   ├── agent_brain_service.py
-│   │   └── economy_politics_service.py
-│   ├── autonomy_engine.py        # Utility GOAP + D2A + aversión fóbica
-│   ├── autonomous_simulation.py  # Bucle poblacional CogLOD Tiers 1–3
-│   ├── llm_client.py             # Cliente LLM local + Enrutador Dual (Gemma 4 + LFM3)
-│   ├── decision_gating.py        # Fast Decision Gate (<1 ms, 0 tokens)
-│   ├── governance_engine.py      # Facciones, leyes, impuestos, asambleas y embargos
-│   ├── kinship_engine.py         # Genealogía 3 generaciones, matrimonios y nacimientos
-│   ├── social_bonds_engine.py    # Vínculos afectivos, romance, rivalidad y mentoría Voyager
-│   ├── secrets_and_drama_engine.py  # Secretos, testigos y ToM de 2.º orden
-│   ├── health_justice_engine.py  # Curanderas, brotes, guardias, multas y detenciones
-│   └── ...                       # Psique, PAD, HTN, economía, persistencia SQLite, etc.
-├── memory/                       # Córtex 6-modal, Bi-Temporal, Core Memory, RRF/ONNX, Dreaming
+│   ├── world_server.py           # Facade principal del mundo (<600 líneas; delega en core/services/)
+│   ├── api_routes.py             # Tablas REST explícitas (36 GET + 36 POST v1 + 14 GET + 10 POST v2)
+│   ├── cli_commands.py           # Tabla de comandos CLI (/chronicle, /event, /demo, /pfc_metrics, /worlds...)
+│   ├── world_history.py          # Registro causal con archivo no destructivo, certeza graduada y percepciones
+│   ├── world_historian.py        # Historiador de solo lectura (6 niveles, 6 estilos, anti-alucinación, 8 métricas)
+│   ├── historian_exporter.py     # Exportador HTML5/Markdown/JSON de crónicas y expedientes forenses
+│   ├── generational_continuity.py # Continuidad en 7 capas, monumentos, relatos en disputa, cultura e instituciones
+│   ├── multiscale_engine.py      # 7 escalas temporales (tick..century) con acumulador anual invariante
+│   ├── science_invention_engine.py # Ciencia abierta, física determinista e invención composable
+│   ├── multi_society_engine.py   # Sociedades divergentes, hibridación, conflictos y comercio inter-civilizatorio
+│   ├── services/                 # chat_service, agent_brain_service, economy_politics_service, era_world_service
+│   └── ...                       # GOAP, CogLOD, LLM Dual Router, Decision Gate, gobernanza, genealogía, salud/justicia
+├── memory/                       # Córtex 6-modal, Bi-Temporal, Core Memory, RRF/ONNX, Dreaming, SQLite WAL
 ├── experiments/
-│   ├── benchmarks/               # Paquete modular con los 20 benchmarks científicos
+│   ├── benchmarks/               # Paquete modular con los 20 benchmarks científicos v1
+│   ├── v2_experiments.py         # Suite comparativa v2 (4 regímenes científicos + 4 épocas + 5 generaciones)
+│   ├── v2_aethelgard_longitudinal.py  # Estudio longitudinal reproducible v2 (`T=0` → `300` años + Mundos Gemelos + LLM dual)
 │   ├── ablation_and_external_eval.py  # LongMemEval/LoCoMo (20Q) + ablación multi-semilla
 │   └── comparative_llm_eval.py   # Evaluador comparativo multi-horizonte (hasta 91+ días)
 ├── web/                          # Frontend modular (0 scripts/estilos inline)
-│   ├── index.html                # Markup HTML puro
+│   ├── index.html                # Markup HTML puro (<2000 líneas)
 │   ├── styles.css                # Hoja de estilos
 │   ├── offline_data.js           # Estado global y respaldo offline
 │   ├── avatars_svg.js            # Avatares SVG y viñetas procedimentales
 │   ├── app.js                    # Simulación, mapa, chat, censo, consola LLM y observatorio
 │   ├── brain_modal.js            # Brain Inspector, grafos Canvas y Cognitive Seeding
-│   ├── lab_ui.js                 # Laboratorio Científico Fases 2–8 y Router Dual
-│   └── cartography_engine.js     # Atlas Cartográfico 2D panorámico
-└── tests/                        # 67 pruebas unitarias, de integración, rendimiento y seguridad (14 módulos)
+│   ├── lab_ui.js                 # Laboratorio Científico Multiépoca (Fases 2–8 y Router Dual)
+│   ├── v2_panel.js               # Panel Motor v2 (épocas, worlds/, multiescala, ciencia, SSE)
+│   ├── historian_studio.js       # Estudio Forense del Historiador §16 (árbol SVG, grafo causal, demos, export)
+│   └── cartography_engine.js     # Atlas Cartográfico 2D panorámico dinámico
+└── tests/                        # 182 pruebas unitarias, integración, PFC, seguridad y rendimiento (35 módulos)
 ```
 
 ---
@@ -153,9 +188,10 @@ pip install -r requirements.txt
 ```
 *(Funciona con Python 3.10+. `fastembed` es opcional: si no está instalado, el motor de recuperación cambia automáticamente a la proyección densa NumPy 256d + BM25.)*
 
-### 2. Iniciar el Servidor Web + Laboratorio Interactivo
+### 2. Iniciar el Servidor Web + Estudio del Historiador
 ```bash
-python server.py 8000
+python server.py --port 8000                        # Por defecto: Aethelgard (1200)
+python server.py --scenario estacion_helios_2500 --seed 2500 --mode closed_era
 ```
 Abre en tu navegador: **http://localhost:8000**
 
@@ -163,18 +199,24 @@ Abre en tu navegador: **http://localhost:8000**
 
 ### 3. Consola CLI interactiva e Inspector Cerebral
 ```bash
-# Consola interactiva completa (usa --no-llm para modo 100% offline determinista)
-python main.py --no-llm
+# Consola interactiva multiépoca (--no-llm para modo 100 % offline determinista)
+python main.py --no-llm --era antiquity_100ce --seed 101
+
+# Lanzar demo del Historiador de 5 generaciones directamente desde terminal
+python main.py --no-llm --cmd "/demo five_generations"
 
 # Inspeccionar el cerebro completo de un NPC desde terminal
 python inspect_brain.py Valia
 ```
 
-### 4. Ejecutar Tests y Benchmarks Científicos
+### 4. Ejecutar Tests, Experimentos v2 y Benchmarks Científicos
 ```bash
-# Batería completa de 67 tests (Fases 1–8, seguridad, concurrencia, arquitectura, Cognitive Seeding y benchmarks)
+# Batería completa de 182 tests (Fases 1–8, Motor v2, PFC §§1–19, Historiador, seguridad y arquitectura)
 python -m pytest
 
-# Ejecutar directamente los 20 benchmarks científicos
+# Suite comparativa v2 (4 regímenes científicos + 4 épocas + 8 métricas PFC)
+python -m experiments.v2_experiments
+
+# Ejecutar directamente los 20 benchmarks científicos v1
 python -m experiments.benchmarks
 ```

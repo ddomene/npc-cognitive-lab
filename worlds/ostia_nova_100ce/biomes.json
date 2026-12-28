@@ -1,0 +1,175 @@
+{
+  "biomes": [
+    {
+      "id": "foro_ciudad",
+      "name": "Foro de Ostia Nova",
+      "short_name": "Foro",
+      "icon": "🏛️",
+      "coords_2d": {
+        "x": 450,
+        "y": 300
+      },
+      "color": "#d97706",
+      "description": "Corazón cívico porticado con la Curia, las termas y la biblioteca de papiros.",
+      "refuge_location_id": "termas_publicas",
+      "refuge_name": "Termas Públicas del Foro",
+      "terrain_type": "urbano",
+      "leisure_location_id": "termas_publicas",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "puerto_antiguo",
+        "campos_olivo",
+        "cantera_marmol"
+      ],
+      "bioma": "urbano",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    },
+    {
+      "id": "puerto_antiguo",
+      "name": "Puerto de Ánforas",
+      "short_name": "Puerto",
+      "icon": "⛵",
+      "coords_2d": {
+        "x": 220,
+        "y": 360
+      },
+      "color": "#0284c7",
+      "description": "Muelles de piedra, almacenes de grano y astilleros mercantes del Mare Internum.",
+      "refuge_location_id": "almacen_anforas",
+      "refuge_name": "Almacén Portuario de Ánforas",
+      "terrain_type": "costa",
+      "leisure_location_id": "taberna_marineros",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "foro_ciudad"
+      ],
+      "bioma": "costa",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    },
+    {
+      "id": "campos_olivo",
+      "name": "Colinas de Olivos",
+      "short_name": "Olivares",
+      "icon": "🫒",
+      "coords_2d": {
+        "x": 680,
+        "y": 240
+      },
+      "color": "#65a30d",
+      "description": "Villas agrícolas, lagares de aceite y hornos cerámicos rurales.",
+      "refuge_location_id": "villa_olivar",
+      "refuge_name": "Villa Agrícola de los Olivos",
+      "terrain_type": "granja",
+      "leisure_location_id": "termas_publicas",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "foro_ciudad",
+        "cantera_marmol"
+      ],
+      "bioma": "granja",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    },
+    {
+      "id": "cantera_marmol",
+      "name": "Cantera de Mármol y Arcilla",
+      "short_name": "Cantera",
+      "icon": "⛏️",
+      "coords_2d": {
+        "x": 680,
+        "y": 420
+      },
+      "color": "#64748b",
+      "description": "Vetas de mármol blanco, arcillas refractarias y hornos de cal.",
+      "refuge_location_id": "barracones_cantera_antigua",
+      "refuge_name": "Barracones de Canteros",
+      "terrain_type": "cantera",
+      "leisure_location_id": "termas_publicas",
+      "climate_weights": {
+        "despejado": 35,
+        "parcial_nublado": 30,
+        "nublado": 15,
+        "lluvia_suave": 15,
+        "tormenta": 5
+      },
+      "neighbors": [
+        "foro_ciudad",
+        "campos_olivo"
+      ],
+      "bioma": "cantera",
+      "temperature_offset": 0.0,
+      "initial_weather": "despejado"
+    }
+  ],
+  "passes": [
+    {
+      "id": "via_portuaria",
+      "from_biome": "foro_ciudad",
+      "to_biome": "puerto_antiguo",
+      "name": "Via Portuensis del Faro",
+      "pass_type": "road",
+      "distance_km": 2.8,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Marejada y lluvia torrencial inundan la calzada hacia los muelles."
+    },
+    {
+      "id": "via_olivares",
+      "from_biome": "foro_ciudad",
+      "to_biome": "campos_olivo",
+      "name": "Calzada de las Villas Agrarias",
+      "pass_type": "road",
+      "distance_km": 4.0,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "Barrancos crecidos cortan el paso de carros de aceite hacia el foro."
+    },
+    {
+      "id": "via_marmol",
+      "from_biome": "foro_ciudad",
+      "to_biome": "cantera_marmol",
+      "name": "Calzada de los Bloques de Mármol",
+      "pass_type": "road",
+      "distance_km": 4.6,
+      "blocked_by": [
+        "tormenta",
+        "niebla"
+      ],
+      "hazard_narrative": "Desprendimientos de caliza húmeda impiden bajar carros pesados de la cantera."
+    },
+    {
+      "id": "senda_olivo_cantera",
+      "from_biome": "campos_olivo",
+      "to_biome": "cantera_marmol",
+      "name": "Senda Alta de los Hornos de Cal",
+      "pass_type": "road",
+      "distance_km": 3.2,
+      "blocked_by": [
+        "tormenta"
+      ],
+      "hazard_narrative": "El sendero pedregoso se vuelve intransitable con tormenta."
+    }
+  ]
+}

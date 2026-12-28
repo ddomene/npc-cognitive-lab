@@ -123,10 +123,12 @@ class SocialBondsEngine:
                                   delta_respect: float = 0.0,
                                   tick: int = 0,
                                   kinship: Optional[Any] = None,
-                                  force_stage: Optional[str] = None) -> Optional[SocialBond]:
+                                  force_stage: Optional[str] = None,
+                                  world_server: Optional[Any] = None) -> Optional[SocialBond]:
         if a == b:
             return None
         bd = self.get_or_create_bond(a, b, tick=tick)
+        prev_stage = bd.stage
         close_blood = bool(kinship and kinship.are_closely_related(a, b))
         is_spouse = bool(kinship and kinship.spouses.get(a) == b)
 
@@ -141,6 +143,27 @@ class SocialBondsEngine:
         bd.last_interaction_tick = tick
         bd.interactions_count += 1
         bd.stage = force_stage or self._compute_stage(bd, is_spouse=is_spouse, close_blood=close_blood)
+        # Registrar hitos relacionales significativos (alianza estrecha o enemistad abierta) en WorldHistory (PFC §10/§16)
+        if world_server is not None and hasattr(world_server, "world_history") and bd.stage != prev_stage:
+            if bd.stage in ("close_friend", "enemy"):
+                loc_id = world_server.npcs.get(a, {}).get("current_location", "world")
+                ev_t = "social_alliance" if bd.stage == "close_friend" else "conflict"
+                summary = (
+                    f"{a} y {b} consolidan una alianza de estrecha confianza (afinidad={bd.affinity:+.2f})."
+                    if bd.stage == "close_friend"
+                    else f"Ruptura y enemistad abierta entre {a} y {b} (afinidad={bd.affinity:+.2f})."
+                )
+                world_server.world_history.record_event(
+                    event_type=ev_t,
+                    tick=tick,
+                    calendar_year=world_server.chronos.calendar_year,
+                    location_id=loc_id,
+                    region="global",
+                    action_summary=summary,
+                    participants=[a, b],
+                    participant_roles={a: "actor", b: "actor"},
+                    preconditions={"previous_stage": prev_stage, "affinity": bd.affinity},
+                )
         if len(self.bonds) > 2500:
             self.prune_stale_stranger_bonds(current_tick=tick, max_bonds=2500)
         return bd

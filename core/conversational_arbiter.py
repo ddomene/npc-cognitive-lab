@@ -394,12 +394,77 @@ class ConversationalArbiter:
         return any(re.search(pat, msg_l) for pat in cls.MONOPOLY_CONTRACT_PATTERNS)
 
     @classmethod
+    def _score_direct_mention(cls, npc_name: str, message: str) -> Tuple[float, str]:
+        """
+        Evalúa la prioridad real de apelación hacia un NPC en el mensaje:
+          - Tier 4 (5.2): aproximación explícita ("me acerco a X", "hablo con X", "pregunto a X", "pido a X").
+          - Tier 3 (4.8): vocativo de apertura ("Viviana, ...", "Buenas noches, Madame Margot: ...").
+          - Tier 2 (4.2): vocativo interior delimitado por comas/puntuación (", Viviana,").
+          - Tier 1 (3.4 - pos*0.001): mención general por palabra completa (desempate por posición más temprana).
+        """
+        msg_lower = (message or "").lower()
+        name_lower = (npc_name or "").strip().lower()
+        if not name_lower:
+            return 0.0, ""
+
+        # Soportar nombre completo ("madame margot") y alias principal inequívoco si lleva título
+        aliases = [name_lower]
+        parts = name_lower.split()
+        if len(parts) >= 2 and parts[0] in ("madame", "maese", "don", "doña", "dona", "capitan", "capitán", "sargento"):
+            aliases.append(parts[-1])
+
+        best_score = 0.0
+        best_domain = ""
+
+        for alias in aliases:
+            esc = re.escape(alias)
+            # Tier 4: dirección explícita con verbo de interpelación
+            m_dir = re.search(
+                rf"\b(?:acerco|hacerco|dirijo|pregunto|digo|pido|hablo\s+con|acudo)\s+(?:a\s+)?(?:don\s+|doña\s+|dona\s+|madame\s+)?{esc}\b",
+                msg_lower,
+            )
+            if m_dir:
+                cand_score = round(5.2 - m_dir.start() * 0.001, 4)
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa_foco"
+                continue
+
+            # Tier 3: vocativo de apertura ("Viviana, ...", "¡Viviana! ...", "Buenas noches, Madame Margot, ...")
+            m_open = re.match(
+                rf"^\s*[¡¿]?(?:hola|buenas(?:\s+(?:noches|tardes|días|dias))?|oye|perdona|disculpa|dime|escucha|"
+                rf"querid[ao]|estimad[ao]|mi\s+(?:querid[ao]|estimad[ao]))?[\s,¡¿]*{esc}\s*[:,!¡?]",
+                msg_lower,
+            )
+            if m_open:
+                cand_score = 4.8
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa_vocativo"
+                continue
+
+            # Tier 2: vocativo en cláusula o al final (", Viviana," / ". Viviana:")
+            m_voc = re.search(rf"(?:(?:^|[.!?]\s+){esc}\s*[:,]|,\s*{esc}\s*[,:.!?])", msg_lower)
+            if m_voc:
+                cand_score = round(4.2 - m_voc.start() * 0.001, 4)
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa_vocativo"
+                continue
+
+            # Tier 1: mención léxica completa (prioridad por aparición más temprana, nunca por orden de lista)
+            m_any = re.search(rf"\b(?:don\s+|doña\s+|dona\s+)?{esc}\b", msg_lower)
+            if m_any:
+                cand_score = round(3.4 - m_any.start() * 0.001, 4)
+                if cand_score > best_score:
+                    best_score, best_domain = cand_score, "mencion_directa"
+
+        return best_score, best_domain
+
+    @classmethod
     def calculate_saliency(cls, npc: Dict[str, Any], message: str,
                            location: Dict[str, Any],
                            conversation_history: Optional[List[Dict[str, Any]]] = None,
                            locked_target_name: Optional[str] = None) -> Tuple[float, str]:
         """
-        Calcula la saliencia contextual de un NPC con Target Lock y análisis de intenciones.
+        Calcula la saliencia contextual de un NPC con Target Lock, prioridad de vocativo y análisis de intenciones.
         """
         msg_lower = message.lower()
         role_lower = npc.get("role", "").lower()
@@ -409,12 +474,10 @@ class ConversationalArbiter:
         score = 0.1
         matched_domain = "general"
 
-        # 1. Target Lock o mención explícita directa (+4.0) -> Prioridad máxima absoluta
-        if f"acerco a {name_lower}" in msg_lower or f"hacerco a {name_lower}" in msg_lower or f"hablo con {name_lower}" in msg_lower:
-            return 4.5, "mencion_directa_foco"
-
-        if name_lower in msg_lower or f"don {name_lower}" in msg_lower or f"doña {name_lower}" in msg_lower:
-            return 3.5, "mencion_directa"
+        # 1. Vocativo explícito o mención directa (desempatado por fuerza del vocativo y posición en el texto)
+        mention_score, mention_domain = cls._score_direct_mention(npc.get("name", ""), message)
+        if mention_score > 0.0:
+            return mention_score, mention_domain
 
         # 2. Persistencia del foco si el usuario ya estaba hablando con este NPC
         if locked_target_name and locked_target_name.lower() == name_lower:
@@ -512,12 +575,14 @@ class ConversationalArbiter:
                         if turn.get("is_primary", False):
                             break
 
-        # Si el usuario menciona a alguien nuevo, se rompe el lock anterior
+        # Si el usuario menciona a uno o varios NPCs presentes, priorizar el vocativo más fuerte
+        # (nunca el primer NPC por orden arbitrario de la lista `present_npcs`).
+        best_mention_rank = 0.0
         for npc in present_npcs:
-            n_low = npc.get("name", "").lower()
-            if n_low in message.lower() or f"acerco a {n_low}" in message.lower() or f"hacerco a {n_low}" in message.lower():
+            m_score, _ = cls._score_direct_mention(npc.get("name", ""), message)
+            if m_score > best_mention_rank:
+                best_mention_rank = m_score
                 locked_target = npc.get("name")
-                break
 
         scored = []
         for npc in present_npcs:
@@ -563,6 +628,10 @@ class ConversationalArbiter:
                     if "posadera" in c["npc"].get("role", "").lower() or "cervecera" in c["npc"].get("role", "").lower():
                         secondary_entry = c
                         break
+            elif "mencion_directa" in cand["domain"]:
+                # Si el usuario nombró explícitamente a una segunda persona además del vocativo principal,
+                # permitir que intervenga como hablante secundario sin usurpar el rol primario.
+                secondary_entry = cand
             elif cand["score"] >= 0.70 and "mencion_directa" not in best_domain:
                 secondary_entry = cand
 
@@ -664,6 +733,70 @@ class ConversationalArbiter:
         msg_lower = user_message.lower()
 
         p_label = primary_name or ("Valia" if name != "Valia" else "Tressa")
+
+        # --- CASO 0b: CONCIENCIA DE ÉPOCA, AÑO Y TECNOLOGÍA EMERGENTE (v2 Bloques 6 & 9) ---
+        known_techs = location.get("known_technologies") or []
+        era_id_loc = str(location.get("era_id") or "").strip().lower()
+        era_lbl = location.get("era_name") or ""
+        year_lbl = location.get("year_str") or ""
+        loc_display = location.get("name") or "nuestra comunidad"
+        tech_query_kws = (
+            "invent", "tecnolog", "descubr", "ciencia", "experimento", "material",
+            "avance", "prototipo", "máquina", "maquina", "horno", "prensa", "molino",
+            "alambique", "turbina", "época", "epoca", "historia", "innovaci",
+        )
+        era_orientation_kws = (
+            "qué año", "que año", "en qué año", "en que año", "qué época", "que epoca",
+            "dónde estamos", "donde estamos", "qué lugar", "que lugar",
+        )
+        matched_tech = None
+        for t in known_techs:
+            t_words = [w for w in str(t.get("name", "")).lower().split() if len(w) >= 5]
+            if any(w in msg_lower for w in t_words):
+                matched_tech = t
+                break
+        if known_techs and (matched_tech is not None or any(k in msg_lower for k in tech_query_kws)):
+            chosen = matched_tech or known_techs[0]
+            rel = chosen.get("relation", "comunidad")
+            tname = chosen.get("name", "nuevo ingenio")
+            tver = chosen.get("version", 1)
+            tinv = chosen.get("inventor_npc", "nuestros artesanos")
+            tprod = chosen.get("product_name", tname)
+            era_title = era_lbl or "nuestra comunidad"
+            if is_primary:
+                if rel == "inventor":
+                    stage_dir = "se endereza con brillo de orgullo técnico en la mirada mientras señala sus notas de taller"
+                    speech = (
+                        f"Precisamente fui yo quien desarrolló {tname} (v{tver}), {player_name}. "
+                        f"Nació de probar combinaciones reales hasta conseguir producir {tprod} de forma fiable aquí en {era_title}"
+                        + (f" ({year_lbl})" if year_lbl else "")
+                        + ". Ya circula entre los vecinos y sigue mejorando."
+                    )
+                elif rel == "adoptante":
+                    stage_dir = "asiente con entusiasmo práctico y muestra una pieza recién terminada"
+                    speech = (
+                        f"Sí, {player_name}: he replicado y adoptado {tname} (v{tver}), obra original de {tinv}. "
+                        f"Nos permite obtener {tprod} con mucho mejor rendimiento que los métodos antiguos."
+                    )
+                else:
+                    stage_dir = "inclina la cabeza haciendo memoria de lo que se comenta en plazas y talleres"
+                    speech = (
+                        f"En {era_title} no se habla de otra cosa, {player_name}: {tinv} sacó adelante {tname} (v{tver}), "
+                        f"con la que ya producen {tprod}. Quien la ha probado dice que marca un antes y un después."
+                    )
+                return {"stage_direction": stage_dir, "speech": speech}
+            else:
+                stage_dir = "interviene desde un lado asintiendo con curiosidad"
+                speech = f"Es cierto, {player_name}; ese avance de {tname} (v{tver}) ya se nota en el mercado local."
+                return {"stage_direction": stage_dir, "speech": speech}
+        elif era_lbl and (any(k in msg_lower for k in era_orientation_kws) or any(k in msg_lower for k in ("avance", "avances", "tecnolog", "invent", "descubr"))):
+            stage_dir = "te observa con serenidad situada en el entorno presente"
+            yr_part = f" (año {year_lbl})" if year_lbl else ""
+            speech = (
+                f"Estamos en {loc_display}, dentro de {era_lbl}{yr_part}, {player_name}. "
+                f"Por mi parte ejerzo como {role}; todavía estamos evaluando nuevas líneas técnicas y materiales antes de validar el próximo avance."
+            )
+            return {"stage_direction": stage_dir, "speech": speech}
 
         # --- CASO 0: RECONCILIACIÓN CAUTELOSA TRAS OFENSA (INERCIA EMOCIONAL PAD) ---
         has_prior_moral = False
@@ -1083,7 +1216,7 @@ class ConversationalArbiter:
                     return {"stage_direction": stage_dir, "speech": speech}
                 elif "barda" in role_lower or name == "Lyra":
                     stage_dir = "rasguea una nota juguetona en el laúd apoyando la barbilla en la madera"
-                    speech = f"Hasta los leñadores más fieros de Sombraverde callan cuando Tressa sirve esa carne; te aseguro que vale cada FreeBuck."
+                    speech = f"Hasta los leñadores más fieros de Sombraverde callan cuando Tressa sirve esa carne; te aseguro que vale cada moneda de plata."
                     return {"stage_direction": stage_dir, "speech": speech}
 
                 # --- CASO 5.5: CLIMA, TIEMPO ATMOSFÉRICO, RUTAS Y PASOS CORTADOS ---
@@ -1180,6 +1313,41 @@ class ConversationalArbiter:
                 speech = f"Siéntate y déjame ver sin rodeos, {player_name}. Nada de quejas vacías ni remedios de charlatanes. Dime qué sientes: ¿calentura en la piel, punzadas o mareo?"
                 return {"stage_direction": stage_dir, "speech": speech}
 
+        # --- CASO 8.5: MEMORIA HISTÓRICA VIVA, MONUMENTOS, RELATOS EN DISPUTA E INVENTOS (§13.1, §14.1, §16) ---
+        hist_kws = (
+            "historia", "monumento", "memorial", "legado", "antepasad", "disputa", "relato",
+            "version", "versión", "cronica", "crónica", "invento", "tecnolog", "descubrim", "memoria familiar"
+        )
+        if any(k in msg_lower for k in hist_kws):
+            mons = location.get("monuments") or []
+            nars = location.get("family_narratives") or []
+            techs = location.get("known_technologies") or []
+            h_notes = location.get("recent_history_notes") or []
+            parts_hist: List[str] = []
+            if nars:
+                n0 = nars[0]
+                parts_hist.append(
+                    f"En la memoria oral de {n0.get('family_or_group')} aún persiste la disputa frente a {n0.get('conflicts_with')}: "
+                    f"«{n0.get('claim')}»"
+                )
+            if mons:
+                m0 = mons[0]
+                auth_note = "" if m0.get("author_known", True) else " (aunque ya pocos recuerdan quién lo levantó)"
+                parts_hist.append(
+                    f"Sigue en pie '{m0.get('name')}' del año {m0.get('calendar_year')}, dedicado a {m0.get('dedicated_to')}{auth_note}."
+                )
+            if techs:
+                t0 = techs[0]
+                parts_hist.append(
+                    f"En lo técnico destaca '{t0.get('name')}' v{t0.get('version', 1)} ({t0.get('maturity')}), obra de {t0.get('inventor_npc')}."
+                )
+            elif h_notes:
+                parts_hist.append(f"Entre los hitos que recordamos aquí figura: {h_notes[0]}.")
+            if parts_hist:
+                stage_dir = "hace una pausa reflexiva evocando la memoria viva de la comunidad"
+                speech = f"Si preguntas por nuestra memoria, {player_name}: " + " ".join(parts_hist[:3])
+                return {"stage_direction": stage_dir, "speech": speech}
+
         # Fallback de acogida inicial (solo cuando NO hay interacción previa)
         if "posadera" in role_lower or "tabernera" in role_lower:
             stage_dir = "te recibe con una inclinación afable y señala un hueco libre en la mesa comunal"
@@ -1189,6 +1357,11 @@ class ConversationalArbiter:
             speech = f"Salud, {player_name}. Si aprecias la buena malta tostada, estás en el lugar idóneo."
         else:
             stage_dir = "te saluda con un gesto sobrio de cabeza acorde a su labor"
-            speech = f"Salud, {player_name}. Cada quien tiene hoy sus quehaceres en el valle; dime si hay algo en lo que pueda orientarte."
+            is_non_medieval = bool(era_id_loc and era_id_loc != "aethelgard_medieval")
+            if is_non_medieval and era_lbl:
+                yr_note = f" ({year_lbl})" if year_lbl else ""
+                speech = f"Saludos, {player_name}. Aquí en {loc_display} ({era_lbl}{yr_note}) sigo atendiendo mi labor de {role}; dime en qué puedo orientarte."
+            else:
+                speech = f"Salud, {player_name}. Cada quien tiene hoy sus quehaceres en el valle; dime si hay algo en lo que pueda orientarte."
 
         return {"stage_direction": stage_dir, "speech": speech}

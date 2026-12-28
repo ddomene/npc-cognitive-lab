@@ -34,19 +34,19 @@ if sys.platform == "win32":
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.realpath(os.path.join(BASE_DIR, "data"))
 TEMP_DIR = os.path.realpath(tempfile.gettempdir())
+CORS_ORIGIN = os.environ.get("NPC_CORS_ORIGIN", "*")
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 from core.api_routes import (
-    APIContext,
-    GET_LOCKED_ROUTES,
-    GET_UNLOCKED_ROUTES,
-    POST_LOCKED_ROUTES,
-    POST_UNLOCKED_ROUTES,
+    APIContext, GET_LOCKED_ROUTES, GET_UNLOCKED_ROUTES, GET_V2_LOCKED_ROUTES,
+    GET_V2_UNLOCKED_ROUTES, POST_LOCKED_ROUTES, POST_UNLOCKED_ROUTES,
+    POST_V2_LOCKED_ROUTES, parse_json_request_body, stream_v2_sse,
 )
 from core.memory_profiler import MemoryProfiler
 from core.multiplayer_influence import MultiplayerInfluenceEngine
 from core.resource_market import CityResourceMarket
+from core.services.era_world_service import parse_server_cli_options, reset_world_to_era
 from core.world_server import WorldServer
 
 
@@ -117,6 +117,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         self.send_header("Pragma", "no-cache")
         self.send_header("Expires", "0")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
         super().end_headers()
 
     def __init__(self, *args, **kwargs):
@@ -132,7 +134,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
     def _send_svg_response(self, svg_str: str, status: int = 200):
         self.send_response(status)
         self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
         self.end_headers()
         self.wfile.write(svg_str.encode("utf-8"))
@@ -140,23 +143,21 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
     def _send_json_response(self, data: Any, status: int = 200):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
-        json_str = json.dumps(data, ensure_ascii=False, default=str)
-        self.wfile.write(json_str.encode("utf-8"))
+        self.wfile.write(json.dumps(data, ensure_ascii=False, default=str).encode("utf-8"))
 
     def _emit_route_result(self, result: Tuple):
         if len(result) == 3 and result[0] == "__svg__":
             self._send_svg_response(result[1], status=result[2])
         else:
-            payload, status = result
-            self._send_json_response(payload, status=status)
+            self._send_json_response(result[0], status=result[1])
 
     def do_OPTIONS(self):
         self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", CORS_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
@@ -169,13 +170,17 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
         if not path.startswith("/api/"):
             super().do_GET()
             return
+        if path == "/api/v2/stream":
+            stream_v2_sse(self, world_server, state_lock, params)
+            return
 
-        # 1. Rutas I/O-bound o independientes del estado vivo (sin retener state_lock)
-        unlocked_handler = GET_UNLOCKED_ROUTES.get(path)
+        # 1. Rutas I/O-bound o con locking fino interno (/api/v2/chronicle usa state_lock solo en el snapshot)
+        unlocked_handler = GET_UNLOCKED_ROUTES.get(path) or GET_V2_UNLOCKED_ROUTES.get(path) or (GET_V2_LOCKED_ROUTES.get(path) if path == "/api/v2/chronicle" else None)
         if unlocked_handler is not None:
             try:
                 self._emit_route_result(unlocked_handler(_build_api_context(), params))
             except Exception as exc:
+                logger.exception("Error GET unlocked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
             return
 
@@ -185,8 +190,8 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             if path == "/api/status" else None
         )
 
-        # 3. Rutas protegidas por state_lock
-        locked_handler = GET_LOCKED_ROUTES.get(path)
+        # 3. Rutas protegidas por state_lock (v1 + v2)
+        locked_handler = GET_LOCKED_ROUTES.get(path) or GET_V2_LOCKED_ROUTES.get(path)
         with state_lock:
             try:
                 if locked_handler is None:
@@ -194,6 +199,7 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                 else:
                     self._emit_route_result(locked_handler(_build_api_context(pre_llm_status), params))
             except Exception as exc:
+                logger.exception("Error GET locked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
 
     def do_POST(self):
@@ -204,12 +210,10 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             self.send_error(405, "Método no permitido.")
             return
 
-        content_length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_length).decode("utf-8") if content_length > 0 else "{}"
-        try:
-            data = json.loads(body) if body else {}
-        except json.JSONDecodeError:
-            data = {}
+        data, body_err = parse_json_request_body(self.headers, self.rfile)
+        if body_err is not None:
+            self._emit_route_result(body_err)
+            return
 
         # 1. Rutas con E/S de red hacia LLM local (fuera del state_lock global)
         unlocked_handler = POST_UNLOCKED_ROUTES.get(path)
@@ -217,11 +221,12 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
             try:
                 self._emit_route_result(unlocked_handler(_build_api_context(), data))
             except Exception as exc:
+                logger.exception("Error POST unlocked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
             return
 
-        # 2. Rutas de mutación protegidas por state_lock
-        locked_handler = POST_LOCKED_ROUTES.get(path)
+        # 2. Rutas de mutación protegidas por state_lock (v1 + v2)
+        locked_handler = POST_LOCKED_ROUTES.get(path) or POST_V2_LOCKED_ROUTES.get(path)
         with state_lock:
             try:
                 if locked_handler is None:
@@ -229,30 +234,26 @@ class NPCWorldAPIHandler(SimpleHTTPRequestHandler):
                 else:
                     self._emit_route_result(locked_handler(_build_api_context(), data))
             except Exception as exc:
+                logger.exception("Error POST locked en %s", path)
                 self._send_json_response({"error": str(exc)}, status=500)
 
 
-def run_server(port: int = 8000):
-    server_address = ("", port)
-    httpd = ThreadingHTTPServer(server_address, NPCWorldAPIHandler)
-    print("=" * 80)
-    print("  NPC COGNITIVE LAB (v40 - AETHELGARD) - SERVIDOR WEB Y API REST INICIADO")
-    print(f"  • Frontend Web disponible en:  http://localhost:{port}")
-    print(f"  • API REST endpoints en:       http://localhost:{port}/api/world")
-    print(f"  • Integración LLM local:       {world_server.llm_client.endpoint_url} ({world_server.llm_client.model_name})")
-    print(f"  • Mundo cargado:               {len(world_server.npcs)} NPCs | {len(world_server.locations)} salas | {len(world_server.buildable_plots)} solares")
-    print("  • Presiona Ctrl+C para detener el servidor.")
-    print("=" * 80)
+def run_server(port: Optional[int] = None, host: Optional[str] = None,
+               era_id: Optional[str] = None, scenario_id: Optional[str] = None,
+               world_seed: Optional[int] = None, mode: Optional[str] = None):
+    opts = parse_server_cli_options(sys.argv[1:]) if port is None else {"port": port, "host": host or os.environ.get("NPC_HOST", "127.0.0.1"), "era_id": era_id, "scenario_id": scenario_id, "seed": world_seed, "mode": mode}
+    bind_port, bind_host = (opts["port"] if port is None else port), (host if host is not None else opts["host"])
+    t_era, t_scen = era_id or opts["era_id"], scenario_id or opts["scenario_id"]
+    t_seed, t_mode = (world_seed if world_seed is not None else opts.get("seed")), (mode or opts.get("mode"))
+    if t_scen or (t_era and t_era != world_server.era_package.era_id) or t_seed is not None or t_mode:
+        reset_world_to_era(world_server, era_id=t_era or world_server.era_package.era_id, scenario_id=t_scen, city_market=city_market, mode_override=t_mode, world_seed=t_seed)
+    httpd = ThreadingHTTPServer((bind_host, bind_port), NPCWorldAPIHandler)
+    print(f"NPC COGNITIVE LAB v2 | http://{bind_host}:{bind_port} | {world_server.scenario.scenario_id} ({world_server.era_package.era_id}) | {len(world_server.topology.biomes)} biomas, {len(world_server.npcs)} NPCs")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\nDeteniendo servidor web...")
         httpd.server_close()
-        print("Servidor detenido correctamente.")
 
 
 if __name__ == "__main__":
-    p = 8000
-    if len(sys.argv) > 1 and sys.argv[1].isdigit():
-        p = int(sys.argv[1])
-    run_server(p)
+    run_server()

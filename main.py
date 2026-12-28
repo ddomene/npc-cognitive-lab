@@ -35,29 +35,41 @@ from core.world_server import WorldServer
 
 
 class AethelgardCLI:
-    """Sesión interactiva CLI v40 alineada con el motor de Aethelgard."""
+    """Sesión interactiva CLI v2 Multi-Época alineada con el motor de NPC Cognitive Lab."""
 
-    def __init__(self, enable_local_llm: bool = True, starter_npc: str = "Valia"):
-        self.world_server = WorldServer(enable_local_llm=enable_local_llm)
-        self.city_market = CityResourceMarket()
+    def __init__(self, enable_local_llm: bool = True, starter_npc: str = "Valia",
+                 era_id: str = "aethelgard_medieval", scenario_id=None,
+                 world_seed=None, mode=None):
+        self.world_server = WorldServer(
+            enable_local_llm=enable_local_llm, era_id=era_id, scenario_id=scenario_id, world_seed=world_seed
+        )
+        if mode in ("closed_era", "independent", "continuous", "continuous_evolution"):
+            self.world_server.scenario.mode = mode
+        self.city_market = CityResourceMarket(era_package=self.world_server.era_package)
         self.world_server.city_market = self.city_market
         self.multiplayer_engine = MultiplayerInfluenceEngine()
         self.lod_manager = CognitiveLODManager()
-        self.narrative_fields = NarrativeFieldManager()
+        self.narrative_fields = NarrativeFieldManager(self.world_server)
         self.rumor_engine = RumorEpidemicEngine()
 
         self.player_name = "Aventurero"
-        self.player_location = "plaza_valle"
+        self.player_location = (
+            "plaza_valle"
+            if "plaza_valle" in self.world_server.locations
+            else next(iter(self.world_server.locations.keys()), "plaza_valle")
+        )
 
-        for name in ("Valia", "Bruno", "Tressa", "Nessa", "Marta", "Julian", "Guy"):
+        starters = (
+            ("Valia", "Bruno", "Tressa", "Nessa", "Marta", "Julian", "Guy")
+            if self.world_server.scenario.use_default_aethelgard_catalog
+            else tuple(list(self.world_server.npcs.keys())[:7])
+        )
+        for idx, name in enumerate(starters):
             ag = self.world_server.get_or_create_full_agent(name)
             if ag:
                 MemoryProfiler.profile_agent(ag, current_tick=self.world_server.chronos.tick)
-
-        self.lod_manager.set_agent_distance("Valia", 8.0)
-        self.lod_manager.set_agent_distance("Bruno", 18.0)
-        self.lod_manager.set_agent_distance("Marta", 45.0)
-        self.lod_manager.set_agent_distance("Julian", 120.0)
+                if idx < 4:
+                    self.lod_manager.set_agent_distance(name, (8.0, 18.0, 45.0, 120.0)[idx])
 
         self.agent = self.world_server.get_or_create_full_agent(starter_npc) or next(iter(self.world_server.active_agents.values()))
 
@@ -66,9 +78,11 @@ class AethelgardCLI:
         return self.world_server.chronos.tick
 
     def print_banner(self):
+        era = self.world_server.era_package
+        biomes_cnt = len(self.world_server.get_world_map().get("regions", []))
         print("=" * 88)
-        print("  NPC COGNITIVE LAB (v40 - AETHELGARD) — CONSOLA INTERACTIVA DE INVESTIGACIÓN")
-        print(f"  [{len(self.world_server.npcs)} NPCs | {len(self.world_server.locations)} Salas | 20 Biomas | Monedas de Plata | SQLite]")
+        print(f"  NPC COGNITIVE LAB v{self.world_server.engine_version} ({era.name}) — CONSOLA DE INVESTIGACIÓN")
+        print(f"  [{len(self.world_server.npcs)} NPCs | {len(self.world_server.locations)} Salas | {biomes_cnt} Biomas | {era.currency.name} ({era.currency.symbol}) | {self.world_server.chronos.formatted_calendar_year} | SQLite]")
         print("=" * 88)
         print("Navegación, Mundo y Diálogo:")
         print("  /world, /where, /goto <sala>, /npcs [filtro], /switch <NPC>")
@@ -76,30 +90,32 @@ class AethelgardCLI:
         print("  /weather (/clima, /time), /tick [N], /plots, /build <plot_id> <madera> <piedra> [nom]")
         print("  /llm, /llm_model <model_id>, /llm_router <auto_dual|dual_forced|single> [prim] [fast], /llm_bench_dual")
         print("-" * 88)
-        print("Memoria Vanguardista v40, Seeding, Libros y Difusión:")
+        print("Memoria Vanguardista, Seeding, Libros y Difusión:")
         print("  /brain [NPC], /memprof [NPC], /memaudit, /evolution [NPC]")
         print("  /coremem [bloque], /coremem_set <bloque> <texto>")
         print("  /facts [as_of_tick], /assert_fact <sujeto> | <predicado> | <valor>")
         print("  /entities [query], /skills, /search <consulta>, /sleep")
         print("  /read_book <titulo> | <autor> | <categoria> | <texto>")
-        print("  /presets, /seed <preset_id>, /seed_custom <narrativa>")
-        print("  /diffuse [loc_id]")
+        print("  /presets, /seed <preset_id>, /seed_custom <narrativa>, /diffuse [loc_id]")
         print("-" * 88)
-        print("Cognición, Economía Gremial, Escenarios y Persistencia:")
-        print("  /perceive <texto> [val] [imp] [direct|social]")
-        print("  /perceive_spatial <texto> | <dist_m> | <ang_deg> | <ruido_db>")
-        print("  /psyche, /kinesics, /plan, /fail_task <razon>, /inventory, /actions")
-        print("  /tom [NPC], /contracts, /propose_contract <NPC> | <terminos> | <pago>")
-        print("  /attractors, /rumor <receptor> | <tema> | <afirmacion>, /lod [dist_m]")
+        print("Cognición, Economía, Gobernanza, Familia, Salud y Persistencia:")
+        print("  /perceive <texto> [val] [imp] [direct|social], /perceive_spatial <txt> | <m> | <deg> | <db>")
+        print("  /psyche, /kinesics, /plan, /fail_task <razon>, /inventory, /actions, /tom [NPC]")
+        print("  /contracts, /propose_contract <NPC> | <terminos> | <pago>, /attractors, /rumor <rec> | <tema> | <txt>, /lod [m]")
         print("  /market, /buy <recurso> <qty>, /trade <comm_id> [qty], /npc_economy, /bounties")
-        print("  /reputation [NPC], /deed <help|scam|fair_trade> <descripcion>")
-        print("  /diary [NPC], /lessons [NPC]")
+        print("  /reputation [NPC], /deed <help|scam|fair_trade> <desc>, /diary [NPC], /lessons [NPC]")
         print("  /politics, /laws, /treasury, /loans, /assembly [NPC] [tipo], /agency <tool> [params]")
-        print("  /family [NPC], /bonds [NPC], /marry <A> <B>, /conceive <Madre> <Padre>")
-        print("  /affair <A> <B>, /secrets, /mentor <Mentor> <Aprendiz>, /demography [lab|realistic] [mortality_on|off]")
-        print("  /health, /treat <Curandera> <Paciente>, /crime <Infractor> <tipo>, /justice, /compare_baseline [dias]")
-        print("  /save [db_path], /load [db_path], /export [json_path]")
-        print("  /scenario <1|2|3>, /autonomy, /benchmark, /ablation, /help, /exit")
+        print("  /family [NPC], /bonds [NPC], /marry <A> <B>, /conceive <M> <P>, /affair <A> <B>, /secrets, /mentor <M> <A>, /demography")
+        print("  /health, /treat <Cur> <Pac>, /crime <Inf> <tipo>, /justice, /compare_baseline [dias]")
+        print("  /save [db], /load [db], /export [json], /scenario <1|2|3>, /autonomy, /benchmark, /ablation")
+        print("-" * 88)
+        print("Motor Multiépoca v2 (Ciencia Autónoma, Multiescala, Historia Causal & Multi-Sociedad):")
+        print("  /era [switch <era_id> [--force] | readiness <era_id> | reset <mundo|era>], /worlds [load <world_id>]")
+        print("  /chronicle [global|biography|family|local|institutional|technological] [sujeto] [--style ...] [--export file]")
+        print("  /event [event_id] [--export file], /demo [crisis_chain|five_generations], /pfc_metrics")
+        print("  /science, /timeskip <N> <day|week|month|year|decade|century>, /rules")
+        print("  /societies [step [años] | trade <soc_id> [import_specialty|export_tech|toggle_embargo] [tech_id]]")
+        print("  /compare_seeds [era_id] [seed_a] [seed_b] [decades], /v2_benchmark, /help, /exit")
         print("=" * 88)
 
     def execute_command(self, cmd: str) -> bool:
@@ -133,7 +149,20 @@ class AethelgardCLI:
 
 
 def main():
-    cli = AethelgardCLI(enable_local_llm=("--no-llm" not in sys.argv))
+    from core.services.era_world_service import parse_server_cli_options
+    opts = parse_server_cli_options(sys.argv[1:])
+    era_id = opts["era_id"] or "aethelgard_medieval"
+    try:
+        cli = AethelgardCLI(
+            enable_local_llm=("--no-llm" not in sys.argv),
+            era_id=era_id,
+            scenario_id=opts["scenario_id"],
+            world_seed=opts.get("seed"),
+            mode=opts.get("mode"),
+        )
+    except ValueError as exc:
+        print(f"✖ {exc}")
+        return
     if "--cmd" in sys.argv:
         idx = sys.argv.index("--cmd")
         if idx + 1 < len(sys.argv):

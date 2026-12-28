@@ -15,6 +15,7 @@ Incluye además aversión causal a destinos que activen rational_fears / irratio
 """
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Set, Tuple
+import zlib
 
 from core.spatial_topology import SpatialTopologyNetwork
 from core.world_books import select_book_for_npc
@@ -53,33 +54,105 @@ class UtilityDecision:
 class UtilityGOAPPlanner:
     """Evalúa utilidades competitivas nacidas de deseos intrínsecos, psique y experiencia."""
 
-    _hobby_loc_cache: Dict[Tuple[str, str, str, int], str] = {}
+    _hobby_loc_cache: Dict[Tuple[str, str, str, int, bool, int], str] = {}
     _aspiration_loc_cache: Dict[Tuple[str, str, str, int], str] = {}
     _MAX_LOC_CACHE: int = 4096
 
+    _OUTDOOR_LOC_MARKERS = (
+        "plaza", "sendero", "mirador", "muelle", "embarcadero", "huerto", "huertos",
+        "apiario", "alberca", "cantera_frente", "campo", "campos", "playa", "orilla",
+        "bosque_claro", "calle", "puente", "paso_", "cumbre", "pradera", "bosque_aserradero",
+        "puerto_fiordos",
+    )
+    _INDOOR_LOC_MARKERS = (
+        "casa", "habitacion", "taberna", "posada", "tahona", "obrador", "taller",
+        "herreria", "forja", "botica", "templo", "celda", "academia", "observatorio",
+        "almacen", "cuartel", "lonja", "molino", "gremio", "oficina", "biblioteca",
+        "laboratorio", "salon", "tienda", "bodega", "polvorin", "granja",
+        "establo", "barracon", "comedor", "granero", "lagar", "cabana", "cabaña",
+        "cofradia", "refugio", "varadero", "astillero", "mansion", "campamento",
+        "palafito", "choza", "carbonera", "pozo_", "bazar", "pabellon", "cuadras",
+        "fundicion", "camara", "cripta", "cala_", "nave_", "albergue", "picadero",
+        "fortaleza", "pesqueria", "galeria",
+    )
+
+    @classmethod
+    def is_indoor_location(cls, loc_id: str, locations_map: Optional[Dict[str, Any]] = None) -> bool:
+        """Determina si una localización es un edificio cubierto apto como refugio climático local."""
+        if not loc_id:
+            return False
+        lid = loc_id.lower()
+        is_explicit_indoor = any(m in lid for m in cls._INDOOR_LOC_MARKERS)
+        is_explicit_outdoor = any(m in lid for m in cls._OUTDOOR_LOC_MARKERS)
+        if is_explicit_indoor:
+            return True
+        if is_explicit_outdoor:
+            return False
+        if locations_map and loc_id in locations_map:
+            return getattr(locations_map[loc_id], "space_type", "public") in ("commercial", "private")
+        return False
+
+    @staticmethod
+    def _weighted_deterministic_choice(candidates: List[str], weights: List[float], seed_str: str) -> str:
+        """Selección ponderada 100 % determinista (sin mutar RNG global) a partir de hash estable."""
+        if len(candidates) == 1:
+            return candidates[0]
+        total = sum(max(0.0, w) for w in weights)
+        if total <= 0.0:
+            return candidates[0]
+        u = (zlib.crc32(seed_str.encode("utf-8")) & 0xFFFFFFFF) / 4294967296.0
+        target = u * total
+        acc = 0.0
+        for cand, w in zip(candidates, weights):
+            acc += max(0.0, w)
+            if target <= acc:
+                return cand
+        return candidates[-1]
+
     @classmethod
     def resolve_hobby_location(cls, hobby: str, valid_location_ids: Set[str],
-                               leisure_spot_id: str, residence_id: str) -> str:
-        cache_key = (hobby or "", leisure_spot_id, residence_id, len(valid_location_ids))
-        cached = cls._hobby_loc_cache.get(cache_key)
-        if cached is not None and cached in valid_location_ids:
-            return cached
+                               leisure_spot_id: str, residence_id: str,
+                               hour: int = 12, npc_name: str = "", day: int = 0,
+                               age: int = 30) -> str:
+        is_night_venue = (hour >= 18 or hour < 4)
+        day_bucket = int(day) % 7
+        cache_key = (hobby or "", leisure_spot_id, residence_id, len(valid_location_ids), is_night_venue, day_bucket)
+        # Cuando npc_name está presente, incluirlo en la selección para diversificar destinos entre habitantes
+        if not npc_name:
+            cached = cls._hobby_loc_cache.get(cache_key)
+            if cached is not None and cached in valid_location_ids:
+                return cached
 
         h_low = (hobby or "").lower()
         resolved = leisure_spot_id if leisure_spot_id in valid_location_ids else residence_id
         for kw_group, candidates in HOBBY_SPOT_KEYWORDS:
             if any(k in h_low for k in kw_group):
-                for loc_id in candidates:
-                    if loc_id in valid_location_ids:
-                        resolved = loc_id
-                        break
-                else:
-                    continue
-                break
+                valid_cands = [loc_id for loc_id in candidates if loc_id in valid_location_ids]
+                if valid_cands:
+                    weights: List[float] = []
+                    for idx, loc_id in enumerate(valid_cands):
+                        w = 1.0 if idx == 0 else 0.75
+                        if loc_id == "casa_meretrices":
+                            if age < 18:
+                                w = 0.0
+                            elif is_night_venue:
+                                w = 1.65  # Salón nocturno abierto: atrae tráfico orgánico de noche
+                            else:
+                                w = 0.12  # De día las residentes descansan
+                        elif is_night_venue and any(m in loc_id for m in ("plaza", "sendero", "mirador")):
+                            w *= 0.35
+                        weights.append(w)
+                    resolved = cls._weighted_deterministic_choice(
+                        valid_cands,
+                        weights,
+                        seed_str=f"hobby|{npc_name}|{hobby}|{day_bucket}|{int(is_night_venue)}",
+                    )
+                    break
 
-        if len(cls._hobby_loc_cache) >= cls._MAX_LOC_CACHE:
-            cls._hobby_loc_cache.clear()
-        cls._hobby_loc_cache[cache_key] = resolved
+        if not npc_name:
+            if len(cls._hobby_loc_cache) >= cls._MAX_LOC_CACHE:
+                cls._hobby_loc_cache.clear()
+            cls._hobby_loc_cache[cache_key] = resolved
         return resolved
 
     @classmethod
@@ -161,13 +234,17 @@ class UtilityGOAPPlanner:
                       refuge_spot_id: str,
                       valid_location_ids: Set[str],
                       agent_obj: Optional[Any] = None,
-                      narrative_fields: Optional[Any] = None) -> UtilityDecision:
+                      narrative_fields: Optional[Any] = None,
+                      locations_map: Optional[Dict[str, Any]] = None,
+                      current_day: int = 0) -> UtilityDecision:
         name = npc_dict.get("name", "Habitante")
         role = npc_dict.get("role", "Habitante")
         hobby = npc_dict.get("hobby", "Pasear al atardecer")
         res_id = npc_dict.get("residence_id", "plaza_valle")
         work_id = npc_dict.get("workplace_id", "plaza_valle")
+        cur_loc = npc_dict.get("current_location", res_id)
         shift = npc_dict.get("shift_type", "diurnal")
+        age = int(npc_dict.get("age", 30))
 
         dreams_text = ""
         read_titles: Set[str] = set()
@@ -244,26 +321,53 @@ class UtilityGOAPPlanner:
             work_score *= 0.35
         scores["WORK_CRAFT"] = round(work_score, 3)
         targets["WORK_CRAFT"] = work_id
-        rationales["WORK_CRAFT"] = f"Jornada={in_work_window}, plata={silver_coins:.1f} MP"
+        rationales["WORK_CRAFT"] = f"Jornada={in_work_window}, fondos={silver_coins:.1f}"
 
-        # 3. SOCIALIZE_LEISURE: déficit social + hambre/sustento en posada o plaza
+        # 3. SOCIALIZE_LEISURE: déficit social + hambre/sustento en posada, salón nocturno o plaza
         social_deficit = 1.0 - social_need
         hunger_pressure = max(0.0, 0.70 - sustenance) * 0.45
         soc_score = (social_deficit * 0.50) + hunger_pressure + (0.36 if in_social_window else 0.06)
         if in_rest_window:
             soc_score *= 0.25
+        soc_target = leisure_spot_id if leisure_spot_id in valid_location_ids else res_id
+        # En horario nocturno de Oakhaven, adultos del valle pueden rotar orgánicamente hacia casa_meretrices
+        is_night_venue = (hour >= 18 or hour < 4)
+        if (
+            is_night_venue
+            and age >= 18
+            and leisure_spot_id == "taberna_el_roble"
+            and "casa_meretrices" in valid_location_ids
+            and work_id != "casa_meretrices"
+        ):
+            soc_target = cls._weighted_deterministic_choice(
+                ["taberna_el_roble", "casa_meretrices"],
+                [0.68, 0.32],
+                seed_str=f"leisure|{name}|{int(current_day) % 7}|night",
+            )
         scores["SOCIALIZE_LEISURE"] = round(soc_score, 3)
-        targets["SOCIALIZE_LEISURE"] = leisure_spot_id if leisure_spot_id in valid_location_ids else res_id
+        targets["SOCIALIZE_LEISURE"] = soc_target
         rationales["SOCIALIZE_LEISURE"] = f"Déficit social={social_deficit:.2f}, sustento={sustenance:.2f}"
 
         # 4. SEEK_SHELTER: prioridad alta bajo temporal severo (reforzada por lecciones ExpeL)
+        # Si el NPC ya dispone de edificio interior propio (hogar en descanso, taller/salón en turno, o sala interior actual),
+        # se resguarda bajo su propio techo en lugar de salir a la tormenta hacia el refugio central del bioma.
         is_severe = biome_weather_id in SEVERE_WEATHERS
         shelter_score = (0.92 if is_severe else 0.02) + (0.14 if (is_severe and expel_caution_storm) else 0.0)
         if in_rest_window and is_severe:
             shelter_score = 0.78
+        if in_rest_window and res_id in valid_location_ids and cls.is_indoor_location(res_id, locations_map):
+            shelter_target = res_id
+        elif in_work_window and work_id in valid_location_ids and cls.is_indoor_location(work_id, locations_map):
+            shelter_target = work_id
+        elif cur_loc in valid_location_ids and cls.is_indoor_location(cur_loc, locations_map):
+            shelter_target = cur_loc
+        elif res_id in valid_location_ids and cls.is_indoor_location(res_id, locations_map):
+            shelter_target = res_id
+        else:
+            shelter_target = refuge_spot_id if refuge_spot_id in valid_location_ids else res_id
         scores["SEEK_SHELTER"] = round(shelter_score, 3)
-        targets["SEEK_SHELTER"] = refuge_spot_id if refuge_spot_id in valid_location_ids else res_id
-        rationales["SEEK_SHELTER"] = f"Clima='{biome_weather_id}'" + (" + lección ExpeL" if (is_severe and expel_caution_storm) else "")
+        targets["SEEK_SHELTER"] = shelter_target
+        rationales["SEEK_SHELTER"] = f"Clima='{biome_weather_id}' (refugio={shelter_target})" + (" + lección ExpeL" if (is_severe and expel_caution_storm) else "")
 
         # 5. INVESTIGATE_ATTRACTOR: curiosidad + resonancia narrativa
         attr_score = 0.04
@@ -302,8 +406,11 @@ class UtilityGOAPPlanner:
         targets["EXECUTE_HTN_STEP"] = htn_target
         rationales["EXECUTE_HTN_STEP"] = htn_reason
 
-        # 7. PURSUE_HOBBY (D2A + Humanoid Agents): practicar su afición personal
-        hobby_target = cls.resolve_hobby_location(hobby, valid_location_ids, leisure_spot_id, res_id)
+        # 7. PURSUE_HOBBY (D2A + Humanoid Agents): practicar su afición personal (ponderado por horario)
+        hobby_target = cls.resolve_hobby_location(
+            hobby, valid_location_ids, leisure_spot_id, res_id,
+            hour=hour, npc_name=name, day=current_day, age=age,
+        )
         mood_boost = 0.15 if pleasure < 0.10 else 0.0
         hobby_score = (recreation_need * 0.72) + (0.24 if in_hobby_window else 0.04) + mood_boost
         if in_rest_window or is_severe or energy < 0.25:
@@ -345,6 +452,31 @@ class UtilityGOAPPlanner:
         targets["STUDY_SELF_DIRECTED"] = study_target
         rationales["STUDY_SELF_DIRECTED"] = study_reason
 
+        # 10. RESEARCH_AND_INVENT (Bloque 5 — Autonomía inventiva abierta dirigida por curiosidad/necesidad)
+        research_score = 0.0
+        research_target = work_id
+        research_reason = "Sin impulso científico activo"
+        if agent_obj is not None and energy >= 0.42 and not in_rest_window:
+            lab_candidates = ("laboratorio_campus", "modulo_laboratorio", "taller_soporte_vital", "academia_gramatica")
+            role_low = role.lower()
+            is_scholar_or_maker = any(
+                k in role_low for k in ("herrer", "artes", "ingenier", "científ", "cientif", "físic", "fisic", "alquim", "botic", "médic", "medic", "erudit", "técnic", "tecnic", "maestr", "panad")
+            )
+            if is_scholar_or_maker and (curiosity >= 0.58 or self_actualization >= 0.65 or epistemic_hunger >= 0.62):
+                for lc in lab_candidates:
+                    if lc in valid_location_ids and any(k in role_low for k in ("científ", "cientif", "físic", "fisic", "erudit", "ingenier")):
+                        research_target = lc
+                        break
+                research_score = (curiosity * 0.46) + (self_actualization * 0.30) + (epistemic_hunger * 0.22)
+                if in_work_window:
+                    research_score += 0.08
+                if is_severe:
+                    research_score *= 0.40
+                research_reason = f"Investigación e invención abierta en '{research_target}' (curiosidad={curiosity:.2f})"
+        scores["RESEARCH_AND_INVENT"] = round(research_score, 3)
+        targets["RESEARCH_AND_INVENT"] = research_target
+        rationales["RESEARCH_AND_INVENT"] = research_reason
+
         # Aplicar aversión causal por fobias/miedos irracionales solo si el agente hidratado declara fobias
         has_phobias = bool(
             agent_obj is not None
@@ -374,12 +506,14 @@ class UtilityGOAPPlanner:
 
     @classmethod
     def compute_cog_lod_distance(cls, npc_loc_id: str, npc_biome: str,
-                                 player_loc_id: str, player_biome: str) -> float:
+                                 player_loc_id: str, player_biome: str,
+                                 topology: Optional[Any] = None) -> float:
         """Distancia cognitiva virtual para CognitiveLODManager (Tier 1 <=30m, Tier 2 <=100m, Tier 3 >100m)."""
         if npc_loc_id == player_loc_id:
             return 5.0
         if npc_biome == player_biome:
             return 22.0
-        if npc_biome in SpatialTopologyNetwork.get_adjacent_biomes(player_biome):
+        topo = topology if topology is not None else SpatialTopologyNetwork
+        if npc_biome in topo.get_adjacent_biomes(player_biome):
             return 65.0
         return 180.0

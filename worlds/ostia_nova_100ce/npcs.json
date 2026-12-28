@@ -1,0 +1,194 @@
+[
+  {
+    "name": "Flavia",
+    "age": 34,
+    "gender": "Femenino",
+    "role": "Maestra Alfarera de Ánforas",
+    "residence_id": "casa_alfareros",
+    "workplace_id": "taller_anforas",
+    "hobby": "Estudiar arcillas y minerales al calor",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.4,
+      "arousal": 0.45,
+      "dominance": 0.62
+    },
+    "family_name": "Fabia"
+  },
+  {
+    "name": "Marco Fabia",
+    "age": 19,
+    "gender": "Masculino",
+    "role": "Aprendiz Alfarero",
+    "residence_id": "casa_alfareros",
+    "workplace_id": "taller_anforas",
+    "hobby": "Experimentar con mezclas de horno",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.45,
+      "arousal": 0.5,
+      "dominance": 0.38
+    },
+    "family_name": "Fabia"
+  },
+  {
+    "name": "Hipatia de Ostia",
+    "age": 42,
+    "gender": "Femenino",
+    "role": "Filósofa Natural y Bibliotecaria",
+    "residence_id": "casa_valerio",
+    "workplace_id": "biblioteca_papiros",
+    "hobby": "Lectura de tratados y astronomía",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.35,
+      "arousal": 0.4,
+      "dominance": 0.72
+    },
+    "family_name": "Aurelia"
+  },
+  {
+    "name": "Lucio Valerio",
+    "age": 54,
+    "gender": "Masculino",
+    "role": "Senador y Magistrado Local",
+    "residence_id": "casa_valerio",
+    "workplace_id": "curia_foro",
+    "hobby": "Debate político y lectura histórica",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.3,
+      "arousal": 0.35,
+      "dominance": 0.85
+    },
+    "family_name": "Valerio"
+  },
+  {
+    "name": "Livia",
+    "age": 39,
+    "gender": "Femenino",
+    "role": "Administradora de Termas",
+    "residence_id": "casa_valerio",
+    "workplace_id": "termas_publicas",
+    "hobby": "Tertulia y música de lira",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.55,
+      "arousal": 0.45,
+      "dominance": 0.6
+    },
+    "family_name": "Valerio"
+  },
+  {
+    "name": "Cayo Navio",
+    "age": 47,
+    "gender": "Masculino",
+    "role": "Naviero y Mercader Marítimo",
+    "residence_id": "almacen_anforas",
+    "workplace_id": "almacen_anforas",
+    "hobby": "Navegar y tasar cargamentos",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.35,
+      "arousal": 0.55,
+      "dominance": 0.75
+    },
+    "family_name": "Navio"
+  },
+  {
+    "name": "Tulia",
+    "age": 31,
+    "gender": "Femenino",
+    "role": "Tabernera del Faro",
+    "residence_id": "taberna_marineros",
+    "workplace_id": "taberna_marineros",
+    "hobby": "Canto y relatos de navegantes",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.5,
+      "arousal": 0.5,
+      "dominance": 0.58
+    },
+    "family_name": "Navio"
+  },
+  {
+    "name": "Galeno Menor",
+    "age": 45,
+    "gender": "Masculino",
+    "role": "Médico Galénico",
+    "residence_id": "casa_alfareros",
+    "workplace_id": "biblioteca_papiros",
+    "hobby": "Botánica y estudio de hierbas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.3,
+      "arousal": 0.35,
+      "dominance": 0.65
+    },
+    "family_name": "Aurelia"
+  },
+  {
+    "name": "Quinto",
+    "age": 50,
+    "gender": "Masculino",
+    "role": "Campesino Olivarero",
+    "residence_id": "villa_olivar",
+    "workplace_id": "villa_olivar",
+    "hobby": "Cuidar huertos y prensas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.42,
+      "arousal": 0.35,
+      "dominance": 0.5
+    },
+    "family_name": "Agricola"
+  },
+  {
+    "name": "Sexto",
+    "age": 37,
+    "gender": "Masculino",
+    "role": "Cantero y Fundidor de Bronce",
+    "residence_id": "barracones_cantera_antigua",
+    "workplace_id": "barracones_cantera_antigua",
+    "hobby": "Forjar cuñas de bronce y tallar piedra",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.3,
+      "arousal": 0.48,
+      "dominance": 0.6
+    },
+    "family_name": "Petra"
+  },
+  {
+    "name": "Decio",
+    "age": 29,
+    "gender": "Masculino",
+    "role": "Centurión de Cohorte Urbana",
+    "residence_id": "casa_valerio",
+    "workplace_id": "curia_foro",
+    "hobby": "Patrullar caminos y entrenamiento",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.25,
+      "arousal": 0.55,
+      "dominance": 0.78
+    },
+    "family_name": "Valerio"
+  },
+  {
+    "name": "Sabina",
+    "age": 27,
+    "gender": "Femenino",
+    "role": "Escriba y Retórica",
+    "residence_id": "casa_alfareros",
+    "workplace_id": "biblioteca_papiros",
+    "hobby": "Escribir crónicas en papiro",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.48,
+      "arousal": 0.42,
+      "dominance": 0.55
+    },
+    "family_name": "Fabia"
+  }
+]

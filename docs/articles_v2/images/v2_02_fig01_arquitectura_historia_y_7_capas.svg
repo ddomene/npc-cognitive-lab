@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="680" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1178" height="678" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="18.5" font-weight="700">Arquitectura de Historia Causal, Percepciones Divergentes y Continuidad Generacional en 7 Capas</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.5">Separación estricta Hecho Objetivo vs. Percepción Social (core/world_history.py) y Regla HEREDAR ≠ APRENDER (core/generational_continuity.py)</text>
+
+  <!-- BAND 1: WorldHistoryEngine -->
+  <rect x="26" y="74" width="1128" height="232" rx="10" fill="#0f1b2d" stroke="#38bdf8" stroke-width="1.7"/>
+  <rect x="26" y="74" width="1128" height="32" rx="10" fill="#0c2d4d"/>
+  <text x="42" y="95" fill="#7dd3fc" font-size="13.5" font-weight="700">1. Motor de Acontecimientos y Grafo Causal — WorldHistoryEngine (core/world_history.py · 36 perfiles epistémicos)</text>
+
+  <rect x="42" y="118" width="346" height="172" rx="8" fill="#0b1322" stroke="#0284c7"/>
+  <text x="56" y="138" fill="#38bdf8" font-size="12" font-weight="700">A. Registro Verificable (HistoricalEvent)</text>
+  <text x="56" y="157" fill="#e2e8f0" font-size="10.5">• ID canónico: evt_&lt;tick:06d&gt;_&lt;seq:04d&gt;</text>
+  <text x="56" y="174" fill="#cbd5e1" font-size="10.5">• Auto-enriquecimiento (_enrich_context):</text>
+  <text x="66" y="190" fill="#94a3b8" font-size="10">bioma real + apellidos + testigos presenciales</text>
+  <text x="56" y="207" fill="#cbd5e1" font-size="10.5">• Desglose de rol: actor / affected / witness</text>
+  <text x="56" y="224" fill="#cbd5e1" font-size="10.5">• 3 bandas epistémicas de certeza:</text>
+  <text x="66" y="241" fill="#34d399" font-size="9.8">■ hecho_confirmado (≥ 0.80 · actas, ensayos)</text>
+  <text x="66" y="256" fill="#fbbf24" font-size="9.8">■ testimonio (0.50–0.79 · oral, crímenes)</text>
+  <text x="66" y="271" fill="#f87171" font-size="9.8">■ rumor_o_indicio (&lt; 0.50 · propaganda)</text>
+
+  <line x1="388" y1="204" x2="416" y2="204" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <rect x="420" y="118" width="342" height="172" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="434" y="138" fill="#fbbf24" font-size="12" font-weight="700">B. Hecho Objetivo vs. Percepción Social</text>
+  <text x="434" y="157" fill="#e2e8f0" font-size="10.5">• propagate_social_perception() (§10.4):</text>
+  <text x="444" y="174" fill="#fde68a" font-size="10">1. Anota ev.perceptions[observer] sin mutar</text>
+  <text x="454" y="188" fill="#fde68a" font-size="10">jamás el action_summary objetivo.</text>
+  <text x="444" y="205" fill="#fde68a" font-size="10">2. Altera regional_reputations (trust_delta)</text>
+  <text x="444" y="221" fill="#fde68a" font-size="10">3. Inyecta alerta_estafa en BiTemporal</text>
+  <text x="454" y="235" fill="#94a3b8" font-size="9.8">(confidence=0.45, source=social_transmission)</text>
+  <text x="444" y="252" fill="#fde68a" font-size="10">4. Registra evento hijo rumor_indication</text>
+  <text x="454" y="268" fill="#94a3b8" font-size="9.8">(causes=[event_id], certainty=0.38–0.42)</text>
+
+  <line x1="762" y1="204" x2="790" y2="204" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <rect x="794" y="118" width="344" height="172" rx="8" fill="#0b1322" stroke="#a855f7"/>
+  <text x="808" y="138" fill="#d8b4fe" font-size="12" font-weight="700">C. DAG Causal y Archivo No Destructivo</text>
+  <text x="808" y="157" fill="#e2e8f0" font-size="10.5">• Enlace bidireccional causes ↔ consequences</text>
+  <text x="808" y="174" fill="#cbd5e1" font-size="10.5">• trace_causal_ancestry() / descendants()</text>
+  <text x="818" y="190" fill="#94a3b8" font-size="10">BFS multi-salto (profundidad máx. 8)</text>
+  <text x="808" y="208" fill="#cbd5e1" font-size="10.5">• Al superar max_events → _archive_oldest():</text>
+  <text x="818" y="224" fill="#c084fc" font-size="10">mueve a archived_events + archived_digests</text>
+  <text x="818" y="240" fill="#c084fc" font-size="10">sin romper ninguna arista causal previa</text>
+  <rect x="808" y="254" width="316" height="24" rx="5" fill="#2e1065" stroke="#a855f7"/>
+  <text x="966" y="270" text-anchor="middle" fill="#f3e8ff" font-size="10" font-weight="700">Verificado a 300 años: 1 900 archivados · 0 aristas rotas</text>
+
+  <!-- Vertical Connectors -->
+  <line x1="300" y1="306" x2="300" y2="342" stroke="#10b981" stroke-width="2.2" marker-end="url(#arrEmerald)"/>
+  <line x1="590" y1="306" x2="590" y2="342" stroke="#f59e0b" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+  <line x1="880" y1="306" x2="880" y2="342" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrCyan)"/>
+
+  <!-- BAND 2: 7-Layer Generational Continuity -->
+  <rect x="26" y="346" width="1128" height="310" rx="10" fill="#08241d" stroke="#10b981" stroke-width="1.8"/>
+  <rect x="26" y="346" width="1128" height="32" rx="10" fill="#064e3b"/>
+  <text x="42" y="367" fill="#6ee7b7" font-size="13.5" font-weight="700">2. Motor de Continuidad Generacional en 7 Capas — GenerationalContinuityEngine (core/generational_continuity.py)</text>
+
+  <!-- Golden Rule Banner -->
+  <rect x="42" y="388" width="1096" height="34" rx="7" fill="#0b1322" stroke="#34d399" stroke-width="1.2"/>
+  <text x="590" y="409" text-anchor="middle" fill="#a7f3d0" font-size="11.5" font-weight="700">INVARIANT §12.3 (HEREDAR ≠ APRENDER): Se heredan bienes, deudas, reputación, contactos y cuadernos físicos — NUNCA se clona SkillLibrary (maestría inicial por estudio = 24 %)</text>
+
+  <!-- Row 1 of Layers (4 cards) -->
+  <rect x="42" y="434" width="264" height="98" rx="8" fill="#0b1322" stroke="#10b981"/>
+  <text x="54" y="454" fill="#34d399" font-size="11.5" font-weight="700">Capa 1 · Familiar (Kinship)</text>
+  <text x="54" y="472" fill="#cbd5e1" font-size="10">• Herederos vivos: hijos &gt; cónyuge &gt; hnos</text>
+  <text x="54" y="488" fill="#cbd5e1" font-size="10">• Reputación de linaje heredada</text>
+  <text x="54" y="504" fill="#cbd5e1" font-size="10">• Memoria familiar (protected_landmark)</text>
+  <text x="54" y="520" fill="#94a3b8" font-size="9.5">• Variación vocacional autónoma</text>
+
+  <rect x="320" y="434" width="264" height="98" rx="8" fill="#0b1322" stroke="#10b981"/>
+  <text x="332" y="454" fill="#34d399" font-size="11.5" font-weight="700">Capa 2 · Social y Reputación</text>
+  <text x="332" y="472" fill="#cbd5e1" font-size="10">• Red de allegados (SocialBondsEngine)</text>
+  <text x="332" y="488" fill="#cbd5e1" font-size="10">• Deudas morales heredadas</text>
+  <text x="332" y="504" fill="#cbd5e1" font-size="10">• regional_reputations[bioma][entidad]</text>
+  <text x="332" y="520" fill="#94a3b8" font-size="9.5">• Sesgo comercial real [-0.35, +0.35]</text>
+
+  <rect x="598" y="434" width="264" height="98" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="610" y="454" fill="#fbbf24" font-size="11.5" font-weight="700">Capa 3 · Económica (3 Regímenes)</text>
+  <text x="610" y="472" fill="#cbd5e1" font-size="10">• primogeniture (100 % heredero principal)</text>
+  <text x="610" y="488" fill="#cbd5e1" font-size="10">• equal_split (reparto equitativo)</text>
+  <text x="610" y="504" fill="#cbd5e1" font-size="10">• communal_trust (50 % tesorería + 50 %)</text>
+  <text x="610" y="520" fill="#94a3b8" font-size="9.5">• Traspaso de préstamos, contratos y talleres</text>
+
+  <rect x="876" y="434" width="262" height="98" rx="8" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="888" y="454" fill="#7dd3fc" font-size="11.5" font-weight="700">Capa 4 · Institucional (Memoria Ext.)</text>
+  <text x="888" y="472" fill="#cbd5e1" font-size="10">• Talleres, gremios, escuelas, archivos</text>
+  <text x="888" y="488" fill="#cbd5e1" font-size="10">• Sucesión: senior / elected / hereditary</text>
+  <text x="888" y="504" fill="#cbd5e1" font-size="10">• Evolución orgánica: guild → school</text>
+  <text x="888" y="520" fill="#94a3b8" font-size="9.5">• Disolución → pérdida documental real</text>
+
+  <!-- Row 2 of Layers (3 wider cards) -->
+  <rect x="42" y="544" width="356" height="98" rx="8" fill="#0b1322" stroke="#a855f7"/>
+  <text x="54" y="564" fill="#d8b4fe" font-size="11.5" font-weight="700">Capa 5 · Cultural Viva (CulturalPractice)</text>
+  <text x="54" y="582" fill="#cbd5e1" font-size="10">• Prácticas fundacionales por época + génesis emergente</text>
+  <text x="54" y="598" fill="#cbd5e1" font-size="10">• reinterpret_practice(): cambia significado entre generaciones</text>
+  <text x="54" y="614" fill="#cbd5e1" font-size="10">• abandon_cultural_tradition(): cuestionamiento y extinción real</text>
+  <text x="54" y="630" fill="#94a3b8" font-size="9.5">• Verificado a 300 años: 12 prácticas · 99 reinterpretaciones</text>
+
+  <rect x="412" y="544" width="356" height="98" rx="8" fill="#0b1322" stroke="#38bdf8"/>
+  <text x="424" y="564" fill="#7dd3fc" font-size="11.5" font-weight="700">Capa 6 · Científica y Documental (InheritedDocument)</text>
+  <text x="424" y="582" fill="#cbd5e1" font-size="10">• Cuadernos y planos físicos heredados o archivados</text>
+  <text x="424" y="598" fill="#cbd5e1" font-size="10">• study_inherited_document(): reconstruye receta al 24 % maestría</text>
+  <text x="424" y="614" fill="#cbd5e1" font-size="10">• Si nadie replicó ni archivó el saber → lost_individual_skills</text>
+  <text x="424" y="630" fill="#94a3b8" font-size="9.5">• Verificado a 300 años: 78 documentos · 0 clones automáticos</text>
+
+  <rect x="782" y="544" width="356" height="98" rx="8" fill="#0b1322" stroke="#f59e0b"/>
+  <text x="794" y="564" fill="#fbbf24" font-size="11.5" font-weight="700">Capa 7 · Histórica, Monumentos y Relatos en Disputa</text>
+  <text x="794" y="582" fill="#cbd5e1" font-size="10">• MonumentRecord: hitos físicos con olvido progresivo de autoría</text>
+  <text x="794" y="598" fill="#cbd5e1" font-size="10">• FamilyNarrativeRecord: memorias en conflicto con archivo oficial</text>
+  <text x="794" y="614" fill="#cbd5e1" font-size="10">• Inyección viva en /say y /whisper del NPC en sala</text>
+  <text x="794" y="630" fill="#94a3b8" font-size="9.5">• Verificado a 300 años: 12 monumentos (10 autor olvidado) · 12 disputas</text>
+</svg>

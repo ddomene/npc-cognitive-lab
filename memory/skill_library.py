@@ -7,6 +7,7 @@ Inspirado en Voyager (NVIDIA/Caltech), GARP (Godot Engine) y SuperLocalMemory 4.
 """
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional, Tuple, Callable
+import re
 import time
 
 @dataclass
@@ -131,33 +132,60 @@ class SkillLibrary:
         cat_low = category.lower()
         return [s for s in self.skills.values() if s.category.lower() == cat_low]
 
+    _INTENT_STOPWORDS = frozenset({
+        "salon", "salón", "mesa", "alta", "modo", "valle", "casa", "dama", "damas",
+        "real", "corte", "ritual", "protocolo", "velada", "noche", "estacion", "estación",
+        "balance", "para", "como", "cómo", "sobre", "entre", "desde", "hasta", "hacia",
+        "todo", "toda", "todos", "todas", "esta", "este", "estas", "estos", "unas", "unos",
+        "tradicional", "especial", "especialidad", "diplomatico", "diplomático", "sincronia",
+        "sincronía", "acustica", "acústica", "galante", "retorica", "retórica", "confidencias",
+        "tertulia", "partida", "brindis", "fresca", "frescas", "fresco", "receta", "metodo", "método",
+    })
+
+    @staticmethod
+    def _tokenize_intent(text: str) -> set:
+        return set(re.findall(r"[a-záéíóúüñ]{4,}", (text or "").lower()))
+
     def find_skill_by_intent(self, intent_text: str) -> Optional[ExecutableSkill]:
-        """Localiza la habilidad más afín a una petición mediante concordancia semántico-léxica directa."""
-        text_low = intent_text.lower()
+        """Localiza la habilidad más afín a una petición evitando falsos positivos por palabras genéricas."""
+        text_low = (intent_text or "").lower()
+        query_tokens = self._tokenize_intent(text_low) - self._INTENT_STOPWORDS
+        if not query_tokens:
+            return None
+
         best_skill = None
-        best_matches = 0
+        best_rank: Tuple[int, int, float] = (0, 0, 0.0)
 
         for skill in self.skills.values():
             score = 0
-            # Coincidencia por nombre completo o partes
-            for word in skill.name.lower().split():
-                if len(word) > 3 and word in text_low:
-                    score += 2
-            # Coincidencia por producto generado
-            for word in (skill.produced_item_name or skill.produced_item).lower().split():
-                if len(word) > 3 and word in text_low:
-                    score += 2
-            # Coincidencia por ingredientes o descripción
-            for mat in skill.required_materials.keys():
-                if mat.lower() in text_low:
-                    score += 1
-            if score > best_matches:
-                best_matches = score
-                best_skill = skill
+            name_low = (skill.name or "").lower()
+            prod_low = (skill.produced_item_name or skill.produced_item or "").lower()
 
-        if best_matches >= 2:
-            return best_skill
-        return None
+            # Coincidencia de frase completa del producto o nombre de habilidad
+            if len(prod_low) >= 6 and prod_low in text_low:
+                score += 5
+            if len(name_low) >= 6 and name_low in text_low:
+                score += 4
+
+            # Coincidencia por tokens específicos (sin stopwords genéricas de lugar/rol)
+            name_tokens = self._tokenize_intent(name_low) - self._INTENT_STOPWORDS
+            prod_tokens = self._tokenize_intent(prod_low) - self._INTENT_STOPWORDS
+            mat_tokens = set()
+            for mat in skill.required_materials.keys():
+                mat_tokens.update(self._tokenize_intent(mat.replace("_", " ")) - self._INTENT_STOPWORDS)
+
+            score += 2 * len(query_tokens & name_tokens)
+            score += 2 * len(query_tokens & prod_tokens)
+            score += 1 * len(query_tokens & mat_tokens)
+
+            if score >= 2:
+                is_primary_own = 0 if (skill.source_origin or "").lower().startswith("maestro:") else 1
+                rank = (score, is_primary_own, float(skill.mastery_level))
+                if rank > best_rank:
+                    best_rank = rank
+                    best_skill = skill
+
+        return best_skill
 
     def to_diagnostics_list(self) -> List[Dict[str, Any]]:
         """Serializa la biblioteca de habilidades para el panel de telemetría e inspección."""

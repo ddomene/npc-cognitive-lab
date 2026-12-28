@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Navegante Orfeo",
+    "age": 48,
+    "gender": "Masculino",
+    "role": "Navegante Estelar y Cartógrafo",
+    "residence_id": "aldea_bruma",
+    "workplace_id": "casa_astrolabio",
+    "hobby": "Medir declinaciones estelares en niebla",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.4,
+      "arousal": 0.4,
+      "dominance": 0.76
+    },
+    "family_name": "Maris"
+  },
+  {
+    "name": "Sibilina",
+    "age": 43,
+    "gender": "Femenino",
+    "role": "Astrónoma y Guardiana del Faro",
+    "residence_id": "aldea_bruma",
+    "workplace_id": "faro_observatorio_bruma",
+    "hobby": "Pulir lentes y registrar mareas",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.42,
+      "arousal": 0.38,
+      "dominance": 0.7
+    },
+    "family_name": "Maris"
+  },
+  {
+    "name": "Nerea",
+    "age": 36,
+    "gender": "Femenino",
+    "role": "Maestra Salazonera y Curandera",
+    "residence_id": "aldea_bruma",
+    "workplace_id": "saladero_acantilado",
+    "hobby": "Preservar remedios de algas marinas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.46,
+      "arousal": 0.36,
+      "dominance": 0.62
+    },
+    "family_name": "Breal"
+  },
+  {
+    "name": "Tadeo",
+    "age": 32,
+    "gender": "Masculino",
+    "role": "Carpintero de Ribera",
+    "residence_id": "aldea_bruma",
+    "workplace_id": "muelle_bruma",
+    "hobby": "Impermeabilizar cascos con resinas",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.44,
+      "arousal": 0.42,
+      "dominance": 0.56
+    },
+    "family_name": "Breal"
+  },
+  {
+    "name": "Enea",
+    "age": 26,
+    "gender": "Femenino",
+    "role": "Vigía de Arrecifes",
+    "residence_id": "aldea_bruma",
+    "workplace_id": "faro_observatorio_bruma",
+    "hobby": "Vigilar barcos forasteros entre la bruma",
+    "shift_type": "nocturnal",
+    "pad": {
+      "pleasure": 0.34,
+      "arousal": 0.5,
+      "dominance": 0.6
+    },
+    "family_name": "Maris"
+  },
+  {
+    "name": "Ciro",
+    "age": 29,
+    "gender": "Masculino",
+    "role": "Pescador de Altura",
+    "residence_id": "aldea_bruma",
+    "workplace_id": "muelle_bruma",
+    "hobby": "Trenzar redes resistentes al oleaje",
+    "shift_type": "diurnal",
+    "pad": {
+      "pleasure": 0.45,
+      "arousal": 0.44,
+      "dominance": 0.54
+    },
+    "family_name": "Breal"
+  }
+]

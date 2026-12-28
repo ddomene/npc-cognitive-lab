@@ -1,0 +1,37 @@
+﻿# 🚀 Série d'Articles Scientifiques v2 — Moteur Multi-Époques, Science Autonome et Histoire Émergente
+
+> ⬅️ [Retour au README principal](../../../README.fr.md) · 📚 [Voir la Série v1 (Aethelgard v40, 12/12 publiés)](../../articles/fr/README.md)  
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../README.md) · [🇬🇧 English](../en/README.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../de/README.md)
+
+Cette série documente de manière rigoureuse, reproductible et fondée sur des données empiriques réelles du simulateur le saut architectural de **NPC Cognitive Lab v2.0** (Blocs `0–18`) : du moteur universel multi-époques et de la topologie 100 % déclarative jusqu'à la science autonome composable, la simulation multi-échelles sur plusieurs siècles, l'**Historien du Monde (§16)** doté d'une vérification mathématique anti-hallucination, ainsi que le durcissement intégral de la sécurité et de la persistance.
+
+Chaque volet comprend des figures vectorielles SVG générées à partir d'exécutions reproductibles à graine fixe, des couvertures éditoriales illustrées/cartographiques (`.jpg`/`.svg`), des diagrammes d'architecture Mermaid, des dossiers forensiques `[evt_...]` directement traçables vers le code source et une bibliographie scientifique primaire.
+
+---
+
+## Partie I · Série Principale v2 — Nouveautés et Architecture (`6/6`)
+
+| # | Article | Portée Technique et Scientifique (Blocs 0–18) | Statut |
+|---:|---|---|---|
+| **V2-01** | [**Du Monde Médiéval au Moteur Universel Multi-Époques et Topologie 100 % Déclarative**](01_motor_multiepoca_y_topologia_declarativa.md) | `EraPackage`, `Scenario`, paquets JSON dans `worlds/` sans comptages fixes (`1..N` biomes, `1..M` lieux, `0..K` parcelles), 4 époques (`100 ap. J.-C.`, `1200`, `2026`, `2500`) + 3 sociétés voisines, migration continue `switch_era()`, réversion auditable et coexistence régionale graduelle. | ✅ Publié |
+| **V2-02** | [**Histoire Causale, Perceptions Divergentes et Continuité Générationnelle en 7 Couches**](02_historia_causal_percepciones_y_continuidad_generacional.md) | `WorldHistoryEngine` (graphe causal orienté, archivage indexé non destructif, certitudes graduées et sources hétérogènes), séparation Fait Objectif vs. Rumeur/Propagande à impact commercial/politique réel, héritage par régime sans cloner `SkillLibrary`, monuments avec oubli d'auteur, récits familiaux en conflit et évolution institutionnelle/culturelle. | ✅ Publié |
+| **V2-03** | [**Science Autonome, Invention Composable et Sandbox DSL de Règles du Monde**](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) | Physique déterministe en 3 couches (réalité physique, savoir individuel, savoir institutionnel), cycle scientifique en 8 phases (hypothèses, falsification et essais), `OpenInventionGenerator`, adoption économique dans `CityResourceMarket`, obsolescence/redécouverte et `world_rules_dsl.py` (4 portes en sandbox sans `eval`/`exec` et conservation cumulée de l'énergie). | ✅ Publié |
+| **V2-04** | [**Simulation Multi-Échelles, Transitions Non Déterministes et Écosystème Multi-Sociétés**](04_simulacion_multiescala_transiciones_y_multi_sociedad.md) | Échelles `tick → day → week → month → year → decade → century` à invariance de pulsation annuelle (`53×week == 1×year`), délibération sociale autonome de transition d'époque (`societal_choice="auto"`), décalage asynchrone inter-civilisationnel, commerce/redevances/embargos, hybridation technologique et diaspora par effondrement. | ✅ Publié |
+| **V2-05** | [**L'Historien du Monde (§16) : Chroniques Forensiques, Anti-Hallucination et Studio Interactif**](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md) | Observateur strict en lecture seule sur 6 niveaux et 6 styles éditoriaux, distinction causalité vs. simple présence (`witnesses`), dossiers forensiques exportables (`.html`/`.md`/`.json`), *Fact-Checking Gate* mathématique (`grounding_score = 1.0`), rédaction optionnelle LLM *lock-free* et Studio Web + CLI (`/demo`, `/event`, `/chronicle`). | ✅ Publié |
+| **V2-06** | [**Évaluation PFC §18, Ingénierie de Production et Audit Forensique de Sécurité**](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md) | Comparaison de 4 régimes scientifiques, les 8 dimensions PFC §18.1, diffusion SSE, empaquetage wheel non éditable + CI multi-versions, et post-mortem technique du durcissement intégral (Blocs 7, 9 et 18 : SVG XSS + CSP, PK composite SQLite, SSRF/CRLF, DOM XSS `data-*`, `182/182` tests). | ✅ Publié |
+
+---
+
+## Partie II · Sous-série d'Études de Cas Longitudinales sur Aethelgard (`6/6` ✅ Complète)
+
+> ⏳ [**Ouvrir l'index et le protocole complet des Études Longitudinales sur Aethelgard**](estudios_longitudinales/README.md)  
+> Scénario phare : **Aethelgard (`aethelgard_oakhaven_1200`, 20 biomes, 162 lieux, 205 PNJ)** afin de permettre une **comparaison empirique directe face à la Série v1** à 90 jours et d'étendre l'analyse jusqu'à **1 an, 25 ans, 125 ans et 300 ans** sous graines reproductibles.
+
+| # | Horizon | Article d'Étude de Cas (Aethelgard v2 vs. v1) | Axe Expérimental Principal | Statut |
+|---:|---|---|---|---:|
+| **CS-00** | **`T = 0`** | [**Protocole Expérimental Longitudinal et Anatomie de Base d'Aethelgard v2**](estudios_longitudinales/00_protocolo_experimental_y_anatomia_base_t0.md) | Conception reproductible à graines fixes, ligne de base `T=0`, correspondance exacte des métriques V1 vs. V2 et matrice des 8 dimensions PFC §18.1. | ✅ Publié |
+| **CS-01** | **`90 Jours`** | [**Horizon 90 Jours — Comparaison Directe Aethelgard v2 vs. Aethelgard v1**](estudios_longitudinales/01_horizonte_90_dias_comparativa_v2_vs_v1.md) | Référence exacte de la Série v1 : mémoire vivante + graphe causal §18.2 (*tempête → pénurie → assemblée/loi → propagande*), science autonome précoce et dialogue historique vivant. | ✅ Publié |
+| **CS-02** | **`1 An`** | [**Horizon 1 An — Cycle Saisonnier Complet et Invariance Multi-Échelles**](estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) | `365 jours` complets : contraste exact `53×week == 13×month == 1×year`, saisonnalité climatique, premiers jalons démographiques et débit `18,31 ms/an`. | ✅ Publié |
+| **CS-03** | **`25 Ans`** | [**Horizon 25 Ans (1 Génération) — Héritage en 7 Couches, Science Organique et Relève**](estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md) | Première cohorte générationnelle : `47` legs sans cloner `SkillLibrary`, `6` technologies (`v1→v2`) sur le marché, dialogue vivant G2 (`TTR 0,9024`) et `3/3` chroniques `command-a` (`1,00`). | ✅ Publié |
+| **CS-04** | **`125 Ans`** | [**Horizon 125 Ans (5 Générations) — Dynasties, Monuments et Redécouverte**](estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) | Relève complète de 5 générations (`9,94 ms/an`) : Dynastie Thorne (`8` niveaux), `97` variations vocationnelles, `4/6` monuments avec oubli d'auteur, redécouverte technique et `0` contradictions. | ✅ Publié |
+| **CS-05** | **`300 Ans`** | [**Horizon 300 Ans (3 Siècles) et Mondes Jumeaux — Divergence Contrefactuelle, Archive Froide, Multi-Sociétés et Échelle**](estudios_longitudinales/05_horizonte_300_anos_tres_siglos_y_mundos_gemelos.md) | Mondes Jumeaux (`96,6 %` divergence tech sous convergence `K=260`), archive froide (`1 900`, `13,91 Mo` RAM, SQLite `7,16 Mo`), écart multi-sociétés `1 300 ans`, `12,18 ms/an` sans `tracemalloc`, `16,64×` TTR `command-a` et synthèse `CS-00→CS-05`. | ✅ Publié |

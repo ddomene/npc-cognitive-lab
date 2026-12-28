@@ -27,8 +27,22 @@
   function getWD() {
     try { return WORLD_DATA; } catch (_) { return window.WORLD_DATA || {}; }
   }
+  function getDefaultLocId(locations) {
+    if (Array.isArray(locations) && locations.length > 0) return locations[0].id;
+    const wd = getWD();
+    if (wd && Array.isArray(wd.locations) && wd.locations.length > 0) return wd.locations[0].id;
+    return 'plaza_valle';
+  }
+  function getDefaultBiomeId(biomes) {
+    if (biomes && typeof biomes === 'object') {
+      if (biomes.valle) return 'valle';
+      const ks = Object.keys(biomes);
+      if (ks.length > 0) return ks[0];
+    }
+    return 'valle';
+  }
   function getCurLocId() {
-    try { return currentLocationId || 'plaza_valle'; } catch (_) { return window._fallbackCurLocId || 'plaza_valle'; }
+    try { return currentLocationId || getDefaultLocId(); } catch (_) { return window._fallbackCurLocId || getDefaultLocId(); }
   }
   function setCurLocId(id) {
     try { currentLocationId = id; } catch (_) {}
@@ -67,6 +81,7 @@
 
   // Cachés de alto rendimiento
   let cartoTerrainCache = {};        // { dark: canvas, parchment: canvas }
+  let cartoTerrainSignature = '';    // Invalida el relieve si cambia la topología de biomas del mundo activo
   let cartoVectorOverlayCache = {};  // { dark: canvas, parchment: canvas }
   let cartoLocationsByBiome = {};    // { biomeId: [loc, ...] }
   let cartoBiomePopulation = {};     // { biomeId: int }
@@ -1014,6 +1029,11 @@
   function rebuildCartoLocationIndex() {
     const locations = getWD().locations || [];
     const biomes = getWD().spatial_biomes || {};
+    const topoSig = Object.keys(biomes).sort().join('|');
+    if (topoSig !== cartoTerrainSignature) {
+      cartoTerrainCache = {};
+      cartoTerrainSignature = topoSig;
+    }
     const byBiome = {};
     const popByBiome = {};
 
@@ -1124,13 +1144,16 @@
 
     let html = '';
     if (blocked.length === 0) {
-      html += '<div style="padding:0.5rem; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); border-radius:5px; color:#34d399;">✔ Los 30 pasos inter-bioma de Aethelgard están despejados.</div>';
+      const passMsg = passes.length > 0
+        ? `✔ Los ${passes.length} paso(s) inter-bioma del mundo activo están despejados.`
+        : '✔ Territorio sin pasos inter-bioma bloqueados.';
+      html += `<div style="padding:0.5rem; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); border-radius:5px; color:#34d399;">${passMsg}</div>`;
     } else {
       blocked.forEach(({ pass, reason }) => {
         const b1 = biomes[pass.from_biome];
         const b2 = biomes[pass.to_biome];
         html += `
-          <div onclick="focusCartographyPass('${esc(pass.id)}')" style="cursor:pointer; padding:0.48rem 0.6rem; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.38); border-left:3px solid #ef4444; border-radius:5px; transition:background 0.15s;" title="Clic para centrar en el mapa">
+          <div data-pass="${esc(pass.id)}" onclick="focusCartographyPass(this.getAttribute('data-pass'))" style="cursor:pointer; padding:0.48rem 0.6rem; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.38); border-left:3px solid #ef4444; border-radius:5px; transition:background 0.15s;" title="Clic para centrar en el mapa">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
               <strong style="color:#fca5a5;">⛔ ${esc(pass.name)}</strong>
               <span style="color:#94a3b8; font-size:0.68rem;">${Number(pass.distance_km || 0).toFixed(1)} km</span>
@@ -1149,7 +1172,7 @@
       const b1 = biomes[pass.from_biome];
       const b2 = biomes[pass.to_biome];
       html += `
-        <div onclick="focusCartographyPass('${esc(pass.id)}')" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:0.32rem 0.55rem; background:var(--bg-surface); border:1px solid var(--border-color); border-left:2px solid ${pass.pass_type === 'maritime_channel' ? '#38bdf8' : '#10b981'}; border-radius:4px;" title="Clic para enfocar esta ruta">
+        <div data-pass="${esc(pass.id)}" onclick="focusCartographyPass(this.getAttribute('data-pass'))" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:0.32rem 0.55rem; background:var(--bg-surface); border:1px solid var(--border-color); border-left:2px solid ${pass.pass_type === 'maritime_channel' ? '#38bdf8' : '#10b981'}; border-radius:4px;" title="Clic para enfocar esta ruta">
           <span style="color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:225px;">${pass.pass_type === 'maritime_channel' ? '⚓' : '🟢'} ${esc(pass.name)}</span>
           <span style="color:#94a3b8; font-size:0.67rem; flex-shrink:0;">${esc(b1 ? b1.id : pass.from_biome)}↔${esc(b2 ? b2.id : pass.to_biome)}</span>
         </div>`;
@@ -1322,11 +1345,11 @@
     // --- 8. MARCO CARTOGRÁFICO DE PANTALLA, ROSA DE LOS VIENTOS Y ESCALA DINÁMICA ---
     drawScreenSpaceAtlasFrame(ctx, theme, W, H);
 
-    // Actualizar lectura de zoom/coordenadas
+    // Actualizar lectura de zoom/coordenadas y conteo dinámico
     const readout = document.getElementById('carto-coords-readout');
     if (readout) {
       const zoomPct = Math.round(cartoZoom * 100);
-      readout.textContent = `X:${Math.round(cartoMouseWorld.x)} Y:${Math.round(cartoMouseWorld.y)} • Zoom ${zoomPct}% • ${cartoTheme === 'dark' ? 'Nocturno' : 'Pergamino'}`;
+      readout.textContent = `X:${Math.round(cartoMouseWorld.x)} Y:${Math.round(cartoMouseWorld.y)} • Zoom ${zoomPct}% • ${Object.keys(biomes).length} Biomas · ${passes.length} Pasos • ${cartoTheme === 'dark' ? 'Nocturno' : 'Pergamino'}`;
     }
 
     setupCartographyCanvasEvents(canvas);
@@ -1518,9 +1541,10 @@
 
   function drawLocationsLayer(ctx, theme, biomes, locations) {
     ctx.save();
-    const curLocId = getCurLocId() || 'plaza_valle';
+    const fallbackBiome = getDefaultBiomeId(biomes);
+    const curLocId = getCurLocId() || getDefaultLocId(locations);
     const curLocObj = locations.find(l => l.id === curLocId);
-    const playerBiomeId = curLocObj ? curLocObj.region : 'valle';
+    const playerBiomeId = curLocObj ? curLocObj.region : fallbackBiome;
 
     const focusedBiomeId =
       (hoveredCartoItem && hoveredCartoItem.type === 'biome' && hoveredCartoItem.id) ||
@@ -1811,14 +1835,20 @@
       ctx.lineWidth = 1;
       ctx.stroke();
 
+      const wd = getWD();
+      const bCnt = Object.keys(wd.spatial_biomes || {}).length;
+      const lCnt = (wd.locations || []).length;
+      const pCnt = (wd.plots || []).length;
+      const nCnt = (wd.npcs || []).length;
+      const atlasTitle = String(wd.world_name || 'ATLAS COGNITIVO').split('[')[0].trim().toUpperCase().slice(0, 28);
       ctx.fillStyle = theme.titleFill;
       ctx.font = '700 10.5px Cinzel, Georgia, serif';
       ctx.textAlign = 'center';
-      ctx.fillText('ORBIS AETHELGARDIS', W * 0.5, by + 13);
+      ctx.fillText(atlasTitle || 'ATLAS COGNITIVO', W * 0.5, by + 13);
 
       ctx.fillStyle = theme.titleSub;
-      ctx.font = '600 7.2px JetBrains Mono, monospace';
-      ctx.fillText('ATLAS COGNITIVO v40 • 20 BIOMAS • 162 SALAS • 205 NPCs', W * 0.5, by + 23.5);
+      ctx.font = '600 7.0px JetBrains Mono, monospace';
+      ctx.fillText(`ATLAS v2 • ${bCnt} BIOMAS • ${lCnt} SALAS • ${pCnt} SOLARES • ${nCnt} NPCs`, W * 0.5, by + 23.5);
     }
 
     ctx.restore();
@@ -2251,9 +2281,11 @@
     const btnTravel = document.getElementById('btn-carto-travel');
     if (!titleEl) return;
 
-    const esc = (s) => (typeof escapeHtmlUI === 'function' ? escapeHtmlUI(s) : String(s || ''));
-    let targetBiomeId = 'valle';
-    let locIdToTravel = 'plaza_valle';
+    const esc = (s) => (typeof escapeHtmlUI === 'function' ? escapeHtmlUI(s) : (typeof window._escHtml === 'function' ? window._escHtml(s) : String(s || '')));
+    const fallbackBiome = getDefaultBiomeId(biomes);
+    const fallbackLoc = getDefaultLocId(locations);
+    let targetBiomeId = fallbackBiome;
+    let locIdToTravel = fallbackLoc;
 
     const renderOccupantChips = (names) => {
       if (!names || names.length === 0) {
@@ -2263,9 +2295,9 @@
       occList.innerHTML = names.map(name => {
         const nObj = (getWD().npcs || []).find(n => n.name === name) || { name, role: 'Habitante' };
         return `<span style="display:inline-flex; align-items:center; gap:0.3rem; background:var(--bg-card); border:1px solid var(--border-color); padding:2px 7px; border-radius:4px; font-size:0.73rem; color:#fff;">
-          <a href="javascript:void(0)" onclick="openNPCBrainModal('${esc(name)}')" style="color:#38bdf8; text-decoration:none; font-weight:700;" title="Abrir Inspector Cerebral de ${esc(name)}">🧠 ${esc(name)}</a>
+          <a href="javascript:void(0)" data-npc="${esc(name)}" onclick="openNPCBrainModal(this.getAttribute('data-npc'))" style="color:#38bdf8; text-decoration:none; font-weight:700;" title="Abrir Inspector Cerebral de ${esc(name)}">🧠 ${esc(name)}</a>
           <span style="color:#94a3b8;">(${esc(nObj.role)})</span>
-          <a href="javascript:void(0)" onclick="selectWhisperTarget('${esc(name)}'); switchTab('chat-tab');" style="color:#fbbf24; text-decoration:none;" title="Hablar con ${esc(name)}">💬</a>
+          <a href="javascript:void(0)" data-npc="${esc(name)}" onclick="selectWhisperTarget(this.getAttribute('data-npc')); switchTab('chat-tab');" style="color:#fbbf24; text-decoration:none;" title="Hablar con ${esc(name)}">💬</a>
         </span>`;
       }).join('');
     };
@@ -2273,12 +2305,12 @@
     if (nodeRef.type === 'pass') {
       const p = passes.find(x => x.id === nodeRef.id);
       if (!p) return;
-      const b1 = biomes[p.from_biome] || biomes.valle;
-      const b2 = biomes[p.to_biome] || biomes.valle;
+      const b1 = biomes[p.from_biome] || biomes[fallbackBiome];
+      const b2 = biomes[p.to_biome] || biomes[fallbackBiome];
       const st = getPassWeatherState(p, biomesWeathers, transitById);
       targetBiomeId = b2.id;
       const destLocs = cartoLocationsByBiome[b2.id] || [];
-      locIdToTravel = destLocs[0] ? destLocs[0].id : 'plaza_valle';
+      locIdToTravel = destLocs[0] ? destLocs[0].id : fallbackLoc;
 
       titleEl.textContent = `${st.isBlocked ? '⛔' : '🛤️'} ${p.name}`;
       tagEl.className = `loc-tag ${st.isBlocked ? 'tag-private' : 'tag-public'}`;
@@ -2299,15 +2331,15 @@
       }
       tagEl.className = `loc-tag ${loc.space_type === 'public' ? 'tag-public' : (loc.space_type === 'commercial' ? 'tag-commercial' : 'tag-private')}`;
       tagEl.textContent = `${b.short_name || loc.region} • ${(loc.space_type || '').toUpperCase()}`;
-      descEl.textContent = loc.description || 'Ubicación detallada en Aethelgard.';
+      descEl.textContent = loc.description || 'Ubicación detallada del escenario activo.';
       renderOccupantChips(loc.occupants || []);
     } else {
-      const b = biomes[nodeRef.id] || biomes.valle;
+      const b = biomes[nodeRef.id] || biomes[fallbackBiome];
       if (!b) return;
       targetBiomeId = b.id;
       const locsInBiome = cartoLocationsByBiome[b.id] || locations.filter(l => l.region === b.id);
       const centralLoc = locsInBiome.find(l => l.space_type === 'public') || locsInBiome[0];
-      locIdToTravel = centralLoc ? centralLoc.id : 'plaza_valle';
+      locIdToTravel = centralLoc ? centralLoc.id : fallbackLoc;
 
       titleEl.textContent = `${b.icon} ${b.name}`;
       tagEl.className = 'loc-tag tag-public';

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="1180" height="650">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070d1a"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172033"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="emGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="draftGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="0.55" opacity="0.45"/>
+    </pattern>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+    .mono { font-family: Consolas, 'Fira Code', monospace; }
+    .title { font-size: 20px; font-weight: 700; fill: #f8fafc; }
+    .subtitle { font-size: 12.2px; fill: #94a3b8; }
+    .sec-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; }
+    .label { font-size: 11px; fill: #cbd5e1; }
+    .muted { font-size: 10px; fill: #94a3b8; }
+    .kpi { font-size: 16.5px; font-weight: 700; fill: #f8fafc; }
+  </style>
+
+  <rect width="1180" height="650" rx="14" fill="url(#bgGrad)"/>
+  <rect x="14" y="14" width="1152" height="622" rx="12" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="36" y="48" class="title">Fig. 3 · Évaluation en Direct à l'An 1225 (command-a) : Biographies G1/G2 et Dialogue</text>
+  <text x="36" y="70" class="subtitle">4/4 appels réussis (0 fallback · 75,5 tok/s) · 3/3 chroniques vérifiées (grounding = 1,00) · Neutralité causale §16.3 validée</text>
+
+  <!-- Panel A -->
+  <rect x="34" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="52" y="116" class="sec-title">Panneau A · Saut Lexical (TTR) et Compression des 4 Sondes de 1225</text>
+  <text x="52" y="135" class="muted">Gris = gabarit déterministe · Couleur = rédaction command-a vérifiée par Gate</text>
+  <text x="52" y="165" fill="#10b981" font-size="12" font-weight="700">Dialogue vif Aarón (G2)</text><text x="52" y="181" class="muted">3,30 s · record TTR</text><rect x="52" y="194" width="288.8" height="18" rx="4" fill="#10b981"/><text x="346.8" y="207" class="mono" font-size="11" font-weight="700" fill="#34d399">0,9024 (MAX)</text><text x="52" y="259" fill="#f59e0b" font-size="12" font-weight="700">Biographie Bruno ✝ (G1)</text><text x="52" y="275" class="muted">6 cit. · 5,18 s</text><rect x="52" y="283" width="89.9" height="12" rx="3" fill="#64748b"/><text x="147.9" y="293" class="mono" font-size="9.6" fill="#cbd5e1">base 0,2809</text><rect x="52" y="299" width="179.7" height="14" rx="3" fill="#f59e0b"/><text x="237.7" y="310" class="mono" font-size="10.2" font-weight="700" fill="#f59e0b">LLM 0,5615 (+99,9 %)</text><text x="52" y="353" fill="#38bdf8" font-size="12" font-weight="700">Biographie Aarón (G2)</text><text x="52" y="369" class="muted">4 cit. · 3,31 s</text><rect x="52" y="377" width="188.5" height="12" rx="3" fill="#64748b"/><text x="246.5" y="387" class="mono" font-size="9.6" fill="#cbd5e1">base 0,5891</text><rect x="52" y="393" width="210.2" height="14" rx="3" fill="#38bdf8"/><text x="268.2" y="404" class="mono" font-size="10.2" font-weight="700" fill="#38bdf8">LLM 0,6569 (+11,5 %)</text><text x="52" y="447" fill="#a855f7" font-size="12" font-weight="700">Chronique Globale 25 ans</text><text x="52" y="463" class="muted">18 cit. · 32,6→1,6 Ko</text><rect x="52" y="471" width="50.0" height="12" rx="3" fill="#64748b"/><text x="108.0" y="481" class="mono" font-size="9.6" fill="#cbd5e1">base 0,1564</text><rect x="52" y="487" width="195.6" height="14" rx="3" fill="#a855f7"/><text x="253.6" y="498" class="mono" font-size="10.2" font-weight="700" fill="#a855f7">LLM 0,6114 (+290,9 %)</text>
+  <rect x="52" y="544" width="508" height="56" rx="7" fill="#06281e" stroke="#10b981"/>
+  <text x="66" y="566" fill="#34d399" font-size="11.2" font-weight="700">Télémétrie command-a en CS-03 (19,09 s au total)</text>
+  <text x="66" y="586" class="mono" font-size="10" fill="#a7f3d0">4/4 succès · 1 302 jetons · 75,5 tok/s · 28 cit. [evt] · 0 hallucination</text>
+
+  <!-- Panel B: Founder vs Descendant Forensic Cards -->
+  <rect x="600" y="90" width="546" height="528" rx="10" fill="url(#cardGrad)" stroke="#334155" stroke-width="1.2"/>
+  <text x="618" y="116" class="sec-title">Panneau B · Contraste Biographique Forensique : Fondateur G1 vs. Descendant G2</text>
+
+  <!-- Bruno Card -->
+  <rect x="618" y="136" width="510" height="214" rx="8" fill="#1b140d" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="632" y="159" fill="#fbbf24" font-size="12.5" font-weight="700">G1 · Bruno ✝ (Famille Miller · Âge 73 · Décédé de vieillesse)</text>
+  <text x="632" y="180" class="mono" font-size="9.8" fill="#fde68a">Rôles §16.3 : acteur=6 · affecté=0 · témoin=1 · has_legacy=true · 6 cit. LLM</text>
+  <text x="632" y="203" class="label">• <tspan class="mono" fill="#38bdf8">[evt_105120_0011]</tspan> An 1203 : adopte Presse Bois-Fer par mentorat.</text>
+  <text x="632" y="223" class="label">• <tspan class="mono" fill="#38bdf8">[evt_175200_0021]</tspan> An 1205 : Rencontre Confédération-Ligue (sans attribution</text>
+  <text x="632" y="239" class="muted">  causale indue : le LLM précise « aucune participation directe spécifiée »).</text>
+  <text x="632" y="261" class="label">• An 1206 : adopte le Procédé de Tissage Filé Mécanique par mentorat.</text>
+  <text x="632" y="283" class="label">• Legs transmis à ses 3 descendants : Gervasio, Hal et Lia.</text>
+  <text x="632" y="314" class="mono" font-size="9.8" fill="#fbbf24">Note honnête : l'en-tête déterministe affichait « Métier : Non enregistré » post-mortem</text>
+  <text x="632" y="332" class="muted">(détail de gabarit dans deceased_npcs qui n'empêche pas 0 contradiction biog.).</text>
+
+  <!-- Aarón Card -->
+  <rect x="618" y="366" width="510" height="232" rx="8" fill="#06221c" stroke="#10b981" stroke-width="1.3"/>
+  <text x="632" y="389" fill="#34d399" font-size="12.5" font-weight="700">G2 · Aarón (Guilde Couturière · Âge 24 · Né en 1201)</text>
+  <text x="632" y="410" class="mono" font-size="9.8" fill="#a7f3d0">Rôles §16.3 : acteur=2 · affecté=0 · témoin_seul=2 · 4 cit. LLM · grounding=1,00</text>
+  <text x="632" y="433" class="label">• <tspan class="mono" fill="#38bdf8">[evt_035040_0003]</tspan> An 1201 : fils de Clotilde et Kaelen (Guilde Couturière).</text>
+  <text x="632" y="453" class="label">• <tspan class="mono" fill="#38bdf8">[evt_665760_0112]</tspan> An 1219 : variation vocationnelle autonome de Forgeron</text>
+  <text x="632" y="469" class="muted">  → Estimateur et Chef des Douanes selon la demande de travail générationnelle.</text>
+  <text x="632" y="491" class="label">• <tspan class="mono" fill="#38bdf8">[evt_385440_0050 / 595680_0095]</tspan> Témoin de 2 décès (1211/1217) :</text>
+  <text x="632" y="507" class="muted">  biographie confirme « aucun impact direct » → neutralité §16.3 intacte.</text>
+  <rect x="632" y="522" width="482" height="62" rx="6" fill="#041512" stroke="#10b981" stroke-width="0.9"/>
+  <text x="644" y="541" class="label" font-size="10.2" fill="#ecfdf5">« De ma famille j'ai hérité la trempe pour coudre des toiles [...] et dans mon</text>
+  <text x="644" y="557" class="label" font-size="10.2" fill="#ecfdf5">métier nous apprécions les nouveaux alliages Eau-Fer pour renforcer les coutures. »</text>
+  <text x="644" y="574" class="mono" font-size="9.4" fill="#34d399">FACS + TTR 0,9024 · Mémoire familiale + technologie émergente de 1215</text>
+</svg>

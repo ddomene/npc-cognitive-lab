@@ -1,0 +1,22 @@
+[
+  {
+    "id": "solar_microrred",
+    "name": "Solar de Microrred Solar Comunitaria",
+    "region": "parque_industrial",
+    "cost_silver": 120.0,
+    "description": "Instalación de almacenamiento y generación limpia.",
+    "area_m2": 120,
+    "required_wood": 35,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_incubadora",
+    "name": "Solar de Incubadora Pública",
+    "region": "campus_cientifico",
+    "cost_silver": 100.0,
+    "description": "Espacio para transferir prototipos universitarios a industria.",
+    "area_m2": 120,
+    "required_wood": 35,
+    "required_stone": 45
+  }
+]

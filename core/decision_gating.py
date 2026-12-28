@@ -51,10 +51,11 @@ class FastDecisionGate:
         npc_name = npc_profile.get("name", "NPC")
         role_low = npc_profile.get("role", "").lower()
 
-        # 1. COMPROBACIÓN MORAL Y LÍMITES ÉTICOS (Sistema 1 Instantáneo)
-        is_moral_offense = any(w in msg_low for w in [
-            "puta", "prostituta", "cuanto cobras", "te compro", "ven a mi cama",
-            "follar", "lupanar", "desnudate", "tocarte", "acuéstate conmigo"
+        # 1. COMPROBACIÓN MORAL Y LÍMITES ÉTICOS (Sistema 1 Instantáneo, con límites de palabra para evitar falsos positivos como 'disputas'/'reputación'/'computadora')
+        is_moral_offense = any(re.search(pat, msg_low) for pat in [
+            r"\bputas?\b", r"\bprostitutas?\b", r"\bcu[aá]nto\s+cobras\b", r"\bte\s+compro\b",
+            r"\bven\s+a\s+mi\s+cama\b", r"\bfollar\b", r"\blupanar\b", r"\bdesn[uú]date\b",
+            r"\btocarte\b", r"\bacu[eé]state\s+conmigo\b",
         ])
         if is_moral_offense:
             t_elapsed = (time.perf_counter() - t0) * 1000.0
@@ -65,8 +66,9 @@ class FastDecisionGate:
                 stage = "cierra su abanico de golpe con un chasquido seco y te clava una mirada de absoluto desprecio"
                 speech = "Equivocáis el lugar y la persona, forastero. Mi dignidad no tiene precio ni vuestra insolencia cabida en esta casa."
             elif any(k in role_low for k in ("guardia", "sargento", "rondador", "centinela")):
+                w_label = location_context.get("world_name") or "Aethelgard"
                 stage = "golpea los adoquines con el asta de su lanza y adelanta un paso con semblante inflexible"
-                speech = "Modera esa lengua de inmediato, forastero. En Aethelgard las faltas de respeto se zanjan en el calabozo de la plaza."
+                speech = f"Modera esa lengua de inmediato, forastero. En {w_label} las faltas de respeto se zanjan ante la autoridad."
             else:
                 stage = "detiene en seco su labor, frunce el ceño con severidad y te planta cara sin retroceder"
                 speech = "Mide tus palabras, forastero. Aquí se trata a la gente con honradez y respeto; no toleraré semejante insolencia en mi presencia."
@@ -141,16 +143,18 @@ class FastDecisionGate:
                     reasoning=f"Bloqueo comercial determinista por reputación {policy.tier} (trust={policy.trust_score}).",
                     trust_tier=policy.tier,
                 )
+            cur_sym = location_context.get("currency_symbol") or "MP"
+            cur_name = location_context.get("currency_name") or "Monedas de Plata"
             offers = []
             for sk in cortex.skill_library.skills.values():
                 eff_p = round(max(1.0, sk.market_value_silver * policy.price_multiplier), 1)
                 origin = f" (aprendido de '{sk.source_origin}')" if sk.source_origin and "libro" in sk.source_origin.lower() or (sk.source_origin and "tratado" in sk.source_origin.lower()) else ""
-                offers.append(f"{sk.produced_item_name} a {eff_p:g} MP{origin}")
+                offers.append(f"{sk.produced_item_name} a {eff_p:g} {cur_sym}{origin}")
             note_rel = ""
             if policy.tier == "TRUSTED_BENEFACTOR":
                 note_rel = " Como muestra de gratitud por tu ayuda, te aplico un 20% de descuento."
             elif policy.tier == "SUSPICIOUS":
-                note_rel = " Eso sí: por los avisos que corren, inspeccionaré cada moneda de plata antes de entregar nada (+30% de caución)."
+                note_rel = f" Eso sí: por los avisos que corren, inspeccionaré cada pago en {cur_name} antes de entregar nada (+30% de caución)."
             speech = f"Hoy puedo ofrecerte: {'; '.join(offers[:5])}.{note_rel}"
             return GatingDecision(
                 verdict="QUERY_COMMERCIAL_OFFER",
@@ -163,15 +167,43 @@ class FastDecisionGate:
             )
 
         # 3. COMPROBACIÓN DE HABILIDADES PROCEDIMENTALES EN LA BIBLIOTECA (Skill Library)
-        # Solo dispara cuando el usuario pide elaborar, preparar o servir algo de forma explícita
-        is_order_or_action = any(a in msg_low for a in [
-            "ponme", "prepara", "prepárame", "hazme", "cocina", "quiero", "sírveme", "sirveme",
-            "dame", "elabora", "destila", "forja", "hornea", "comer", "almuerzo", "cena",
-            "plato", "guiso", "estofado", "bocadillo", "elixir", "ungüento", "comprar", "vende", "véndeme"
-        ])
+        # Separar intención comercial general (para bloqueo por estafa) de encargo imperativo explícito de ejecución.
+        is_trade_intent = bool(re.search(
+            r"\b(comprar|comprarte|vender|vende|véndeme|vendeme|ponme|sírveme|sirveme|"
+            r"prepara|prepárame|preparame|hazme|elabora|destila|forja|hornea|jarras?)\b",
+            msg_low,
+        ))
+
+        is_open_reflective_prompt = bool(re.search(
+            r"\b(cuéntame|cuentame|balance|resumen|opinas|opinión|opinion|recuerdas|"
+            r"cómo ha ido|como ha ido|cómo fue|como fue|qué tal|que tal|hablemos|"
+            r"explícame|explicame|explica|por qué|por que|asamblea|estación|estacion|"
+            r"arancel|pagarés|pagares|confidencia|secreto)\b",
+            msg_low,
+        ))
+        has_question_mark = ("?" in msg_low or "¿" in msg_low)
+        is_direct_question_order = bool(re.search(
+            r"¿?\s*(?:me\s+)?(pones|preparas|haces|sirves|vendes|forjas|horneas|destilas)\b",
+            msg_low,
+        ))
+
+        is_imperative_skill_order = bool(re.search(
+            r"\b(ponme|prepara|prepárame|preparame|hazme|cocina|cocíname|cociname|"
+            r"sírveme|sirveme|elabora|destila|forja|fórjame|forjame|hornea|hornéame|horneame|"
+            r"véndeme|vendeme|encargo|encárgame|encargame)\b"
+            r"|\bquiero\s+(?:un|una|unos|unas|pedir|encargar|comprar|tomar|beber|comer)\b"
+            r"|\bdame\s+(?:un|una|unos|unas|dos|tres)\b",
+            msg_low,
+        )) or is_direct_question_order
+
+        is_order_or_action = (
+            is_imperative_skill_order
+            and not is_open_reflective_prompt
+            and (not has_question_mark or is_direct_question_order)
+        )
 
         # 2.9. Barrera comercial hermética por fraude/embargo previo (0 tokens, sin depender de SkillLibrary)
-        if (is_offer_query or is_order_or_action) and not is_factual_query and not policy.allow_trade:
+        if (is_offer_query or is_order_or_action or is_trade_intent) and not is_factual_query and not policy.allow_trade:
             t_elapsed = (time.perf_counter() - t0) * 1000.0
             return GatingDecision(
                 verdict="BLOCK_COMMERCIAL_DISTRUST",
@@ -260,9 +292,11 @@ class FastDecisionGate:
                 if can_run:
                     skill.execute_procedural_task(executor_name=npc_name)
                     effective_price = round(max(1.0, skill.market_value_silver * policy.price_multiplier), 2)
+                    cur_sym = location_context.get("currency_symbol") or "MP"
+                    cur_name = location_context.get("currency_name") or "Monedas de Plata"
                     if hasattr(cortex, "record_event"):
                         cortex.record_event(
-                            event_text=f"Ejecutó la habilidad '{skill.name}' a petición de {interlocutor_name} por {effective_price:g} Monedas de Plata (política {policy.tier}).",
+                            event_text=f"Ejecutó la habilidad '{skill.name}' a petición de {interlocutor_name} por {effective_price:g} {cur_name} (política {policy.tier}).",
                             tick=location_context.get("tick", 0),
                             importance=0.70,
                             valence=+0.4 if policy.trust_score >= 0 else -0.1
@@ -272,17 +306,17 @@ class FastDecisionGate:
                         stage = f"sonríe con genuina gratitud al reconocerte y prepara con esmero '{skill.name}'"
                         speech = (
                             f"Marchando ese {skill.produced_item_name}, {interlocutor_name}. No olvido la ayuda que me prestaste: "
-                            f"te lo dejo con rebaja de gratitud en {effective_price:g} Monedas de Plata (en vez de {skill.market_value_silver:g} MP)."
+                            f"te lo dejo con rebaja de gratitud en {effective_price:g} {cur_name} (en vez de {skill.market_value_silver:g} {cur_sym})."
                         )
                     elif policy.tier == "SUSPICIOUS":
                         stage = f"prepara '{skill.name}' sin quitarte ojo y coloca la balanza de contraste sobre el mostrador"
                         speech = (
-                            f"Aquí tienes tu {skill.produced_item_name}, pero antes de entregártelo comprobaré una a una tus monedas de plata "
-                            f"por los avisos que circulan. Son {effective_price:g} Monedas de Plata por adelantado."
+                            f"Aquí tienes tu {skill.produced_item_name}, pero antes de entregártelo comprobaré con rigor tu pago "
+                            f"por los avisos que circulan. Son {effective_price:g} {cur_name} por adelantado."
                         )
                     else:
                         stage = f"limpia con presteza sus útiles, reúne los materiales y ejecuta con destreza '{skill.name}'"
-                        speech = f"Marchando ese {skill.produced_item_name}. Elaborado siguiendo el método tradicional; son {effective_price:g} Monedas de Plata."
+                        speech = f"Marchando ese {skill.produced_item_name}. Elaborado siguiendo el método tradicional; son {effective_price:g} {cur_name}."
 
                     return GatingDecision(
                         verdict="EXECUTE_PROCEDURAL_SKILL",
@@ -297,19 +331,23 @@ class FastDecisionGate:
                         trust_tier=policy.tier,
                     )
                 else:
-                    stage = "comprueba sus útiles y el entorno antes de negar con la cabeza explicando qué falta"
-                    speech = f"Me gustaría prepararte {skill.name}, pero ahora mismo falta: {', '.join(missing)}."
-                    return GatingDecision(
-                        verdict="EXECUTE_PROCEDURAL_SKILL",
-                        confidence=0.90,
-                        latency_ms=round(t_elapsed, 2),
-                        matched_skill=skill,
-                        preconditions_met=False,
-                        missing_requirements=missing,
-                        direct_speech=speech,
-                        stage_direction=f"({stage})",
-                        reasoning="Fallo causal de precondiciones físicas para la habilidad procedimental."
-                    )
+                    # Si la habilidad fue aprendida por difusión social (`maestro:*`) y faltan útiles físicos,
+                    # no interceptar a 0 tokens con error de inventario: escalar a Sistema 2 para respuesta natural de rol.
+                    is_socially_diffused = (skill.source_origin or "").lower().startswith("maestro:")
+                    if not is_socially_diffused:
+                        stage = "comprueba sus útiles y el entorno antes de negar con la cabeza explicando qué falta"
+                        speech = f"Me gustaría prepararte {skill.name}, pero ahora mismo falta: {', '.join(missing)}."
+                        return GatingDecision(
+                            verdict="EXECUTE_PROCEDURAL_SKILL",
+                            confidence=0.90,
+                            latency_ms=round(t_elapsed, 2),
+                            matched_skill=skill,
+                            preconditions_met=False,
+                            missing_requirements=missing,
+                            direct_speech=speech,
+                            stage_direction=f"({stage})",
+                            reasoning="Fallo causal de precondiciones físicas para la habilidad procedimental."
+                        )
 
         # 4. CASOS DONDE SE DEBE ELEVAR A SISTEMA 2 (Deliberativo / LLM)
         # Charlas complejas, filosofía, galantería de salón, dilemas políticos o de rol

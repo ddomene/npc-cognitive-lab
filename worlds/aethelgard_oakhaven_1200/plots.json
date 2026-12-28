@@ -1,0 +1,802 @@
+[
+  {
+    "id": "solar_valle_01",
+    "name": "Parcela Este de la Plaza Mayor",
+    "region": "valle",
+    "area_m2": 45,
+    "required_wood": 50,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_valle_02",
+    "name": "Ribera Molinera del Valle",
+    "region": "valle",
+    "area_m2": 70,
+    "required_wood": 80,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_valle_03",
+    "name": "Linde del Huerto Comunal",
+    "region": "valle",
+    "area_m2": 40,
+    "required_wood": 40,
+    "required_stone": 25
+  },
+  {
+    "id": "solar_valle_04",
+    "name": "Callejón de los Artesanos",
+    "region": "valle",
+    "area_m2": 55,
+    "required_wood": 60,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_valle_05",
+    "name": "Explanada del Templo del Alba",
+    "region": "valle",
+    "area_m2": 90,
+    "required_wood": 90,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_valle_06",
+    "name": "Colina de los Laureles",
+    "region": "valle",
+    "area_m2": 65,
+    "required_wood": 70,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_valle_07",
+    "name": "Paso del Puente de Piedra del Valle",
+    "region": "valle",
+    "area_m2": 50,
+    "required_wood": 45,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_valle_08",
+    "name": "Recinto de la Tahona Vieja",
+    "region": "valle",
+    "area_m2": 60,
+    "required_wood": 65,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_valle_09",
+    "name": "Cruce de Caminos de Oakhaven",
+    "region": "valle",
+    "area_m2": 80,
+    "required_wood": 75,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_cantera_01",
+    "name": "Corte del Bloque Maestro",
+    "region": "cantera",
+    "area_m2": 60,
+    "required_wood": 45,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_cantera_02",
+    "name": "Rampa de Vagonetas de Peña Gris",
+    "region": "cantera",
+    "area_m2": 75,
+    "required_wood": 60,
+    "required_stone": 90
+  },
+  {
+    "id": "solar_cantera_03",
+    "name": "Terraza de Sillería Alta",
+    "region": "cantera",
+    "area_m2": 50,
+    "required_wood": 40,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_cantera_04",
+    "name": "Campamento de Canteros del Risco",
+    "region": "cantera",
+    "area_m2": 85,
+    "required_wood": 70,
+    "required_stone": 95
+  },
+  {
+    "id": "solar_cantera_05",
+    "name": "Bocamina del Carbón Profundo",
+    "region": "cantera",
+    "area_m2": 95,
+    "required_wood": 80,
+    "required_stone": 110
+  },
+  {
+    "id": "solar_cantera_06",
+    "name": "Cobertizo de Cuñas y Mazas",
+    "region": "cantera",
+    "area_m2": 40,
+    "required_wood": 35,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_cantera_07",
+    "name": "Explanada de los Hornos de Cal",
+    "region": "cantera",
+    "area_m2": 70,
+    "required_wood": 55,
+    "required_stone": 85
+  },
+  {
+    "id": "solar_cantera_08",
+    "name": "Abrigo Rocoso de la Galería Cuatro",
+    "region": "cantera",
+    "area_m2": 65,
+    "required_wood": 50,
+    "required_stone": 75
+  },
+  {
+    "id": "solar_granja_01",
+    "name": "Bancal Soleado del Trigo Dorado",
+    "region": "granja",
+    "area_m2": 80,
+    "required_wood": 85,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_granja_02",
+    "name": "Cresta del Molino de Viento",
+    "region": "granja",
+    "area_m2": 70,
+    "required_wood": 75,
+    "required_stone": 55
+  },
+  {
+    "id": "solar_granja_03",
+    "name": "Huerto de Legumbres Altas",
+    "region": "granja",
+    "area_m2": 50,
+    "required_wood": 50,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_granja_04",
+    "name": "Pradera de Trébol de los Establos",
+    "region": "granja",
+    "area_m2": 90,
+    "required_wood": 95,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_granja_05",
+    "name": "Cañada de Pastoreo de Cabras",
+    "region": "granja",
+    "area_m2": 65,
+    "required_wood": 60,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_granja_06",
+    "name": "Lagar del Viñedo de la Solana",
+    "region": "granja",
+    "area_m2": 75,
+    "required_wood": 80,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_granja_07",
+    "name": "Silo Comunal de Centeno",
+    "region": "granja",
+    "area_m2": 60,
+    "required_wood": 70,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_granja_08",
+    "name": "Arroyo del Abrevadero Viejo",
+    "region": "granja",
+    "area_m2": 45,
+    "required_wood": 45,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_granja_09",
+    "name": "Loma del Espantapájaros Mayor",
+    "region": "granja",
+    "area_m2": 55,
+    "required_wood": 55,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_bosque_01",
+    "name": "Claro del Tejo Centenario",
+    "region": "bosque",
+    "area_m2": 60,
+    "required_wood": 80,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_bosque_02",
+    "name": "Riberas del Aserradero Hidráulico",
+    "region": "bosque",
+    "area_m2": 85,
+    "required_wood": 95,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_bosque_03",
+    "name": "Campamento Maderero de Sombraverde",
+    "region": "bosque",
+    "area_m2": 70,
+    "required_wood": 85,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_bosque_04",
+    "name": "Rincón de los Apiarios Silvestres",
+    "region": "bosque",
+    "area_m2": 45,
+    "required_wood": 50,
+    "required_stone": 25
+  },
+  {
+    "id": "solar_bosque_05",
+    "name": "Refugio del Trampero en la Espesura",
+    "region": "bosque",
+    "area_m2": 50,
+    "required_wood": 60,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_bosque_06",
+    "name": "Senda de los Sauces Viejos",
+    "region": "bosque",
+    "area_m2": 65,
+    "required_wood": 75,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_bosque_07",
+    "name": "Borde del Bosque y Pradera",
+    "region": "bosque",
+    "area_m2": 75,
+    "required_wood": 80,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_bosque_08",
+    "name": "Claro de la Torre de los Astros",
+    "region": "bosque",
+    "area_m2": 90,
+    "required_wood": 90,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_lago_01",
+    "name": "Embarcadero de los Lirios de Agua",
+    "region": "lago",
+    "area_m2": 55,
+    "required_wood": 65,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_lago_02",
+    "name": "Secadero de Redes de Lago Espejo",
+    "region": "lago",
+    "area_m2": 60,
+    "required_wood": 70,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_lago_03",
+    "name": "Palafito de la Bahía de los Juncos",
+    "region": "lago",
+    "area_m2": 70,
+    "required_wood": 80,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_lago_04",
+    "name": "Varadero de Barcas Fluviales",
+    "region": "lago",
+    "area_m2": 65,
+    "required_wood": 75,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_lago_05",
+    "name": "Isleta de las Anguilas Plateadas",
+    "region": "lago",
+    "area_m2": 50,
+    "required_wood": 55,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_lago_06",
+    "name": "Orilla de las Garzas Cenicientas",
+    "region": "lago",
+    "area_m2": 45,
+    "required_wood": 50,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_lago_07",
+    "name": "Paso del Vado de Agua Dulce",
+    "region": "lago",
+    "area_m2": 80,
+    "required_wood": 85,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_lago_08",
+    "name": "Cobertizo de Nasas y Salazones",
+    "region": "lago",
+    "area_m2": 40,
+    "required_wood": 45,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_costa_01",
+    "name": "Dársena de Carga y Descarga de Bahiagris",
+    "region": "costa",
+    "area_m2": 60,
+    "required_wood": 60,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_costa_02",
+    "name": "Paseo de la Escollera Sur",
+    "region": "costa",
+    "area_m2": 50,
+    "required_wood": 55,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_costa_03",
+    "name": "Almacén Fiscal Abandonado",
+    "region": "costa",
+    "area_m2": 110,
+    "required_wood": 100,
+    "required_stone": 90
+  },
+  {
+    "id": "solar_costa_04",
+    "name": "Rincón de los Toneleros de Ribera",
+    "region": "costa",
+    "area_m2": 45,
+    "required_wood": 50,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_costa_05",
+    "name": "Muelle de Salazones y Pescado Seco",
+    "region": "costa",
+    "area_m2": 75,
+    "required_wood": 70,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_costa_06",
+    "name": "Plaza de los Velámenes y Aparejos",
+    "region": "costa",
+    "area_m2": 65,
+    "required_wood": 65,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_costa_07",
+    "name": "Astillero de Goletas Costeras",
+    "region": "costa",
+    "area_m2": 90,
+    "required_wood": 95,
+    "required_stone": 75
+  },
+  {
+    "id": "solar_costa_08",
+    "name": "Explanada del Bastión del Puerto",
+    "region": "costa",
+    "area_m2": 80,
+    "required_wood": 75,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_costa_09",
+    "name": "Callejón de los Comerciantes de Ultramar",
+    "region": "costa",
+    "area_m2": 70,
+    "required_wood": 65,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_montana_01",
+    "name": "Rampa del Glaciar Sur de Vientofrío",
+    "region": "montana",
+    "area_m2": 55,
+    "required_wood": 50,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_montana_02",
+    "name": "Cornisa del Viento Aullador",
+    "region": "montana",
+    "area_m2": 70,
+    "required_wood": 65,
+    "required_stone": 75
+  },
+  {
+    "id": "solar_montana_03",
+    "name": "Meseta de la Atalaya Helada",
+    "region": "montana",
+    "area_m2": 85,
+    "required_wood": 75,
+    "required_stone": 90
+  },
+  {
+    "id": "solar_montana_04",
+    "name": "Refugio de Cazadores de Aludes",
+    "region": "montana",
+    "area_m2": 50,
+    "required_wood": 45,
+    "required_stone": 55
+  },
+  {
+    "id": "solar_montana_05",
+    "name": "Entrada a la Caverna del Hielo Eterno",
+    "region": "montana",
+    "area_m2": 65,
+    "required_wood": 55,
+    "required_stone": 70
+  },
+  {
+    "id": "solar_montana_06",
+    "name": "Morrena de Rocas Azules",
+    "region": "montana",
+    "area_m2": 60,
+    "required_wood": 50,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_montana_07",
+    "name": "Paso del Collado de los Ventisqueros",
+    "region": "montana",
+    "area_m2": 75,
+    "required_wood": 65,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_montana_08",
+    "name": "Taller de Trineos de Altura",
+    "region": "montana",
+    "area_m2": 45,
+    "required_wood": 50,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_pantano_01",
+    "name": "Islote de Sauces Llorones",
+    "region": "pantano",
+    "area_m2": 40,
+    "required_wood": 45,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_pantano_02",
+    "name": "Muelle de Extracción de Turba",
+    "region": "pantano",
+    "area_m2": 65,
+    "required_wood": 70,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_pantano_03",
+    "name": "Plataforma Elevada sobre Marisma",
+    "region": "pantano",
+    "area_m2": 55,
+    "required_wood": 60,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_pantano_04",
+    "name": "Choza del Alquimista de los Brebajes",
+    "region": "pantano",
+    "area_m2": 50,
+    "required_wood": 55,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_pantano_05",
+    "name": "Vado de los Fuegos Fatuos",
+    "region": "pantano",
+    "area_m2": 70,
+    "required_wood": 65,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_pantano_06",
+    "name": "Horno de Carbón de Turbera",
+    "region": "pantano",
+    "area_m2": 60,
+    "required_wood": 55,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_pantano_07",
+    "name": "Embarcadero de Chalupas de Ciénaga",
+    "region": "pantano",
+    "area_m2": 45,
+    "required_wood": 50,
+    "required_stone": 30
+  },
+  {
+    "id": "solar_pantano_08",
+    "name": "Claro de la Niebla Eterna",
+    "region": "pantano",
+    "area_m2": 80,
+    "required_wood": 80,
+    "required_stone": 55
+  },
+  {
+    "id": "solar_desierto_01",
+    "name": "Duna del Horno de Sílice",
+    "region": "desierto",
+    "area_m2": 50,
+    "required_wood": 40,
+    "required_stone": 55
+  },
+  {
+    "id": "solar_desierto_02",
+    "name": "Acequia de Palmeras del Oasis Dorado",
+    "region": "desierto",
+    "area_m2": 80,
+    "required_wood": 60,
+    "required_stone": 70
+  },
+  {
+    "id": "solar_desierto_03",
+    "name": "Patio del Zoco de las Especias",
+    "region": "desierto",
+    "area_m2": 70,
+    "required_wood": 55,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_desierto_04",
+    "name": "Taller de Sopladores de Vidrio",
+    "region": "desierto",
+    "area_m2": 60,
+    "required_wood": 50,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_desierto_05",
+    "name": "Puesto de Caravanas y Camellos",
+    "region": "desierto",
+    "area_m2": 90,
+    "required_wood": 70,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_desierto_06",
+    "name": "Borde del Cenote de Agua Fresca",
+    "region": "desierto",
+    "area_m2": 75,
+    "required_wood": 65,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_desierto_07",
+    "name": "Mirador de las Arenas Cantarinas",
+    "region": "desierto",
+    "area_m2": 65,
+    "required_wood": 50,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_desierto_08",
+    "name": "Almacén de Tinajas de Terracota",
+    "region": "desierto",
+    "area_m2": 45,
+    "required_wood": 40,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_volcan_01",
+    "name": "Falla de la Escoria y Basalto",
+    "region": "volcan",
+    "area_m2": 90,
+    "required_wood": 70,
+    "required_stone": 95
+  },
+  {
+    "id": "solar_volcan_02",
+    "name": "Plaza de la Gran Fundición de Hierro",
+    "region": "volcan",
+    "area_m2": 100,
+    "required_wood": 85,
+    "required_stone": 105
+  },
+  {
+    "id": "solar_volcan_03",
+    "name": "Terraza de las Termas de Azufre",
+    "region": "volcan",
+    "area_m2": 65,
+    "required_wood": 55,
+    "required_stone": 75
+  },
+  {
+    "id": "solar_volcan_04",
+    "name": "Fragüería Pesada del Yunque Volcánico",
+    "region": "volcan",
+    "area_m2": 80,
+    "required_wood": 70,
+    "required_stone": 90
+  },
+  {
+    "id": "solar_volcan_05",
+    "name": "Canal de Lava Petrificada",
+    "region": "volcan",
+    "area_m2": 70,
+    "required_wood": 60,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_volcan_06",
+    "name": "Mirador de la Fumarola Mayor",
+    "region": "volcan",
+    "area_m2": 60,
+    "required_wood": 50,
+    "required_stone": 70
+  },
+  {
+    "id": "solar_volcan_07",
+    "name": "Almacén de Bloques de Obsidiana",
+    "region": "volcan",
+    "area_m2": 75,
+    "required_wood": 65,
+    "required_stone": 85
+  },
+  {
+    "id": "solar_volcan_08",
+    "name": "Cobertizo de Calderería y Fuelle",
+    "region": "volcan",
+    "area_m2": 55,
+    "required_wood": 50,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_subt_01",
+    "name": "Terraza de las Amatistas Abisales",
+    "region": "subterraneo",
+    "area_m2": 65,
+    "required_wood": 55,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_subt_02",
+    "name": "Claro de Esporas Bioluminiscentes",
+    "region": "subterraneo",
+    "area_m2": 55,
+    "required_wood": 50,
+    "required_stone": 65
+  },
+  {
+    "id": "solar_subt_03",
+    "name": "Dintel Ciclópeo del Río Subterráneo",
+    "region": "subterraneo",
+    "area_m2": 85,
+    "required_wood": 75,
+    "required_stone": 95
+  },
+  {
+    "id": "solar_subt_04",
+    "name": "Galería de Cuarzos Resonantes",
+    "region": "subterraneo",
+    "area_m2": 70,
+    "required_wood": 60,
+    "required_stone": 85
+  },
+  {
+    "id": "solar_subt_05",
+    "name": "Campamento de Mineros de la Oscuridad",
+    "region": "subterraneo",
+    "area_m2": 75,
+    "required_wood": 65,
+    "required_stone": 80
+  },
+  {
+    "id": "solar_subt_06",
+    "name": "Cripta de las Estalactitas Gemelas",
+    "region": "subterraneo",
+    "area_m2": 60,
+    "required_wood": 50,
+    "required_stone": 70
+  },
+  {
+    "id": "solar_subt_07",
+    "name": "Embarcadero de Barcazas de la Gruta",
+    "region": "subterraneo",
+    "area_m2": 80,
+    "required_wood": 70,
+    "required_stone": 90
+  },
+  {
+    "id": "solar_subt_08",
+    "name": "Nicho del Eco sin Fin",
+    "region": "subterraneo",
+    "area_m2": 50,
+    "required_wood": 45,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_isla_01",
+    "name": "Cala de las Caracolas y Nácar",
+    "region": "isla",
+    "area_m2": 60,
+    "required_wood": 55,
+    "required_stone": 50
+  },
+  {
+    "id": "solar_isla_02",
+    "name": "Punta del Arrecife de Coral Turquesa",
+    "region": "isla",
+    "area_m2": 75,
+    "required_wood": 70,
+    "required_stone": 60
+  },
+  {
+    "id": "solar_isla_03",
+    "name": "Plataforma del Faro de Ultramar",
+    "region": "isla",
+    "area_m2": 85,
+    "required_wood": 80,
+    "required_stone": 75
+  },
+  {
+    "id": "solar_isla_04",
+    "name": "Playa del Madero Naufragado",
+    "region": "isla",
+    "area_m2": 65,
+    "required_wood": 65,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_isla_05",
+    "name": "Refugio Marino del Buceador",
+    "region": "isla",
+    "area_m2": 50,
+    "required_wood": 50,
+    "required_stone": 40
+  },
+  {
+    "id": "solar_isla_06",
+    "name": "Bancal de Palmeras Cocoteras",
+    "region": "isla",
+    "area_m2": 70,
+    "required_wood": 60,
+    "required_stone": 45
+  },
+  {
+    "id": "solar_isla_07",
+    "name": "Varadero de Canoas Costeras",
+    "region": "isla",
+    "area_m2": 55,
+    "required_wood": 55,
+    "required_stone": 35
+  },
+  {
+    "id": "solar_isla_08",
+    "name": "Cala Escondida de los Piratas del Sur",
+    "region": "isla",
+    "area_m2": 90,
+    "required_wood": 85,
+    "required_stone": 70
+  },
+  {
+    "id": "solar_isla_09",
+    "name": "Mirador del Horizonte sin Fin",
+    "region": "isla",
+    "area_m2": 80,
+    "required_wood": 75,
+    "required_stone": 65
+  }
+]

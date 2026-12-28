@@ -11,15 +11,24 @@ from typing import Dict, Any, Optional
 def _hash_seed(text: str) -> int:
     return int(hashlib.md5(text.encode('utf-8')).hexdigest()[:8], 16)
 
+
+def _safe_svg_token(prefix: str, seed: int) -> str:
+    """Genera identificadores SVG estrictamente alfanuméricos para impedir inyección XML/XSS."""
+    return f"{prefix}_{int(seed) & 0xFFFFFFFF:08x}"
+
+
 def generate_npc_avatar_svg(npc: Dict[str, Any], size: int = 64) -> str:
     """Genera un avatar SVG de alta fidelidad para cualquier NPC según sexo, edad, oficio y clan."""
-    name = npc.get("name", "Habitante")
-    gender = npc.get("gender", "Masculino").capitalize()
+    name = str(npc.get("name", "Habitante"))
+    size = max(16, min(512, int(size)))
+    gender = str(npc.get("gender", "Masculino")).capitalize()
     age = int(npc.get("age", 35))
-    role = npc.get("role", "Habitante").lower()
-    family = npc.get("family", "Gremio Libre")
+    role = str(npc.get("role", "Habitante")).lower()
+    family = str(npc.get("family", "Gremio Libre"))
     
     seed = _hash_seed(name)
+    grad_id = _safe_svg_token("grad", seed)
+    clip_id = _safe_svg_token("clip", seed)
     
     # 1. Paleta de piel según bioma/edad/oficio
     skin_tones = ["#f8d5b8", "#f3c7a3", "#e0b08a", "#d49a70", "#c68656"]
@@ -90,16 +99,16 @@ def generate_npc_avatar_svg(npc: Dict[str, Any], size: int = 64) -> str:
     # Base circular de fondo con degradado
     elements.append(f'''
       <defs>
-        <radialGradient id="grad_{name}_{seed}" cx="50%" cy="40%" r="60%">
+        <radialGradient id="{grad_id}" cx="50%" cy="40%" r="60%">
           <stop offset="0%" stop-color="{bg_start}" stop-opacity="0.8"/>
           <stop offset="100%" stop-color="{bg_end}" stop-opacity="1"/>
         </radialGradient>
-        <clipPath id="clip_{name}_{seed}">
+        <clipPath id="{clip_id}">
           <circle cx="50" cy="50" r="46"/>
         </clipPath>
       </defs>
-      <circle cx="50" cy="50" r="48" fill="url(#grad_{name}_{seed})" stroke="{tunic_dark}" stroke-width="2.5"/>
-      <g clip-path="url(#clip_{name}_{seed})">
+      <circle cx="50" cy="50" r="48" fill="url(#{grad_id})" stroke="{tunic_dark}" stroke-width="2.5"/>
+      <g clip-path="url(#{clip_id})">
     ''')
 
     # Cuerpo / Hombros y Ropa
@@ -136,31 +145,6 @@ def generate_npc_avatar_svg(npc: Dict[str, Any], size: int = 64) -> str:
           <circle cx="79" cy="75" r="3.5" fill="#fef08a"/>
           <circle cx="79" cy="75" r="9" fill="#fbbf24" opacity="0.35"/>
           <line x1="79" y1="68" x2="79" y2="62" stroke="#d97706" stroke-width="1.5"/>
-        ''')
-    elif is_courtesan:
-        if "madame" in role:
-            elements.append(f'''
-              <!-- Peinado Alto Señorial con Peineta y Pluma de Avestruz -->
-              <ellipse cx="50" cy="20" rx="18" ry="9" fill="{hair_color}"/>
-              <path d="M 38 18 Q 50 10 62 18" stroke="#f59e0b" stroke-width="3" fill="none"/>
-              <path d="M 58 14 Q 70 2 76 6 Q 70 14 62 16 Z" fill="#f43f5e"/>
-            ''')
-        else:
-            elements.append(f'''
-              <!-- Lazo de Seda Carmesí y Pendientes de Perla -->
-              <circle cx="28" cy="48" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-              <circle cx="72" cy="48" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
-              <circle cx="50" cy="18" r="8" fill="{hair_color}"/>
-              <path d="M 44 18 Q 50 12 56 18 L 60 22 L 40 22 Z" fill="#e11d48"/>
-              <!-- Abanico de Plumas Elegante -->
-              <path d="M 68 62 Q 80 50 86 64 Z" fill="#f43f5e" opacity="0.9"/>
-              <line x1="68" y1="62" x2="86" y2="64" stroke="#f59e0b" stroke-width="1.2"/>
-            ''')
-    elif is_night_watch:
-        elements.append(f'''
-          <!-- Capucha / Sombrero de Ala de Sereno Nocturno -->
-          <ellipse cx="50" cy="25" rx="24" ry="5" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
-          <path d="M 30 25 C 32 14 68 14 70 25 Z" fill="#1e293b"/>
         ''')
     elif is_guard:
         elements.append(f'''
@@ -335,6 +319,31 @@ def generate_npc_avatar_svg(npc: Dict[str, Any], size: int = 64) -> str:
           <line x1="50" y1="8" x2="50" y2="22" stroke="#e2e8f0" stroke-width="1"/>
           <line x1="58" y1="9" x2="58" y2="22" stroke="#e2e8f0" stroke-width="1"/>
         ''')
+    elif is_courtesan:
+        if "madame" in role:
+            elements.append(f'''
+              <!-- Peinado Alto Señorial con Peineta y Pluma de Avestruz -->
+              <ellipse cx="50" cy="20" rx="18" ry="9" fill="{hair_color}"/>
+              <path d="M 38 18 Q 50 10 62 18" stroke="#f59e0b" stroke-width="3" fill="none"/>
+              <path d="M 58 14 Q 70 2 76 6 Q 70 14 62 16 Z" fill="#f43f5e"/>
+            ''')
+        else:
+            elements.append(f'''
+              <!-- Lazo de Seda Carmesí y Pendientes de Perla -->
+              <circle cx="28" cy="48" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+              <circle cx="72" cy="48" r="2.2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+              <circle cx="50" cy="18" r="8" fill="{hair_color}"/>
+              <path d="M 44 18 Q 50 12 56 18 L 60 22 L 40 22 Z" fill="#e11d48"/>
+              <!-- Abanico de Plumas Elegante -->
+              <path d="M 68 62 Q 80 50 86 64 Z" fill="#f43f5e" opacity="0.9"/>
+              <line x1="68" y1="62" x2="86" y2="64" stroke="#f59e0b" stroke-width="1.2"/>
+            ''')
+    elif is_night_watch:
+        elements.append(f'''
+          <!-- Capucha / Sombrero de Ala de Sereno Nocturno -->
+          <ellipse cx="50" cy="25" rx="24" ry="5" fill="#0f172a" stroke="#1e293b" stroke-width="1.2"/>
+          <path d="M 30 25 C 32 14 68 14 70 25 Z" fill="#1e293b"/>
+        ''')
     elif is_guard:
         elements.append(f'''
           <!-- Casco de Acero con Penacho -->
@@ -376,12 +385,13 @@ def generate_npc_avatar_svg(npc: Dict[str, Any], size: int = 64) -> str:
 
 def generate_location_badge_svg(location: Dict[str, Any], size: int = 36) -> str:
     """Genera una viñeta/miniatura SVG temática y de alta calidad para cualquier sala o localización."""
-    loc_id = location.get("id", "plaza_valle").lower()
-    name = location.get("name", "Localización")
-    region = location.get("region", "valle").lower()
-    space_type = location.get("space_type", "public")
-    
+    loc_id = str(location.get("id", "plaza_valle")).lower()
+    size = max(16, min(512, int(size)))
+    region = str(location.get("region", "valle")).lower()
+
     seed = _hash_seed(loc_id)
+    bg_id = _safe_svg_token("bg", seed)
+    clip_id = _safe_svg_token("c", seed)
     
     # 1. Paletas por Bioma
     biome_themes = {
@@ -415,16 +425,16 @@ def generate_location_badge_svg(location: Dict[str, Any], size: int = 36) -> str
     # Fondo con degradado
     badge_inner.append(f'''
       <defs>
-        <linearGradient id="bg_{loc_id}_{seed}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id="{bg_id}" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="{bg_dark}"/>
           <stop offset="100%" stop-color="#050a14"/>
         </linearGradient>
-        <clipPath id="c_{loc_id}_{seed}">
+        <clipPath id="{clip_id}">
           <rect x="0" y="0" width="100" height="100" rx="18"/>
         </clipPath>
       </defs>
-      <rect width="100" height="100" rx="18" fill="url(#bg_{loc_id}_{seed})" stroke="{primary_col}" stroke-width="3"/>
-      <g clip-path="url(#c_{loc_id}_{seed})">
+      <rect width="100" height="100" rx="18" fill="url(#{bg_id})" stroke="{primary_col}" stroke-width="3"/>
+      <g clip-path="url(#{clip_id})">
     ''')
 
     if any(k in loc_id for k in ["meretriz", "damas"]):

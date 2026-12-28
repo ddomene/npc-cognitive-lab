@@ -396,8 +396,11 @@ def _cmd_perceive_spatial(cli: Any, args: str) -> bool:
     if len(sp) < 4:
         print("Uso: /perceive_spatial <texto> | <distancia_m> | <angulo_deg> | <ruido_db>")
     else:
-        res = cli.agent.perceive_spatial(sp[0], float(sp[1]), float(sp[2]), float(sp[3]))
-        print(res.get("outcome") or res.get("sensory_details"))
+        try:
+            res = cli.agent.perceive_spatial(sp[0], float(sp[1]), float(sp[2]), float(sp[3]))
+            print(res.get("outcome") or res.get("sensory_details"))
+        except ValueError:
+            print("✖ Distancia, ángulo y ruido deben ser valores numéricos.")
     return True
 
 
@@ -521,8 +524,13 @@ def _cmd_buy(cli: Any, args: str) -> bool:
     if len(bp) < 2:
         print("Uso: /buy <recurso> <cantidad>")
     else:
+        try:
+            qty = float(bp[1])
+        except ValueError:
+            print("✖ La cantidad debe ser numérica.")
+            return True
         res = cli.city_market.execute_transaction(
-            cli.agent.name, bp[0], float(bp[1]), cli.agent.sheet.inventory.silver_coins
+            cli.agent.name, bp[0], qty, cli.agent.sheet.inventory.silver_coins
         )
         if res.get("success"):
             cli.agent.sheet.inventory.silver_coins = round(cli.agent.sheet.inventory.silver_coins - res["total_cost"], 2)
@@ -559,8 +567,13 @@ def _cmd_build(cli: Any, args: str) -> bool:
     if len(bp) < 3:
         print("Uso: /build <plot_id> <madera> <piedra> [nombre_edificio]")
     else:
+        try:
+            wood, stone = int(bp[1]), int(bp[2])
+        except ValueError:
+            print("✖ Madera y piedra deben ser enteros.")
+            return True
         bname = bp[3] if len(bp) > 3 else "Taller Comunal"
-        print(cli.world_server.contribute_to_buildable_plot(bp[0], cli.player_name, int(bp[1]), int(bp[2]), bname))
+        print(cli.world_server.contribute_to_buildable_plot(bp[0], cli.player_name, wood, stone, bname))
     return True
 
 
@@ -773,7 +786,7 @@ def _cmd_politics(cli: Any, args: str) -> bool:
         f"Arancel Caravanas: {int(g['caravan_tariff_rate']*100)}% | Tope Precios: {g['price_cap_multiplier']}x | "
         f"Subsidio Harina: {'ACTIVO' if g['flour_subsidy_active'] else 'inactivo'}"
     )
-    print("  Facciones (205 habitantes):", ", ".join(f"{f['icon']} {f['id']}={f['members_count']}" for f in g["factions"]))
+    print(f"  Facciones ({len(cli.world_server.npcs)} habitantes):", ", ".join(f"{f['icon']} {f['id']}={f['members_count']}" for f in g["factions"]))
     if st["climate_disrupted_biomes"]:
         print(f"  ⚠️ Biomas con rutas cortadas por temporal: {', '.join(st['climate_disrupted_biomes'])}")
     if g["boycotted_entities"]:
@@ -980,6 +993,356 @@ def _cmd_compare_baseline(cli: Any, args: str) -> bool:
     return True
 
 
+# =============================================================================
+# 7. MOTOR MULTIÉPOCA v2: ÉPOCAS, CRÓNICAS, CIENCIA, MULTIESCALA Y REGLAS DSL
+# =============================================================================
+
+def _cmd_era(cli: Any, args: str) -> bool:
+    ws = cli.world_server
+    parts = args.split()
+    if len(parts) >= 2 and parts[0].lower() == "switch":
+        force = any(p.lower() == "--force" for p in parts[2:])
+        try:
+            res = ws.switch_era(parts[1], force=force, reason="cli_switch")
+            print(f"{'✔' if res.get('success') else '✖'} {res}")
+        except ValueError as ve:
+            print(f"✖ {ve}")
+        return True
+    if len(parts) >= 2 and parts[0].lower() == "readiness":
+        try:
+            r = ws.era_transitions.evaluate_transition_readiness(ws, parts[1])
+            print(
+                f"\n=== Preparación No Determinista hacia '{parts[1]}' (Elegible={r['eligible']}, "
+                f"{r['conditions_met_count']}/{r['conditions_total']}, score={r['overall_readiness']:.2f}) ==="
+            )
+            for k, v in r["conditions"].items():
+                print(f"  [{'✓' if v['met'] else ' '}] {k}: {v['detail']}")
+        except ValueError as ve:
+            print(f"✖ {ve}")
+        return True
+    if len(parts) >= 2 and parts[0].lower() == "reset":
+        from core.era_engine import EraRegistry
+        from core.services.era_world_service import reset_world_to_era
+        target = parts[1].strip()
+        try:
+            if target in set(EraRegistry.list_scenario_ids()):
+                res = reset_world_to_era(ws, scenario_id=target, city_market=cli.city_market)
+            else:
+                res = reset_world_to_era(ws, era_id=target, city_market=cli.city_market)
+            cli.player_location = res["default_location_id"]
+            if ws.active_agents:
+                cli.agent = next(iter(ws.active_agents.values()))
+            st_new = res["era_status"]
+            print(
+                f"✔ Mundo recargado: {st_new['scenario_name']} ({st_new['scenario_id']}) · "
+                f"{st_new['biomes_count']} biomas, {st_new['locations_count']} salas, "
+                f"{st_new['plots_count']} solares, {st_new['npcs_count']} NPCs."
+            )
+        except ValueError as ve:
+            print(f"✖ {ve}")
+        return True
+    st = ws.get_era_status()
+    print(
+        f"\n=== Motor Multiépoca v{st['engine_version']} (Esquema v{st['schema_version']}) ===\n"
+        f"  Época: {st['era_name']} ({st['era_id']}) | Escenario: {st['scenario_name']} ({st['scenario_id']})\n"
+        f"  Año calendario: {st['formatted_calendar_year']} | Moneda: {st['currency']['name']} ({st['currency']['symbol']})\n"
+        f"  Biomas: {st['biomes_count']} | Pasos: {st['passes_count']} | Salas: {st['locations_count']} | Solares: {st['plots_count']} | Población: {st['npcs_count']}"
+    )
+    return True
+
+
+def _cmd_worlds(cli: Any, args: str) -> bool:
+    from core.era_engine import EraRegistry
+    parts = args.split()
+    if len(parts) >= 2 and parts[0].lower() in ("load", "use", "reset"):
+        return _cmd_era(cli, f"reset {parts[1]}")
+    worlds = EraRegistry.list_worlds_summary()
+    active_sid = cli.world_server.scenario.scenario_id
+    print(f"\n=== Catálogo Declarativo de Mundos y Sociedades (`worlds/` — {len(worlds)} paquetes) ===")
+    for w in worlds:
+        mark = "★" if w["scenario_id"] == active_sid else "•"
+        soc_tag = f" [sociedad:{w['society_id']}]" if w.get("society_id") else ""
+        print(
+            f"  {mark} {w['scenario_id']:<26} | {w['name']} ({w['era_id']}{soc_tag}) — "
+            f"{w['biomes_count']} biomas, {w['passes_count']} pasos, {w['locations_count']} salas, "
+            f"{w['plots_count']} solares, {w['npcs_count']} NPCs"
+        )
+    print("  Usa `/worlds load <world_id>` para cargar cualquier mundo o sociedad en caliente.")
+    return True
+
+
+def _cmd_chronicle(cli: Any, args: str) -> bool:
+    import os
+    ws = cli.world_server
+    tokens = args.split()
+    style = None
+    fmt = "structured"
+    use_llm = False
+    export_path = None
+    clean_tokens = []
+    i = 0
+    while i < len(tokens):
+        tk = tokens[i]
+        if tk == "--style" and i + 1 < len(tokens):
+            style = tokens[i + 1].strip().lower()
+            i += 2
+        elif tk == "--format" and i + 1 < len(tokens):
+            fmt = tokens[i + 1].strip().lower()
+            i += 2
+        elif tk == "--llm":
+            use_llm = True
+            i += 1
+        elif tk == "--export" and i + 1 < len(tokens):
+            export_path = tokens[i + 1].strip()
+            i += 2
+        else:
+            clean_tokens.append(tk)
+            i += 1
+
+    level = clean_tokens[0].lower() if clean_tokens else "global"
+    subject = " ".join(clean_tokens[1:]).strip() if len(clean_tokens) > 1 else ""
+    hist = ws.historian
+    if level == "biography" and subject:
+        out = hist.generate_biography(subject, format_mode=fmt, style=style, use_llm=use_llm)
+    elif level == "family" and subject:
+        out = hist.generate_family_history(subject, format_mode=fmt, style=style, use_llm=use_llm)
+    elif level == "local" and subject:
+        out = hist.generate_local_history(subject, format_mode=fmt, style=style, use_llm=use_llm)
+    elif level == "institutional" and subject:
+        out = hist.generate_institutional_history(subject, format_mode=fmt, style=style, use_llm=use_llm)
+    elif level == "technological":
+        out = hist.generate_technological_history(tech_id=subject or None, format_mode=fmt, style=style, use_llm=use_llm)
+    else:
+        out = hist.generate_global_chronicle(format_mode=fmt, style=style, use_llm=use_llm)
+
+    aud = out.get("grounding_audit") or {}
+    print(
+        f"\n=== Crónica del Historiador [{out['level']} · estilo={out.get('style')} · {out['subject']} · "
+        f"{out['events_count']} eventos · Grounding={'OK' if aud.get('passed') else 'REVISIÓN'} ({int(aud.get('grounding_score', 1.0)*100)}%)] ==="
+    )
+    print(out["narrative"][:2400])
+    if export_path:
+        ext = os.path.splitext(export_path)[1].lower()
+        efmt = "html" if ext in (".html", ".htm") else ("json" if ext == ".json" else "markdown")
+        exp = hist.export_chronicle(out, export_format=efmt)
+        parent = os.path.dirname(os.path.abspath(export_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(export_path, "w", encoding="utf-8") as fh:
+            fh.write(exp["content"])
+        print(f"✔ Dossier exportado en '{export_path}' ({efmt}).")
+    return True
+
+
+def _cmd_event(cli: Any, args: str) -> bool:
+    import os
+    tokens = args.split()
+    export_path = None
+    clean_tokens = []
+    i = 0
+    while i < len(tokens):
+        if tokens[i] == "--export" and i + 1 < len(tokens):
+            export_path = tokens[i + 1].strip()
+            i += 2
+        else:
+            clean_tokens.append(tokens[i])
+            i += 1
+    ev_id = clean_tokens[0].strip() if clean_tokens else ""
+    if not ev_id:
+        cat = cli.world_server.historian.get_subject_catalog()
+        print("\n=== Eventos Destacados (usa `/event <event_id> [--export file.html|md]` para Expediente Forense) ===")
+        for fe in cat["featured_events"][:10]:
+            print(f"  • {fe['event_id']} [Año {fe['calendar_year']} | {fe['event_type']} | causas={fe['causes_count']} | perc={fe['perceptions_count']}] {fe['summary']}")
+        return True
+    dos = cli.world_server.historian.reconstruct_event_dossier(ev_id)
+    if not dos.get("success"):
+        print(f"✖ {dos.get('error')}")
+        return True
+    ev = dos["event"]
+    tvp = dos["truth_vs_perceptions"]
+    evid = ev.get("evidence") or {}
+    print(f"\n=== Expediente Forense [{ev['event_id']}] · Año {ev['calendar_year']} · {ev['event_type']} ({dos['certainty_label']}, fuentes={evid.get('sources', [])}) ===")
+    print(f"  Hecho objetivo: {tvp['objective_fact']}")
+    print(f"  Precondiciones: {tvp['preconditions']}")
+    print(f"  Roles (§16.3):  {dos['participants_by_role']}")
+    print(f"  Cautela causal: {dos['causal_caution_note']}")
+    print(f"  Ancestros causales ({len(dos['causal_ancestry'])}): {[a['event_id'] for a in dos['causal_ancestry'][:6]]}")
+    print(f"  Consecuencias ({len(dos['causal_descendants'])}): {[d['event_id'] for d in dos['causal_descendants'][:6]]}")
+    if tvp["divergent_versions"]:
+        print("  Percepciones/Rumores divergentes:")
+        for v in tvp["divergent_versions"]:
+            print(f"    - [{v['distortion_type']}] {v['observer']}: «{v['belief']}»")
+    if export_path:
+        ext = os.path.splitext(export_path)[1].lower()
+        efmt = "html" if ext in (".html", ".htm") else ("json" if ext == ".json" else "markdown")
+        exp = cli.world_server.historian.export_event_dossier(dos, export_format=efmt)
+        parent = os.path.dirname(os.path.abspath(export_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(export_path, "w", encoding="utf-8") as fh:
+            fh.write(exp["content"])
+        print(f"✔ Expediente forense exportado en '{export_path}' ({efmt}).")
+    return True
+
+
+def _cmd_demo(cli: Any, args: str) -> bool:
+    """Ejecuta en CLI una de las 2 demostraciones guiadas del Historiador (`crisis_chain` | `five_generations`)."""
+    from core.api_routes import APIContext, POST_V2_LOCKED_ROUTES
+    parts = args.split()
+    demo_id = parts[0].lower() if parts else "crisis_chain"
+    if demo_id not in ("crisis_chain", "five_generations"):
+        print("Uso: /demo <crisis_chain|five_generations> [seed]")
+        return True
+    payload = {"demo": demo_id}
+    if len(parts) >= 2:
+        try:
+            payload["seed"] = int(parts[1])
+        except ValueError:
+            print(f"✖ Semilla inválida '{parts[1]}': debe ser un número entero.")
+            return True
+    ctx = APIContext(
+        world_server=cli.world_server,
+        city_market=cli.city_market,
+        multiplayer_engine=cli.multiplayer_engine,
+        resolve_safe_path=lambda p, exts: p,
+    )
+    res, code = POST_V2_LOCKED_ROUTES["/api/v2/historian/demo"](ctx, payload)
+    if code != 200 or not res.get("success"):
+        print(f"✖ Error en demo '{demo_id}': {res}")
+        return True
+    m = res.get("pfc_metrics") or {}
+    hf = m.get("historian_fidelity") or {}
+    bc = m.get("biographical_coherence") or {}
+    ct = m.get("causal_traceability") or {}
+    print(f"\n=== Demo Guiada '{demo_id}' Completada (Año {cli.world_server.chronos.calendar_year}) ===")
+    print(
+        f"  Grounding: {int(round(float(hf.get('grounding_score', 1.0)) * 100))}% | "
+        f"Contradicciones: {bc.get('contradictions_count', 0)} | "
+        f"Aristas rotas: {ct.get('broken_causal_edges', 0)} | "
+        f"Evento destacado: {res.get('featured_event_id')}"
+    )
+    if res.get("chronicle"):
+        print("\n" + str(res["chronicle"].get("narrative", ""))[:1200])
+    return True
+
+
+def _cmd_pfc_metrics(cli: Any, args: str) -> bool:
+    import json
+    m = cli.world_server.historian.compute_pfc_history_metrics()
+    print("\n=== Métricas Formales PFC §18.1 + Fidelidad del Historiador ===")
+    print(json.dumps(m, ensure_ascii=False, indent=2))
+    return True
+
+
+def _cmd_science(cli: Any, args: str) -> bool:
+    sci = cli.world_server.science
+    m = sci.get_metrics()
+    print(
+        f"\n=== Motor Científico e Invención (Modelo físico v{m['model_version']}) ===\n"
+        f"  Investigaciones: {m['investigations_count']} | Hipótesis: {m['hypotheses_count']} (falsadas: {m['hypotheses_falsified']}) | Ensayos: {m['trials_count']}\n"
+        f"  Materiales emergentes: {m['novelty_emergent_materials']} | Tecnologías emergentes: {m['novelty_emergent_technologies']} "
+        f"(validez={m['functional_validity_rate']*100:.1f}%, calibración={m['scientific_calibration_ratio']*100:.1f}%)"
+    )
+    for t in list(sci.technologies.values())[-6:]:
+        print(f"  • [{t.maturity.upper()}] {t.tech_id} '{t.name}' v{t.version} por {t.inventor_npc} (adoptantes={len(t.adopters)})")
+    return True
+
+
+def _cmd_timeskip(cli: Any, args: str) -> bool:
+    parts = args.split()
+    max_by_scale = {"tick": 500, "day": 365, "week": 520, "month": 240, "year": 250, "decade": 50, "century": 10}
+    steps = int(parts[0]) if (len(parts) >= 1 and parts[0].isdigit()) else 1
+    scale = parts[1].lower() if len(parts) >= 2 else "year"
+    if scale not in max_by_scale:
+        print(f"✖ Escala desconocida '{scale}'. Válidas: {list(max_by_scale.keys())}")
+        return True
+    if steps < 1 or steps > max_by_scale[scale]:
+        print(f"✖ Pasos fuera de rango para '{scale}' (permitido: 1..{max_by_scale[scale]}).")
+        return True
+    res = cli.world_server.multiscale.advance_compressed(cli.world_server, steps=steps, scale=scale)
+    if not res.get("success"):
+        print(f"✖ {res.get('error')}")
+    elif scale == "tick":
+        print(f"✔ Avanzados {steps} ticks.")
+    else:
+        iv = res["interval"]
+        print(f"⏩ {iv['summary']} ({iv['elapsed_wall_ms']} ms)")
+    return True
+
+
+def _cmd_rules(cli: Any, args: str) -> bool:
+    ws = cli.world_server
+    re_eng = ws.rule_extensions
+    print(
+        f"\n=== Extensiones de Reglas Físicas DSL (Modelo v{ws.science.physics.model_version}) ===\n"
+        f"  Anomalías registradas: {len(re_eng.anomalies)} | Reglas propuestas: {len(re_eng.rules)} | Modificadores activos: {len(ws.science.physics.active_rule_modifiers)}"
+    )
+    for r in list(re_eng.rules.values())[-6:]:
+        print(f"  • [{r.status.upper()}] {r.rule_id} '{r.name}' ({r.domain}) -> v{r.applied_model_version or '-'}")
+    return True
+
+
+def _cmd_societies(cli: Any, args: str) -> bool:
+    ws = cli.world_server
+    parts = args.split()
+    if parts and parts[0].lower() == "step":
+        yrs = int(parts[1]) if (len(parts) > 1 and parts[1].isdigit()) else 5
+        if yrs < 1 or yrs > 200:
+            print("✖ Años fuera de rango para /societies step (permitido: 1..200).")
+            return True
+        res = ws.multi_society.step_inter_society_cycle(world_server=ws, years=yrs, tick=ws.chronos.tick)
+        print(f"🌍 Evolución multi-sociedad ({yrs} años): épocas={res['era_spread']} | desfase={res['has_asynchronous_era_lag']} | eventos={len(res['events'])}")
+        return True
+    if parts and parts[0].lower() == "trade":
+        soc_id = parts[1] if len(parts) > 1 else next(iter(ws.multi_society.societies.keys()), "")
+        action = parts[2].lower() if len(parts) > 2 else "import_specialty"
+        tech_id = parts[3] if len(parts) > 3 else None
+        res = ws.multi_society.execute_inter_society_trade(
+            world_server=ws, society_id=soc_id, action=action, tech_id=tech_id, tick=ws.chronos.tick
+        )
+        print(f"{'🤝' if res.get('success') else '✖'} {res}")
+        return True
+    ov = ws.multi_society.get_overview()
+    print(f"\n=== Panorama Multi-Sociedad (Desfase de épocas={ov['has_asynchronous_era_lag']}) ===")
+    for s in ov["societies"]:
+        print(f"  • {s['name']} [{s['era_id']}] | Pob={s['population']} | Apertura={s['openness']} | Espec={s['specializations']} | Techs={s['known_tech_ids']}")
+    return True
+
+
+def _cmd_compare_seeds(cli: Any, args: str) -> bool:
+    from core.era_engine import EraRegistry
+    from core.services.era_world_service import compare_civilization_seeds
+    parts = args.split()
+    era_id = parts[0] if len(parts) >= 1 else cli.world_server.era_package.era_id
+    if era_id not in set(EraRegistry.list_era_ids()):
+        print(f"✖ Época desconocida: '{era_id}'. Disponibles: {EraRegistry.list_era_ids()}")
+        return True
+    seed_a = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 101
+    seed_b = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else 202
+    decades = int(parts[3]) if len(parts) >= 4 and parts[3].isdigit() else 5
+    if decades < 1 or decades > 20:
+        print("✖ Décadas fuera de rango para /compare_seeds (permitido: 1..20).")
+        return True
+    rep = compare_civilization_seeds(era_id=era_id, seed_a=seed_a, seed_b=seed_b, decades=decades)
+    print(f"\n=== Comparativa de Divergencia Civilizatoria ({era_id}) ===")
+    print(f"  {rep['diff']['summary']}")
+    print(f"  Semilla A ({seed_a}): {rep['world_a']['technologies_count']} techs, {rep['world_a']['materials_count']} mats, pob={rep['world_a']['population_end']}")
+    print(f"  Semilla B ({seed_b}): {rep['world_b']['technologies_count']} techs, {rep['world_b']['materials_count']} mats, pob={rep['world_b']['population_end']}")
+    return True
+
+
+def _cmd_v2_benchmark(cli: Any, args: str) -> bool:
+    from experiments.v2_experiments import V2ComparativeExperimentSuite
+    rep = V2ComparativeExperimentSuite.run_all_v2_experiments()
+    print(f"\n=== Suite Experimental Comparativa v2: {rep['experiments_passed']}/{rep['experiments_total']} PASS (all_passed={rep['all_passed']}) ===")
+    for rname, rdata in rep["science_4_regimes"]["regimes"].items():
+        m = rdata["metrics"]
+        print(f"  • Régimen {rname:<22}: techs={m['novelty_emergent_technologies']} mats={m['novelty_emergent_materials']} ideas_expr={rdata['expressive_ideas_count']} ({rdata['elapsed_ms']} ms)")
+    mg = rep["multi_era_and_generations"]
+    print(f"  • Multiépoca 4 eras={list(mg['eras_checked'].keys())} | Gemelos divergen={mg['twin_worlds_diverged']} | Redescubrimiento={mg['rediscovery_success']} | Desfase={mg['multi_society_asynchronous_lag']} | SQLite={mg['sqlite_pause_resume_invariant']}")
+    return True
+
+
 CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/exit": _cmd_exit, "exit": _cmd_exit, "quit": _cmd_exit,
     "/help": _cmd_help, "help": _cmd_help,
@@ -1062,4 +1425,16 @@ CLI_COMMAND_HANDLERS: Dict[str, Callable[[Any, str], bool]] = {
     "/treat": _cmd_treat,
     "/crime": _cmd_crime,
     "/compare_baseline": _cmd_compare_baseline,
+    "/era": _cmd_era,
+    "/worlds": _cmd_worlds,
+    "/chronicle": _cmd_chronicle,
+    "/event": _cmd_event,
+    "/demo": _cmd_demo,
+    "/pfc_metrics": _cmd_pfc_metrics,
+    "/science": _cmd_science,
+    "/timeskip": _cmd_timeskip,
+    "/rules": _cmd_rules,
+    "/societies": _cmd_societies,
+    "/compare_seeds": _cmd_compare_seeds,
+    "/v2_benchmark": _cmd_v2_benchmark,
 }

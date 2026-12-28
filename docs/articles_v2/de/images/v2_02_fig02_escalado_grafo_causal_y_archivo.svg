@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="1180" height="620" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1180" height="620" rx="14" fill="url(#bg2)"/>
+  <rect x="1" y="1" width="1178" height="618" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="590" y="34" text-anchor="middle" fill="#f8fafc" font-size="18.2" font-weight="700">Reale Empirische Skalierung (90 Tage → 300 Jahre): Kausalgraph, Archiv &amp; 7 Schichten</text>
+  <text x="590" y="54" text-anchor="middle" fill="#94a3b8" font-size="11.5">Verifizierte Quelle: data/v2_aethelgard_longitudinal_report.json (Aethelgard, seed=2026) · 0 gebrochene Kanten · 0 biografische Widersprüche</text>
+
+  <!-- PANEL A: Events (Active vs Archived) & Causal Edges -->
+  <rect x="24" y="74" width="556" height="522" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="42" y="100" fill="#f8fafc" font-size="13.8" font-weight="700">A. Wachstum des Kausalgraphen &amp; Zerstörungsfreies Archiv</text>
+  <text x="42" y="118" fill="#94a3b8" font-size="10.3">Aktive vs. archivierte Ereignisse (Aktivfenster-Limit = 1.200 in CS-05) &amp; verifizierte Kausalkanten</text>
+
+  <rect x="42" y="130" width="12" height="10" rx="2" fill="#38bdf8"/><text x="60" y="139" fill="#cbd5e1" font-size="10">Aktive Ereignisse</text>
+  <rect x="174" y="130" width="12" height="10" rx="2" fill="#a855f7"/><text x="192" y="139" fill="#cbd5e1" font-size="10">Archivierte Ereignisse</text>
+  <rect x="332" y="130" width="12" height="10" rx="2" fill="#10b981"/><text x="350" y="139" fill="#cbd5e1" font-size="10">Kausalkanten (0 gebr.)</text>
+
+  <rect x="38" y="160" width="528" height="84" rx="8" fill="#0b1322" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <text x="50" y="181" fill="#38bdf8" font-size="12" font-weight="700">CS-01 (90 T.)</text>
+  <text x="554" y="181" text-anchor="end" fill="#94a3b8" font-size="10">Jahr 1200 · Kausalverknüpfung 40,0 % · gebr.=0</text>
+  <text x="50" y="204" fill="#cbd5e1" font-size="10">Ereign. (20)</text>
+  <rect x="148" y="194" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="194" width="3" height="14" rx="3" fill="#38bdf8"/>
+  <text x="492" y="205" fill="#f8fafc" font-size="10" font-weight="700">20</text>
+  <text x="50" y="228" fill="#cbd5e1" font-size="10">Kanten (6)</text>
+  <rect x="148" y="218" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="218" width="3" height="14" rx="3" fill="#10b981"/>
+  <text x="492" y="229" fill="#6ee7b7" font-size="10" font-weight="700">6</text>
+
+  <rect x="38" y="256" width="528" height="84" rx="8" fill="#0b1322" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="50" y="277" fill="#10b981" font-size="12" font-weight="700">CS-03 (25 J.)</text>
+  <text x="554" y="277" text-anchor="end" fill="#94a3b8" font-size="10">Jahr 1225 · Kausalverknüpfung 41,0 % · gebr.=0</text>
+  <text x="50" y="300" fill="#cbd5e1" font-size="10">Ereign. (173)</text>
+  <rect x="148" y="290" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="290" width="19" height="14" rx="3" fill="#38bdf8"/>
+  <text x="492" y="301" fill="#f8fafc" font-size="10" font-weight="700">173</text>
+  <text x="50" y="324" fill="#cbd5e1" font-size="10">Kanten (60)</text>
+  <rect x="148" y="314" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="314" width="7" height="14" rx="3" fill="#10b981"/>
+  <text x="492" y="325" fill="#6ee7b7" font-size="10" font-weight="700">60</text>
+
+  <rect x="38" y="352" width="528" height="84" rx="8" fill="#0b1322" stroke="#f59e0b" stroke-opacity="0.45"/>
+  <text x="50" y="373" fill="#f59e0b" font-size="12" font-weight="700">CS-04 (125 J.)</text>
+  <text x="554" y="373" text-anchor="end" fill="#94a3b8" font-size="10">Jahr 1325 · Kausalverknüpfung 45,8 % · gebr.=0</text>
+  <text x="50" y="396" fill="#cbd5e1" font-size="10">Ereign. (1.153)</text>
+  <rect x="148" y="386" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="386" width="125" height="14" rx="3" fill="#38bdf8"/>
+  <text x="492" y="397" fill="#f8fafc" font-size="10" font-weight="700">1.153</text>
+  <text x="50" y="420" fill="#cbd5e1" font-size="10">Kanten (582)</text>
+  <rect x="148" y="410" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="410" width="63" height="14" rx="3" fill="#10b981"/>
+  <text x="492" y="421" fill="#6ee7b7" font-size="10" font-weight="700">582</text>
+
+  <rect x="38" y="448" width="528" height="84" rx="8" fill="#0b1322" stroke="#a855f7" stroke-opacity="0.45"/>
+  <text x="50" y="469" fill="#a855f7" font-size="12" font-weight="700">CS-05 (300 J.)</text>
+  <text x="554" y="469" text-anchor="end" fill="#94a3b8" font-size="10">Jahr 1500 · Kausalverknüpfung 42,1 % · gebr.=0</text>
+  <text x="50" y="492" fill="#cbd5e1" font-size="10">Ereign. (3.100)</text>
+  <rect x="148" y="482" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="482" width="130" height="14" rx="3" fill="#38bdf8"/>
+  <rect x="278" y="482" width="206" height="14" rx="3" fill="#a855f7"/>
+  <text x="492" y="493" fill="#f8fafc" font-size="9.6" font-weight="700">1.200+1.900</text>
+  <text x="50" y="516" fill="#cbd5e1" font-size="10">Kanten (1.649)</text>
+  <rect x="148" y="506" width="336" height="14" rx="3" fill="#1e293b"/>
+  <rect x="148" y="506" width="179" height="14" rx="3" fill="#10b981"/>
+  <text x="492" y="517" fill="#6ee7b7" font-size="10" font-weight="700">1.649</text>
+
+  <rect x="38" y="546" width="528" height="38" rx="6" fill="#0c2a3a" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="50" y="562" fill="#7dd3fc" font-size="10.5" font-weight="700">Reale epistemische Verteilung im aktiven Fenster:</text>
+  <text x="50" y="577" fill="#e2e8f0" font-size="9.9">CS-04 (125 J.): 1.100 bestätigt · 48 Zeugnisse · 5 Gerüchte | CS-05 (300 J.): 1.134 / 62 / 4</text>
+
+  <!-- PANEL B: 7-Layer Continuity Accumulation -->
+  <rect x="600" y="74" width="556" height="522" rx="10" fill="#10192b" stroke="#1e293b" stroke-width="1.4"/>
+  <text x="618" y="100" fill="#f8fafc" font-size="13.8" font-weight="700">B. Generationen-Akkumulation der 7 Schichten (90 T. → 300 J.)</text>
+  <text x="618" y="118" fill="#94a3b8" font-size="10.3">Verarbeitete Nachlässe, Berufsvariation, geerbte Dokumente, lebende Kultur &amp; Vergessen</text>
+
+  <!-- Table Header -->
+  <rect x="616" y="134" width="524" height="26" rx="5" fill="#1e293b"/>
+  <text x="628" y="151" fill="#e2e8f0" font-size="10.5" font-weight="700">GENERATIONEN-INDIKATOR</text>
+  <text x="898" y="151" text-anchor="end" fill="#38bdf8" font-size="10" font-weight="700">90 T.</text>
+  <text x="958" y="151" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">25 J.</text>
+  <text x="1024" y="151" text-anchor="end" fill="#f59e0b" font-size="10" font-weight="700">125 J.</text>
+  <text x="1126" y="151" text-anchor="end" fill="#c084fc" font-size="10" font-weight="700">300 J. (CS-05)</text>
+
+  <rect x="616" y="166" width="524" height="32" rx="5" fill="#0b1322"/>
+  <rect x="616" y="166" width="4" height="32" rx="2" fill="#10b981"/>
+  <text x="628" y="186" fill="#e2e8f0" font-size="10.4">Verarbeitete Nachlässe (7 Schichten)</text>
+  <text x="898" y="186" text-anchor="end" fill="#94a3b8" font-size="10.5">0</text>
+  <text x="958" y="186" text-anchor="end" fill="#cbd5e1" font-size="10.5">47</text>
+  <text x="1024" y="186" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">313</text>
+  <text x="1126" y="186" text-anchor="end" fill="#10b981" font-size="11.5" font-weight="700">795</text>
+
+  <rect x="616" y="202" width="524" height="32" rx="5" fill="#0f192b"/>
+  <rect x="616" y="202" width="4" height="32" rx="2" fill="#38bdf8"/>
+  <text x="628" y="222" fill="#e2e8f0" font-size="10.4">Autonome Berufsvariationen</text>
+  <text x="898" y="222" text-anchor="end" fill="#94a3b8" font-size="10.5">0</text>
+  <text x="958" y="222" text-anchor="end" fill="#cbd5e1" font-size="10.5">4</text>
+  <text x="1024" y="222" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">97</text>
+  <text x="1126" y="222" text-anchor="end" fill="#38bdf8" font-size="11.5" font-weight="700">278</text>
+
+  <rect x="616" y="238" width="524" height="32" rx="5" fill="#0b1322"/>
+  <rect x="616" y="238" width="4" height="32" rx="2" fill="#7dd3fc"/>
+  <text x="628" y="258" fill="#e2e8f0" font-size="10.4">Geerbte / archivierte Dokumente</text>
+  <text x="898" y="258" text-anchor="end" fill="#94a3b8" font-size="10.5">0</text>
+  <text x="958" y="258" text-anchor="end" fill="#cbd5e1" font-size="10.5">6</text>
+  <text x="1024" y="258" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">37</text>
+  <text x="1126" y="258" text-anchor="end" fill="#7dd3fc" font-size="11.5" font-weight="700">78</text>
+
+  <rect x="616" y="274" width="524" height="32" rx="5" fill="#0f192b"/>
+  <rect x="616" y="274" width="4" height="32" rx="2" fill="#a855f7"/>
+  <text x="628" y="294" fill="#e2e8f0" font-size="10.4">Lebende Kulturpraktiken</text>
+  <text x="898" y="294" text-anchor="end" fill="#94a3b8" font-size="10.5">2</text>
+  <text x="958" y="294" text-anchor="end" fill="#cbd5e1" font-size="10.5">4</text>
+  <text x="1024" y="294" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">7</text>
+  <text x="1126" y="294" text-anchor="end" fill="#a855f7" font-size="11.5" font-weight="700">12</text>
+
+  <rect x="616" y="310" width="524" height="32" rx="5" fill="#0b1322"/>
+  <rect x="616" y="310" width="4" height="32" rx="2" fill="#c084fc"/>
+  <text x="628" y="330" fill="#e2e8f0" font-size="10.4">Kulturelle Umdeutungen</text>
+  <text x="898" y="330" text-anchor="end" fill="#94a3b8" font-size="10.5">0</text>
+  <text x="958" y="330" text-anchor="end" fill="#cbd5e1" font-size="10.5">3</text>
+  <text x="1024" y="330" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">23</text>
+  <text x="1126" y="330" text-anchor="end" fill="#c084fc" font-size="11.5" font-weight="700">99</text>
+
+  <rect x="616" y="346" width="524" height="32" rx="5" fill="#0f192b"/>
+  <rect x="616" y="346" width="4" height="32" rx="2" fill="#fbbf24"/>
+  <text x="628" y="366" fill="#e2e8f0" font-size="10.4">Errichtete Gedenkmonumente</text>
+  <text x="898" y="366" text-anchor="end" fill="#94a3b8" font-size="10.5">1</text>
+  <text x="958" y="366" text-anchor="end" fill="#cbd5e1" font-size="10.5">1</text>
+  <text x="1024" y="366" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">6</text>
+  <text x="1126" y="366" text-anchor="end" fill="#fbbf24" font-size="11.5" font-weight="700">12</text>
+
+  <rect x="616" y="382" width="524" height="32" rx="5" fill="#0b1322"/>
+  <rect x="616" y="382" width="4" height="32" rx="2" fill="#f59e0b"/>
+  <text x="628" y="402" fill="#e2e8f0" font-size="10.4">Monumente mit vergessenem Autor</text>
+  <text x="898" y="402" text-anchor="end" fill="#94a3b8" font-size="10.5">0</text>
+  <text x="958" y="402" text-anchor="end" fill="#cbd5e1" font-size="10.5">0</text>
+  <text x="1024" y="402" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">4</text>
+  <text x="1126" y="402" text-anchor="end" fill="#f59e0b" font-size="11.5" font-weight="700">10</text>
+
+  <rect x="616" y="418" width="524" height="32" rx="5" fill="#0f192b"/>
+  <rect x="616" y="418" width="4" height="32" rx="2" fill="#f87171"/>
+  <text x="628" y="438" fill="#e2e8f0" font-size="10.4">Konflikthafte Familiennarrative</text>
+  <text x="898" y="438" text-anchor="end" fill="#94a3b8" font-size="10.5">1</text>
+  <text x="958" y="438" text-anchor="end" fill="#cbd5e1" font-size="10.5">1</text>
+  <text x="1024" y="438" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">5</text>
+  <text x="1126" y="438" text-anchor="end" fill="#f87171" font-size="11.5" font-weight="700">12</text>
+
+  <rect x="616" y="454" width="524" height="32" rx="5" fill="#0b1322"/>
+  <rect x="616" y="454" width="4" height="32" rx="2" fill="#fb7185"/>
+  <text x="628" y="474" fill="#e2e8f0" font-size="10.4">Ereignisse mit diverg. Wahrnehmung</text>
+  <text x="898" y="474" text-anchor="end" fill="#94a3b8" font-size="10.5">3</text>
+  <text x="958" y="474" text-anchor="end" fill="#cbd5e1" font-size="10.5">12</text>
+  <text x="1024" y="474" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">78</text>
+  <text x="1126" y="474" text-anchor="end" fill="#fb7185" font-size="11.5" font-weight="700">47</text>
+
+  <rect x="616" y="490" width="524" height="32" rx="5" fill="#0f192b"/>
+  <rect x="616" y="490" width="4" height="32" rx="2" fill="#34d399"/>
+  <text x="628" y="510" fill="#e2e8f0" font-size="10.4">Biografische Widersprüche</text>
+  <text x="898" y="510" text-anchor="end" fill="#94a3b8" font-size="10.5">0</text>
+  <text x="958" y="510" text-anchor="end" fill="#cbd5e1" font-size="10.5">0</text>
+  <text x="1024" y="510" text-anchor="end" fill="#fde68a" font-size="10.5" font-weight="600">0</text>
+  <text x="1126" y="510" text-anchor="end" fill="#34d399" font-size="11.5" font-weight="700">0</text>
+
+  <rect x="616" y="534" width="524" height="50" rx="7" fill="#08241d" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="628" y="554" fill="#6ee7b7" font-size="10.8" font-weight="700">Verifikation der Generationen-Invarianten über alle Horizonte (CS-01 → CS-05):</text>
+  <text x="628" y="572" fill="#d1fae5" font-size="9.3">zero_auto_cloned_skills = True · broken_causal_edges = 0 · contradictions = 0 · grounding = 1,00</text>
+</svg>

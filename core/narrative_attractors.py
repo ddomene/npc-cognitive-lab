@@ -25,9 +25,61 @@ class NarrativeAttractor:
 
 class NarrativeFieldManager:
     """Gestiona los puntos de interés narrativo (estáticos y dinámicos por eventos del mundo)."""
-    def __init__(self):
+    def __init__(self, world_server: Optional[Any] = None):
         self.attractors: Dict[str, NarrativeAttractor] = {}
-        self._init_default_attractors()
+        use_default = True
+        if world_server is not None and getattr(world_server, "scenario", None) is not None:
+            era_id = getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval")
+            use_default = bool(getattr(world_server.scenario, "use_default_aethelgard_catalog", True)) and era_id == "aethelgard_medieval"
+        if use_default:
+            self._init_default_attractors()
+        else:
+            self._init_era_attractors(world_server)
+
+    def _init_era_attractors(self, world_server: Any):
+        """Inicializa atractores narrativos propios del escenario y época activos (cero léxico medieval)."""
+        era_name = getattr(getattr(world_server, "era_package", None), "name", "la comunidad")
+        scen_name = getattr(getattr(world_server, "scenario", None), "name", era_name)
+        locs = list(getattr(world_server, "locations", {}).values())
+        if not locs:
+            return
+        pub_loc = next((l for l in locs if getattr(l, "space_type", "") == "public"), locs[0])
+        work_loc = next((l for l in locs if l.id != pub_loc.id), pub_loc)
+        self.add_attractor(NarrativeAttractor(
+            id=f"attr_foro_{pub_loc.id}",
+            title=f"Encuentro Cívico y Técnico en {pub_loc.name}",
+            description=f"Habitantes e investigadores de {scen_name} intercambian recursos, noticias y proyectos.",
+            location_name=pub_loc.name,
+            coordinates=(0.0, 0.0),
+            radius_m=80.0,
+            valence_impact=0.35,
+            thematic_tags=["comercio", "ciencia", "cultura", "innovacion", "debate"],
+            intensity=0.80,
+            location_id=pub_loc.id,
+        ))
+        if work_loc.id != pub_loc.id:
+            self.add_attractor(NarrativeAttractor(
+                id=f"attr_taller_{work_loc.id}",
+                title=f"Actividad Cooperativa en {work_loc.name}",
+                description=f"Especialistas de {era_name} prueban mejoras prácticas y debaten propuestas locales.",
+                location_name=work_loc.name,
+                coordinates=(60.0, 20.0),
+                radius_m=65.0,
+                valence_impact=0.25,
+                thematic_tags=["tecnologia", "oficio", "gobierno", "recursos"],
+                intensity=0.72,
+                location_id=work_loc.id,
+            ))
+
+    def refresh_for_world(self, world_server: Any):
+        """Reconstruye atractores base acordes a la época y escenario cargados."""
+        self.attractors.clear()
+        era_id = getattr(getattr(world_server, "era_package", None), "era_id", "aethelgard_medieval")
+        use_default = bool(getattr(getattr(world_server, "scenario", None), "use_default_aethelgard_catalog", True)) and era_id == "aethelgard_medieval"
+        if use_default:
+            self._init_default_attractors()
+        else:
+            self._init_era_attractors(world_server)
 
     def _init_default_attractors(self):
         self.add_attractor(NarrativeAttractor(

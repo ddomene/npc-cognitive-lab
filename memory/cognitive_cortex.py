@@ -18,6 +18,7 @@ Sintetiza la literatura científica más avanzada (MemoryLake, Letta/MemGPT, Zep
 """
 from dataclasses import dataclass, field, asdict
 from typing import Dict, List, Any, Optional, Tuple, Set
+import hashlib
 import math
 import time
 import numpy as np
@@ -116,7 +117,8 @@ class VanguardCognitiveCortex:
                       lazy_embed: bool = False) -> CognitiveMemoryItem:
         """Registra una nueva memoria tipificada en la modalidad correspondiente."""
         self._item_counter += 1
-        item_id = f"mem_{self.agent_name.lower()[:3]}_{modality.lower()[:3]}_{self._item_counter:04d}"
+        owner_hash = hashlib.md5(self.agent_name.lower().encode("utf-8")).hexdigest()[:6]
+        item_id = f"mem_{owner_hash}_{modality.lower()[:3]}_{self._item_counter:04d}"
 
         clean_entities = [e.strip().lower() for e in (entities or [])]
         for e in clean_entities:
@@ -575,6 +577,24 @@ class VanguardCognitiveCortex:
             for f in relevant_facts[:4]:
                 lines.append(f"  • {f.subject} -> {f.predicate}: '{f.object_value}' (Certeza: {int(f.confidence*100)}% | Asertado: T-{f.asserted_tick})")
             lines.append("</bi_temporal_active_facts>")
+
+        # 2.5. Habilidades procedimentales distinguiendo oficio propio vs. aprendidas de otro maestro
+        if hasattr(self, "skill_library") and self.skill_library and self.skill_library.skills:
+            sorted_skills = sorted(
+                self.skill_library.skills.values(),
+                key=lambda s: (0 if (s.source_origin or "").lower().startswith("maestro:") else 1, float(s.mastery_level)),
+                reverse=True,
+            )[:6]
+            lines.append("<procedural_skills>")
+            for sk in sorted_skills:
+                src = (sk.source_origin or "").strip()
+                if src.lower().startswith("maestro:"):
+                    mentor = src.split(":", 1)[1].strip() or "un compañero"
+                    tag = f"HABILIDAD SECUNDARIA · aprendida de {mentor}; NO es tu oficio principal"
+                else:
+                    tag = "OFICIO PROPIO"
+                lines.append(f"  • [{tag}] {sk.name} (maestría {int(sk.mastery_level * 100)}%)")
+            lines.append("</procedural_skills>")
 
         # 3. Memorias Episódicas y Reflexiones Recuperadas por RRF
         retrieved = self.retrieve_hybrid_context(
