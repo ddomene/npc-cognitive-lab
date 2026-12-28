@@ -1,6 +1,6 @@
 # Artikel V2-01 — Von der Mittelalterwelt zur Universellen Multi-Epochen-Engine & 100 % Deklarativen Topologie
 
-> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ▶️ [Artikel V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · ⏳ [Langzeit-Fallstudien (Aethelgard 90T → 300J, 🇪🇸)](estudios_longitudinales/README.md)  
+> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ▶️ [Artikel V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · ⏳ [Langzeit-Fallstudien (Aethelgard 90T → 300J)](estudios_longitudinales/README.md)  
 > 🌐 **Sprache / Language:** [🇪🇸 Español](../01_motor_multiepoca_y_topologia_declarativa.md) · [🇬🇧 English](../en/01_motor_multiepoca_y_topologia_declarativa.md) · [🇫🇷 Français](../fr/01_motor_multiepoca_y_topologia_declarativa.md) · 🇩🇪 **Deutsch**
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Umfassende Wissenschaftliche Dokumentation (Artikel **V2-01** von 06)  
@@ -392,7 +392,7 @@ Der Übergang von einer festen Mittelalterwelt zu einer universellen deklarative
    - **[V2-03](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)** behandelt die 3-Schichten-Wissenschaftsengine, komponierbare Erfindung und die Weltregel-Sandbox-DSL.
    - **[V2-04](04_simulacion_multiescala_transiciones_y_multi_sociedad.md)** analysiert die Multiskalen-Simulation (`tick → century`), die Zeitrhythmus-Invarianz (`53×week == 1×year`) und das Multi-Gesellschafts-Ökosystem rund um `soc_forja_alta`, `soc_valle_fluvial` und `soc_isla_bruma`.
    - **[V2-05](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** und **[V2-06](06_evaluacion_pfc_ingenieria_y_auditoria_de_seguridad.md)** dokumentieren den **Welthistoriker (§16)** (`14/14` live akzeptierte `llm_verified`-Chroniken mit `grounding = 1,00`) sowie das forensische Sicherheitshardening und die PFC §18-Evaluation.
-   - Parallel dazu wendet die **[Langzeit-Subserie auf Aethelgard (`CS-00`–`CS-05`, 🇪🇸)](estudios_longitudinales/README.md)** diese Engine von `T=0` und `90 Tagen` (direkter Vergleich zu Serie v1) bis auf `300 Jahre` und Zwillingswelten an.
+   - Parallel dazu wendet die **[Langzeit-Subserie auf Aethelgard (`CS-00`–`CS-05`)](estudios_longitudinales/README.md)** diese Engine von `T=0` und `90 Tagen` (direkter Vergleich zu Serie v1) bis auf `300 Jahre` und Zwillingswelten an.
 
 ---
 
@@ -435,4 +435,4 @@ Der Übergang von einer festen Mittelalterwelt zu einer universellen deklarative
 
 ---
 
-[🏠 Index Serie V2](README.md) · [▶️ V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · [⏳ Langzeitstudien (90T → 300J, 🇪🇸)](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[🏠 Index Serie V2](README.md) · [▶️ V2-02: Kausale Geschichte & 7-Schichten-Kontinuität](02_historia_causal_percepciones_y_continuidad_generacional.md) · [⏳ Langzeitstudien (90T → 300J)](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)

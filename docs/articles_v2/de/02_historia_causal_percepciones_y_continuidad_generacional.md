@@ -1,6 +1,6 @@
 # Artikel V2-02 — Kausale Geschichte, Divergente Wahrnehmungen und 7-Schichten-Generationenkontinuität
 
-> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Artikel V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ⏳ [Langzeit-Fallstudien (90T → 300J, 🇪🇸)](estudios_longitudinales/README.md)  
+> ⬅️ [Zurück zum Haupt-README](../../../README.de.md) · 📚 [Index der Wissenschaftlichen Serie v2](README.md) · ◀️ [Artikel V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · ▶️ [Artikel V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · ⏳ [Langzeit-Fallstudien (90T → 300J)](estudios_longitudinales/README.md)  
 > 🌐 **Sprache / Language:** [🇪🇸 Español](../02_historia_causal_percepciones_y_continuidad_generacional.md) · [🇬🇧 English](../en/02_historia_causal_percepciones_y_continuidad_generacional.md) · [🇫🇷 Français](../fr/02_historia_causal_percepciones_y_continuidad_generacional.md) · 🇩🇪 **Deutsch**
 >
 > **Serie:** NPC Cognitive Lab v2.0 — Umfassende Wissenschaftliche Dokumentation (Artikel **V2-02** von 06)  
@@ -242,7 +242,7 @@ Nach `25` Jahren (`47` verarbeitete Todesfälle) demonstriert der Kontrast zweie
 3. **Brücke zu V2-03, V2-05 und den Langzeit-Fallstudien:**
    - In **[V2-03](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md)** zeigen wir, wie Schicht 6 (*geerbte Dokumente und Wissensverlust*) direkt an autonome Wissenschaft, komponierbare Erfindungen, technische Wiederentdeckung und die Sandbox-DSL gekoppelt ist.
    - In **[V2-05](05_historiador_del_mundo_cronicas_forenses_y_anti_alucinacion.md)** analysieren wir, wie der **Welthistoriker (§16)** diesen Kausalgraphen im strikten Nur-Lese-Modus auswertet und sein mathematisches *Fact-Checking Gate* anwendet (`14/14` akzeptierte `llm_verified`-Chroniken mit `grounding = 1,00`).
-   - In **[CS-03 (🇪🇸)](../estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md)** und **[CS-04 (🇪🇸)](../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md)** untersuchen wir im Detail die vollständigen Fünfjahres- und Generationsreihen auf Aethelgard.
+   - In **[CS-03](estudios_longitudinales/03_horizonte_25_anos_primera_generacion_y_herencia.md)** und **[CS-04](estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md)** untersuchen wir im Detail die vollständigen Fünfjahres- und Generationsreihen auf Aethelgard.
 
 ---
 
@@ -282,4 +282,4 @@ Nach `25` Jahren (`47` verarbeitete Todesfälle) demonstriert der Kontrast zweie
 
 ---
 
-[⬅️ V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [⏳ Langzeitstudien (🇪🇸)](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
+[⬅️ V2-01: Universelle Multi-Epochen-Engine](01_motor_multiepoca_y_topologia_declarativa.md) · [🏠 Index Serie V2](README.md) · [▶️ V2-03: Autonome Wissenschaft & Sandbox-DSL](03_ciencia_autonoma_invencion_composable_y_sandbox_dsl.md) · [⏳ Langzeitstudien](estudios_longitudinales/README.md) · [📚 Haupt-README](../../../README.de.md)
