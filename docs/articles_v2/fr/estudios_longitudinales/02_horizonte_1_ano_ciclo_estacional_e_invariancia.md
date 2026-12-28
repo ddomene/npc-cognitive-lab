@@ -1,7 +1,7 @@
 # CS-02 · Horizon 1 An — Cycle Saisonnier Complet et Invariance Multi-Échelles
 
 > **Sous-série d'Études de Cas Longitudinales sur Aethelgard v2 (`CS-02` sur `05`)**  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🇬🇧 English](../../en/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*  
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🇬🇧 English](../../en/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../../de/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md)  
 > **Horizon :** `1 Année Solaire` (`365 jours` · `35 040` ticks · `An 1200 → 1201 ap. J.-C.`) · **Statut :** ✅ Publié · **Graine :** `seed = 2026`  
 > **Jeu de données officiel :** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-02_1_year`, `rhythm_invariance_test.invariance_ok = true`, `160,85 ms` au total)
 

@@ -3,7 +3,7 @@
 > **Longitudinal Case Studies Sub-Series on Aethelgard v2 (`CS-02` of `05`)**  
 > **Horizon:** `1 Solar Year` (`365 days` · `35,040` ticks · `Year 1200 → 1201 CE`) · **Status:** ✅ Published · **Seed:** `seed = 2026`  
 > **Official dataset:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-02_1_year`, `rhythm_invariance_test.invariance_ok = true`, `160.85 ms` total)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) *(🇩🇪 Deutsch coming next)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md)
 
 [⬅️ CS-01: 90-Day Horizon (V2 vs. V1)](01_horizonte_90_dias_comparativa_v2_vs_v1.md) · [🏠 Longitudinal Studies Index](README.md) · [▶️ CS-03: 25-Year Horizon (1 Generation)](03_horizonte_25_anos_primera_generacion_y_herencia.md) · [📚 Series V2 Index](../README.md) · [🏠 Main README](../../../../README.en.md)
 

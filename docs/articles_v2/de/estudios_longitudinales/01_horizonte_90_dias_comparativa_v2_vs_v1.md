@@ -5,7 +5,7 @@
 > **Horizont:** `90 Tage` (`8.832` Ticks · `Jahr 1200 n. Chr.`) · **Status:** ✅ Veröffentlicht · **Seed:** `seed = 2026`  
 > **Gegenübergestellte Datensätze:** V2 [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) vs. V1 [`data/seasonal_llm_vs_heuristic_report.json`](../../../../data/seasonal_llm_vs_heuristic_report.json) · [`data/salon_de_las_rosas_90d_report.json`](../../../../data/salon_de_las_rosas_90d_report.json) · [`data/comparative_eval_report.json`](../../../../data/comparative_eval_report.json)
 
-[⬅️ CS-00: Basisprotokoll (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-02: Horizont 1 Jahr & Invarianz (🇪🇸)](../../estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Index Serie V2](../README.md) · [🌹 Serie V1 (Der Salon der Rosen, 90T)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-00: Basisprotokoll (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-02: Horizont 1 Jahr & Invarianz](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Index Serie V2](../README.md) · [🌹 Serie V1 (Der Salon der Rosen, 90T)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)
 
 ---
 
@@ -216,4 +216,4 @@ Abschließend bestätigt die Sonde **`sqlite_day75_probe`** die vollständige Pe
 
 ---
 
-[⬅️ CS-00: Basisprotokoll (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-02: Horizont 1 Jahr & Invarianz (🇪🇸)](../../estudios_longitudinales/02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Index Serie V2](../README.md) · [🌹 Serie V1 (90 Tage)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-00: Basisprotokoll (`T = 0`)](00_protocolo_experimental_y_anatomia_base_t0.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-02: Horizont 1 Jahr & Invarianz](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [📚 Index Serie V2](../README.md) · [🌹 Serie V1 (90 Tage)](../../../articles/de/salon_de_las_rosas/README.md) · [🏠 Haupt-README](../../../../README.de.md)

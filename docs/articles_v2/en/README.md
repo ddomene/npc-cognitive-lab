@@ -1,7 +1,7 @@
 ﻿# 🚀 Scientific Article Series v2 — Multi-Era Engine, Autonomous Science, and Emergent History
 
 > ⬅️ [Back to main README](../../../README.en.md) · 📚 [View Series v1 (Aethelgard v40, 12/12 published)](../../articles/en/README.md)  
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../README.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/README.md) · [🇩🇪 Deutsch](../de/README.md) *(Part I 6/6 + CS-00/CS-01)*
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../README.md) · 🇬🇧 **English** · [🇫🇷 Français](../fr/README.md) · [🇩🇪 Deutsch](../de/README.md) *(Part I 6/6 + CS-00–CS-02)*
 
 This series provides a rigorous, reproducible, and empirically grounded account of the architectural leap achieved in **NPC Cognitive Lab v2.0** (Blocks `0–18`): from the universal multi-era engine and 100% declarative spatial topology to composable autonomous science, century-scale multiscale simulation, the **World Historian (§16)** with mathematical anti-hallucination verification, and comprehensive security and persistence hardening.
 
