@@ -5,7 +5,7 @@
 > **Horizont:** `25 Jahre` (`1 Generation` · `876.000` Ticks · `Jahr 1200 → 1225 n. Chr.`) · **Status:** ✅ Veröffentlicht · **Seed:** `seed = 2026`  
 > **Offizieller Datensatz:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-03_25_years`, `815,67 ms` reine Kompression + `4/4` Live-`command-a`-Sonden · `grounding_score = 1.0000`)
 
-[⬅️ CS-02: Horizont 1 Jahr & Invarianz](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-04: Horizont 125 Jahre (5 Generationen) (🇪🇸)](../../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-02: Horizont 1 Jahr & Invarianz](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-04: Horizont 125 Jahre (5 Generationen)](04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
 
 ---
 
@@ -181,4 +181,4 @@ sequenceDiagram
 
 ---
 
-[⬅️ CS-02: Horizont 1 Jahr & Invarianz](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-04: Horizont 125 Jahre (5 Generationen) (🇪🇸)](../../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)
+[⬅️ CS-02: Horizont 1 Jahr & Invarianz](02_horizonte_1_ano_ciclo_estacional_e_invariancia.md) · [🏠 Index Langzeitstudien](README.md) · [▶️ CS-04: Horizont 125 Jahre (5 Generationen)](04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [📚 Index Serie V2](../README.md) · [🏠 Haupt-README](../../../../README.de.md)

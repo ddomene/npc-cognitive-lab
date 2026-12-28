@@ -1,7 +1,7 @@
 # CS-04 · Horizon 125 Ans (5 Générations) — Dynasties, Monuments à Paternité Oubliée et Redécouverte Technique
 
 > **Sous-série d'Études de Cas Longitudinales sur Aethelgard v2 (`CS-04` sur `05`)**  
-> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [🇬🇧 English](../../en/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · 🇫🇷 **Français** *(🇩🇪 Deutsch à venir)*  
+> 🌐 **Langue / Idioma :** [🇪🇸 Español](../../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [🇬🇧 English](../../en/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · 🇫🇷 **Français** · [🇩🇪 Deutsch](../../de/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md)  
 > **Horizon :** `125 Ans` (`5 Générations` · `4 380 000` ticks · `Année 1200 → 1325 ap. J.-C.`) · **Statut :** ✅ Publié · **Graine :** `seed = 2026`  
 > **Jeu de données officiel :** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-04_125_years`, `1 242,47 ms` de compression pure = **`9,94 ms/an`**, `48` chapitres causaux, `3/3` sondes `command-a`, `0` contradiction)
 

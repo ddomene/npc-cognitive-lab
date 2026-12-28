@@ -1,6 +1,6 @@
 # CS-04 · 125-Year Horizon (5 Generations) — Dynasties, Monument Authorship Forgetting, and Technical Rediscovery
 
-> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) *(🇩🇪 Deutsch coming next)*  
+> 🌐 **Language / Idioma:** [🇪🇸 Español](../../estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · 🇬🇧 **English** · [🇫🇷 Français](../../fr/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md) · [🇩🇪 Deutsch](../../de/estudios_longitudinales/04_horizonte_125_anos_cinco_generaciones_dinastias_y_olvido.md)  
 > **Longitudinal Case Studies Subseries on Aethelgard v2 (`CS-04` of `05`)**  
 > **Horizon:** `125 Years` (`5 Generations` · `4,380,000` ticks · `Year 1200 → 1325 CE`) · **Status:** ✅ Published · **Seed:** `seed = 2026`  
 > **Official dataset:** [`data/v2_aethelgard_longitudinal_report.json`](../../../../data/v2_aethelgard_longitudinal_report.json) (`CS-04_125_years`, `1,242.47 ms` pure compression = **`9.94 ms/year`**, `48` causal chapters, `3/3` `command-a` probes, `0` contradictions)
